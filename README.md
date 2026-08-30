@@ -20,7 +20,7 @@ Post Course Survey: [https://aka.ms/pl7008survey](https://aka.ms/pl7008survey)
 
 ## Course Materials
 [Course PL-7008 English version](https://learn.microsoft.com/en-us/training/paths/create-extend-custom-copilots-microsoft-copilot-studio/)
-[Course PL-7008 简体中文版本](https://learn.microsoft.com/zh-cn/training/paths/create-extend-custom-copilots-microsoft-copilot-studio/)
+[Course PL-7008 Simplified Chinese version](https://learn.microsoft.com/zh-cn/training/paths/create-extend-custom-copilots-microsoft-copilot-studio/)
 
 ## Infos
 [LxP Portal](https://esi.microsoft.com/)
