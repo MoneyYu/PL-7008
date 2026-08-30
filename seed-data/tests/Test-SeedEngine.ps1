@@ -347,6 +347,51 @@ Assert-True 'Compare-SeedTeamsChannelState: reports which replies are missing' {
     ($s.MissingTopLevel.Count -eq 0) -and ($s.MissingReplies.Count -eq 1) -and (-not $s.IsComplete) -and (-not $s.IsEmpty)
 } 'state object should expose MissingTopLevel / MissingReplies / IsComplete / IsEmpty'
 
+# End-to-end over the real scenario data: rebuild the "tenant" content from
+# teams-messages.json with whitespace noise (what Graph typically returns) and prove the
+# complete set skips while a single dropped reply aborts.
+function New-SeedFakeChannelState {
+    param($PlanChannel, [int]$DropReplyAt = -1)
+    $top = @()
+    $replies = @{}
+    $replyIndex = 0
+    foreach ($m in $PlanChannel.Messages) {
+        $noisyBody = "`r`n  " + ($m.Source.bodyHtml -replace '><', ">`r`n  <") + "  `r`n"
+        $hash = Get-SeedContentHash -Content $noisyBody
+        $top += $hash
+        $rh = @()
+        foreach ($r in @($m.Source.replies)) {
+            if ($replyIndex -ne $DropReplyAt) {
+                $rh += (Get-SeedContentHash -Content ("  " + $r.bodyHtml + "`r`n"))
+            }
+            $replyIndex++
+        }
+        $replies[$hash] = $rh
+    }
+    return [pscustomobject]@{ TopLevelHashes = $top; ReplyHashes = $replies }
+}
+
+Assert-Value 'Real scenario data: whitespace-noisy complete channel -> Skip' 'Skip' {
+    $planChannel = (Get-SeedExpectedTeamsPlan -Channels $teamsData.channels).Channels[0]
+    $expected = @()
+    $expectedReplies = @{}
+    foreach ($m in $planChannel.Messages) { $expected += $m.Hash; $expectedReplies[$m.Hash] = @($m.ReplyHashes) }
+    $fake = New-SeedFakeChannelState -PlanChannel $planChannel
+    $s = Compare-SeedTeamsChannelState -ExpectedTopLevelHashes $expected -ExpectedReplyHashes $expectedReplies `
+        -ExistingTopLevelHashes $fake.TopLevelHashes -ExistingReplyHashes $fake.ReplyHashes
+    Get-SeedTeamsChannelAction -State $s -ChannelKey $planChannel.ChannelName
+}
+Assert-Throws 'Real scenario data: one dropped reply -> abort' -Pattern 'Aborting' -Script {
+    $planChannel = (Get-SeedExpectedTeamsPlan -Channels $teamsData.channels).Channels[0]
+    $expected = @()
+    $expectedReplies = @{}
+    foreach ($m in $planChannel.Messages) { $expected += $m.Hash; $expectedReplies[$m.Hash] = @($m.ReplyHashes) }
+    $fake = New-SeedFakeChannelState -PlanChannel $planChannel -DropReplyAt 4
+    $s = Compare-SeedTeamsChannelState -ExpectedTopLevelHashes $expected -ExpectedReplyHashes $expectedReplies `
+        -ExistingTopLevelHashes $fake.TopLevelHashes -ExistingReplyHashes $fake.ReplyHashes
+    Get-SeedTeamsChannelAction -State $s -ChannelKey $planChannel.ChannelName
+}
+
 # ═══════════════════════════════════════════════════════
 Write-Section 'Idempotent-error predicates'
 # ═══════════════════════════════════════════════════════
