@@ -777,6 +777,10 @@ function New-TestGraphErrorRecord {
 
 $errMigrationDone = New-TestGraphErrorRecord -Json '{"error":{"code":"Request_BadRequest","message":"Migration has already been completed for this team."}}'
 $errNotInMigration = New-TestGraphErrorRecord -Json '{"error":{"code":"Request_BadRequest","message":"The team is not in migration mode."}}'
+# Exact payload observed live (SDD Task 4, moneyyu tenant) when completeMigration is re-posted
+# for a channel whose migration finished in an earlier run.
+$errChannelFinalized = New-TestGraphErrorRecord -Json '{"error":{"code":"BadRequest","message":"Channel has already been finalized."}}'
+$errTeamFinalized = New-TestGraphErrorRecord -Json '{"error":{"code":"BadRequest","message":"Team has already been finalized."}}'
 $errMemberExists = New-TestGraphErrorRecord -Json '{"error":{"code":"Request_BadRequest","message":"One or more added object references already exist for the following modified properties: ''members''."}}'
 $errNameExists = New-TestGraphErrorRecord -Json '{"error":{"code":"nameAlreadyExists","message":"An item with the same name already exists under the parent."}}'
 $errForbidden = New-TestGraphErrorRecord -Json '{"error":{"code":"Authorization_RequestDenied","message":"Insufficient privileges to complete the operation."}}' -Plain 'Response status code does not indicate success: 403 (Forbidden).'
@@ -813,6 +817,12 @@ Assert-True 'Test-SeedMigrationAlreadyComplete: "not in migration" ErrorRecord -
 Assert-True 'Test-SeedMigrationAlreadyComplete: 403 ErrorRecord -> false' {
     -not (Test-SeedMigrationAlreadyComplete -ErrorRecord $errForbidden)
 } 'a real failure must still throw'
+Assert-True 'Test-SeedMigrationAlreadyComplete: "Channel has already been finalized" -> true' {
+    Test-SeedMigrationAlreadyComplete -ErrorRecord $errChannelFinalized
+} 're-posting completeMigration for a finished channel is the idempotent path, not a failure'
+Assert-True 'Test-SeedMigrationAlreadyComplete: "Team has already been finalized" -> true' {
+    Test-SeedMigrationAlreadyComplete -ErrorRecord $errTeamFinalized
+} 'the team level reports the same finalized wording as the channel level'
 Assert-True 'Test-SeedMemberAlreadyExists: ErrorRecord (JSON only in ErrorDetails) -> true' {
     Test-SeedMemberAlreadyExists -ErrorRecord $errMemberExists
 } 'an existing member must be idempotent'
@@ -1295,6 +1305,15 @@ try {
     Assert-True 'Teams probe (v1.0 channel read forbidden): skips messages instead of duplicating them' {
         @(@($teamsBeta.Requests) | Where-Object { $_.Method -eq 'POST' -and $_.Uri -match '/channels/[^/]+/messages' }).Count -eq 0
     } 'a complete channel read over beta must still produce the Skip verdict'
+
+    # --- Teams: re-posting completeMigration answers with the "finalized" wording ---
+    $teamsFinalized = Invoke-SeedGraphProbe -Target Teams -Mode 'MigrationFinalizedWording'
+    Assert-True 'Teams probe (already finalized wording): run succeeds' {
+        -not $teamsFinalized.Threw
+    } "a repeated completeMigration must be idempotent, got: $($teamsFinalized.ErrorMessage)"
+    Assert-True 'Teams probe (already finalized wording): still reaches membership' {
+        (Get-ProbeRequestCount -Probe $teamsFinalized -Method 'POST' -UriPattern '/teams/[^/]+/members$') -ge 1
+    } 'the finalized channel must not stop the run before members are added'
 
     # --- Teams: a complete reused team must still complete migration at BOTH levels ---
     $teamsReuse = Invoke-SeedGraphProbe -Target Teams -Mode 'ReusedCompleteTeam'

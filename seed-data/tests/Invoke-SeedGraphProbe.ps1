@@ -166,6 +166,7 @@ function Get-StubTenantState {
         AllowCreation            = $false
         MigrationAlreadyComplete = $true
         MembersAlreadyExist      = $true
+        MigrationFinalizedWording = $false
         ChannelReadRequiresBeta  = $false
         Channels                 = @(
             [pscustomobject]@{ id = $global:SeedProbeGeneralId; displayName = 'General' }
@@ -227,6 +228,12 @@ function Get-StubTenantState {
             $state.ChannelReadRequiresBeta = $true
             $state.Inbox = @(New-StubInboxThread -ThreadIndex 0 -Count 4) + @(New-StubInboxThread -ThreadIndex 1 -Count 3)
         }
+        'MigrationFinalizedWording' {
+            # Live wording observed on a re-run: Graph answers a repeated completeMigration with
+            # "Channel has already been finalized." instead of "already been completed".
+            $state.MigrationFinalizedWording = $true
+            $state.Inbox = @()
+        }
         'ReusedIncompleteTeam' {
             $state.Messages = (New-StubChannelMessages -DropReply)
             $state.Inbox = @()
@@ -281,12 +288,18 @@ function Get-StubResponse {
 
     if ($Method -eq 'POST') {
         if ($Uri -match '/teams/[^/]+/channels/[^/]+/completeMigration$') {
+            if ($global:SeedProbeTenant.MigrationFinalizedWording) {
+                throw (New-StubGraphError -Json '{"error":{"code":"BadRequest","message":"Channel has already been finalized."}}')
+            }
             if ($global:SeedProbeTenant.MigrationAlreadyComplete) {
                 throw (New-StubGraphError -Json '{"error":{"code":"Request_BadRequest","message":"Migration has already been completed for this channel."}}')
             }
             return $null
         }
         if ($Uri -match '/teams/[^/]+/completeMigration$') {
+            if ($global:SeedProbeTenant.MigrationFinalizedWording) {
+                throw (New-StubGraphError -Json '{"error":{"code":"BadRequest","message":"Team has already been finalized."}}')
+            }
             if ($global:SeedProbeTenant.MigrationAlreadyComplete) {
                 throw (New-StubGraphError -Json '{"error":{"code":"Request_BadRequest","message":"The team is not in migration mode."}}')
             }

@@ -469,7 +469,10 @@ function Test-SeedMigrationAlreadyComplete {
     param([Parameter(Mandatory)][AllowEmptyString()][AllowNull()][Alias('ErrorRecord')][object]$ErrorMessage)
     $text = Get-SeedGraphErrorText -ErrorObject $ErrorMessage
     if ([string]::IsNullOrEmpty($text)) { return $false }
-    return [bool]($text -match 'already been completed|already completed|not in migration|not in a migration')
+    # "already been finalized" is the wording Graph actually returns when completeMigration is
+    # re-posted for a channel or team whose migration finished in an earlier run (observed live,
+    # SDD Task 4); the "already completed" / "not in migration" variants are documented.
+    return [bool]($text -match 'already been completed|already completed|already been finalized|already finalized|not in migration|not in a migration')
 }
 
 function Test-SeedMemberAlreadyExists {
