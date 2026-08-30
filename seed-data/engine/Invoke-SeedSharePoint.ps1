@@ -204,7 +204,7 @@ function Upload-SiteDocument {
         Write-Host "      OK: $SourceFilename" -ForegroundColor Green
         return $true
     } catch {
-        throw "Failed to upload '$SourceFilename' to site $SiteId : $($_.Exception.Message)"
+        throw "Failed to upload '$SourceFilename' to site $SiteId : $(Get-SeedGraphErrorText -ErrorObject $_)"
     }
 }
 
@@ -300,7 +300,7 @@ function Add-ListItemIfNotExists {
         Write-Host "        ADD: $($Fields.Title)" -ForegroundColor Green
         return $true
     } catch {
-        throw "Failed to add list item '$($Fields.Title)' to list $ListId on site $SiteId : $($_.Exception.Message)"
+        throw "Failed to add list item '$($Fields.Title)' to list $ListId on site $SiteId : $(Get-SeedGraphErrorText -ErrorObject $_)"
     }
 }
 

@@ -99,10 +99,11 @@ function Ensure-OneDriveFolder {
             Invoke-Graph -Method POST -Uri $parentChildrenUri -Body $body | Out-Null
         } catch {
             # Only an "already exists" conflict is idempotent here; anything else is a real failure.
-            if (Test-SeedAlreadyExistsError -ErrorMessage $_.Exception.Message) {
+            # The whole ErrorRecord is passed: in PowerShell 7 the Graph payload is in ErrorDetails.
+            if (Test-SeedAlreadyExistsError -ErrorRecord $_) {
                 Write-Host "    (folder '$seg' already exists)" -ForegroundColor DarkGray
             } else {
-                throw "Failed to ensure OneDrive folder '$seg' under '$RelativePath' for $Upn : $($_.Exception.Message)"
+                throw "Failed to ensure OneDrive folder '$seg' under '$RelativePath' for $Upn : $(Get-SeedGraphErrorText -ErrorObject $_)"
             }
         }
 
@@ -213,7 +214,7 @@ foreach ($file in $manifest.files) {
         Write-Host "    -> OK" -ForegroundColor Green
         $successCount++
     } catch {
-        throw "Failed to upload '$($file.localName)' to $uploadToUpn /$folderPath/: $($_.Exception.Message)"
+        throw "Failed to upload '$($file.localName)' to $uploadToUpn /$folderPath/: $(Get-SeedGraphErrorText -ErrorObject $_)"
     }
 
     Start-Sleep -Seconds 1

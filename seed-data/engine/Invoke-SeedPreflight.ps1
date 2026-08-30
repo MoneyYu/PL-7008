@@ -12,8 +12,13 @@
     Abort rules (engine/Seed-Idempotency.ps1):
       * more than one matching team group or site group -> throw, listing ids/names only
       * a partially seeded or duplicated email thread    -> throw
-      * a single existing exact resource is reported and allowed through; the owning
-        phase then verifies its content and aborts if it is incomplete.
+      * an existing single exact dated team is inspected here, before any write phase:
+        channel cardinality plus BOTH top-level and reply content hashes must match the
+        declared set exactly. Complete -> allowed (the Teams phase will skip messages);
+        partial, extra, missing or ambiguous -> throw, so no profile / OneDrive / mail write
+        can happen in front of a Teams phase that would abort anyway.
+      * a single existing site group is reported and allowed through; the owning phase then
+        verifies its lists/items/documents item by item.
 
     This script performs GET requests only. It never creates, modifies or deletes
     anything, and it never matches tenant resources by wildcard.
@@ -36,6 +41,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 . "$PSScriptRoot\Seed-Idempotency.ps1"
+. "$PSScriptRoot\Seed-GraphRead.ps1"
 
 $config = Get-Content $ConfigPath -Raw | ConvertFrom-Json
 $emailData = Get-Content $EmailsPath -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -68,33 +74,13 @@ function Get-SeedPreflightGroupsByAlias {
     return @($r.value)
 }
 
-function Get-SeedPreflightThreadState {
-    param(
-        [Parameter(Mandatory)][string]$AdminUpn,
-        [Parameter(Mandatory)][string]$FirstSubject
-    )
-    $escaped = $FirstSubject -replace "'", "''"
-    $filter = [System.Uri]::EscapeDataString("subject eq '$escaped'")
-    $found = Invoke-Graph -Method GET -Uri "https://graph.microsoft.com/v1.0/users/$AdminUpn/messages?`$filter=$filter&`$select=id,conversationId,subject&`$top=50"
-
-    $firsts = @($found.value)
-    if ($firsts.Count -eq 0) { return [pscustomobject]@{ ConversationIds = @(); MessageCount = 0 } }
-
-    $conversationIds = @($firsts | ForEach-Object { $_.conversationId } | Where-Object { $_ } | Select-Object -Unique)
-    $total = 0
-    foreach ($conversationId in $conversationIds) {
-        $convEscaped = $conversationId -replace "'", "''"
-        $convFilter = [System.Uri]::EscapeDataString("conversationId eq '$convEscaped'")
-        $conv = Invoke-Graph -Method GET -Uri "https://graph.microsoft.com/v1.0/users/$AdminUpn/messages?`$filter=$convFilter&`$select=id&`$top=100"
-        $total += @($conv.value).Count
-    }
-    return [pscustomobject]@{ ConversationIds = $conversationIds; MessageCount = $total }
-}
-
 Write-Host "`n===== Preflight Collision Report (read-only) =====" -ForegroundColor Cyan
 Write-Host "  Admin mailbox: $adminUpn" -ForegroundColor Gray
 
 $findings = @()
+
+# The declared plan is needed by the team inspection below, so it is built up front.
+$plan = Get-SeedExpectedTeamsPlan -Channels $teamsData.channels
 
 # --- 1. Dated Teams team / M365 group displayName ---
 $teamDisplayName = $config.teamDisplayName
@@ -114,8 +100,33 @@ if ($groupsByName.Count -gt $teamGroups.Count -and $teamAction -eq 'Create') {
     throw ("Collision: a non-Team group already uses displayName '$teamDisplayName' " +
            "($(($groupsByName | ForEach-Object { $_.id }) -join '; ')). Resolve it manually, then re-run.")
 }
-Write-Host "      ACTION: $teamAction$(if ($teamAction -eq 'Reuse') { " ($($teamGroups[0].id)) - the Teams phase verifies its message set and aborts if incomplete" })" -ForegroundColor White
-$findings += [pscustomobject]@{ Kind = 'TeamGroup'; Key = $teamDisplayName; Action = $teamAction; Id = $(if ($teamGroups.Count -eq 1) { $teamGroups[0].id } else { $null }) }
+
+$teamId = $null
+if ($teamAction -eq 'Reuse') {
+    # An existing dated team is only acceptable when its content can be verified NOW, before
+    # Phase 1 writes anything. Channel cardinality and both content levels are checked; the
+    # verdict throws on partial, extra, missing or ambiguous state.
+    $teamId = $teamGroups[0].id
+    Write-Host "      ACTION: Reuse ($teamId) - verifying declared channels and message/reply content" -ForegroundColor White
+
+    $existingChannels = Get-SeedTeamChannels -TeamId $teamId
+    foreach ($ch in @($existingChannels)) {
+        Write-Host "      FOUND channel: $($ch.id) | $($ch.displayName)" -ForegroundColor Gray
+    }
+
+    $verdict = Get-SeedTeamContentVerdict -PlanChannels $plan.Channels `
+                                          -ExistingChannels $existingChannels `
+                                          -ChannelStateProvider { param($Channel) Get-SeedChannelMessageState -TeamId $teamId -ChannelId $Channel.id } `
+                                          -TeamKey $teamDisplayName
+
+    foreach ($cv in @($verdict.Channels)) {
+        Write-Host "      CONTENT '$($cv.ChannelName)': complete ($($cv.ExistingTopLevel) top-level found) -> messages $($cv.MessageAction)" -ForegroundColor White
+        $findings += [pscustomobject]@{ Kind = 'TeamChannel'; Key = $cv.ChannelName; Action = $cv.MessageAction; Id = $cv.ChannelId }
+    }
+} else {
+    Write-Host "      ACTION: $teamAction" -ForegroundColor White
+}
+$findings += [pscustomobject]@{ Kind = 'TeamGroup'; Key = $teamDisplayName; Action = $teamAction; Id = $teamId }
 
 # --- 2. Dated SharePoint site alias ---
 Write-Host "`n  [2] SharePoint site aliases" -ForegroundColor Yellow
@@ -133,14 +144,20 @@ foreach ($site in @($spData.sites)) {
 }
 
 # --- 3. Email thread first-message subjects ---
-Write-Host "`n  [3] Email thread first-message subjects (in $adminUpn)" -ForegroundColor Yellow
+Write-Host "`n  [3] Email thread first-message subjects (in $adminUpn Inbox)" -ForegroundColor Yellow
+
+# One paged Inbox snapshot, matched in memory. Deleted Items / Sent Items are deliberately
+# out of scope: only an Inbox message is a usable demo mail.
+$adminInbox = Get-SeedInboxMessages -Upn $adminUpn
+Write-Host "      Inbox messages fetched: $(@($adminInbox).Count)" -ForegroundColor DarkGray
+
 foreach ($thread in @($emailData.emailThreads)) {
     $ordered = @($thread.emails | Sort-Object { $_.order })
     if ($ordered.Count -eq 0) { throw "Email thread '$($thread.threadName)' declares no messages." }
     $firstSubject = $ordered[0].subject
     $expected = $ordered.Count
 
-    $state = Get-SeedPreflightThreadState -AdminUpn $adminUpn -FirstSubject $firstSubject
+    $state = Get-SeedInboxThreadState -Upn $adminUpn -FirstSubject $firstSubject -Messages $adminInbox
     Write-Host "      '$firstSubject' : $($state.MessageCount) existing / $expected expected" -ForegroundColor Gray
     foreach ($cid in $state.ConversationIds) { Write-Host "        conversationId: $cid" -ForegroundColor DarkGray }
 
@@ -157,7 +174,6 @@ foreach ($thread in @($emailData.emailThreads)) {
 }
 
 # --- 4. Declared Teams message plan (data-side sanity check) ---
-$plan = Get-SeedExpectedTeamsPlan -Channels $teamsData.channels
 Write-Host "`n  [4] Declared Teams content: $($plan.TopLevelCount) top-level messages / $($plan.ReplyCount) replies" -ForegroundColor Yellow
 
 $global:SeedPreflightResult = $findings

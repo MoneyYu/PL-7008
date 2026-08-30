@@ -131,6 +131,60 @@ function Get-SeedEmailThreadAction {
            "only $ExpectedMessageCount are expected (excess or duplicated thread). Resolve this manually, then re-run.")
 }
 
+# Pick the messages that belong to a declared thread out of an already fetched mailbox
+# collection (see engine/Seed-GraphRead.ps1 Get-SeedInboxMessages).
+#
+# Matching is done here, in memory, instead of with an OData `$filter=subject eq '…'`:
+# the scenario subjects are CJK strings containing 【】and full-width punctuation, and a
+# server-side filter that silently returns nothing would make an existing thread look absent
+# and duplicate it. A first message is an exact (ordinal, whitespace-trimmed) subject match;
+# replies carry an "RE:" prefix, so they never match the key but are counted through their
+# conversationId. Two conversations sharing the key surface as excess, never as a pick.
+function Select-SeedThreadMessages {
+    [CmdletBinding()]
+    param(
+        [Parameter()][AllowNull()][AllowEmptyCollection()]$Messages,
+        [Parameter(Mandatory)][string]$FirstSubject
+    )
+
+    $all = @(@($Messages) | Where-Object { $null -ne $_ })
+    $key = $FirstSubject.Trim()
+
+    $firsts = @($all | Where-Object {
+        $props = @($_.PSObject.Properties.Name)
+        $subject = if ($props -contains 'subject') { "$($_.subject)".Trim() } else { '' }
+        [string]::Equals($subject, $key, [System.StringComparison]::Ordinal)
+    })
+
+    if ($firsts.Count -eq 0) {
+        return [pscustomobject]@{ ConversationIds = @(); MessageCount = 0; FirstMessageIds = @() }
+    }
+
+    $conversationIds = @($firsts | ForEach-Object {
+        $props = @($_.PSObject.Properties.Name)
+        if ($props -contains 'conversationId') { $_.conversationId } else { $null }
+    } | Where-Object { $_ } | Select-Object -Unique)
+
+    $count = $firsts.Count
+    if ($conversationIds.Count -gt 0) {
+        $count = @($all | Where-Object {
+            $props = @($_.PSObject.Properties.Name)
+            ($props -contains 'conversationId') -and $_.conversationId -and ($conversationIds -contains $_.conversationId)
+        }).Count
+    }
+
+    $firstIds = @($firsts | ForEach-Object {
+        $props = @($_.PSObject.Properties.Name)
+        if ($props -contains 'id') { $_.id } else { $null }
+    } | Where-Object { $_ })
+
+    return [pscustomobject]@{
+        ConversationIds = $conversationIds
+        MessageCount    = $count
+        FirstMessageIds = $firstIds
+    }
+}
+
 # ───────────────────────────────────────────────────────
 # Teams expected plan + channel state
 # ───────────────────────────────────────────────────────
@@ -181,6 +235,20 @@ function Get-SeedExpectedTeamsPlan {
 
 # Compare declared hashes against what the tenant actually holds.
 # ExpectedReplyHashes / ExistingReplyHashes map a parent content hash to its reply hashes.
+# Comparison is a multiset comparison, so a duplicated or unexpected message is reported as
+# extra content instead of being silently absorbed by set semantics.
+function Get-SeedHashTally {
+    [CmdletBinding()]
+    param([Parameter()][AllowNull()][AllowEmptyCollection()][string[]]$Hashes)
+
+    $tally = @{}
+    foreach ($h in @($Hashes)) {
+        if ([string]::IsNullOrEmpty($h)) { continue }
+        if ($tally.ContainsKey($h)) { $tally[$h]++ } else { $tally[$h] = 1 }
+    }
+    return $tally
+}
+
 function Compare-SeedTeamsChannelState {
     [CmdletBinding()]
     param(
@@ -195,15 +263,37 @@ function Compare-SeedTeamsChannelState {
     $expectedReplies = if ($ExpectedReplyHashes) { $ExpectedReplyHashes } else { @{} }
     $existingReplies = if ($ExistingReplyHashes) { $ExistingReplyHashes } else { @{} }
 
-    $missingTopLevel = @($expectedTop | Where-Object { $existingTop -notcontains $_ })
+    $expectedTopTally = Get-SeedHashTally -Hashes $expectedTop
+    $existingTopTally = Get-SeedHashTally -Hashes $existingTop
 
+    $missingTopLevel = @()
+    foreach ($hash in $expectedTopTally.Keys) {
+        $have = if ($existingTopTally.ContainsKey($hash)) { $existingTopTally[$hash] } else { 0 }
+        for ($i = $have; $i -lt $expectedTopTally[$hash]; $i++) { $missingTopLevel += $hash }
+    }
+
+    $extraTopLevel = @()
+    foreach ($hash in $existingTopTally.Keys) {
+        $want = if ($expectedTopTally.ContainsKey($hash)) { $expectedTopTally[$hash] } else { 0 }
+        for ($i = $want; $i -lt $existingTopTally[$hash]; $i++) { $extraTopLevel += $hash }
+    }
+
+    $parents = @(@($expectedReplies.Keys) + @($existingReplies.Keys) | Where-Object { $_ } | Select-Object -Unique)
     $missingReplies = @()
-    foreach ($parentHash in $expectedReplies.Keys) {
-        $expected = @($expectedReplies[$parentHash])
-        $actual = @()
-        if ($existingReplies.ContainsKey($parentHash)) { $actual = @($existingReplies[$parentHash]) }
-        foreach ($replyHash in $expected) {
-            if ($actual -notcontains $replyHash) { $missingReplies += "$parentHash/$replyHash" }
+    $extraReplies = @()
+    foreach ($parentHash in $parents) {
+        $expectedForParent = if ($expectedReplies.ContainsKey($parentHash)) { @($expectedReplies[$parentHash]) } else { @() }
+        $existingForParent = if ($existingReplies.ContainsKey($parentHash)) { @($existingReplies[$parentHash]) } else { @() }
+        $expectedTally = Get-SeedHashTally -Hashes $expectedForParent
+        $existingTally = Get-SeedHashTally -Hashes $existingForParent
+
+        foreach ($replyHash in $expectedTally.Keys) {
+            $have = if ($existingTally.ContainsKey($replyHash)) { $existingTally[$replyHash] } else { 0 }
+            for ($i = $have; $i -lt $expectedTally[$replyHash]; $i++) { $missingReplies += "$parentHash/$replyHash" }
+        }
+        foreach ($replyHash in $existingTally.Keys) {
+            $want = if ($expectedTally.ContainsKey($replyHash)) { $expectedTally[$replyHash] } else { 0 }
+            for ($i = $want; $i -lt $existingTally[$replyHash]; $i++) { $extraReplies += "$parentHash/$replyHash" }
         }
     }
 
@@ -212,22 +302,30 @@ function Compare-SeedTeamsChannelState {
         $existingCount += @($existingReplies[$parentHash]).Count
     }
 
+    $isComplete = (($missingTopLevel.Count -eq 0) -and ($missingReplies.Count -eq 0))
+    $hasUnexpected = (($extraTopLevel.Count -gt 0) -or ($extraReplies.Count -gt 0))
+
     return [pscustomobject]@{
         MissingTopLevel = $missingTopLevel
         MissingReplies  = $missingReplies
+        ExtraTopLevel   = $extraTopLevel
+        ExtraReplies    = $extraReplies
         ExistingCount   = $existingCount
         IsEmpty         = ($existingCount -eq 0)
-        IsComplete      = (($missingTopLevel.Count -eq 0) -and ($missingReplies.Count -eq 0))
+        IsComplete      = $isComplete
+        HasUnexpected   = $hasUnexpected
+        IsExact         = ($isComplete -and -not $hasUnexpected)
     }
 }
 
-# Empty channel -> 'Create'; complete channel -> 'Skip'; anything in between aborts.
+# Empty channel -> 'Create'; exactly the declared set -> 'Skip'; anything else aborts.
 #
 # Controller ruling (SDD ledger, Task 3): an existing dated team that is missing any
 # expected top-level message or reply must abort. Automatic recovery is unsafe because
 # Teams migration mode may already have been completed, in which case historical
 # createdDateTime values can no longer be written and a "resume" would silently produce
-# a demo dataset with wrong dates or duplicated messages.
+# a demo dataset with wrong dates or duplicated messages. Unexpected extra content aborts
+# for the same reason: the seeder cannot prove the channel matches the declared history.
 function Get-SeedTeamsChannelAction {
     [CmdletBinding()]
     [OutputType([string])]
@@ -237,43 +335,157 @@ function Get-SeedTeamsChannelAction {
     )
 
     if ($State.IsEmpty) { return 'Create' }
-    if ($State.IsComplete) { return 'Skip' }
+    if ($State.IsExact) { return 'Skip' }
 
     $detail = @()
-    if ($State.MissingTopLevel.Count -gt 0) { $detail += "$($State.MissingTopLevel.Count) top-level message(s)" }
-    if ($State.MissingReplies.Count -gt 0) { $detail += "$($State.MissingReplies.Count) reply/replies" }
+    if ($State.MissingTopLevel.Count -gt 0) { $detail += "missing $($State.MissingTopLevel.Count) top-level message(s)" }
+    if ($State.MissingReplies.Count -gt 0) { $detail += "missing $($State.MissingReplies.Count) reply/replies" }
+    if ($State.ExtraTopLevel.Count -gt 0) { $detail += "$($State.ExtraTopLevel.Count) unexpected/duplicated top-level message(s)" }
+    if ($State.ExtraReplies.Count -gt 0) { $detail += "$($State.ExtraReplies.Count) unexpected/duplicated reply/replies" }
 
-    throw ("Aborting: channel '$ChannelKey' already exists but is incomplete — missing " +
+    throw ("Aborting: channel '$ChannelKey' already exists but does not match the declared set — " +
            ($detail -join ' and ') + ". Teams migration may already have been completed for this team, so " +
            "historical timestamps can no longer be written and resuming would corrupt the demo dataset. " +
            "This seeder never resumes a partially migrated team and never deletes tenant resources: " +
            "resolve the team manually, then re-run.")
 }
 
+# Verify that an existing single exact dated team really holds the declared content, before
+# any write phase runs. Channel cardinality (0 / 1 / >1) and BOTH top-level and reply content
+# hashes are checked. Complete -> 'Skip'; partial, extra, missing or ambiguous -> throw.
+#
+# ChannelStateProvider receives the resolved channel object and must return an object with
+# TopLevelHashes / ReplyHashes (engine/Seed-GraphRead.ps1 Get-SeedChannelMessageState does
+# exactly that). Keeping the Graph read behind a callback lets the whole verdict be unit
+# tested without touching a tenant.
+function Get-SeedTeamContentVerdict {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)][AllowNull()]$PlanChannels,
+        [Parameter()][AllowNull()][AllowEmptyCollection()]$ExistingChannels,
+        [Parameter(Mandatory)][scriptblock]$ChannelStateProvider,
+        [Parameter(Mandatory)][string]$TeamKey
+    )
+
+    $existing = @(@($ExistingChannels) | Where-Object { $null -ne $_ })
+    $results = @()
+
+    foreach ($planChannel in @($PlanChannels)) {
+        $channelName = $planChannel.ChannelName
+        $matched = @($existing | Where-Object { $_.displayName -eq $channelName })
+
+        # 0 -> missing, 1 -> reuse, >1 -> throws and lists ids/names only.
+        $channelAction = Get-SeedResourceAction -Existing $matched -ResourceKind 'channel' -ResourceKey $channelName
+        if ($channelAction -eq 'Create') {
+            throw ("Aborting: team '$TeamKey' already exists but channel '$channelName' is missing. " +
+                   "A channel cannot be added in migration mode to a team whose migration is already complete, " +
+                   "so the declared history can no longer be written. Resolve the team manually, then re-run.")
+        }
+
+        $channel = $matched[0]
+
+        $expectedTop = @()
+        $expectedReplies = @{}
+        foreach ($message in @($planChannel.Messages)) {
+            $expectedTop += $message.Hash
+            if ($expectedReplies.ContainsKey($message.Hash)) {
+                $expectedReplies[$message.Hash] = @($expectedReplies[$message.Hash]) + @($message.ReplyHashes)
+            } else {
+                $expectedReplies[$message.Hash] = @($message.ReplyHashes)
+            }
+        }
+
+        $existingState = & $ChannelStateProvider $channel
+        $state = Compare-SeedTeamsChannelState -ExpectedTopLevelHashes $expectedTop `
+                                               -ExpectedReplyHashes $expectedReplies `
+                                               -ExistingTopLevelHashes $existingState.TopLevelHashes `
+                                               -ExistingReplyHashes $existingState.ReplyHashes
+
+        $messageAction = Get-SeedTeamsChannelAction -State $state -ChannelKey $channelName
+        if ($messageAction -eq 'Create') {
+            throw ("Aborting: team '$TeamKey' already exists but channel '$channelName' holds no seeded messages. " +
+                   "Migration mode is already complete for an existing team, so historical timestamps can no " +
+                   "longer be written. Resolve the team manually, then re-run.")
+        }
+
+        $results += [pscustomobject]@{
+            ChannelName      = $channelName
+            ChannelId        = $channel.id
+            MessageAction    = $messageAction
+            ExistingTopLevel = @($existingState.TopLevelHashes).Count
+            State            = $state
+        }
+    }
+
+    return [pscustomobject]@{
+        TeamKey       = $TeamKey
+        Channels      = $results
+        MessageAction = 'Skip'
+    }
+}
+
 # ───────────────────────────────────────────────────────
 # Known-idempotent Graph error predicates
 # ───────────────────────────────────────────────────────
 
+# Flatten anything a Graph catch block can hold into one searchable string.
+#
+# In PowerShell 7 Invoke-RestMethod puts the Graph JSON payload
+# ({"error":{"code":…,"message":…}}) in $_.ErrorDetails.Message, while
+# $_.Exception.Message only says "Response status code does not indicate success: 400
+# (Bad Request).". Classifying on Exception.Message alone therefore misreads an
+# already-completed migration or an existing member as a hard failure, so every catch path
+# passes the whole ErrorRecord ($_) and this helper combines both halves.
+function Get-SeedGraphErrorText {
+    [CmdletBinding()]
+    [OutputType([string])]
+    param([Parameter(Mandatory)][AllowNull()][AllowEmptyString()][object]$ErrorObject)
+
+    if ($null -eq $ErrorObject) { return '' }
+    if ($ErrorObject -is [string]) { return $ErrorObject }
+
+    $parts = @()
+    if ($ErrorObject -is [System.Management.Automation.ErrorRecord]) {
+        if ($ErrorObject.ErrorDetails -and $ErrorObject.ErrorDetails.Message) { $parts += $ErrorObject.ErrorDetails.Message }
+        if ($ErrorObject.Exception) {
+            if ($ErrorObject.Exception.Message) { $parts += $ErrorObject.Exception.Message }
+            if ($ErrorObject.Exception.InnerException -and $ErrorObject.Exception.InnerException.Message) {
+                $parts += $ErrorObject.Exception.InnerException.Message
+            }
+        }
+    } elseif ($ErrorObject -is [System.Exception]) {
+        $parts += $ErrorObject.Message
+        if ($ErrorObject.InnerException -and $ErrorObject.InnerException.Message) { $parts += $ErrorObject.InnerException.Message }
+    } else {
+        $parts += "$ErrorObject"
+    }
+
+    return (@($parts | Where-Object { $_ }) -join "`n")
+}
+
 function Test-SeedMigrationAlreadyComplete {
     [CmdletBinding()]
     [OutputType([bool])]
-    param([Parameter(Mandatory)][AllowEmptyString()][AllowNull()][string]$ErrorMessage)
-    if ([string]::IsNullOrEmpty($ErrorMessage)) { return $false }
-    return [bool]($ErrorMessage -match 'already been completed|not in migration')
+    param([Parameter(Mandatory)][AllowEmptyString()][AllowNull()][Alias('ErrorRecord')][object]$ErrorMessage)
+    $text = Get-SeedGraphErrorText -ErrorObject $ErrorMessage
+    if ([string]::IsNullOrEmpty($text)) { return $false }
+    return [bool]($text -match 'already been completed|already completed|not in migration|not in a migration')
 }
 
 function Test-SeedMemberAlreadyExists {
     [CmdletBinding()]
     [OutputType([bool])]
-    param([Parameter(Mandatory)][AllowEmptyString()][AllowNull()][string]$ErrorMessage)
-    if ([string]::IsNullOrEmpty($ErrorMessage)) { return $false }
-    return [bool]($ErrorMessage -match 'already exist')
+    param([Parameter(Mandatory)][AllowEmptyString()][AllowNull()][Alias('ErrorRecord')][object]$ErrorMessage)
+    $text = Get-SeedGraphErrorText -ErrorObject $ErrorMessage
+    if ([string]::IsNullOrEmpty($text)) { return $false }
+    return [bool]($text -match 'already exist')
 }
 
 function Test-SeedAlreadyExistsError {
     [CmdletBinding()]
     [OutputType([bool])]
-    param([Parameter(Mandatory)][AllowEmptyString()][AllowNull()][string]$ErrorMessage)
-    if ([string]::IsNullOrEmpty($ErrorMessage)) { return $false }
-    return [bool]($ErrorMessage -match 'already exist|nameAlreadyExists')
+    param([Parameter(Mandatory)][AllowEmptyString()][AllowNull()][Alias('ErrorRecord')][object]$ErrorMessage)
+    $text = Get-SeedGraphErrorText -ErrorObject $ErrorMessage
+    if ([string]::IsNullOrEmpty($text)) { return $false }
+    return [bool]($text -match 'already exist|nameAlreadyExists')
 }

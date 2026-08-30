@@ -5,7 +5,9 @@
 .DESCRIPTION
     Phases:
       Phase 0  : Connect — App token (no browser login needed)
-      Phase 0.5: Preflight collision report (read-only) — aborts on ambiguous or partial state
+      Phase 0.5: Preflight collision report (read-only) — verifies an existing dated Team's
+                 channels and message/reply content, then aborts before Phase 1 on any
+                 ambiguous, partial or unexpected state
       Phase 1  : Update user profiles (re-asserts the moneyyu tenant default identity)
       Phase 2  : Upload IT policy files to admin OneDrive (PL7008-IT-Helpdesk folder)
       Phase 3  : Seed Outlook email threads (historical IT support cases — RAG context)
@@ -17,12 +19,16 @@
     Idempotency (truthful description):
       * User profiles / OneDrive files : re-applied every run (PATCH / replace by name).
       * SharePoint site, lists, items  : reused when they already exist (alias / displayName / Title).
-      * Email threads                  : created only when the admin mailbox holds 0 messages for
+      * Email threads                  : created only when the admin INBOX holds 0 messages for
                                          the thread; skipped when the thread is exactly complete;
-                                         a partial or duplicated thread ABORTS the run.
+                                         a partial or duplicated thread ABORTS the run. Deleted
+                                         Items and Sent Items never count.
       * Teams team + messages          : created when absent; skipped when the existing dated team
                                          already holds the complete declared message/reply set;
-                                         an incomplete existing team ABORTS the run.
+                                         an incomplete or unexpected existing team ABORTS the run
+                                         in Phase 0.5, before anything is written.
+      * Teams migration completion     : channel level then team level, on every run — an
+                                         already-completed migration is treated as success.
 
     Fail-fast: every phase runs through Invoke-SeedPhase. Any unexpected failure stops the run,
     prints the failing phase, returns a nonzero process exit code, and never prints the success
@@ -104,7 +110,7 @@ Invoke-SeedPhase -Name "Phase 0: Connecting to Microsoft Graph" -Action {
 }
 
 # ═══════════════════════════════════════════════════════
-# Phase 0.5: PREFLIGHT (read-only collision report)
+# Phase 0.5: PREFLIGHT (read-only collision report + content verification)
 # ═══════════════════════════════════════════════════════
 Invoke-SeedPhase -Name "Phase 0.5: Preflight collision report" -Action {
     . "$EngineDir\Invoke-SeedPreflight.ps1" -ConfigPath $ConfigPath -EmailsPath $emailsPath `

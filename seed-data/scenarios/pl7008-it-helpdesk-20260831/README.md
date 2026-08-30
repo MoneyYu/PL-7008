@@ -17,7 +17,8 @@
 | `sharepoint-sites.json` | 1 個 site + 3 個 list（Service Catalog / IT Tickets / IT Policies） + 5 個文件引用 |
 | `DEMO-FILE/` | 5 份 IT 政策 PDF/DOCX |
 
-引擎位於 `../../engine/`；`Seed-Idempotency.ps1` 提供所有冪等 / fail-fast 判斷。
+引擎位於 `../../engine/`；`Seed-Idempotency.ps1` 提供所有冪等 / fail-fast 判斷，
+`Seed-GraphRead.ps1` 提供 preflight 與 Teams phase 共用的唯讀 Graph 讀取（含 `@odata.nextLink` 分頁）。
 單元測試位於 `../../tests/Test-SeedEngine.ps1`（純 PowerShell，不需要 Pester）。
 
 ---
@@ -72,14 +73,22 @@ pwsh -NoProfile -File ..\..\tests\Test-SeedEngine.ps1
 
 寫入前一律先印出下列三個介面的 tenant 現況與精確 ID：
 
-1. dated Team / Group displayName
+1. dated Team / Group displayName；若已存在唯一同名 team，**當場驗證其內容**：
+   - 宣告的每個 channel 是否剛好各存在 1 個
+   - 該 channel 的 **top-level 訊息與回覆 hash 是否與宣告完全相同**（回覆逐則透過
+     `/messages/{id}/replies` 取得，訊息集合會依 `@odata.nextLink` 分頁取完）
 2. dated SharePoint site alias（group `mailNickname`）
-3. 兩個 email thread 的首封主旨（在 `adminUpn` 信箱中）
+3. 兩個 email thread 的首封主旨（在 `adminUpn` 的 **Inbox** 中，逐頁取回後在本機精確比對主旨；
+   不使用 `$filter=subject eq`，也不計入「刪除的郵件」與「寄件備份」）
 
 出現下列狀況會**直接中止**，不做任何寫入、也不清除任何 tenant 資源：
 
 - 同名 team / group 或同 alias 的 group **超過 1 個**（只列出 id / 名稱，絕不自行挑一個）
+- 既有 team 缺少宣告的 channel、同名 channel 重複，或訊息 / 回覆**不足、缺漏或多出**
 - email thread 已存在但**訊息數不等於預期**（partial 或重複）
+
+> 因為驗證在 Phase 1 之前完成，「既有 team 不完整」不會再發生「profile / OneDrive / Email 已寫入，
+> 到 Phase 4 才中止」的半套狀態。
 
 ---
 
@@ -89,9 +98,10 @@ pwsh -NoProfile -File ..\..\tests\Test-SeedEngine.ps1
 |---|---|
 | User profiles | 直接 PATCH 覆寫 jobTitle / department（值即 tenant 預設身份） |
 | OneDrive files | 同名檔案直接取代 |
-| Email threads | admin 信箱中該 thread **0 封 → 建立**；**剛好等於預期封數 → 整串跳過**；**其他數量 → 拋錯中止**（絕不續傳或重寄） |
+| Email threads | admin **Inbox** 中該 thread **0 封 → 建立**；**剛好等於預期封數 → 整串跳過**；**其他數量 → 拋錯中止**（絕不續傳或重寄） |
 | Teams team | 同名 team **0 個 → 建立**；**1 個 → 重用**；**>1 → 拋錯中止** |
-| Teams 訊息 | 重用的 team 若已含**完整**的 6 訊息 + 9 回覆 → 跳過；**缺任何一則 → 中止**（見下） |
+| Teams 訊息 | 重用的 team 若已含**完整且不多不少**的 6 訊息 + 9 回覆 → 跳過；**缺任何一則或多出非宣告內容 → 中止**（見下） |
+| Teams migration | **每次都執行**（channel 層 → team 層）；`already been completed` / `not in migration` 視為成功 |
 | SharePoint | site 用 alias、list 用 displayName、item 用 `Title` 判斷；已存在則重用 / 跳過 |
 
 > ⛔ **不自動續傳 Teams（controller ruling）**：既有的 dated team 只要缺任何一則訊息或回覆就中止。
@@ -100,8 +110,16 @@ pwsh -NoProfile -File ..\..\tests\Test-SeedEngine.ps1
 >
 > 訊息比對方式：`bodyHtml` 經空白正規化後取 SHA-256；回覆一律另外呼叫
 > `/messages/{id}/replies` 取得（list-channel-messages 不會回傳回覆）。
+>
+> ✅ **migration 完成是冪等的**：即使 team 是重用的，兩個層級的 `completeMigration` 仍會再跑一次。
+> 這樣「上一輪訊息全寫完但在完成 migration 前失敗」的 team 才能在重跑時被收尾——否則 team 會永遠
+> 卡在 migration 模式，成員也加不進去。
 
 > 💡 **建議**：課前 4 ~ 24 小時跑一次，讓 Microsoft Graph 完成索引，agent 才搜得到 SharePoint 內容。
+
+> ⚠️ **Inbox 前提**：thread 狀態只看 admin 的 **Inbox**（admin 是每封信的 CC，且從不是寄件者，
+> 完整 thread 一定全部落在 Inbox）。若信箱規則把這些信搬到子資料夾，seeder 會判定 thread 不存在
+> 而重新寄一次；請先停用相關規則。
 
 ---
 
@@ -110,6 +128,8 @@ pwsh -NoProfile -File ..\..\tests\Test-SeedEngine.ps1
 - `run.ps1` 以 `Invoke-SeedPhase` 包住每個 phase；任一 phase 失敗即印出失敗 phase 與錯誤、`exit 1`，**不會**印出成功橫幅。
 - engine 對「非預期錯誤」一律拋出：user profile PATCH、OneDrive 上傳、寄信 / 回信、Teams 建立 / channel / 訊息 / 回覆 / 成員 / migration、SharePoint group / site / list / item / 文件。
 - 只有**已知的冪等狀況**被明確吸收：`already been completed` / `not in migration`（migration 完成）、`already exist` / `nameAlreadyExists`（成員或資料夾已存在）。
+- 錯誤判讀一律傳入完整的 `ErrorRecord`：PowerShell 7 會把 Graph 的 JSON 錯誤放在
+  `ErrorDetails.Message`，只看 `Exception.Message` 會把「已完成 / 已存在」誤判成硬錯誤。
 - 任何 script 都不會依 displayName 或萬用字元刪除資源。
 
 ---

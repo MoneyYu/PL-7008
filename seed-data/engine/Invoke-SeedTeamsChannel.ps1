@@ -19,6 +19,10 @@
         Controller ruling (SDD ledger, Task 3): no automatic recovery. Migration may
         already be complete, in which case historical timestamps can no longer be
         written and a "resume" would silently corrupt the demo dataset.
+      * Both completeMigration levels run on every path, including a reused complete team:
+        a run that wrote all messages but died before completion would otherwise leave the
+        team in migration mode forever, and membership cannot be added in that state.
+        "Already completed" / "not in migration" is success; anything else throws.
       * This script never deletes anything and never matches resources by wildcard.
 .PARAMETER ConfigPath
     Path to the scenario config.json.
@@ -33,6 +37,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 . "$PSScriptRoot\Seed-Idempotency.ps1"
+. "$PSScriptRoot\Seed-GraphRead.ps1"
 
 $config = Get-Content $ConfigPath -Raw | ConvertFrom-Json
 $teamsData = Get-Content $TeamsMessagesPath -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -109,43 +114,6 @@ function Wait-SeedForTeamProvisioning {
         }
     }
     return $null
-}
-
-function Get-SeedChannelMessageState {
-    param(
-        [Parameter(Mandatory)][string]$TeamId,
-        [Parameter(Mandatory)][string]$ChannelId
-    )
-
-    $topHashes = @()
-    $replyMap = @{}
-
-    $messages = Invoke-Graph -Method GET -Uri "https://graph.microsoft.com/v1.0/teams/$TeamId/channels/$ChannelId/messages?`$top=50"
-    foreach ($m in @($messages.value)) {
-        if ($m.messageType -and $m.messageType -ne 'message') { continue }
-        if (-not $m.body -or -not $m.body.content) { continue }
-
-        $hash = Get-SeedContentHash -Content $m.body.content
-        $topHashes += $hash
-
-        # Replies must be fetched per parent: the list-channel-messages response never
-        # includes them.
-        $replies = Invoke-Graph -Method GET -Uri "https://graph.microsoft.com/v1.0/teams/$TeamId/channels/$ChannelId/messages/$($m.id)/replies?`$top=50"
-        $replyHashes = @()
-        foreach ($r in @($replies.value)) {
-            if ($r.messageType -and $r.messageType -ne 'message') { continue }
-            if (-not $r.body -or -not $r.body.content) { continue }
-            $replyHashes += (Get-SeedContentHash -Content $r.body.content)
-        }
-
-        if ($replyMap.ContainsKey($hash)) {
-            $replyMap[$hash] = @($replyMap[$hash]) + $replyHashes
-        } else {
-            $replyMap[$hash] = $replyHashes
-        }
-    }
-
-    return [pscustomobject]@{ TopLevelHashes = $topHashes; ReplyHashes = $replyMap }
 }
 
 function New-SeedMessageBody {
@@ -254,57 +222,31 @@ if ($teamAction -eq 'Reuse') {
 # --- Step 2: resolve channels + decide message action ---
 Write-Host "`n[Step 2] Resolving channels..." -ForegroundColor Yellow
 
-$existingChannels = @()
-if (-not $isNewTeam) {
-    $channelResponse = Invoke-Graph -Method GET -Uri "https://graph.microsoft.com/v1.0/teams/$teamId/channels"
-    $existingChannels = @($channelResponse.value)
-}
-
 $channelPlans = @()
-foreach ($planChannel in $plan.Channels) {
-    $channelName = $planChannel.ChannelName
-    $matched = @($existingChannels | Where-Object { $_.displayName -eq $channelName })
-    $channelAction = Get-SeedResourceAction -Existing $matched -ResourceKind 'channel' -ResourceKey $channelName
 
-    $channelId = $null
-    $messageAction = 'Create'
+if (-not $isNewTeam) {
+    # Same verification the preflight already ran, executed again against live state right
+    # before the write window: channel cardinality plus top-level AND reply content hashes.
+    # Complete -> skip messages; partial, extra, missing or ambiguous -> abort.
+    $existingChannels = Get-SeedTeamChannels -TeamId $teamId
+    $verdict = Get-SeedTeamContentVerdict -PlanChannels $plan.Channels `
+                                          -ExistingChannels $existingChannels `
+                                          -ChannelStateProvider { param($Channel) Get-SeedChannelMessageState -TeamId $teamId -ChannelId $Channel.id } `
+                                          -TeamKey $teamDisplayName
 
-    if ($channelAction -eq 'Reuse') {
-        $channelId = $matched[0].id
-        Write-Host "  REUSE channel '$channelName': $channelId" -ForegroundColor Yellow
-
-        $expectedTop = @()
-        $expectedReplies = @{}
-        foreach ($m in $planChannel.Messages) {
-            $expectedTop += $m.Hash
-            if ($expectedReplies.ContainsKey($m.Hash)) {
-                $expectedReplies[$m.Hash] = @($expectedReplies[$m.Hash]) + @($m.ReplyHashes)
-            } else {
-                $expectedReplies[$m.Hash] = @($m.ReplyHashes)
-            }
+    foreach ($planChannel in $plan.Channels) {
+        $cv = @($verdict.Channels | Where-Object { $_.ChannelName -eq $planChannel.ChannelName })[0]
+        Write-Host "  REUSE channel '$($cv.ChannelName)': $($cv.ChannelId)" -ForegroundColor Yellow
+        Write-Host "    Messages: $($cv.MessageAction) ($($cv.ExistingTopLevel) top-level found)" -ForegroundColor Gray
+        $channelPlans += [pscustomobject]@{
+            Plan          = $planChannel
+            ChannelId     = $cv.ChannelId
+            MessageAction = $cv.MessageAction
         }
-
-        $existingState = Get-SeedChannelMessageState -TeamId $teamId -ChannelId $channelId
-        $state = Compare-SeedTeamsChannelState -ExpectedTopLevelHashes $expectedTop `
-                                               -ExpectedReplyHashes $expectedReplies `
-                                               -ExistingTopLevelHashes $existingState.TopLevelHashes `
-                                               -ExistingReplyHashes $existingState.ReplyHashes
-
-        $messageAction = Get-SeedTeamsChannelAction -State $state -ChannelKey $channelName
-
-        if ($messageAction -eq 'Create') {
-            throw ("Aborting: team '$teamDisplayName' already exists but channel '$channelName' holds no seeded " +
-                   "messages. Migration mode is already complete for an existing team, so historical timestamps " +
-                   "can no longer be written. Resolve the team manually, then re-run.")
-        }
-        Write-Host "    Messages: $messageAction ($($existingState.TopLevelHashes.Count) top-level found)" -ForegroundColor Gray
     }
-    elseif (-not $isNewTeam) {
-        throw ("Aborting: team '$teamDisplayName' already exists but channel '$channelName' is missing. " +
-               "A channel cannot be added in migration mode to a team whose migration is already complete. " +
-               "Resolve the team manually, then re-run.")
-    }
-    else {
+} else {
+    foreach ($planChannel in $plan.Channels) {
+        $channelName = $planChannel.ChannelName
         Write-Host "  CREATE channel '$channelName'" -ForegroundColor White
         $channelBody = @{
             "@microsoft.graph.channelCreationMode" = "migration"
@@ -315,14 +257,15 @@ foreach ($planChannel in $plan.Channels) {
         }
         $created = Invoke-Graph -Method POST -Uri "https://graph.microsoft.com/v1.0/teams/$teamId/channels" -Body $channelBody
         $channelId = $created.id
+        if (-not $channelId) { throw "Channel creation for '$channelName' returned no channel id." }
         Write-Host "    Channel ID: $channelId" -ForegroundColor Gray
         Start-Sleep -Seconds 2
-    }
 
-    $channelPlans += [pscustomobject]@{
-        Plan          = $planChannel
-        ChannelId     = $channelId
-        MessageAction = $messageAction
+        $channelPlans += [pscustomobject]@{
+            Plan          = $planChannel
+            ChannelId     = $channelId
+            MessageAction = 'Create'
+        }
     }
 }
 
@@ -358,38 +301,39 @@ foreach ($cp in $channelPlans) {
 }
 
 # --- Step 4: complete migration (channels first, then team) ---
-if ($isNewTeam) {
-    Write-Host "`n[Step 4] Completing migration..." -ForegroundColor Yellow
+# This runs on EVERY path, not only after a fresh creation. A previous run that wrote all
+# messages but died before completing migration leaves the team in migration mode; on the
+# re-run its content hashes look complete, message creation is skipped, and membership would
+# then fail because a team in migration mode accepts no members. Both levels are idempotent:
+# "already completed" / "not in migration" is success, anything else throws.
+Write-Host "`n[Step 4] Completing migration (idempotent, channel level then team level)..." -ForegroundColor Yellow
 
-    # Every channel, including General, must be completed before the team.
-    $allChannels = Invoke-Graph -Method GET -Uri "https://graph.microsoft.com/v1.0/teams/$teamId/channels"
-    foreach ($ch in @($allChannels.value)) {
-        Write-Host "  Completing channel: $($ch.displayName)" -ForegroundColor White
-        try {
-            Invoke-Graph -Method POST -Uri "https://graph.microsoft.com/v1.0/teams/$teamId/channels/$($ch.id)/completeMigration" | Out-Null
-        } catch {
-            if (Test-SeedMigrationAlreadyComplete -ErrorMessage $_.Exception.Message) {
-                Write-Host "    (already completed)" -ForegroundColor Gray
-            } else {
-                throw "Failed to complete migration for channel '$($ch.displayName)' ($($ch.id)): $($_.Exception.Message)"
-            }
-        }
-        Start-Sleep -Seconds 2
-    }
-
-    Write-Host "  Completing team migration..." -ForegroundColor White
+# Every channel, including General, must be completed before the team.
+$allChannels = Get-SeedTeamChannels -TeamId $teamId
+foreach ($ch in @($allChannels)) {
+    Write-Host "  Completing channel: $($ch.displayName)" -ForegroundColor White
     try {
-        Invoke-Graph -Method POST -Uri "https://graph.microsoft.com/v1.0/teams/$teamId/completeMigration" | Out-Null
+        Invoke-Graph -Method POST -Uri "https://graph.microsoft.com/v1.0/teams/$teamId/channels/$($ch.id)/completeMigration" | Out-Null
+        Start-Sleep -Seconds 2
     } catch {
-        if (Test-SeedMigrationAlreadyComplete -ErrorMessage $_.Exception.Message) {
+        if (Test-SeedMigrationAlreadyComplete -ErrorRecord $_) {
             Write-Host "    (already completed)" -ForegroundColor Gray
         } else {
-            throw "Failed to complete migration for team '$teamDisplayName' ($teamId): $($_.Exception.Message)"
+            throw "Failed to complete migration for channel '$($ch.displayName)' ($($ch.id)): $(Get-SeedGraphErrorText -ErrorObject $_)"
         }
     }
+}
+
+Write-Host "  Completing team migration..." -ForegroundColor White
+try {
+    Invoke-Graph -Method POST -Uri "https://graph.microsoft.com/v1.0/teams/$teamId/completeMigration" | Out-Null
     Start-Sleep -Seconds 5
-} else {
-    Write-Host "`n[Step 4] Completing migration - SKIPPED (reused team is already migrated)" -ForegroundColor DarkGray
+} catch {
+    if (Test-SeedMigrationAlreadyComplete -ErrorRecord $_) {
+        Write-Host "    (already completed)" -ForegroundColor Gray
+    } else {
+        throw "Failed to complete migration for team '$teamDisplayName' ($teamId): $(Get-SeedGraphErrorText -ErrorObject $_)"
+    }
 }
 
 # --- Step 5: add team members (idempotent) ---
@@ -412,14 +356,14 @@ foreach ($prop in $config.roles.PSObject.Properties) {
 
     try {
         Invoke-Graph -Method POST -Uri "https://graph.microsoft.com/v1.0/teams/$teamId/members" -Body $memberBody | Out-Null
+        Start-Sleep -Seconds 1
     } catch {
-        if (Test-SeedMemberAlreadyExists -ErrorMessage $_.Exception.Message) {
+        if (Test-SeedMemberAlreadyExists -ErrorRecord $_) {
             Write-Host "    (already a member)" -ForegroundColor Gray
         } else {
-            throw "Failed to add '$upn' to team '$teamDisplayName' ($teamId): $($_.Exception.Message)"
+            throw "Failed to add '$upn' to team '$teamDisplayName' ($teamId): $(Get-SeedGraphErrorText -ErrorObject $_)"
         }
     }
-    Start-Sleep -Seconds 1
 }
 
 $global:SeedTeamsResult = [pscustomobject]@{

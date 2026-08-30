@@ -38,6 +38,7 @@ $HelperPath  = Join-Path $EngineDir 'Seed-Idempotency.ps1'
 # Engine scripts this scenario actually executes — the fail-fast rules apply to these.
 $ScenarioEngineScripts = @(
     'Seed-Idempotency.ps1'
+    'Seed-GraphRead.ps1'
     'Connect-GraphApp.ps1'
     'Invoke-SeedPreflight.ps1'
     'Invoke-SeedUserProfiles.ps1'
@@ -423,13 +424,17 @@ Write-Section 'Static invariants: engine integration points'
 $emailScript = Join-Path $EngineDir 'Invoke-SeedEmails.ps1'
 $teamsScript = Join-Path $EngineDir 'Invoke-SeedTeamsChannel.ps1'
 $preflightScript = Join-Path $EngineDir 'Invoke-SeedPreflight.ps1'
+$graphReadScript = Join-Path $EngineDir 'Seed-GraphRead.ps1'
 $runScript = Join-Path $ScenarioDir 'run.ps1'
 
 $emailAst = if (Test-Path $emailScript) { Get-ScriptAst $emailScript } else { $null }
 $teamsAst = if (Test-Path $teamsScript) { Get-ScriptAst $teamsScript } else { $null }
 $preflightAst = if (Test-Path $preflightScript) { Get-ScriptAst $preflightScript } else { $null }
+$graphReadAst = if (Test-Path $graphReadScript) { Get-ScriptAst $graphReadScript } else { $null }
 $emailText = if (Test-Path $emailScript) { Get-Content $emailScript -Raw -Encoding UTF8 } else { '' }
 $teamsText = if (Test-Path $teamsScript) { Get-Content $teamsScript -Raw -Encoding UTF8 } else { '' }
+$preflightText = if (Test-Path $preflightScript) { Get-Content $preflightScript -Raw -Encoding UTF8 } else { '' }
+$graphReadText = if (Test-Path $graphReadScript) { Get-Content $graphReadScript -Raw -Encoding UTF8 } else { '' }
 $runText = if (Test-Path $runScript) { Get-Content $runScript -Raw -Encoding UTF8 } else { '' }
 
 Assert-True 'Invoke-SeedEmails.ps1 dot-sources Seed-Idempotency.ps1' {
@@ -448,17 +453,36 @@ Assert-True 'Invoke-SeedEmails.ps1 no longer skips a missing reply target' {
 Assert-True 'Invoke-SeedTeamsChannel.ps1 dot-sources Seed-Idempotency.ps1' {
     $teamsText -match 'Seed-Idempotency\.ps1'
 } 'teams script must load the shared helper'
-Assert-True 'Invoke-SeedTeamsChannel.ps1 consumes Get-SeedContentHash' {
-    $teamsAst -and (Get-CommandNameCount -Ast $teamsAst.Ast -CommandName 'Get-SeedContentHash') -ge 1
+# Hashing and the reply fetch moved into the shared read-only reader (engine/Seed-GraphRead.ps1)
+# so preflight and the Teams phase inspect the tenant with one implementation. The Teams phase
+# must still reach both, directly or through the shared plan/reader.
+Assert-True 'Teams phase hashes normalized message content' {
+    if (-not $teamsAst) { return $false }
+    $direct = (Get-CommandNameCount -Ast $teamsAst.Ast -CommandName 'Get-SeedContentHash') -ge 1
+    $viaPlan = (Get-CommandNameCount -Ast $teamsAst.Ast -CommandName 'Get-SeedExpectedTeamsPlan') -ge 1
+    $viaReader = $graphReadAst -and (Get-CommandNameCount -Ast $graphReadAst.Ast -CommandName 'Get-SeedContentHash') -ge 1
+    $direct -or ($viaPlan -and $viaReader)
 } 'teams script must hash normalized message content'
-Assert-True 'Invoke-SeedTeamsChannel.ps1 fetches replies via /messages/{id}/replies' {
-    $teamsText -match 'messages/\$[^/]*/replies|/replies\?|/replies"'
+Assert-True 'Teams channel inspection fetches replies via /messages/{id}/replies' {
+    $viaReader = ($graphReadText -match 'messages/\$[^/]*/replies|/replies\?|/replies"') -and $teamsAst -and (
+        (Get-CommandNameCount -Ast $teamsAst.Ast -CommandName 'Get-SeedChannelMessageState') -ge 1 -or
+        (Get-CommandNameCount -Ast $teamsAst.Ast -CommandName 'Get-SeedTeamContentVerdict') -ge 1)
+    $direct = $teamsText -match 'messages/\$[^/]*/replies|/replies\?|/replies"'
+    $direct -or $viaReader
 } 'list-channel-messages alone does not return replies'
 Assert-True 'Invoke-SeedTeamsChannel.ps1 consumes the cardinality helper' {
-    $teamsAst -and (Get-CommandNameCount -Ast $teamsAst.Ast -CommandName 'Get-SeedResourceAction') -ge 2
-} 'team group and channel lookups must both go through Get-SeedResourceAction'
+    if (-not $teamsAst) { return $false }
+    # The team lookup calls it directly; channel cardinality is decided inside
+    # Get-SeedTeamContentVerdict, which is itself covered by the pure duplicate-channel tests.
+    $team = (Get-CommandNameCount -Ast $teamsAst.Ast -CommandName 'Get-SeedResourceAction') -ge 1
+    $channels = (Get-CommandNameCount -Ast $teamsAst.Ast -CommandName 'Get-SeedTeamContentVerdict') -ge 1 -or
+                (Get-CommandNameCount -Ast $teamsAst.Ast -CommandName 'Get-SeedResourceAction') -ge 2
+    $team -and $channels
+} 'team group and channel lookups must both be decided by the shared cardinality rules'
 Assert-True 'Invoke-SeedTeamsChannel.ps1 consumes the channel-state helper' {
-    $teamsAst -and (Get-CommandNameCount -Ast $teamsAst.Ast -CommandName 'Get-SeedTeamsChannelAction') -ge 1
+    if (-not $teamsAst) { return $false }
+    ((Get-CommandNameCount -Ast $teamsAst.Ast -CommandName 'Get-SeedTeamsChannelAction') -ge 1) -or
+    ((Get-CommandNameCount -Ast $teamsAst.Ast -CommandName 'Get-SeedTeamContentVerdict') -ge 1)
 } 'reused teams must be verified complete or abort'
 
 Assert-True 'Invoke-SeedTeamsChannel.ps1 completes migration at both levels' {
@@ -714,6 +738,565 @@ Assert-True 'files-manifest.json references only files that exist' {
     }
     $bad.Count -eq 0
 } 'a manifest entry points at a missing binary'
+
+# ═══════════════════════════════════════════════════════
+Write-Section 'Graph ErrorRecord classification (real PowerShell 7 catch-path shape)'
+# ═══════════════════════════════════════════════════════
+# PowerShell 7 puts the Graph JSON payload in $_.ErrorDetails.Message; $_.Exception.Message
+# only carries "Response status code does not indicate success: 400 (Bad Request).".
+# A predicate fed just .Exception.Message therefore misclassifies an already-completed
+# migration or an existing member as a hard failure.
+function New-TestGraphErrorRecord {
+    param(
+        [Parameter(Mandatory)][string]$Json,
+        [string]$Plain = 'Response status code does not indicate success: 400 (Bad Request).'
+    )
+    $ex = [System.Net.Http.HttpRequestException]::new($Plain)
+    $record = [System.Management.Automation.ErrorRecord]::new(
+        $ex, 'GraphHttpError', [System.Management.Automation.ErrorCategory]::InvalidOperation, $null)
+    $record.ErrorDetails = [System.Management.Automation.ErrorDetails]::new($Json)
+    return $record
+}
+
+$errMigrationDone = New-TestGraphErrorRecord -Json '{"error":{"code":"Request_BadRequest","message":"Migration has already been completed for this team."}}'
+$errNotInMigration = New-TestGraphErrorRecord -Json '{"error":{"code":"Request_BadRequest","message":"The team is not in migration mode."}}'
+$errMemberExists = New-TestGraphErrorRecord -Json '{"error":{"code":"Request_BadRequest","message":"One or more added object references already exist for the following modified properties: ''members''."}}'
+$errNameExists = New-TestGraphErrorRecord -Json '{"error":{"code":"nameAlreadyExists","message":"An item with the same name already exists under the parent."}}'
+$errForbidden = New-TestGraphErrorRecord -Json '{"error":{"code":"Authorization_RequestDenied","message":"Insufficient privileges to complete the operation."}}' -Plain 'Response status code does not indicate success: 403 (Forbidden).'
+
+Assert-True 'fixture: the Graph payload lives only in ErrorDetails.Message' {
+    ($errMigrationDone.Exception.Message -notmatch 'already been completed') -and
+    ($errMigrationDone.ErrorDetails.Message -match 'already been completed')
+} 'the fixture must reproduce the real PowerShell 7 shape, otherwise the test is vacuous'
+Assert-True 'Get-SeedGraphErrorText: combines ErrorDetails.Message and Exception.Message' {
+    $t = Get-SeedGraphErrorText -ErrorObject $errMigrationDone
+    ($t -match 'already been completed') -and ($t -match '400')
+} 'both halves of the error must reach the caller'
+Assert-True 'Get-SeedGraphErrorText: plain string passes through unchanged' {
+    (Get-SeedGraphErrorText -ErrorObject 'plain text error') -eq 'plain text error'
+} 'string input must keep working for legacy call sites'
+Assert-True 'Get-SeedGraphErrorText: bare exception -> its message' {
+    (Get-SeedGraphErrorText -ErrorObject ([System.InvalidOperationException]::new('boom'))) -match 'boom'
+} 'exception input must be accepted'
+Assert-True 'Get-SeedGraphErrorText: $null -> empty string' {
+    (Get-SeedGraphErrorText -ErrorObject $null) -eq ''
+} 'null must not throw'
+Assert-True 'Test-SeedMigrationAlreadyComplete: ErrorRecord (JSON only in ErrorDetails) -> true' {
+    Test-SeedMigrationAlreadyComplete -ErrorRecord $errMigrationDone
+} 'an already-completed migration must be treated as success'
+Assert-True 'Test-SeedMigrationAlreadyComplete: "not in migration" ErrorRecord -> true' {
+    Test-SeedMigrationAlreadyComplete -ErrorRecord $errNotInMigration
+} 'a team that already left migration mode must be treated as success'
+Assert-True 'Test-SeedMigrationAlreadyComplete: 403 ErrorRecord -> false' {
+    -not (Test-SeedMigrationAlreadyComplete -ErrorRecord $errForbidden)
+} 'a real failure must still throw'
+Assert-True 'Test-SeedMemberAlreadyExists: ErrorRecord (JSON only in ErrorDetails) -> true' {
+    Test-SeedMemberAlreadyExists -ErrorRecord $errMemberExists
+} 'an existing member must be idempotent'
+Assert-True 'Test-SeedMemberAlreadyExists: 403 ErrorRecord -> false' {
+    -not (Test-SeedMemberAlreadyExists -ErrorRecord $errForbidden)
+} 'a real membership failure must still throw'
+Assert-True 'Test-SeedAlreadyExistsError: ErrorRecord (JSON only in ErrorDetails) -> true' {
+    Test-SeedAlreadyExistsError -ErrorRecord $errNameExists
+} 'an existing folder/list must be idempotent'
+Assert-True 'Predicates fed only .Exception.Message would misclassify (regression proof)' {
+    -not (Test-SeedMigrationAlreadyComplete -ErrorMessage $errMigrationDone.Exception.Message)
+} 'this is why every catch path must pass $_ and not $_.Exception.Message'
+
+# ═══════════════════════════════════════════════════════
+Write-Section 'Fail-fast: Graph catch paths pass the whole ErrorRecord'
+# ═══════════════════════════════════════════════════════
+$IdempotencyPredicates = @('Test-SeedMigrationAlreadyComplete', 'Test-SeedMemberAlreadyExists', 'Test-SeedAlreadyExistsError')
+
+function Get-PredicateCallSites {
+    param($Ast, [string[]]$CommandNames)
+    $sites = @()
+    $commands = $Ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.CommandAst] }, $true)
+    foreach ($c in $commands) {
+        $name = $c.GetCommandName()
+        if (-not $name -or $CommandNames -notcontains $name) { continue }
+        $values = @()
+        for ($i = 1; $i -lt $c.CommandElements.Count; $i++) {
+            $el = $c.CommandElements[$i]
+            if ($el -is [System.Management.Automation.Language.CommandParameterAst]) {
+                if ($el.Argument) { $values += $el.Argument.Extent.Text }
+                continue
+            }
+            $values += $el.Extent.Text
+        }
+        $sites += [pscustomobject]@{ Command = $name; Line = $c.Extent.StartLineNumber; Values = $values }
+    }
+    return $sites
+}
+
+foreach ($name in $ScenarioEngineScripts) {
+    $path = Join-Path $EngineDir $name
+    if (-not (Test-Path $path)) { continue }
+    $parsed = Get-ScriptAst $path
+    $sites = @(Get-PredicateCallSites -Ast $parsed.Ast -CommandNames $IdempotencyPredicates)
+    if ($sites.Count -eq 0) { continue }
+    $bad = @($sites | Where-Object {
+        $v = @($_.Values)
+        ($v.Count -ne 1) -or ($v[0] -notin @('$_', '$PSItem'))
+    })
+    Assert-True "$name : idempotent-error predicates receive the ErrorRecord (`$_)" {
+        $bad.Count -eq 0
+    } ("call sites passing something else: " + (($bad | ForEach-Object { "line $($_.Line): $($_.Command) $($_.Values -join ' ')" }) -join '; '))
+}
+
+Assert-True 'No Graph catch path reports only $_.Exception.Message' {
+    $hits = @()
+    foreach ($name in $ScenarioEngineScripts) {
+        $path = Join-Path $EngineDir $name
+        if (-not (Test-Path $path)) { continue }
+        $lines = Get-Content $path -Encoding UTF8
+        for ($i = 0; $i -lt $lines.Count; $i++) {
+            if ($lines[$i] -match '^\s*#') { continue }
+            if ($lines[$i] -match '\$_\.Exception\.Message') { $hits += "$name : $($i + 1)" }
+        }
+    }
+    $hits.Count -eq 0
+} 'the Graph payload lives in ErrorDetails.Message; report through Get-SeedGraphErrorText'
+
+# ═══════════════════════════════════════════════════════
+Write-Section 'Inbox thread lookup: manual exact matching (no OData subject filter)'
+# ═══════════════════════════════════════════════════════
+$firstSubjectA = '【報修】我的公司筆電開機後黑屏，急需處理'
+$firstSubjectB = '【設備借用】下週外部會議室需借便攜投影機 + HDMI 線'
+$inboxFixture = @(
+    [pscustomobject]@{ id = 'm1'; subject = $firstSubjectA;       conversationId = 'conv-a' }
+    [pscustomobject]@{ id = 'm2'; subject = "RE: $firstSubjectA"; conversationId = 'conv-a' }
+    [pscustomobject]@{ id = 'm3'; subject = "RE: $firstSubjectA"; conversationId = 'conv-a' }
+    [pscustomobject]@{ id = 'm4'; subject = "RE: $firstSubjectA"; conversationId = 'conv-a' }
+    [pscustomobject]@{ id = 'm5'; subject = $firstSubjectB;       conversationId = 'conv-b' }
+    [pscustomobject]@{ id = 'm6'; subject = '【公告】完全無關的信'; conversationId = 'conv-c' }
+)
+
+Assert-Value 'Select-SeedThreadMessages: complete CJK thread is counted exactly' 4 {
+    (Select-SeedThreadMessages -Messages $inboxFixture -FirstSubject $firstSubjectA).MessageCount
+}
+Assert-Value 'Select-SeedThreadMessages: second thread is counted independently' 1 {
+    (Select-SeedThreadMessages -Messages $inboxFixture -FirstSubject $firstSubjectB).MessageCount
+}
+Assert-Value 'Select-SeedThreadMessages: absent subject -> 0' 0 {
+    (Select-SeedThreadMessages -Messages $inboxFixture -FirstSubject '【報修】不存在的主旨').MessageCount
+}
+Assert-Value 'Select-SeedThreadMessages: empty mailbox -> 0' 0 {
+    (Select-SeedThreadMessages -Messages @() -FirstSubject $firstSubjectA).MessageCount
+}
+Assert-Value 'Select-SeedThreadMessages: matching is exact, not prefix/substring' 0 {
+    $repliesOnly = @($inboxFixture | Where-Object { $_.id -in @('m2', 'm3', 'm4') })
+    (Select-SeedThreadMessages -Messages $repliesOnly -FirstSubject $firstSubjectA).MessageCount
+}
+Assert-Value 'Select-SeedThreadMessages: tolerates surrounding whitespace from Graph' 4 {
+    $padded = @($inboxFixture | ForEach-Object {
+        [pscustomobject]@{ id = $_.id; subject = " $($_.subject) "; conversationId = $_.conversationId }
+    })
+    (Select-SeedThreadMessages -Messages $padded -FirstSubject $firstSubjectA).MessageCount
+}
+Assert-Value 'Select-SeedThreadMessages: reports the matched conversation id' 'conv-a' {
+    (Select-SeedThreadMessages -Messages $inboxFixture -FirstSubject $firstSubjectA).ConversationIds -join ','
+}
+Assert-True 'Select-SeedThreadMessages: duplicated thread surfaces both conversations' {
+    $dup = $inboxFixture + @(
+        [pscustomobject]@{ id = 'd1'; subject = $firstSubjectA; conversationId = 'conv-dup' }
+        [pscustomobject]@{ id = 'd2'; subject = "RE: $firstSubjectA"; conversationId = 'conv-dup' }
+    )
+    $state = Select-SeedThreadMessages -Messages $dup -FirstSubject $firstSubjectA
+    (@($state.ConversationIds).Count -eq 2) -and ($state.MessageCount -eq 6)
+} 'a duplicated thread must be reported as excess, never silently reused'
+Assert-Throws 'Inbox state + Get-SeedEmailThreadAction: duplicated thread -> throws' -Pattern 'ambiguous|excess' -Script {
+    $dup = $inboxFixture + @(
+        [pscustomobject]@{ id = 'd1'; subject = $firstSubjectA; conversationId = 'conv-dup' }
+        [pscustomobject]@{ id = 'd2'; subject = "RE: $firstSubjectA"; conversationId = 'conv-dup' }
+    )
+    $state = Select-SeedThreadMessages -Messages $dup -FirstSubject $firstSubjectA
+    Get-SeedEmailThreadAction -ExistingMessageCount $state.MessageCount -ExpectedMessageCount 4 -ThreadKey $firstSubjectA
+}
+Assert-Throws 'Inbox state + Get-SeedEmailThreadAction: partial thread -> throws' -Pattern 'Partial|partial' -Script {
+    $partial = @($inboxFixture | Where-Object { $_.id -in @('m1', 'm2') })
+    $state = Select-SeedThreadMessages -Messages $partial -FirstSubject $firstSubjectA
+    Get-SeedEmailThreadAction -ExistingMessageCount $state.MessageCount -ExpectedMessageCount 4 -ThreadKey $firstSubjectA
+}
+
+# ═══════════════════════════════════════════════════════
+Write-Section 'Teams channel state: unexpected/extra content also aborts'
+# ═══════════════════════════════════════════════════════
+Assert-True 'Compare-SeedTeamsChannelState: exposes extra top-level content' {
+    $s = Compare-SeedTeamsChannelState -ExpectedTopLevelHashes $expTop -ExpectedReplyHashes $expReplies `
+        -ExistingTopLevelHashes @('h1', 'h2', 'h-unknown') -ExistingReplyHashes @{ 'h1' = @('r1a', 'r1b'); 'h2' = @('r2a') }
+    (@($s.ExtraTopLevel).Count -eq 1) -and ($s.HasUnexpected)
+} 'unexpected messages must be visible in the state object'
+Assert-Throws 'Get-SeedTeamsChannelAction: unexpected extra message -> abort' -Pattern 'Aborting|unexpected|excess' -Script {
+    $s = Compare-SeedTeamsChannelState -ExpectedTopLevelHashes $expTop -ExpectedReplyHashes $expReplies `
+        -ExistingTopLevelHashes @('h1', 'h2', 'h-unknown') -ExistingReplyHashes @{ 'h1' = @('r1a', 'r1b'); 'h2' = @('r2a') }
+    Get-SeedTeamsChannelAction -State $s -ChannelKey '工單協作'
+}
+Assert-Throws 'Get-SeedTeamsChannelAction: duplicated expected message -> abort' -Pattern 'Aborting|unexpected|excess' -Script {
+    $s = Compare-SeedTeamsChannelState -ExpectedTopLevelHashes $expTop -ExpectedReplyHashes $expReplies `
+        -ExistingTopLevelHashes @('h1', 'h1', 'h2') -ExistingReplyHashes @{ 'h1' = @('r1a', 'r1b'); 'h2' = @('r2a') }
+    Get-SeedTeamsChannelAction -State $s -ChannelKey '工單協作'
+}
+Assert-Throws 'Get-SeedTeamsChannelAction: unexpected extra reply -> abort' -Pattern 'Aborting|unexpected|excess' -Script {
+    $s = Compare-SeedTeamsChannelState -ExpectedTopLevelHashes $expTop -ExpectedReplyHashes $expReplies `
+        -ExistingTopLevelHashes @('h1', 'h2') -ExistingReplyHashes @{ 'h1' = @('r1a', 'r1b', 'r-unknown'); 'h2' = @('r2a') }
+    Get-SeedTeamsChannelAction -State $s -ChannelKey '工單協作'
+}
+Assert-Value 'Get-SeedTeamsChannelAction: exact match still skips' 'Skip' {
+    $s = Compare-SeedTeamsChannelState -ExpectedTopLevelHashes $expTop -ExpectedReplyHashes $expReplies `
+        -ExistingTopLevelHashes @('h2', 'h1') -ExistingReplyHashes @{ 'h1' = @('r1b', 'r1a'); 'h2' = @('r2a') }
+    Get-SeedTeamsChannelAction -State $s -ChannelKey '工單協作'
+}
+
+# ═══════════════════════════════════════════════════════
+Write-Section 'Team content verdict: preflight verification of a reused dated team'
+# ═══════════════════════════════════════════════════════
+$verdictPlanChannels = if ($teamsData) { (Get-SeedExpectedTeamsPlan -Channels $teamsData.channels).Channels } else { @() }
+$verdictChannelName = if ($verdictPlanChannels.Count -gt 0) { $verdictPlanChannels[0].ChannelName } else { '工單協作' }
+$verdictExisting = @(
+    [pscustomobject]@{ id = 'ch-general'; displayName = 'General' }
+    [pscustomobject]@{ id = 'ch-0001'; displayName = $verdictChannelName }
+)
+$verdictComplete = { param($Channel) New-SeedFakeChannelState -PlanChannel $verdictPlanChannels[0] }
+$verdictMissingReply = { param($Channel) New-SeedFakeChannelState -PlanChannel $verdictPlanChannels[0] -DropReplyAt 3 }
+$verdictEmpty = { param($Channel) [pscustomobject]@{ TopLevelHashes = @(); ReplyHashes = @{} } }
+
+Assert-Value 'Get-SeedTeamContentVerdict: complete reused team -> Skip' 'Skip' {
+    $v = Get-SeedTeamContentVerdict -PlanChannels $verdictPlanChannels -ExistingChannels $verdictExisting `
+        -ChannelStateProvider $verdictComplete -TeamKey 'PL-7008 IT Helpdesk — 2026-08-31'
+    @($v.Channels)[0].MessageAction
+}
+Assert-Value 'Get-SeedTeamContentVerdict: verdict carries the resolved channel id' 'ch-0001' {
+    $v = Get-SeedTeamContentVerdict -PlanChannels $verdictPlanChannels -ExistingChannels $verdictExisting `
+        -ChannelStateProvider $verdictComplete -TeamKey 'PL-7008 IT Helpdesk — 2026-08-31'
+    @($v.Channels)[0].ChannelId
+}
+Assert-Throws 'Get-SeedTeamContentVerdict: one dropped reply -> abort' -Pattern 'Aborting|abort' -Script {
+    Get-SeedTeamContentVerdict -PlanChannels $verdictPlanChannels -ExistingChannels $verdictExisting `
+        -ChannelStateProvider $verdictMissingReply -TeamKey 'PL-7008 IT Helpdesk — 2026-08-31'
+}
+Assert-Throws 'Get-SeedTeamContentVerdict: empty channel on an existing team -> abort' -Pattern 'Aborting|abort' -Script {
+    Get-SeedTeamContentVerdict -PlanChannels $verdictPlanChannels -ExistingChannels $verdictExisting `
+        -ChannelStateProvider $verdictEmpty -TeamKey 'PL-7008 IT Helpdesk — 2026-08-31'
+}
+Assert-Throws 'Get-SeedTeamContentVerdict: declared channel missing -> abort' -Pattern 'Aborting|abort|missing' -Script {
+    Get-SeedTeamContentVerdict -PlanChannels $verdictPlanChannels `
+        -ExistingChannels @([pscustomobject]@{ id = 'ch-general'; displayName = 'General' }) `
+        -ChannelStateProvider $verdictComplete -TeamKey 'PL-7008 IT Helpdesk — 2026-08-31'
+}
+Assert-Throws 'Get-SeedTeamContentVerdict: duplicate declared channel -> abort' -Pattern 'Ambiguous|ambiguous' -Script {
+    Get-SeedTeamContentVerdict -PlanChannels $verdictPlanChannels -ExistingChannels ($verdictExisting + @(
+        [pscustomobject]@{ id = 'ch-dupe'; displayName = $verdictChannelName })) `
+        -ChannelStateProvider $verdictComplete -TeamKey 'PL-7008 IT Helpdesk — 2026-08-31'
+}
+
+# ═══════════════════════════════════════════════════════
+Write-Section 'Static invariants: preflight verifies content, mail lookups are Inbox-scoped'
+# ═══════════════════════════════════════════════════════
+Assert-True 'engine/Seed-GraphRead.ps1 exists (shared read-only Graph collection helpers)' {
+    Test-Path $graphReadScript
+} 'preflight and the Teams phase must share one inspection implementation'
+Assert-True 'Seed-GraphRead.ps1 follows @odata.nextLink' {
+    $graphReadText -match '@odata\.nextLink'
+} 'every collection read must page'
+Assert-True 'Seed-GraphRead.ps1 fetches replies per parent message' {
+    $graphReadText -match '/replies'
+} 'list-channel-messages never returns replies'
+Assert-True 'Preflight verifies the reused team content before any write phase' {
+    $preflightAst -and (Get-CommandNameCount -Ast $preflightAst.Ast -CommandName 'Get-SeedTeamContentVerdict') -ge 1
+} 'preflight must check channel cardinality plus top-level AND reply hashes'
+Assert-True 'Preflight inspects channel message state' {
+    $preflightAst -and (Get-CommandNameCount -Ast $preflightAst.Ast -CommandName 'Get-SeedChannelMessageState') -ge 1
+} 'preflight must read the tenant message/reply set, not just the group'
+Assert-True 'Preflight and the Teams phase share the channel-state reader' {
+    $graphReadAst -and (Get-CommandNameCount -Ast $graphReadAst.Ast -CommandName 'Get-SeedGraphCollection') -ge 2
+} 'the shared reader is the single source of truth for channel/reply inspection'
+Assert-True 'Teams phase completes migration for a reused team too (no isNewTeam gate)' {
+    if (-not $teamsAst) { return $false }
+    $tries = $teamsAst.Ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.TryStatementAst] }, $true)
+    $migrationTries = @($tries | Where-Object { $_.Body.Extent.Text -match 'completeMigration' })
+    if ($migrationTries.Count -lt 2) { return $false }
+    $gated = @($migrationTries | Where-Object {
+        $p = $_.Parent
+        $found = $false
+        while ($p) {
+            if ($p -is [System.Management.Automation.Language.IfStatementAst] -and $p.Clauses[0].Item1.Extent.Text -match 'isNewTeam') { $found = $true }
+            $p = $p.Parent
+        }
+        $found
+    })
+    $gated.Count -eq 0
+} 'both completeMigration levels must run for a complete reused team as well'
+
+$mailScripts = @('Invoke-SeedEmails.ps1', 'Invoke-SeedPreflight.ps1', 'Seed-GraphRead.ps1')
+Assert-True 'No mail lookup interpolates a CJK subject into an OData $filter' {
+    $hits = @()
+    foreach ($name in $mailScripts) {
+        $path = Join-Path $EngineDir $name
+        if (-not (Test-Path $path)) { continue }
+        $t = Get-Content $path -Raw -Encoding UTF8
+        if ($t -match '(?i)subject\s+eq') { $hits += $name }
+    }
+    $hits.Count -eq 0
+} 'subjects must be matched manually against fetched messages'
+Assert-True 'Every mailbox collection URL is Inbox-scoped' {
+    $bad = @()
+    foreach ($name in $mailScripts) {
+        $path = Join-Path $EngineDir $name
+        if (-not (Test-Path $path)) { continue }
+        $t = Get-Content $path -Raw -Encoding UTF8
+        foreach ($m in [regex]::Matches($t, 'https://graph\.microsoft\.com/v1\.0/users/[^"'']*')) {
+            $url = $m.Value
+            # Only collection reads matter here; /messages/{id}/reply targets one known message.
+            if ($url -notmatch '/messages(\?|$)') { continue }
+            if ($url -notmatch '(?i)mailFolders') { $bad += "$name : $url" }
+        }
+    }
+    $bad.Count -eq 0
+} 'the unscoped /messages collection includes Deleted Items and Sent Items'
+Assert-True 'No script reads the Deleted Items folder' {
+    $hits = @()
+    foreach ($f in (Get-ChildItem -Path $EngineDir -Filter '*.ps1' -File)) {
+        $t = Get-Content $f.FullName -Raw -Encoding UTF8
+        if ($t -match '(?i)deleteditems|recoverableitems') { $hits += $f.Name }
+    }
+    $hits.Count -eq 0
+} 'deleted mail must never satisfy a thread-state decision'
+Assert-True 'Invoke-SeedEmails.ps1 consumes the shared Inbox thread state reader' {
+    $emailAst -and (Get-CommandNameCount -Ast $emailAst.Ast -CommandName 'Get-SeedInboxThreadState') -ge 1
+} 'both preflight and the email phase must use one implementation'
+Assert-True 'Preflight consumes the shared Inbox reader' {
+    $preflightAst -and (
+        (Get-CommandNameCount -Ast $preflightAst.Ast -CommandName 'Get-SeedInboxMessages') -ge 1 -or
+        (Get-CommandNameCount -Ast $preflightAst.Ast -CommandName 'Get-SeedInboxThreadState') -ge 1)
+} 'preflight must count Inbox messages, not the whole mailbox'
+Assert-True 'run.ps1 runs preflight before every mutating phase' {
+    $pf = $runText.IndexOf('Invoke-SeedPreflight.ps1')
+    if ($pf -lt 0) { return $false }
+    $mutating = @('Invoke-SeedUserProfiles.ps1', 'Invoke-UploadFiles.ps1', 'Invoke-SeedEmails.ps1',
+                  'Invoke-SeedTeamsChannel.ps1', 'Invoke-SeedSharePoint.ps1')
+    $bad = @()
+    foreach ($m in $mutating) {
+        $idx = $runText.IndexOf($m)
+        if ($idx -lt 0 -or $idx -lt $pf) { $bad += $m }
+    }
+    $bad.Count -eq 0
+} 'no profile/OneDrive/email/Teams/SharePoint write may precede the preflight verification'
+
+# ═══════════════════════════════════════════════════════
+Write-Section 'Offline Graph probes: real engine scripts against a stubbed tenant'
+# ═══════════════════════════════════════════════════════
+$ProbeScript = Join-Path $TestsDir 'Invoke-SeedGraphProbe.ps1'
+$ProbeRoot = Join-Path $TestsDir '.tmp-graphprobe'
+$script:ProbeCache = @{}
+
+function Invoke-SeedGraphProbe {
+    param(
+        [Parameter(Mandatory)][ValidateSet('Preflight', 'Teams')][string]$Target,
+        [Parameter(Mandatory)][string]$Mode
+    )
+    $key = "$Target/$Mode"
+    if ($script:ProbeCache.ContainsKey($key)) { return $script:ProbeCache[$key] }
+
+    New-Item -ItemType Directory -Force -Path $ProbeRoot | Out-Null
+    $probeConfig = Join-Path $ProbeRoot 'config.json'
+    Copy-Item (Join-Path $ScenarioDir 'config.json.example') $probeConfig -Force
+    $resultPath = Join-Path $ProbeRoot "result-$Target-$Mode.json"
+    if (Test-Path $resultPath) { Remove-Item $resultPath -Force }
+
+    $pwshExe = (Get-Process -Id $PID).Path
+    if (-not $pwshExe) { $pwshExe = 'pwsh' }
+    $probeOut = & $pwshExe -NoProfile -NonInteractive -File $ProbeScript -Target $Target -Mode $Mode `
+        -EngineDir $EngineDir -ScenarioDir $ScenarioDir -ConfigPath $probeConfig -ResultPath $resultPath 2>&1 | Out-String
+    $probeCode = $LASTEXITCODE
+
+    $result = $null
+    if (Test-Path $resultPath) {
+        try { $result = Get-Content $resultPath -Raw -Encoding UTF8 | ConvertFrom-Json } catch { $result = $null }
+    }
+    if (-not $result) {
+        $result = [pscustomobject]@{
+            Target = $Target; Mode = $Mode; Threw = $true; ProbeFailed = $true
+            ErrorMessage = "probe process failed (exit $probeCode): $($probeOut.Trim())"
+            Requests = @(); Findings = @(); TeamsResult = $null
+        }
+    }
+    $script:ProbeCache[$key] = $result
+    return $result
+}
+
+function Get-ProbeRequestCount {
+    param($Probe, [string]$Method, [string]$UriPattern)
+    return @(@($Probe.Requests) | Where-Object { $_.Method -eq $Method -and $_.Uri -match $UriPattern }).Count
+}
+
+function Get-ProbeFindingAction {
+    param($Probe, [string]$Kind, [string]$KeyPattern)
+    $f = @(@($Probe.Findings) | Where-Object { $_.Kind -eq $Kind -and $_.Key -match $KeyPattern })
+    if ($f.Count -eq 0) { return '<none>' }
+    return $f[0].Action
+}
+
+try {
+    Assert-True 'probe harness: Invoke-SeedGraphProbe.ps1 is present' { Test-Path $ProbeScript } 'the offline Graph probe is required'
+
+    # --- Preflight: a complete reused team + complete Inbox threads ---
+    $pfComplete = Invoke-SeedGraphProbe -Target Preflight -Mode 'TeamCompleteMailComplete'
+    Assert-True 'Preflight probe (complete tenant): does not abort' {
+        -not $pfComplete.Threw
+    } "preflight threw: $($pfComplete.ErrorMessage)"
+    Assert-True 'Preflight probe: issues only GET requests (read-only)' {
+        @(@($pfComplete.Requests) | Where-Object { $_.Method -ne 'GET' }).Count -eq 0
+    } 'the collision report must never write'
+    Assert-True 'Preflight probe: lists the reused team channels' {
+        (Get-ProbeRequestCount -Probe $pfComplete -Method 'GET' -UriPattern '/teams/[^/]+/channels($|\?)') -ge 1
+    } 'channel cardinality must be inspected before any write phase'
+    Assert-True 'Preflight probe: reads top-level channel messages' {
+        (Get-ProbeRequestCount -Probe $pfComplete -Method 'GET' -UriPattern '/channels/[^/]+/messages') -ge 1
+    } 'top-level content hashes must be verified in preflight'
+    Assert-True 'Preflight probe: reads replies for every parent message' {
+        (Get-ProbeRequestCount -Probe $pfComplete -Method 'GET' -UriPattern '/messages/[^/]+/replies') -ge 6
+    } 'reply hashes must be verified in preflight, one fetch per parent'
+    Assert-True 'Preflight probe: follows @odata.nextLink for channel messages' {
+        (Get-ProbeRequestCount -Probe $pfComplete -Method 'GET' -UriPattern 'skiptoken') -ge 1
+    } 'a paged channel must not look incomplete'
+    Assert-True 'Preflight probe: mailbox reads are Inbox-scoped' {
+        $mail = @(@($pfComplete.Requests) | Where-Object { $_.Uri -match '/users/[^/]+/(mailFolders|messages)' })
+        ($mail.Count -ge 1) -and (@($mail | Where-Object { $_.Uri -notmatch '(?i)mailFolders/[^/?]*inbox' }).Count -eq 0)
+    } 'the unscoped mailbox collection includes Deleted Items'
+    Assert-True 'Preflight probe: no OData subject filter is sent' {
+        @(@($pfComplete.Requests) | Where-Object { $_.Uri -match '(?i)subject%20eq' }).Count -eq 0
+    } 'CJK subjects must be matched manually'
+    Assert-Value 'Preflight probe: reused complete team is reported Reuse' 'Reuse' {
+        Get-ProbeFindingAction -Probe $pfComplete -Kind 'TeamGroup' -KeyPattern 'PL-7008'
+    }
+    Assert-Value 'Preflight probe: complete thread 1 is reported Skip' 'Skip' {
+        Get-ProbeFindingAction -Probe $pfComplete -Kind 'EmailThread' -KeyPattern '報修'
+    }
+
+    # --- Preflight: incomplete team content must abort BEFORE Phase 1 ---
+    $pfMissingReply = Invoke-SeedGraphProbe -Target Preflight -Mode 'TeamMissingReply'
+    Assert-True 'Preflight probe (one reply missing): aborts' {
+        $pfMissingReply.Threw -and ($pfMissingReply.ErrorMessage -match 'Aborting|abort')
+    } "expected an abort, got: $($pfMissingReply.ErrorMessage)"
+
+    $pfExtra = Invoke-SeedGraphProbe -Target Preflight -Mode 'TeamExtraMessage'
+    Assert-True 'Preflight probe (unexpected extra message): aborts' {
+        $pfExtra.Threw
+    } "expected an abort, got: $($pfExtra.ErrorMessage)"
+
+    $pfMissingChannel = Invoke-SeedGraphProbe -Target Preflight -Mode 'TeamMissingChannel'
+    Assert-True 'Preflight probe (declared channel missing): aborts' {
+        $pfMissingChannel.Threw
+    } "expected an abort, got: $($pfMissingChannel.ErrorMessage)"
+
+    $pfDupChannel = Invoke-SeedGraphProbe -Target Preflight -Mode 'TeamDuplicateChannel'
+    Assert-True 'Preflight probe (duplicate channel): aborts without choosing one' {
+        $pfDupChannel.Threw -and ($pfDupChannel.ErrorMessage -match 'Ambiguous|ambiguous')
+    } "expected an ambiguity abort, got: $($pfDupChannel.ErrorMessage)"
+
+    # --- Preflight: mail state comes from the Inbox only ---
+    $pfDeleted = Invoke-SeedGraphProbe -Target Preflight -Mode 'MailDeletedOnly'
+    Assert-True 'Preflight probe (thread only in Deleted Items): does not abort' {
+        -not $pfDeleted.Threw
+    } "preflight threw: $($pfDeleted.ErrorMessage)"
+    Assert-Value 'Preflight probe: deleted thread is reported Create, not Skip' 'Create' {
+        Get-ProbeFindingAction -Probe $pfDeleted -Kind 'EmailThread' -KeyPattern '報修'
+    }
+    Assert-True 'Preflight probe: never queries the unscoped mailbox collection' {
+        @(@($pfDeleted.Requests) | Where-Object { $_.Uri -match '/users/[^/]+/messages' }).Count -eq 0
+    } 'Deleted Items must not be able to satisfy a thread-state decision'
+
+    $pfPartial = Invoke-SeedGraphProbe -Target Preflight -Mode 'MailPartial'
+    Assert-True 'Preflight probe (2 of 4 in the Inbox): aborts on the partial thread' {
+        $pfPartial.Threw -and ($pfPartial.ErrorMessage -match 'Partial|partial')
+    } "expected a partial-thread abort, got: $($pfPartial.ErrorMessage)"
+
+    $pfPaged = Invoke-SeedGraphProbe -Target Preflight -Mode 'MailPaged'
+    Assert-True 'Preflight probe (paged Inbox): follows @odata.nextLink' {
+        (Get-ProbeRequestCount -Probe $pfPaged -Method 'GET' -UriPattern 'mailFolders/[^/?]*inbox.*skiptoken') -ge 1
+    } 'a thread on page 2 must still be found'
+    Assert-Value 'Preflight probe (paged Inbox): complete thread 1 is reported Skip' 'Skip' {
+        Get-ProbeFindingAction -Probe $pfPaged -Kind 'EmailThread' -KeyPattern '報修'
+    }
+    Assert-Value 'Preflight probe (paged Inbox): complete thread 2 is reported Skip' 'Skip' {
+        Get-ProbeFindingAction -Probe $pfPaged -Kind 'EmailThread' -KeyPattern '設備借用'
+    }
+
+    # --- Teams: a complete reused team must still complete migration at BOTH levels ---
+    $teamsReuse = Invoke-SeedGraphProbe -Target Teams -Mode 'ReusedCompleteTeam'
+    Assert-True 'Teams probe (complete reused team): run succeeds' {
+        -not $teamsReuse.Threw
+    } "teams phase threw: $($teamsReuse.ErrorMessage)"
+    Assert-True 'Teams probe: channel-level completeMigration runs for a reused team' {
+        (Get-ProbeRequestCount -Probe $teamsReuse -Method 'POST' -UriPattern '/channels/[^/]+/completeMigration') -ge 2
+    } 'every channel, including General, must be completed before membership'
+    Assert-True 'Teams probe: team-level completeMigration runs for a reused team' {
+        (Get-ProbeRequestCount -Probe $teamsReuse -Method 'POST' -UriPattern '/teams/[^/]+/completeMigration') -ge 1
+    } 'a team left in migration mode cannot accept members'
+    Assert-True 'Teams probe: already-completed migration (ErrorDetails JSON) is treated as success' {
+        -not $teamsReuse.Threw
+    } 'the stub answers completeMigration with a 400 whose payload is only in ErrorDetails.Message'
+    Assert-True 'Teams probe: membership is added after both migration levels' {
+        $reqs = @($teamsReuse.Requests)
+        $lastMigration = -1
+        $firstMember = -1
+        for ($i = 0; $i -lt $reqs.Count; $i++) {
+            if ($reqs[$i].Method -eq 'POST' -and $reqs[$i].Uri -match 'completeMigration') { $lastMigration = $i }
+            if ($firstMember -lt 0 -and $reqs[$i].Method -eq 'POST' -and $reqs[$i].Uri -match '/teams/[^/]+/members$') { $firstMember = $i }
+        }
+        ($lastMigration -ge 0) -and ($firstMember -gt $lastMigration)
+    } 'membership must not be attempted while the team is still in migration mode'
+    Assert-True 'Teams probe: existing members (ErrorDetails JSON) do not fail the run' {
+        (Get-ProbeRequestCount -Probe $teamsReuse -Method 'POST' -UriPattern '/teams/[^/]+/members$') -ge 7
+    } 'every declared role must be re-asserted idempotently'
+    Assert-True 'Teams probe: no message is re-posted to a complete channel' {
+        (Get-ProbeRequestCount -Probe $teamsReuse -Method 'POST' -UriPattern '/channels/[^/]+/messages') -eq 0
+    } 'a complete channel must skip message creation'
+    Assert-Value 'Teams probe: reused team reports Skip for the seeded channel' 'Skip' {
+        if ($teamsReuse.TeamsResult) { @($teamsReuse.TeamsResult.Channels)[0].MessageAction } else { '<none>' }
+    }
+
+    # --- Teams: an incomplete reused team still aborts (controller ruling) ---
+    $teamsIncomplete = Invoke-SeedGraphProbe -Target Teams -Mode 'ReusedIncompleteTeam'
+    Assert-True 'Teams probe (incomplete reused team): aborts' {
+        $teamsIncomplete.Threw -and ($teamsIncomplete.ErrorMessage -match 'Aborting|abort')
+    } "expected the no-resume abort, got: $($teamsIncomplete.ErrorMessage)"
+    Assert-True 'Teams probe (incomplete reused team): writes nothing' {
+        @(@($teamsIncomplete.Requests) | Where-Object { $_.Method -ne 'GET' }).Count -eq 0
+    } 'the abort must happen before any POST'
+
+    # --- Teams: the create path still posts the full declared set ---
+    $teamsNew = Invoke-SeedGraphProbe -Target Teams -Mode 'NewTeam'
+    Assert-True 'Teams probe (new team): run succeeds' {
+        -not $teamsNew.Threw
+    } "teams phase threw: $($teamsNew.ErrorMessage)"
+    Assert-Value 'Teams probe (new team): posts 6 top-level messages' 6 {
+        Get-ProbeRequestCount -Probe $teamsNew -Method 'POST' -UriPattern '/channels/[^/]+/messages$'
+    }
+    Assert-Value 'Teams probe (new team): posts 9 replies' 9 {
+        Get-ProbeRequestCount -Probe $teamsNew -Method 'POST' -UriPattern '/messages/[^/]+/replies$'
+    }
+    Assert-True 'Teams probe (new team): creates the team and the declared channel' {
+        ((Get-ProbeRequestCount -Probe $teamsNew -Method 'POST' -UriPattern '/v1\.0/teams$') -eq 1) -and
+        ((Get-ProbeRequestCount -Probe $teamsNew -Method 'POST' -UriPattern '/teams/[^/]+/channels$') -eq 1)
+    } 'a missing team must be created in migration mode'
+    Assert-True 'Teams probe (new team): completes migration after the messages' {
+        $reqs = @($teamsNew.Requests)
+        $lastMessage = -1
+        $firstMigration = -1
+        for ($i = 0; $i -lt $reqs.Count; $i++) {
+            if ($reqs[$i].Method -eq 'POST' -and $reqs[$i].Uri -match '/messages') { $lastMessage = $i }
+            if ($firstMigration -lt 0 -and $reqs[$i].Method -eq 'POST' -and $reqs[$i].Uri -match 'completeMigration') { $firstMigration = $i }
+        }
+        ($lastMessage -ge 0) -and ($firstMigration -gt $lastMessage)
+    } 'historical timestamps can only be written while migration is still open'
+    Assert-True 'Teams probe (new team): does not inspect channel content' {
+        (Get-ProbeRequestCount -Probe $teamsNew -Method 'GET' -UriPattern '/channels/[^/]+/messages') -eq 0
+    } 'a freshly created team has nothing to verify'
+} finally {
+    if (Test-Path $ProbeRoot) { Remove-Item $ProbeRoot -Recurse -Force -ErrorAction SilentlyContinue }
+}
 
 # ═══════════════════════════════════════════════════════
 Write-Section 'Every .ps1 parses'

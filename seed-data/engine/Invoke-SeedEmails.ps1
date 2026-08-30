@@ -6,8 +6,11 @@
     Creates real email threads using Send + Reply chain with robust message tracking.
 
     Idempotency (see engine/Seed-Idempotency.ps1):
-      * A thread is keyed by the exact subject of its first message, looked up in the
-        adminUpn mailbox (admin is CC on every seeded message).
+      * A thread is keyed by the exact subject of its first message, matched manually against
+        the adminUpn INBOX collection (admin is CC on every seeded message). Deleted Items and
+        Sent Items are out of scope: a deleted thread must count as absent, and only an Inbox
+        message is usable demo data. The Inbox is paged through @odata.nextLink and the CJK
+        subject is compared in memory instead of through an OData `$filter`.
       * 0 messages            -> create the whole thread
       * exactly the expected  -> skip the whole thread
       * anything else         -> throw (partial or ambiguous state, never resume/duplicate)
@@ -27,6 +30,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 . "$PSScriptRoot\Seed-Idempotency.ps1"
+. "$PSScriptRoot\Seed-GraphRead.ps1"
 
 $config = Get-Content $ConfigPath -Raw | ConvertFrom-Json
 $emailData = Get-Content $EmailsPath -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -54,8 +58,8 @@ function Invoke-Graph {
     return Invoke-RestMethod @params
 }
 
-# Bounded polling for mailbox propagation. Returns $null when the budget is exhausted -
-# every caller turns that into a terminating error.
+# Bounded polling for mailbox propagation, Inbox only. Returns $null when the budget is
+# exhausted - every caller turns that into a terminating error.
 function Wait-SeedForMailboxMessage {
     param(
         [Parameter(Mandatory)][string]$Upn,
@@ -67,8 +71,8 @@ function Wait-SeedForMailboxMessage {
     for ($i = 0; $i -lt $MaxRetries; $i++) {
         Start-Sleep -Seconds $DelaySec
         try {
-            $msgs = Invoke-Graph -Method GET -Uri "https://graph.microsoft.com/v1.0/users/$Upn/messages?`$top=25&`$orderby=receivedDateTime desc&`$select=id,conversationId,subject"
-            foreach ($m in @($msgs.value)) {
+            $msgs = Get-SeedRecentInboxMessages -Upn $Upn -Top 50
+            foreach ($m in @($msgs)) {
                 if ($ConversationId) {
                     if ($m.conversationId -eq $ConversationId) { return $m }
                 } elseif ($Subject -and $m.subject -eq $Subject) {
@@ -84,38 +88,12 @@ function Wait-SeedForMailboxMessage {
     return $null
 }
 
-# Count the messages the admin mailbox already holds for a thread, keyed by the exact
-# subject of the thread's first message. Duplicated threads are surfaced as an excess
-# count so Get-SeedEmailThreadAction can refuse to continue.
-function Get-SeedEmailThreadState {
-    param(
-        [Parameter(Mandatory)][string]$AdminUpn,
-        [Parameter(Mandatory)][string]$FirstSubject
-    )
-
-    $escaped = $FirstSubject -replace "'", "''"
-    $filter = [System.Uri]::EscapeDataString("subject eq '$escaped'")
-    $found = Invoke-Graph -Method GET -Uri "https://graph.microsoft.com/v1.0/users/$AdminUpn/messages?`$filter=$filter&`$select=id,conversationId,subject&`$top=50"
-
-    $firsts = @($found.value)
-    if ($firsts.Count -eq 0) {
-        return [pscustomobject]@{ ConversationIds = @(); MessageCount = 0 }
-    }
-
-    $conversationIds = @($firsts | ForEach-Object { $_.conversationId } | Where-Object { $_ } | Select-Object -Unique)
-    $total = 0
-    foreach ($conversationId in $conversationIds) {
-        $convEscaped = $conversationId -replace "'", "''"
-        $convFilter = [System.Uri]::EscapeDataString("conversationId eq '$convEscaped'")
-        $conv = Invoke-Graph -Method GET -Uri "https://graph.microsoft.com/v1.0/users/$AdminUpn/messages?`$filter=$convFilter&`$select=id&`$top=100"
-        $total += @($conv.value).Count
-    }
-
-    return [pscustomobject]@{ ConversationIds = $conversationIds; MessageCount = $total }
-}
+# Count the messages the admin INBOX already holds for a thread, keyed by the exact subject of
+# the thread's first message (matched in memory - see Select-SeedThreadMessages). Duplicated
+# threads are surfaced as an excess count so Get-SeedEmailThreadAction can refuse to continue.
 
 Write-Host "`n===== Seeding Outlook Emails =====" -ForegroundColor Cyan
-Write-Host "  Thread key mailbox: $adminUpn" -ForegroundColor Gray
+Write-Host "  Thread key mailbox: $adminUpn (Inbox)" -ForegroundColor Gray
 
 $global:SeedEmailResults = @()
 
@@ -128,7 +106,7 @@ foreach ($thread in $emailData.emailThreads) {
     $firstSubject = $ordered[0].subject
     $expectedCount = $ordered.Count
 
-    $state = Get-SeedEmailThreadState -AdminUpn $adminUpn -FirstSubject $firstSubject
+    $state = Get-SeedInboxThreadState -Upn $adminUpn -FirstSubject $firstSubject
     $action = Get-SeedEmailThreadAction -ExistingMessageCount $state.MessageCount `
                                         -ExpectedMessageCount $expectedCount `
                                         -ThreadKey $firstSubject

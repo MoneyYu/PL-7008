@@ -24,6 +24,8 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+. "$PSScriptRoot\Seed-Idempotency.ps1"
+
 $config = Get-Content $ConfigPath -Raw | ConvertFrom-Json
 $profileData = Get-Content $ProfilesPath -Raw -Encoding UTF8 | ConvertFrom-Json
 
@@ -68,7 +70,7 @@ foreach ($industryKey in $industriesToApply) {
             Invoke-Graph -Method PATCH -Uri "https://graph.microsoft.com/v1.0/users/$upn" -Body $updateBody
             Write-Host "    -> Updated" -ForegroundColor Green
         } catch {
-            throw "Failed to update the profile of '$upn' ($roleName): $($_.Exception.Message)"
+            throw "Failed to update the profile of '$upn' ($roleName): $(Get-SeedGraphErrorText -ErrorObject $_)"
         }
 
         Start-Sleep -Seconds 1
