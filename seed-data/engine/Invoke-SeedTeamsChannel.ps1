@@ -345,7 +345,14 @@ foreach ($prop in $config.roles.PSObject.Properties) {
     $upn = $role.upn
 
     $userId = Get-UserId $upn
-    $memberRoles = if ($upn -eq $ownerUpn -or $upn -eq $adminUpn) { @("owner") } else { @() }
+    # `$x = if (...) { @('owner') } else { @() }` assigns the OUTPUT of a statement, which
+    # PowerShell unwraps: a one-element array collapses to a scalar and an empty array to
+    # $null. ConvertTo-Json then emits "roles":"owner" / "roles":null, and Graph rejects the
+    # membership with 400 "Could not cast or convert from System.String to
+    # System.Collections.Generic.IEnumerable`1[System.String]". aadUserConversationMember.roles
+    # is a String collection, so the array is built by direct typed assignment instead.
+    [string[]]$memberRoles = @()
+    if ($upn -eq $ownerUpn -or $upn -eq $adminUpn) { [string[]]$memberRoles = @('owner') }
     Write-Host "  Adding: $($role.displayName) ($upn) [$(if ($memberRoles.Count -gt 0) { 'owner' } else { 'member' })]" -ForegroundColor White
 
     $memberBody = @{

@@ -376,7 +376,14 @@ function Invoke-RestMethod {
         $Body,
         $ContentType
     )
-    $global:SeedProbeRequests.Add([pscustomobject]@{ Method = $Method; Uri = $Uri })
+    # The engine sends UTF-8 encoded JSON bytes; decode them so tests can assert on the exact
+    # wire payload (a PowerShell array that collapsed to a scalar is only visible here).
+    $bodyText = $null
+    if ($null -ne $Body) {
+        if ($Body -is [byte[]]) { $bodyText = [System.Text.Encoding]::UTF8.GetString($Body) }
+        else { $bodyText = "$Body" }
+    }
+    $global:SeedProbeRequests.Add([pscustomobject]@{ Method = $Method; Uri = $Uri; Body = $bodyText })
     return (Get-StubResponse -Method $Method -Uri $Uri)
 }
 
@@ -435,7 +442,7 @@ $result = [ordered]@{
     Threw        = $threw
     ErrorMessage = $errorMessage
     ErrorStack   = $errorStack
-    Requests     = @($global:SeedProbeRequests | ForEach-Object { [ordered]@{ Method = "$($_.Method)"; Uri = "$($_.Uri)" } })
+    Requests     = @($global:SeedProbeRequests | ForEach-Object { [ordered]@{ Method = "$($_.Method)"; Uri = "$($_.Uri)"; Body = $(if ($null -eq $_.Body) { $null } else { "$($_.Body)" }) } })
     Findings     = $findings
     TeamsResult  = $teamsResult
 }

@@ -611,9 +611,26 @@ Write-Section 'Scenario identity: dated names, no real config, tenant-neutral pr
 Assert-True 'scenario folder is pl7008-it-helpdesk-20260831' {
     Test-Path $ScenarioDir
 } "expected $ScenarioDir"
-Assert-True 'scenario contains no real config.json' {
-    -not (Test-Path (Join-Path $ScenarioDir 'config.json'))
-} 'a real config.json must never be present or committed'
+Assert-True 'scenario config.json is git-ignored' {
+    $gitignore = Join-Path (Split-Path $SeedRoot -Parent) '.gitignore'
+    (Test-Path $gitignore) -and
+    ((Get-Content $gitignore -Raw) -match '(?m)^\s*seed-data/scenarios/\*/config\.json\s*$')
+} 'the operator config carries tenant credentials and must never become committable'
+Assert-True 'scenario config.json is not tracked by git' {
+    # A local config.json is expected on any machine that actually runs the seeder; what must
+    # never happen is that it enters the index. When git is unavailable the ignore-rule
+    # assertion above still holds the line.
+    $tracked = $null
+    try {
+        Push-Location $SeedRoot
+        $tracked = & git ls-files --error-unmatch "scenarios/$ScenarioId/config.json" 2>$null
+    } catch {
+        $tracked = $null
+    } finally {
+        Pop-Location
+    }
+    [string]::IsNullOrWhiteSpace(($tracked | Out-String))
+} 'a real config.json must never be committed'
 Assert-True 'scenario keeps config.json.example' {
     Test-Path (Join-Path $ScenarioDir 'config.json.example')
 } 'the template must ship'
@@ -1137,6 +1154,12 @@ function Get-ProbeFindingAction {
     return $f[0].Action
 }
 
+function Get-ProbeRequestBodies {
+    param($Probe, [string]$Method, [string]$UriPattern)
+    return @(@($Probe.Requests) | Where-Object { $_.Method -eq $Method -and $_.Uri -match $UriPattern } |
+             ForEach-Object { "$($_.Body)" })
+}
+
 try {
     Assert-True 'probe harness: Invoke-SeedGraphProbe.ps1 is present' { Test-Path $ProbeScript } 'the offline Graph probe is required'
 
@@ -1294,6 +1317,35 @@ try {
     Assert-True 'Teams probe (new team): does not inspect channel content' {
         (Get-ProbeRequestCount -Probe $teamsNew -Method 'GET' -UriPattern '/channels/[^/]+/messages') -eq 0
     } 'a freshly created team has nothing to verify'
+
+    # --- Teams membership payload: aadUserConversationMember.roles is a String collection ---
+    # Live defect (SDD Task 4, first run): `$roles = if (...) { @("owner") } else { @() }`
+    # assigns the OUTPUT of an if statement, and PowerShell unwraps a single-element array to a
+    # scalar and an empty array to $null. Graph then rejected the member add with
+    # "Could not cast or convert from System.String to System.Collections.Generic.IEnumerable`1
+    # [System.String]". The wire payload — not the PowerShell literal — is what has to be an array.
+    Assert-Value 'Teams probe (new team): posts one membership per configured role' 7 {
+        Get-ProbeRequestCount -Probe $teamsNew -Method 'POST' -UriPattern '/teams/[^/]+/members$'
+    }
+    Assert-True 'Teams probe (new team): every member payload sends roles as a JSON array' {
+        $bodies = Get-ProbeRequestBodies -Probe $teamsNew -Method 'POST' -UriPattern '/teams/[^/]+/members$'
+        ($bodies.Count -eq 7) -and (@($bodies | Where-Object { $_ -notmatch '"roles"\s*:\s*\[' }).Count -eq 0)
+    } 'a scalar or null roles value makes Graph reject the membership with a 400 BadRequest'
+    Assert-Value 'Teams probe (new team): the owner is sent as roles ["owner"]' 1 {
+        $bodies = Get-ProbeRequestBodies -Probe $teamsNew -Method 'POST' -UriPattern '/teams/[^/]+/members$'
+        @($bodies | Where-Object { $_ -match '"roles"\s*:\s*\[\s*"owner"\s*\]' }).Count
+    }
+    Assert-Value 'Teams probe (new team): plain members are sent as an empty roles array' 6 {
+        $bodies = Get-ProbeRequestBodies -Probe $teamsNew -Method 'POST' -UriPattern '/teams/[^/]+/members$'
+        @($bodies | Where-Object { $_ -match '"roles"\s*:\s*\[\s*\]' }).Count
+    }
+    Assert-True 'Teams probe (new team): the owner payload targets the configured admin' {
+        $config = Get-Content (Join-Path $ScenarioDir 'config.json.example') -Raw -Encoding UTF8 | ConvertFrom-Json
+        $adminStubId = 'stub-user-' + ($config.adminUpn -replace '[^a-zA-Z0-9]', '-')
+        $bodies = Get-ProbeRequestBodies -Probe $teamsNew -Method 'POST' -UriPattern '/teams/[^/]+/members$'
+        $ownerBodies = @($bodies | Where-Object { $_ -match '"roles"\s*:\s*\[\s*"owner"\s*\]' })
+        ($ownerBodies.Count -eq 1) -and ($ownerBodies[0] -match [regex]::Escape($adminStubId))
+    } 'only the demo/admin account may be seeded as team owner'
 } finally {
     if (Test-Path $ProbeRoot) { Remove-Item $ProbeRoot -Recurse -Force -ErrorAction SilentlyContinue }
 }
