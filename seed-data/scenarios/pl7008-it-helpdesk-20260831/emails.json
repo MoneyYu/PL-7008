@@ -1,0 +1,87 @@
+{
+  "_description": "PL-7008 Scenario A — 2 個 IT 支援的 email thread。展示 helpdesk 過去如何處理工單，提供 RAG / Copilot Chat 從信箱取材的歷史脈絡。所有 thread admin@moneyyu.com 必 CC 觀察。",
+  "_notes": [
+    "Thread 1：員工筆電故障 → 開工單 → IT 排查 → 換機完成（4 emails）",
+    "Thread 2：行銷部設備借用申請（投影機）→ IT 審核 → 借出 + 歸還提醒（3 emails）",
+    "對應到 IT Tickets list 的 TKT-100002（投影機借用）與一筆未編號的筆電故障案例",
+    "首封 action=send；後續 action=reply（engine 會自動掛同一 conversation）",
+    "Admin（觀察者）始終在 ccRoles 中，方便 demo 在 admin 信箱看到完整討論串"
+  ],
+  "emailThreads": [
+    {
+      "threadName": "員工筆電故障報修流程紀錄",
+      "description": "示範員工通報筆電開機異常 → IT lead 派工 → IT 工程師遠端 + 現場 → 換機 + 結案",
+      "emails": [
+        {
+          "order": 1,
+          "action": "send",
+          "fromRole": "Employee1",
+          "toRoles": ["ITLead"],
+          "ccRoles": ["Admin"],
+          "subject": "【報修】我的公司筆電開機後黑屏，急需處理",
+          "bodyHtml": "<p>Christie 你好，</p><p>我的公司筆電（資產編號 NB-2024-0876）今早開機後 logo 出現約 3 秒就黑屏，鍵盤背光仍亮但畫面完全沒反應。已嘗試以下處理但都無效：</p><ol><li>長按電源 10 秒強制關機後重開 → 仍黑屏</li><li>外接螢幕測試 → 外接也沒畫面</li><li>拔除所有 USB 設備 → 無改善</li></ol><p>我下午 2 點要做客戶簡報（Acme 客戶 Q2 行銷規劃），檔案都在這台筆電裡，<strong>真的很急</strong>，能不能麻煩 IT 同仁優先處理？</p><p>順便問一下：</p><ul><li>如果短期無法修好，能不能借一台備援機？</li><li>OneDrive 同步資料是否還能在備援機上拿到？</li></ul><p>感謝！</p><p>Irvin Sayers<br/>Marketing Manager / 行銷部</p>"
+        },
+        {
+          "order": 2,
+          "action": "reply",
+          "fromRole": "ITLead",
+          "toRoles": ["Employee1"],
+          "ccRoles": ["ITEngineer1", "Admin"],
+          "subject": "Re: 【報修】我的公司筆電開機後黑屏，急需處理",
+          "bodyHtml": "<p>Irvin 你好，</p><p>已收到報修，我已依「設備故障」流程開立工單，由 Isaiah 負責處理：</p><ul><li><strong>工單編號</strong>：TKT-100011（已建立到 IT Tickets list）</li><li><strong>負責工程師</strong>：Isaiah Langer（資深 IT 工程師）</li><li><strong>SLA</strong>：High 等級 — 4 小時內回應</li></ul><p>關於你問的兩件事：</p><ol><li><strong>備援機</strong>：依「設備借用規則」可借備援機 NB-LOAN-005，借用期間最長 7 天。Isaiah 等下會帶過去你的座位。</li><li><strong>OneDrive 資料</strong>：你的桌面 / 文件 / 圖片資料夾若先前已啟用 OneDrive 已知資料夾備份，登入新機即可同步。客戶簡報檔（.pptx）若放在 SharePoint 也直接可開。</li></ol><p>另外提醒：如果筆電送修後判定主機板損壞，依「設備使用規則」需走資產報廢 + 重新配發流程，需 1 ~ 2 週。</p><p>Christie Cline<br/>IT Service Manager / IT 部</p>"
+        },
+        {
+          "order": 3,
+          "action": "reply",
+          "fromRole": "ITEngineer1",
+          "toRoles": ["Employee1"],
+          "ccRoles": ["ITLead", "Admin"],
+          "subject": "Re: Re: 【報修】我的公司筆電開機後黑屏，急需處理",
+          "bodyHtml": "<p>Irvin 你好，</p><p>剛剛現場處理完，回報如下：</p><p><strong>診斷結果</strong>：</p><ul><li>原機（NB-2024-0876）顯卡晶片故障，無法直接修復</li><li>已收回原機並貼上「待維修」標籤，會送原廠維修中心評估</li></ul><p><strong>已完成的處理</strong>：</p><ol><li>備援機 <strong>NB-LOAN-005</strong> 已交付，登入你的 AD 帳號 + Microsoft 365 完成</li><li>OneDrive 已知資料夾備份已同步（桌面 / 文件 / 圖片約 12.4 GB）</li><li>下午簡報檔已從 SharePoint 確認可正常開啟</li><li>Outlook + Teams 已可登入（MFA 走原本的手機 Authenticator）</li></ol><p><strong>後續注意</strong>：</p><ul><li>備援機<strong>不要</strong>儲存大量本機檔案（限 20GB），都用 OneDrive / SharePoint 同步</li><li>歸還前要記得把 Authenticator 解綁、檔案備份到 OneDrive</li><li>原機若主機板需更換，預估維修 5 ~ 10 個工作天，到時會通知換新機（依公司資產政策，使用滿 3 年的筆電優先汰換）</li></ul><p>下午簡報順利！</p><p>Isaiah Langer<br/>Senior IT Engineer / IT 部</p>"
+        },
+        {
+          "order": 4,
+          "action": "reply",
+          "fromRole": "Employee1",
+          "toRoles": ["ITEngineer1"],
+          "ccRoles": ["ITLead", "Admin"],
+          "subject": "Re: Re: Re: 【報修】我的公司筆電開機後黑屏，急需處理",
+          "bodyHtml": "<p>Isaiah 太感謝了！</p><p>下午簡報順利完成，客戶滿意度高。備援機速度也比舊機快不少，使用順暢。</p><p>幾個 follow-up：</p><ul><li>原機如果決定汰換新機，希望能配 16GB 記憶體 + 512GB SSD（行銷做影片剪輯需要）— 這要走另外的「設備升級申請」嗎？</li><li>Adobe Premiere Pro 之前裝在原機，新機是否需要重新申請授權？</li></ul><p>另外想說一聲：你們處理速度真的快（從報修到備援機到位<strong>不到 90 分鐘</strong>），這在我之前公司至少要等 2 ~ 3 天。👍</p><p>Irvin Sayers</p>"
+        }
+      ]
+    },
+    {
+      "threadName": "投影機借用申請與歸還提醒",
+      "description": "示範員工正規流程透過 helpdesk 申請設備借用，IT 確認 → 借出 → 系統自動歸還提醒",
+      "emails": [
+        {
+          "order": 1,
+          "action": "send",
+          "fromRole": "Employee2",
+          "toRoles": ["ITLead"],
+          "ccRoles": ["ITEngineer1", "Admin"],
+          "subject": "【設備借用】下週外部會議室需借便攜投影機 + HDMI 線",
+          "bodyHtml": "<p>Christie 你好，</p><p>下週（4/22 ~ 4/24）人資部要去客戶端做新進員工 onboarding 教育訓練，客戶會議室<strong>沒有</strong>投影設備，需要從公司借用：</p><table border='1' cellpadding='6' style='border-collapse:collapse;font-family:Microsoft JhengHei'><tr style='background:#0078D4;color:white'><th>項目</th><th>數量</th><th>用途</th></tr><tr><td>便攜投影機</td><td>1</td><td>客戶會議室投影簡報</td></tr><tr><td>HDMI 線（3 米以上）</td><td>1</td><td>連接筆電 → 投影機</td></tr><tr><td>VGA 轉接頭（備援）</td><td>1</td><td>客戶會議室若僅 VGA 接口</td></tr></table><p><strong>借用期間</strong>：4/22（週三）上午 8:00 ~ 4/24（週五）下午 6:00（共 3 天）</p><p>已取得部門主管 Lidia 口頭核可。請問是否需要另填借用申請表？</p><p>Johanna Lorenz<br/>HR Specialist / 人力資源部</p>"
+        },
+        {
+          "order": 2,
+          "action": "reply",
+          "fromRole": "ITLead",
+          "toRoles": ["Employee2"],
+          "ccRoles": ["ITEngineer1", "Admin"],
+          "subject": "Re: 【設備借用】下週外部會議室需借便攜投影機 + HDMI 線",
+          "bodyHtml": "<p>Johanna 你好，</p><p>已收到借用需求，我已開立工單由 Isaiah 處理：</p><ul><li><strong>工單編號</strong>：TKT-100002（已建到 IT Tickets list）</li><li><strong>SLA</strong>：Medium 等級 — 8 小時內回應</li></ul><p>關於借用申請表：你的 email 已含完整資訊（項目、數量、期間、主管核可），<strong>不需要再另填表</strong>，這封信我會 forward 到 IT 設備管理系統作為借用紀錄。</p><p>Isaiah 等下會把設備備好放到 IT 服務台（B1 樓），<strong>4/22（週三）上午 8:00 起</strong>可隨時取用。借用流程要注意：</p><ol><li>取用前請至 IT 服務台簽借用單（簡單寫名字 + 日期即可）</li><li>會議結束後請<strong>確認所有配件齊全</strong>（投影機 + 電源線 + HDMI + VGA 轉接頭 + 收納盒）</li><li>歸還日 4/24 下午 6:00 前歸還 IT 服務台。逾期 24 小時系統會自動寄信催還，逾期 7 天會 escalate 給部門主管</li></ol><p>提醒：依「設備使用規則」如借用期間設備損壞 / 遺失，需依公司資產政策報案（可以幫你跑保險流程）。</p><p>Christie Cline<br/>IT Service Manager / IT 部</p>"
+        },
+        {
+          "order": 3,
+          "action": "reply",
+          "fromRole": "ITEngineer1",
+          "toRoles": ["Employee2"],
+          "ccRoles": ["ITLead", "Admin"],
+          "subject": "Re: Re: 【設備借用】下週外部會議室需借便攜投影機 + HDMI 線",
+          "bodyHtml": "<p>Johanna 你好，</p><p>設備已備妥放在 IT 服務台收納櫃 LOAN-A02：</p><ul><li>✅ 便攜投影機 EpsonEB-X06（已測試開機 + 投影正常）</li><li>✅ HDMI 線 4 米 × 1（編號 HDMI-014）</li><li>✅ VGA 轉接頭 × 1（編號 ADAPT-VGA-008）</li><li>✅ 投影機原廠收納盒 × 1</li><li>📎 加贈：簡報雷射筆 1 支（活動限定，可保留 3 天，請與設備一起歸還）</li></ul><p><strong>使用提醒：</strong></p><ol><li>投影機開機後需暖機 30 秒，HDMI 才會接收訊號</li><li>客戶會議室若是 VGA 介面，請改用 VGA 轉接頭（投影機 HDMI in → 轉接頭 → VGA out）</li><li>關機後等風扇停止再收線（直接斷電可能影響燈泡壽命）</li></ol><p>有任何問題隨時 LINE / Teams 找我，我把手機號碼也放在收納盒上。</p><p>祝週三 onboarding 順利！</p><p>Isaiah Langer<br/>Senior IT Engineer / IT 部</p>"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "_description": "PL-7008 Scenario A — 5 份 IT 政策文件上傳到 admin OneDrive 的 PL7008-IT-Helpdesk 資料夾。同樣這些檔案會被 Phase 7 (sharepoint-sites.json) 引用、複製到 SharePoint document library 給 agent 做 KB grounding。",
+  "_notes": [
+    "uploadToRole=Admin — 所有 demo 操作以 admin@moneyyu.com 為主，避免授課現場切帳號",
+    "本 scenario 檔案少（5 份）且功能集中，不分 subfolder",
+    "本地檔名與 OneDrive 上呈現的檔名一致",
+    "Phase 7 SharePoint document library 透過 sharepoint-sites.json `documents` 欄位再次引用相同的 sourceFilename"
+  ],
+  "targetFolder": "PL7008-IT-Helpdesk",
+  "uploadToRole": "Admin",
+  "files": [
+    { "localName": "IT政策_密碼規範.pdf",            "description": "密碼長度 / 過期週期 / MFA / 鎖定政策（agent KB 主力）" },
+    { "localName": "IT政策_設備使用規則.pdf",        "description": "公司筆電 / 手機 / 周邊設備借用、配發、歸還流程" },
+    { "localName": "IT政策_資安守則.docx",           "description": "釣魚信回報、USB 使用、VPN 使用、雲端服務白名單" },
+    { "localName": "IT政策_帳號生命週期管理.docx",   "description": "新進 / 異動 / 離職帳號流程、權限申請" },
+    { "localName": "IT_FAQ常見問題.docx",            "description": "員工最常問的 30 個 IT 問題集（agent FAQ 主力）" }
+  ]
+}

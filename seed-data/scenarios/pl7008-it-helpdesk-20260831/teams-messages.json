@@ -1,0 +1,82 @@
+{
+  "_description": "PL-7008 Scenario A（2026-08-31 場次）— 工單協作 channel / 6 個歷史訊息 + 9 則巢狀回覆。channel 名稱不含 +（Teams API 會 reject InvalidChannelName）。",
+  "_notes": [
+    "team 由 config.teamDisplayName 控制（PL-7008 IT Helpdesk — 2026-08-31），不在這裡設定",
+    "team owner 由 engine 自動設為 demoUserUpn（admin@moneyyu.com）",
+    "createdDateTime 用 ISO 過去日期，模擬 4-6 週前的歷史討論串；team / channel 的建立日期由 engine 取最早訊息時間往前 1 天推得",
+    "訊息中提到的 TKT-100001 ~ TKT-100009 對應 sharepoint-sites.json IT Tickets list 的 items",
+    "mentions 對應 fromRole 以外的 role 名稱（engine 會解析成 @mention with avatar）",
+    "bodyHtml 是 engine 的 idempotent key：內容經空白正規化後取 SHA-256 比對。改動內文等同宣告一則新訊息"
+  ],
+  "channels": [
+    {
+      "channelName": "工單協作",
+      "channelDescription": "IT 服務台日常工單協作 — 派工、進度同步、值班排程、IT 政策更新",
+      "messages": [
+        {
+          "order": 1,
+          "fromRole": "ITLead",
+          "createdDateTime": "2026-04-15T09:30:00+08:00",
+          "bodyHtml": "<p>📢 <strong>工單協作頻道啟用</strong></p><p>各位 IT 同仁，這個 channel 之後用來：</p><ul><li>新工單派工 / 進度同步</li><li>跨工單的政策討論（密碼、設備、資安、帳號）</li><li>值班排程公告</li></ul><p>所有<strong>真實工單追蹤</strong>仍以 SharePoint <code>IT Tickets</code> list 為準。@<at id=\"0\">Isaiah Langer</at> 與 @<at id=\"1\">Joni Sherman</at> 麻煩了！</p>",
+          "mentions": ["ITEngineer1", "ITEngineer2"],
+          "replies": [
+            { "fromRole": "ITEngineer1", "createdDateTime": "2026-04-15T09:45:00+08:00", "bodyHtml": "<p>收到！我這邊已把 SharePoint <code>IT Tickets</code> list 加到 Teams tab，這樣大家在 channel 內就能直接看工單。</p>", "mentions": [] },
+            { "fromRole": "ITEngineer2", "createdDateTime": "2026-04-15T10:00:00+08:00", "bodyHtml": "<p>👍 我把 IT 政策 5 份文件也釘到 channel 上方，員工問問題時方便快速 reference。</p>", "mentions": [] }
+          ]
+        },
+        {
+          "order": 2,
+          "fromRole": "ITEngineer2",
+          "createdDateTime": "2026-04-15T11:20:00+08:00",
+          "bodyHtml": "<p>🎫 <strong>TKT-100001 已結案</strong></p><p>Irvin Sayers AD 帳號鎖定 → 我這邊：</p><ol><li>透過 AD 工具解鎖（連續錯誤密碼鎖 30 分鐘觸發）</li><li>重設臨時密碼，Irvin 已登入並改為自訂密碼</li><li>提醒他依「密碼規範」90 天會再過期</li></ol><p>整個處理時間 18 分鐘，符合 SVC-001 SLA（2 小時）。</p>",
+          "mentions": [],
+          "replies": [
+            { "fromRole": "ITLead", "createdDateTime": "2026-04-15T11:30:00+08:00", "bodyHtml": "<p>👍 速度很快。順便提醒大家：本月起 MFA 鎖定改為「<strong>連續錯誤 5 次鎖 60 分鐘</strong>」，舊規則「3 次鎖 30 分鐘」已不適用。請更新給員工的回覆模板。</p>", "mentions": [] }
+          ]
+        },
+        {
+          "order": 3,
+          "fromRole": "ITEngineer1",
+          "createdDateTime": "2026-04-22T16:00:00+08:00",
+          "bodyHtml": "<p>📋 <strong>TKT-100003（Power BI Desktop 安裝）進度</strong></p><p>Lidia 的 Power BI Desktop 申請我已完成：</p><ul><li>透過 Intune 推送 Power BI Desktop 2.130 最新版</li><li>原本她電腦有舊版（2.118），我移除舊版避免衝突</li><li>授權走公司 E5（Pro 自動啟用），不需另開採購</li></ul><p>但<strong>她這台筆電年資 4 年</strong>，跑大型資料模型可能會卡。如果之後常用建議升級或換機。@<at id=\"0\">Christie Cline</at> 要不要加進下季資產汰換清單？</p>",
+          "mentions": ["ITLead"],
+          "replies": [
+            { "fromRole": "ITLead", "createdDateTime": "2026-04-22T16:30:00+08:00", "bodyHtml": "<p>好，已加到 Q3 汰換清單。順便：本月起新筆電配發改用「<strong>16GB RAM + 512GB SSD</strong>」為標配（之前 8GB 不夠 BI / 影片應用）。資產政策已更新，請參考 SharePoint <code>IT政策_設備使用規則.pdf</code>。</p>", "mentions": [] }
+          ]
+        },
+        {
+          "order": 4,
+          "fromRole": "ITEngineer1",
+          "createdDateTime": "2026-04-25T08:30:00+08:00",
+          "bodyHtml": "<p>🚨 <strong>TKT-100004 VPN 連不上 — 緊急</strong></p><p>Irvin 早上 8:05 報修在家 VPN 連不上。我遠端查了一下：</p><ul><li>VPN client 5.2.1.0 沒問題</li><li>但今早 03:00 防火牆規則更新後，舊規則被覆蓋導致部分外部 IP 無法 handshake</li><li>已協調網管同事 8:30 前回滾規則 → 確認連線恢復</li></ul><p>影響範圍：<strong>全公司遠端工作員工約 200 人</strong>。@<at id=\"0\">Christie Cline</at> 建議發個全公司公告，避免大家以為自家網路問題。</p>",
+          "mentions": ["ITLead"],
+          "replies": [
+            { "fromRole": "ITLead", "createdDateTime": "2026-04-25T08:45:00+08:00", "bodyHtml": "<p>馬上發！順便提醒大家：以後 production firewall rule 改動<strong>必須先 dry-run + 通知 IT lead</strong>，這次差點搞慘 200 個員工 😅</p>", "mentions": [] },
+            { "fromRole": "ITEngineer2", "createdDateTime": "2026-04-25T09:00:00+08:00", "bodyHtml": "<p>+1。建議寫進<code>IT政策_資安守則</code>下個版本：firewall 異動 SOP。</p>", "mentions": [] }
+          ]
+        },
+        {
+          "order": 5,
+          "fromRole": "ITLead",
+          "createdDateTime": "2026-05-04T09:15:00+08:00",
+          "bodyHtml": "<p>🎫 <strong>TKT-100008 — Johanna MFA 重置</strong></p><p>剛剛親自處理完。她週末手機遺失，新手機申辦 + Authenticator 解綁：</p><ol><li>透過 Microsoft 365 Admin Center 重置她的 MFA methods</li><li>她改用<strong>備援 Email + 工作電話</strong>暫時走 MFA</li><li>晚點上班她到辦公室再用新手機重新設定 Authenticator app</li></ol><p>提醒大家：依「資安守則」MFA 重置必須<strong>本人到場 + 員工編號 + 主管核可</strong>三件齊備才能執行。我這次因為 high urgency + 認識本人，破例先處理但事後補核可。</p>",
+          "mentions": [],
+          "replies": [
+            { "fromRole": "ITEngineer2", "createdDateTime": "2026-05-04T09:30:00+08:00", "bodyHtml": "<p>合理！但我們最近 MFA 重置案件變多（這個月已第 4 件），可能要考慮：(1) 員工自助重置入口；(2) 用 Copilot Studio 做個自動化 helpdesk bot 分流。</p>", "mentions": [] },
+            { "fromRole": "ITLead",      "createdDateTime": "2026-05-04T09:40:00+08:00", "bodyHtml": "<p>👍 同意！其實我已經在規劃用 PL-7008 學的 Copilot Studio 做一個 IT 服務小幫手，把 SharePoint <code>Service Catalog</code> 與 <code>IT Tickets</code> list 接上去，員工至少能自己查狀態 + 開單。下個月 demo 給大家。</p>", "mentions": [] }
+          ]
+        },
+        {
+          "order": 6,
+          "fromRole": "ITEngineer1",
+          "createdDateTime": "2026-05-05T15:00:00+08:00",
+          "bodyHtml": "<p>📡 <strong>TKT-100009 — 5F 會議室 Wi-Fi 弱訊號 現勘</strong></p><p>剛剛去 5F-Conf-A 量了一下：</p><ul><li>會議室訊號 -72 dBm（建議 ≥ -65 dBm）</li><li>主因：最近的 AP 在 5F 走廊另一端，中間隔 3 道牆</li><li>建議：在 5F-Conf-A 旁加裝 1 顆 AP（型號 WAP-650，公司既有庫存）</li></ul><p>採購不用，安裝自己來，預估 2 小時可完成。@<at id=\"0\">Christie Cline</at> 排個施工時段我就動工。</p>",
+          "mentions": ["ITLead"],
+          "replies": [
+            { "fromRole": "ITLead", "createdDateTime": "2026-05-05T15:20:00+08:00", "bodyHtml": "<p>👍 排在 5/8（週五）下午 6 點以後，避開上班時間影響其他員工。請事前在 channel 公告 5F 區域可能短暫斷線 5 分鐘。</p>", "mentions": [] }
+          ]
+        }
+      ]
+    }
+  ]
+}

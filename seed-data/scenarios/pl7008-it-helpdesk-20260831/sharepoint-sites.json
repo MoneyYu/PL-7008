@@ -1,0 +1,92 @@
+{
+  "_description": "PL-7008 Scenario A（2026-08-31 場次）— 1 個 SharePoint Site (pl7008-it-helpdesk-20260831) + 3 個 List + ~20 items + 5 份 IT 政策文件。Site 由 M365 Group 自動 provision，admin 為 owner。",
+  "_notes": [
+    "Owners 必填且至少一位（Admin），否則 App-only 建立 group 會 anonymous 而 SharePoint site 不會 provision",
+    "Person/User 欄位刻意改用 Text 存 displayName，避免 lookupId 解析複雜度（學員 demo 看 displayName 即可）",
+    "List items 以 Title 欄位作 idempotent key — 重跑時已存在則跳過",
+    "Service Catalog 的 ServiceType 5 個 Choice 對應 Topic #1 / Topic #2 用的 closed list entity（密碼重設 / 設備借用 / 軟體安裝 / 帳號授權 / 網路問題）",
+    "IT Tickets 的 Title 用 TKT-100001 ~ TKT-100010 — 對應 Topic #3 regex entity TKT-\\d{6}",
+    "IT Policies list 提供文件名稱、生效日、負責人，文件本體在 SharePoint document library（從 DEMO-FILE 複製）"
+  ],
+  "sites": [
+    {
+      "alias": "pl7008-it-helpdesk-20260831",
+      "displayName": "PL-7008 — IT Helpdesk — 2026-08-31",
+      "description": "PL-7008 場景 A IT 服務台 — Service Catalog / IT Tickets / IT Policies 的後端站台（2026-08-31 場次）",
+      "owners": ["Admin"],
+      "members": ["ITLead", "ITEngineer1", "ITEngineer2"],
+      "documents": [
+        { "sourceFilename": "IT政策_密碼規範.pdf" },
+        { "sourceFilename": "IT政策_設備使用規則.pdf" },
+        { "sourceFilename": "IT政策_資安守則.docx" },
+        { "sourceFilename": "IT政策_帳號生命週期管理.docx" },
+        { "sourceFilename": "IT_FAQ常見問題.docx" }
+      ],
+      "lists": [
+        {
+          "displayName": "Service Catalog",
+          "_purpose": "對應 Topic #1 IT Service Lookup — Tool Get IT Service 用 Filter 'ServiceType eq {ServiceType}' 撈該服務的 Description / SLA / Owner",
+          "columns": [
+            { "name": "Title",       "displayName": "服務代碼",   "type": "Text" },
+            { "name": "ServiceType", "displayName": "服務類型",   "type": "Choice", "choices": ["密碼重設", "設備借用", "軟體安裝", "帳號授權", "網路問題"] },
+            { "name": "Description", "displayName": "服務描述",   "type": "Note" },
+            { "name": "SLA",         "displayName": "SLA(小時)",  "type": "Number" },
+            { "name": "Owner",       "displayName": "負責人",     "type": "Text" }
+          ],
+          "items": [
+            { "Title": "SVC-001", "ServiceType": "密碼重設", "Description": "AD 帳號密碼重設、解鎖。需驗證員工編號 + 直屬主管核可（高敏感系統需另開單）。重設後 24 小時內必須變更為自訂密碼。", "SLA": 2,  "Owner": "Christie Cline" },
+            { "Title": "SVC-002", "ServiceType": "設備借用", "Description": "公司資產（筆電 / 投影機 / 行動熱點 / 會議攝影機）短期借用。需填寫設備借用單，借用期上限 30 天，逾期由 IT 寄信催還。", "SLA": 8,  "Owner": "Isaiah Langer" },
+            { "Title": "SVC-003", "ServiceType": "軟體安裝", "Description": "Microsoft 365 / Adobe / Visual Studio / Power BI Desktop 等公司授權軟體安裝。需填寫軟體申請單並由部門主管核可（涉及付費授權需另跑採購流程）。", "SLA": 24, "Owner": "Joni Sherman" },
+            { "Title": "SVC-004", "ServiceType": "帳號授權", "Description": "新增 / 異動 SharePoint / Power Platform / SAP / 各業務系統權限。預設採 RBAC 模型，必填角色 + 期限（一般 90 天，到期自動回收）。", "SLA": 16, "Owner": "Christie Cline" },
+            { "Title": "SVC-005", "ServiceType": "網路問題", "Description": "辦公室 Wi-Fi / VPN / 內部網段連線異常。先請使用者重啟設備、確認 SSID 與 VPN client 版本，仍無法解決再派工程師現場處理。", "SLA": 4,  "Owner": "Isaiah Langer" }
+          ]
+        },
+        {
+          "displayName": "IT Tickets",
+          "_purpose": "對應 Topic #2 Submit IT Ticket（建單）+ Topic #3 Ticket Status（查狀態）。Tool Create IT Ticket 寫入此 list；Tool Get IT Ticket 用 Filter 'Title eq TKT-XXXXXX' 讀單筆",
+          "columns": [
+            { "name": "Title",       "displayName": "工單編號",   "type": "Text" },
+            { "name": "RequestedBy", "displayName": "申請人",     "type": "Text" },
+            { "name": "ServiceType", "displayName": "服務類型",   "type": "Choice", "choices": ["密碼重設", "設備借用", "軟體安裝", "帳號授權", "網路問題"] },
+            { "name": "Subject",     "displayName": "工單標題",   "type": "Text" },
+            { "name": "Description", "displayName": "問題描述",   "type": "Note" },
+            { "name": "Urgency",     "displayName": "緊急程度",   "type": "Choice", "choices": ["Low", "Medium", "High"] },
+            { "name": "Status",      "displayName": "狀態",       "type": "Choice", "choices": ["Open", "In Progress", "Resolved"] },
+            { "name": "AssignedTo",  "displayName": "負責工程師", "type": "Text" },
+            { "name": "CreatedDate", "displayName": "建立日期",   "type": "DateTime" }
+          ],
+          "items": [
+            { "Title": "TKT-100001", "RequestedBy": "Irvin Sayers",   "ServiceType": "密碼重設", "Subject": "AD 帳號密碼忘記，無法登入電腦",                "Description": "今早開機輸入密碼三次都錯被鎖住。員工編號 E-1042，已重啟確認非鍵盤問題。", "Urgency": "High",   "Status": "Resolved",     "AssignedTo": "Joni Sherman",   "CreatedDate": "2026-04-15T09:12:00Z" },
+            { "Title": "TKT-100002", "RequestedBy": "Johanna Lorenz", "ServiceType": "設備借用", "Subject": "下週客戶簡報需借用投影機",                       "Description": "4/22 ~ 4/24 出差客戶會議，需要 1 台便攜投影機 + HDMI 線。",            "Urgency": "Medium", "Status": "Resolved",     "AssignedTo": "Isaiah Langer",  "CreatedDate": "2026-04-16T14:30:00Z" },
+            { "Title": "TKT-100003", "RequestedBy": "Lidia Holloway", "ServiceType": "軟體安裝", "Subject": "Power BI Desktop 安裝請求",                     "Description": "新接 BI 專案需要 Power BI Desktop 最新版。已取得部門主管核可。",       "Urgency": "Low",    "Status": "In Progress",  "AssignedTo": "Joni Sherman",   "CreatedDate": "2026-04-22T10:45:00Z" },
+            { "Title": "TKT-100004", "RequestedBy": "Irvin Sayers",   "ServiceType": "網路問題", "Subject": "VPN 連不上總部，遠端工作無法繼續",              "Description": "在家連 VPN 出現 'Connection timed out'。客戶端版本 5.2.1.0，已重灌一次仍失敗。", "Urgency": "High", "Status": "Resolved",     "AssignedTo": "Isaiah Langer",  "CreatedDate": "2026-04-25T08:05:00Z" },
+            { "Title": "TKT-100005", "RequestedBy": "Johanna Lorenz", "ServiceType": "帳號授權", "Subject": "申請 SAP HR 模組查詢權限",                       "Description": "新接員工關係案件，需要查詢 SAP HR 模組薪資以外資料。需求期限 90 天。",  "Urgency": "Medium", "Status": "In Progress",  "AssignedTo": "Christie Cline", "CreatedDate": "2026-04-28T15:20:00Z" },
+            { "Title": "TKT-100006", "RequestedBy": "Lidia Holloway", "ServiceType": "設備借用", "Subject": "出差需借用 4G 行動熱點 1 週",                    "Description": "5/6 ~ 5/12 海外出差，需要備援行動熱點。",                              "Urgency": "Medium", "Status": "Open",         "AssignedTo": "Isaiah Langer",  "CreatedDate": "2026-05-02T11:00:00Z" },
+            { "Title": "TKT-100007", "RequestedBy": "Irvin Sayers",   "ServiceType": "軟體安裝", "Subject": "Adobe Acrobat Pro 升級到最新版",                "Description": "目前版本 2022 已不支援新格式 PDF。已取得授權核可。",                    "Urgency": "Low",    "Status": "Open",         "AssignedTo": "Joni Sherman",   "CreatedDate": "2026-05-03T09:30:00Z" },
+            { "Title": "TKT-100008", "RequestedBy": "Johanna Lorenz", "ServiceType": "密碼重設", "Subject": "Microsoft 365 MFA 手機遺失，無法登入",          "Description": "週末手機遺失，新手機已申辦但 Authenticator 無法接管。需 IT 重置 MFA。", "Urgency": "High",   "Status": "Resolved",     "AssignedTo": "Christie Cline", "CreatedDate": "2026-05-04T08:50:00Z" },
+            { "Title": "TKT-100009", "RequestedBy": "Lidia Holloway", "ServiceType": "網路問題", "Subject": "5 樓會議室 Wi-Fi 訊號弱、頻繁斷線",             "Description": "5F-Conf-A 會議室訊號 1 ~ 2 格，視訊會議畫面卡頓。需要請工程師現場勘查。", "Urgency": "Medium", "Status": "In Progress",  "AssignedTo": "Isaiah Langer",  "CreatedDate": "2026-05-05T13:15:00Z" },
+            { "Title": "TKT-100010", "RequestedBy": "Irvin Sayers",   "ServiceType": "帳號授權", "Subject": "離職交接：移除前同事的 SharePoint 權限",        "Description": "前同事 5/15 離職，名下行銷部 SharePoint 子站需把他從 owner 移除，改我接手。", "Urgency": "Medium", "Status": "Open",         "AssignedTo": "Christie Cline", "CreatedDate": "2026-05-06T10:00:00Z" }
+          ]
+        },
+        {
+          "displayName": "IT Policies",
+          "_purpose": "提供 agent KB grounding 用的政策清單。文件本體存在 SharePoint document library，這個 list 提供 metadata（生效日、負責人、類別）讓 agent 可以查詢",
+          "columns": [
+            { "name": "Title",         "displayName": "政策名稱",   "type": "Text" },
+            { "name": "Category",      "displayName": "類別",       "type": "Choice", "choices": ["帳號安全", "設備管理", "資訊安全", "帳號生命週期", "FAQ"] },
+            { "name": "EffectiveDate", "displayName": "生效日",     "type": "DateTime" },
+            { "name": "Owner",         "displayName": "負責人",     "type": "Text" },
+            { "name": "DocumentName",  "displayName": "對應文件",   "type": "Text" }
+          ],
+          "items": [
+            { "Title": "密碼規範",             "Category": "帳號安全",     "EffectiveDate": "2026-01-01T00:00:00Z", "Owner": "Christie Cline", "DocumentName": "IT政策_密碼規範.pdf" },
+            { "Title": "設備使用規則",         "Category": "設備管理",     "EffectiveDate": "2026-01-01T00:00:00Z", "Owner": "Isaiah Langer",  "DocumentName": "IT政策_設備使用規則.pdf" },
+            { "Title": "資安守則",             "Category": "資訊安全",     "EffectiveDate": "2026-03-01T00:00:00Z", "Owner": "Christie Cline", "DocumentName": "IT政策_資安守則.docx" },
+            { "Title": "帳號生命週期管理",     "Category": "帳號生命週期", "EffectiveDate": "2026-02-01T00:00:00Z", "Owner": "Christie Cline", "DocumentName": "IT政策_帳號生命週期管理.docx" },
+            { "Title": "IT 常見問題 FAQ",      "Category": "FAQ",          "EffectiveDate": "2026-04-01T00:00:00Z", "Owner": "Joni Sherman",   "DocumentName": "IT_FAQ常見問題.docx" }
+          ]
+        }
+      ]
+    }
+  ]
+}

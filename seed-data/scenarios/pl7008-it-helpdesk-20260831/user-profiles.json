@@ -1,0 +1,24 @@
+{
+  "_description": "PL-7008 Scenario A（2026-08-31 場次）— Phase 1 套用的 JobTitle / Department。這裡的值刻意「重新宣告」moneyyu tenant 的永久身份，不是課程專屬的覆寫。",
+  "_notes": [
+    "🚫 Tenant Identity Neutrality：jobTitle / department 屬於 tenant 永久身份，任何 demo 都不得改寫成客戶名稱或課程情境。本檔的值與 docs/tenants/moneyyu-tenant-directory.md 的金融事業處預設值逐字一致。",
+    "因此本 scenario 只提供一個 industry 區段（technology = 執行時的 key），內容即 tenant 預設身份；run.ps1 的 -Industry 也只接受這個值，避免誤用其他 profile 覆寫身份。",
+    "admin@moneyyu.com 不列在此處 — admin 永遠保持 demo 操作者（觀察者）身份，不被指派角色職稱。",
+    "客戶情境 / 課程情境只寫在 email 內文、Teams 訊息、文件內容、list item（非身份層）。",
+    "engine 不修改 displayName / mail / accountEnabled，只 PATCH jobTitle 與 department。"
+  ],
+  "industries": {
+    "technology": {
+      "name": "moneyyu tenant 預設身份（金融事業處 6 人，tenant-neutral）",
+      "example": "PL-7008 Scenario A IT Helpdesk 使用的 6 個角色帳號",
+      "profiles": {
+        "ITLead":      { "upn": "ChristieC@moneyyu.com", "jobTitle": "數位轉型專案經理", "department": "金融事業處 / 數位金融部" },
+        "ITEngineer1": { "upn": "IsaiahL@moneyyu.com",   "jobTitle": "資深系統架構師",   "department": "金融事業處 / 資訊科技部" },
+        "ITEngineer2": { "upn": "JoniS@moneyyu.com",     "jobTitle": "資料工程師",       "department": "金融事業處 / 資訊科技部" },
+        "Employee1":   { "upn": "IrvinS@moneyyu.com",    "jobTitle": "風險管理副理",     "department": "金融事業處 / 風險管理部" },
+        "Employee2":   { "upn": "JohannaL@moneyyu.com",  "jobTitle": "法遵稽核經理",     "department": "金融事業處 / 法令遵循部" },
+        "Employee3":   { "upn": "LidiaH@moneyyu.com",    "jobTitle": "金融事業處 副總",  "department": "金融事業處" }
+      }
+    }
+  }
+}
