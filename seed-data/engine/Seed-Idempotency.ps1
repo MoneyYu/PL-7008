@@ -60,6 +60,30 @@ function Get-SeedContentHash {
 }
 
 # ───────────────────────────────────────────────────────
+# OData string literals
+# ───────────────────────────────────────────────────────
+
+# Percent-encoded body of an OData string literal: a single quote is escaped by doubling it,
+# and the result is URL-encoded so CJK titles, spaces and '&' survive a $filter query.
+#
+# This is a function rather than an inline expression on purpose.
+# `[System.Uri]::EscapeDataString($x -replace "'", "''")` reads as one argument but parses as
+# TWO: inside a method argument list the comma is an argument separator and never binds to the
+# -replace operator. The script parses cleanly and then throws "Cannot find an overload for
+# EscapeDataString and the argument count: 2" the first time the line actually runs.
+function ConvertTo-SeedODataLiteral {
+    [CmdletBinding()]
+    [OutputType([string])]
+    param(
+        [Parameter(Mandatory)][AllowEmptyString()][AllowNull()][string]$Value
+    )
+
+    if ([string]::IsNullOrEmpty($Value)) { return '' }
+    $doubled = $Value -replace "'", "''"
+    return [System.Uri]::EscapeDataString($doubled)
+}
+
+# ───────────────────────────────────────────────────────
 # Resource cardinality
 # ───────────────────────────────────────────────────────
 

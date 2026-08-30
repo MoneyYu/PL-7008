@@ -286,6 +286,44 @@ Assert-Value 'ConvertTo-SeedNormalizedContent: collapses inter-tag whitespace' '
 }
 
 # ═══════════════════════════════════════════════════════
+Write-Section 'OData string literals for $filter (SharePoint list item idempotency)'
+# ═══════════════════════════════════════════════════════
+# Live defect (SDD Task 4): the SharePoint phase built the Title filter with
+# `[System.Uri]::EscapeDataString($Fields.Title -replace "'", "''")`. Inside a method argument
+# list the comma separates ARGUMENTS, so PowerShell parsed that as a two-argument call and every
+# list-item add threw "Cannot find an overload for EscapeDataString and the argument count: 2".
+Assert-Value 'ConvertTo-SeedODataLiteral: plain ASCII is percent-encoded' 'IT%20Support' {
+    ConvertTo-SeedODataLiteral -Value 'IT Support'
+}
+Assert-Value 'ConvertTo-SeedODataLiteral: a single quote is doubled, then encoded' 'O%27%27Brien' {
+    ConvertTo-SeedODataLiteral -Value "O'Brien"
+}
+Assert-Value 'ConvertTo-SeedODataLiteral: empty string stays empty' '' {
+    ConvertTo-SeedODataLiteral -Value ''
+}
+Assert-True 'ConvertTo-SeedODataLiteral: CJK titles survive the round trip' {
+    $title = '密碼重設服務'
+    (([System.Uri]::UnescapeDataString((ConvertTo-SeedODataLiteral -Value $title))) -eq $title)
+} 'every declared list item Title in this scenario is CJK'
+Assert-True 'ConvertTo-SeedODataLiteral: encodes characters that would break the query' {
+    $encoded = ConvertTo-SeedODataLiteral -Value "a&b c'd"
+    ($encoded -notmatch '[&'' ]') -and ([System.Uri]::UnescapeDataString($encoded) -eq "a&b c''d")
+} 'an unencoded & or space would truncate or corrupt the OData $filter'
+Assert-True 'ConvertTo-SeedODataLiteral: real scenario list item Titles all round-trip' {
+    $sp = Get-Content (Join-Path $ScenarioDir 'sharepoint-sites.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+    $bad = @()
+    foreach ($site in @($sp.sites)) {
+        foreach ($list in @($site.lists)) {
+            foreach ($item in @($list.items)) {
+                $encoded = ConvertTo-SeedODataLiteral -Value $item.Title
+                if ([System.Uri]::UnescapeDataString($encoded) -ne ($item.Title -replace "'", "''")) { $bad += $item.Title }
+            }
+        }
+    }
+    $bad.Count -eq 0
+} 'the Title filter is the only idempotency key the list-item phase has'
+
+# ═══════════════════════════════════════════════════════
 Write-Section 'Scenario data: teams-messages.json plan (6 top-level / 9 replies)'
 # ═══════════════════════════════════════════════════════
 $teamsJsonPath = Join-Path $ScenarioDir 'teams-messages.json'
@@ -553,6 +591,39 @@ foreach ($name in $ScenarioEngineScripts) {
         Pass "$name : catch blocks rethrow"
     } else {
         Fail "$name : catch blocks rethrow" ("log-and-continue catch at: " + ($swallowers -join '; '))
+    }
+}
+
+# ═══════════════════════════════════════════════════════
+Write-Section 'Fail-fast: static .NET method calls bind their arguments correctly'
+# ═══════════════════════════════════════════════════════
+# `[System.Uri]::EscapeDataString($x -replace "a", "b")` looks like one argument but parses as
+# two, because inside a method argument list the comma is an argument separator and never feeds
+# the -replace operator. It parses cleanly and only explodes at runtime, so the guard is a
+# structural one: every static call to these single-argument helpers must pass exactly one
+# argument.
+$SingleArgStaticMethods = @('EscapeDataString', 'UnescapeDataString')
+foreach ($name in $ScenarioEngineScripts) {
+    $path = Join-Path $EngineDir $name
+    if (-not (Test-Path $path)) {
+        Fail "$name : single-argument static calls" 'file not found'
+        continue
+    }
+    $parsed = Get-ScriptAst $path
+    $offenders = @()
+    $calls = $parsed.Ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.InvokeMemberExpressionAst] }, $true)
+    foreach ($call in $calls) {
+        $member = "$($call.Member)"
+        if ($SingleArgStaticMethods -notcontains $member) { continue }
+        $argCount = if ($call.Arguments) { @($call.Arguments).Count } else { 0 }
+        if ($argCount -ne 1) {
+            $offenders += "line $($call.Extent.StartLineNumber): $member with $argCount arguments"
+        }
+    }
+    if ($offenders.Count -eq 0) {
+        Pass "$name : single-argument static calls"
+    } else {
+        Fail "$name : single-argument static calls" ($offenders -join '; ')
     }
 }
 

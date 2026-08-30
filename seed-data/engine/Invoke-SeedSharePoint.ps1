@@ -285,7 +285,7 @@ function Add-ListItemIfNotExists {
         throw "List item must have a 'Title' field for idempotency."
     }
 
-    $titleEscaped = [System.Uri]::EscapeDataString($Fields.Title -replace "'", "''")
+    $titleEscaped = ConvertTo-SeedODataLiteral -Value $Fields.Title
     $checkUri = "https://graph.microsoft.com/v1.0/sites/$SiteId/lists/$ListId/items?`$expand=fields(`$select=Title)&`$filter=fields/Title eq '$titleEscaped'"
 
     $existing = Invoke-Graph -Method GET -Uri $checkUri
