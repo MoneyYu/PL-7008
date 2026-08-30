@@ -84,6 +84,32 @@ function ConvertTo-SeedODataLiteral {
 }
 
 # ───────────────────────────────────────────────────────
+# SharePoint list item state
+# ───────────────────────────────────────────────────────
+
+# Does a declared item already exist in the list? Matched against a snapshot of the list's
+# Titles instead of a server-side OData filter on the Title column: Title is not indexed on a
+# freshly created Graph list, so Graph answers such a filter with 400 invalidRequest, and the
+# documented Prefer header is explicitly allowed to fail on large lists. The comparison is
+# ordinal (case sensitive) on the trimmed value — SharePoint may echo a padded Title, and a
+# false miss would duplicate the item on every subsequent run.
+function Test-SeedListItemExists {
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param(
+        [Parameter()][AllowNull()][AllowEmptyCollection()][string[]]$ExistingTitles,
+        [Parameter(Mandatory)][AllowEmptyString()][string]$Title
+    )
+
+    $key = "$Title".Trim()
+    foreach ($existing in @($ExistingTitles)) {
+        if ($null -eq $existing) { continue }
+        if ([string]::Equals("$existing".Trim(), $key, [System.StringComparison]::Ordinal)) { return $true }
+    }
+    return $false
+}
+
+# ───────────────────────────────────────────────────────
 # Resource cardinality
 # ───────────────────────────────────────────────────────
 

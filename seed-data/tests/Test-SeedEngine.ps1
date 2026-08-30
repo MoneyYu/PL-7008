@@ -322,6 +322,59 @@ Assert-True 'ConvertTo-SeedODataLiteral: real scenario list item Titles all roun
     }
     $bad.Count -eq 0
 } 'the Title filter is the only idempotency key the list-item phase has'
+Assert-True 'ConvertTo-SeedODataLiteral: value-level escape equals whole-expression escape' {
+    $alias = "pl7008-it-o'brien"
+    $whole = [System.Uri]::EscapeDataString("mailNickname eq '$($alias -replace "'", "''")'")
+    $parts = "mailNickname%20eq%20%27" + (ConvertTo-SeedODataLiteral -Value $alias) + "%27"
+    $whole -eq $parts
+} 'the helper must be a drop-in for the inline form, otherwise group lookups would change'
+
+# ═══════════════════════════════════════════════════════
+Write-Section 'SharePoint list items: in-memory Title matching (no non-indexed $filter)'
+# ═══════════════════════════════════════════════════════
+# Live defect (SDD Task 4): the list-item idempotency check used
+# `$filter=fields/Title eq '…'`, and Graph answered 400 invalidRequest — "Field 'Title' cannot
+# be referenced in filter or orderby as it is not indexed" — for every item of a freshly created
+# list. The documented workaround header is explicitly allowed to fail on large lists, so the
+# check now snapshots the list once and matches Titles in memory, exactly like the CJK email
+# subject matching in Select-SeedThreadMessages.
+Assert-True 'Test-SeedListItemExists: exact Title present -> true' {
+    Test-SeedListItemExists -ExistingTitles @('SVC-001', 'SVC-002') -Title 'SVC-002'
+} 'an existing item must be skipped, never duplicated'
+Assert-True 'Test-SeedListItemExists: Title absent -> false' {
+    -not (Test-SeedListItemExists -ExistingTitles @('SVC-001', 'SVC-002') -Title 'SVC-003')
+} 'a missing item must be created'
+Assert-True 'Test-SeedListItemExists: empty snapshot -> false' {
+    -not (Test-SeedListItemExists -ExistingTitles @() -Title 'SVC-001')
+} 'an empty list must create every declared item'
+Assert-True 'Test-SeedListItemExists: null snapshot -> false' {
+    -not (Test-SeedListItemExists -ExistingTitles $null -Title 'SVC-001')
+} 'null must not throw'
+Assert-True 'Test-SeedListItemExists: CJK Title matches exactly' {
+    Test-SeedListItemExists -ExistingTitles @('密碼重設服務', '筆電借用') -Title '密碼重設服務'
+} 'every SharePoint Title in this scenario may be CJK'
+Assert-True 'Test-SeedListItemExists: surrounding whitespace is ignored' {
+    Test-SeedListItemExists -ExistingTitles @('  SVC-001  ') -Title 'SVC-001'
+} 'SharePoint may return a Title with padding; a false miss would duplicate the item'
+Assert-True 'Test-SeedListItemExists: comparison is case sensitive' {
+    -not (Test-SeedListItemExists -ExistingTitles @('SVC-001') -Title 'svc-001')
+} 'declared Titles are exact keys; a loose match could skip a genuinely different item'
+Assert-True 'Invoke-SeedSharePoint.ps1 no longer filters on the non-indexed Title column' {
+    $spScript = Join-Path $EngineDir 'Invoke-SeedSharePoint.ps1'
+    (Test-Path $spScript) -and ((Get-Content $spScript -Raw -Encoding UTF8) -notmatch 'fields/Title\s+eq')
+} 'Graph rejects a $filter on a non-indexed column with 400 invalidRequest'
+Assert-True 'Invoke-SeedSharePoint.ps1 decides list-item state through the shared helper' {
+    $spScript = Join-Path $EngineDir 'Invoke-SeedSharePoint.ps1'
+    if (-not (Test-Path $spScript)) { return $false }
+    $spParsed = Get-ScriptAst $spScript
+    (Get-CommandNameCount -Ast $spParsed.Ast -CommandName 'Test-SeedListItemExists') -ge 1
+} 'the create/skip decision must live in the tested pure helper'
+Assert-True 'Invoke-SeedSharePoint.ps1 pages the list-item snapshot' {
+    $spScript = Join-Path $EngineDir 'Invoke-SeedSharePoint.ps1'
+    if (-not (Test-Path $spScript)) { return $false }
+    $spParsed = Get-ScriptAst $spScript
+    (Get-CommandNameCount -Ast $spParsed.Ast -CommandName 'Get-SeedGraphCollection') -ge 1
+} 'a truncated first page would make an existing item look absent and duplicate it'
 
 # ═══════════════════════════════════════════════════════
 Write-Section 'Scenario data: teams-messages.json plan (6 top-level / 9 replies)'

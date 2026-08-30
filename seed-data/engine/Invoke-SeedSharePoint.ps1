@@ -15,7 +15,8 @@
       Phase 3 — For each list:
                 Try GET /sites/{siteId}/lists/{listName} (idempotent).
                 If not exists → POST with columns.
-                For each item, GET filter on Title, skip if exists, else POST.
+                Snapshot the list's existing item Titles once (paged), then POST
+                only the declared items whose Title is not already present.
 
     All operations use App permissions; required scopes:
       - Group.ReadWrite.All        (already granted)
@@ -46,6 +47,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 . "$PSScriptRoot\Seed-Idempotency.ps1"
+. "$PSScriptRoot\Seed-GraphRead.ps1"
 
 $config = Get-Content $ConfigPath -Raw | ConvertFrom-Json
 $spData = Get-Content $SharePointPath -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -123,7 +125,7 @@ function Get-OrCreate-M365Group {
     )
 
     # 1. Idempotent lookup keyed on the exact mailNickname (never a wildcard).
-    $filter = [System.Uri]::EscapeDataString("mailNickname eq '$($MailNickname -replace "'", "''")'")
+    $filter = "mailNickname%20eq%20%27" + (ConvertTo-SeedODataLiteral -Value $MailNickname) + "%27"
     $r = Invoke-Graph -Method GET -Uri "https://graph.microsoft.com/v1.0/groups?`$filter=$filter"
     $matchedGroups = @($r.value)
     $action = Get-SeedResourceAction -Existing $matchedGroups -ResourceKind 'site group (mailNickname)' -ResourceKey $MailNickname
@@ -278,18 +280,15 @@ function Add-ListItemIfNotExists {
     param(
         [Parameter(Mandatory)][string]$SiteId,
         [Parameter(Mandatory)][string]$ListId,
-        [Parameter(Mandatory)]$Fields
+        [Parameter(Mandatory)]$Fields,
+        [Parameter()][AllowNull()][AllowEmptyCollection()][string[]]$ExistingTitles
     )
 
     if (-not $Fields.Title) {
         throw "List item must have a 'Title' field for idempotency."
     }
 
-    $titleEscaped = ConvertTo-SeedODataLiteral -Value $Fields.Title
-    $checkUri = "https://graph.microsoft.com/v1.0/sites/$SiteId/lists/$ListId/items?`$expand=fields(`$select=Title)&`$filter=fields/Title eq '$titleEscaped'"
-
-    $existing = Invoke-Graph -Method GET -Uri $checkUri
-    if ($existing.value -and $existing.value.Count -gt 0) {
+    if (Test-SeedListItemExists -ExistingTitles $ExistingTitles -Title $Fields.Title) {
         Write-Host "        SKIP (Title='$($Fields.Title)' exists)" -ForegroundColor DarkGray
         return $false
     }
@@ -302,6 +301,28 @@ function Add-ListItemIfNotExists {
     } catch {
         throw "Failed to add list item '$($Fields.Title)' to list $ListId on site $SiteId : $(Get-SeedGraphErrorText -ErrorObject $_)"
     }
+}
+
+# Snapshot every existing Title in a list, following @odata.nextLink. Read-only.
+#
+# Title is not indexed on a freshly created Graph list, so an OData filter on that column is
+# refused with 400 invalidRequest; the snapshot is fetched once per list and matched in memory,
+# the same way CJK email subjects are matched in engine/Seed-Idempotency.ps1.
+function Get-SeedListItemTitles {
+    param(
+        [Parameter(Mandatory)][string]$SiteId,
+        [Parameter(Mandatory)][string]$ListId
+    )
+
+    $uri = "https://graph.microsoft.com/v1.0/sites/$SiteId/lists/$ListId/items?`$expand=fields(`$select=Title)&`$top=200"
+    $items = Get-SeedGraphCollection -Uri $uri
+    $titles = @()
+    foreach ($item in @($items)) {
+        if ($item.fields -and $item.fields.PSObject.Properties.Name -contains 'Title' -and $null -ne $item.fields.Title) {
+            $titles += "$($item.fields.Title)"
+        }
+    }
+    return , @($titles)
 }
 
 # ───────────────────────────────────────────────────────
@@ -355,6 +376,8 @@ foreach ($site in $spData.sites) {
 
             if ($lst.items -and $lst.items.Count -gt 0) {
                 Write-Host "      Adding $($lst.items.Count) items to '$($lst.displayName)'..." -ForegroundColor White
+                $existingTitles = @(Get-SeedListItemTitles -SiteId $siteId -ListId $listId)
+                Write-Host "      Existing items: $($existingTitles.Count)" -ForegroundColor DarkGray
                 $added = 0
                 $skipped = 0
                 foreach ($item in $lst.items) {
@@ -362,8 +385,14 @@ foreach ($site in $spData.sites) {
                     $h = @{}
                     foreach ($p in $item.PSObject.Properties) { $h[$p.Name] = $p.Value }
 
-                    $r = Add-ListItemIfNotExists -SiteId $siteId -ListId $listId -Fields $h
-                    if ($r) { $added++ } else { $skipped++ }
+                    $r = Add-ListItemIfNotExists -SiteId $siteId -ListId $listId -Fields $h -ExistingTitles $existingTitles
+                    if ($r) {
+                        $added++
+                        # Keep the snapshot authoritative for the rest of this list.
+                        $existingTitles += "$($h.Title)"
+                    } else {
+                        $skipped++
+                    }
                     Start-Sleep -Milliseconds 300
                 }
                 Write-Host "      Items: $added added / $skipped skipped" -ForegroundColor Gray
