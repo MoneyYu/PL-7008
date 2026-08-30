@@ -32,8 +32,14 @@ override.tf.json
 .terraformrc
 terraform.rc
 .terraform.lock.hcl
-# Microsoft AZ-104T00 courseware (IRM/DRM-protected) - do not publish
+# Microsoft PL-7008 courseware (IRM/DRM-protected) - do not publish
 PPT/
 
 # Local isolated worktrees
 .worktrees/
+
+# Local Python environment
+.venv/
+
+# Local scenario configuration
+seed-data/scenarios/*/config.json
