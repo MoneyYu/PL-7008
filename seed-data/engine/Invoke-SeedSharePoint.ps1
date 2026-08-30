@@ -376,7 +376,7 @@ foreach ($site in $spData.sites) {
 
             if ($lst.items -and $lst.items.Count -gt 0) {
                 Write-Host "      Adding $($lst.items.Count) items to '$($lst.displayName)'..." -ForegroundColor White
-                $existingTitles = @(Get-SeedListItemTitles -SiteId $siteId -ListId $listId)
+                $existingTitles = Get-SeedListItemTitles -SiteId $siteId -ListId $listId
                 Write-Host "      Existing items: $($existingTitles.Count)" -ForegroundColor DarkGray
                 $added = 0
                 $skipped = 0

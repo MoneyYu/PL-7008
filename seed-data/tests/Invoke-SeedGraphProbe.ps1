@@ -28,7 +28,7 @@
     Where to write the JSON probe result.
 #>
 param(
-    [Parameter(Mandatory)][ValidateSet('Preflight', 'Teams')][string]$Target,
+    [Parameter(Mandatory)][ValidateSet('Preflight', 'Teams', 'SharePoint')][string]$Target,
     [Parameter(Mandatory)][string]$Mode,
     [Parameter(Mandatory)][string]$EngineDir,
     [Parameter(Mandatory)][string]$ScenarioDir,
@@ -52,6 +52,10 @@ $global:SeedProbeChannelId = 'stub-ch-0001'
 $global:SeedProbeConfig = Get-Content $ConfigPath -Raw -Encoding UTF8 | ConvertFrom-Json
 $teamsData = Get-Content (Join-Path $ScenarioDir 'teams-messages.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $emailData = Get-Content (Join-Path $ScenarioDir 'emails.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$spData = Get-Content (Join-Path $ScenarioDir 'sharepoint-sites.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+
+$global:SeedProbeGroupId = 'stub-group-0001'
+$global:SeedProbeSiteId = 'stub.sharepoint.com,stub-site-0001,stub-web-0001'
 
 # ───────────────────────────────────────────────────────
 # Fake tenant content
@@ -157,6 +161,38 @@ function New-StubInboxFiller {
     return $messages
 }
 
+# ───────────────────────────────────────────────────────
+# Fake SharePoint content, derived from the real scenario declaration
+# ───────────────────────────────────────────────────────
+
+# Deterministic stub list id per declared list displayName.
+function Get-StubListId {
+    param([Parameter(Mandatory)][string]$DisplayName)
+    $slug = ($DisplayName -replace '[^a-zA-Z0-9]', '-').ToLowerInvariant()
+    return "stub-list-$slug"
+}
+
+function Get-StubSiteLists {
+    $lists = @()
+    foreach ($site in @($spData.sites)) {
+        foreach ($l in @($site.lists)) {
+            $lists += [pscustomobject]@{ id = (Get-StubListId -DisplayName $l.displayName); displayName = $l.displayName }
+        }
+    }
+    return , @($lists)
+}
+
+# listId -> the complete declared Title set, i.e. the state a previous successful run leaves.
+function Get-StubSeededListItems {
+    $map = @{}
+    foreach ($site in @($spData.sites)) {
+        foreach ($l in @($site.lists)) {
+            $map[(Get-StubListId -DisplayName $l.displayName)] = @(@($l.items) | ForEach-Object { "$($_.Title)" })
+        }
+    }
+    return $map
+}
+
 # Mode -> fake tenant state.
 function Get-StubTenantState {
     param([Parameter(Mandatory)][string]$Mode)
@@ -168,6 +204,10 @@ function Get-StubTenantState {
         MembersAlreadyExist      = $true
         MigrationFinalizedWording = $false
         ChannelReadRequiresBeta  = $false
+        SiteGroupExists          = $false
+        SiteListsExist           = $false
+        SiteListItems            = @{}
+        SiteItemPageSize         = 200
         Channels                 = @(
             [pscustomobject]@{ id = $global:SeedProbeGeneralId; displayName = 'General' }
             [pscustomobject]@{ id = $global:SeedProbeChannelId; displayName = @($teamsData.channels)[0].channelName }
@@ -234,6 +274,37 @@ function Get-StubTenantState {
             $state.MigrationFinalizedWording = $true
             $state.Inbox = @()
         }
+        'SharePointFresh' {
+            # Nothing exists: the group, the site, the documents, the lists and every declared
+            # item are written for the first time.
+            $state.TeamExists = $false
+            $state.AllowCreation = $true
+            $state.SiteGroupExists = $false
+            $state.SiteListsExist = $false
+            $state.Inbox = @()
+        }
+        'SharePointSeeded' {
+            # A previous run already wrote everything. The second run must add nothing: the
+            # list-item snapshot has to survive its return trip intact, otherwise every declared
+            # item is posted again and the lists silently double.
+            $state.TeamExists = $false
+            $state.AllowCreation = $true
+            $state.SiteGroupExists = $true
+            $state.SiteListsExist = $true
+            $state.SiteListItems = (Get-StubSeededListItems)
+            $state.Inbox = @()
+        }
+        'SharePointSeededPaged' {
+            # Same as SharePointSeeded, but the item snapshot is served one item per page so a
+            # reader that stops at the first page would look "almost empty" and duplicate items.
+            $state.TeamExists = $false
+            $state.AllowCreation = $true
+            $state.SiteGroupExists = $true
+            $state.SiteListsExist = $true
+            $state.SiteListItems = (Get-StubSeededListItems)
+            $state.SiteItemPageSize = 1
+            $state.Inbox = @()
+        }
         'ReusedIncompleteTeam' {
             $state.Messages = (New-StubChannelMessages -DropReply)
             $state.Inbox = @()
@@ -256,6 +327,8 @@ function Get-StubTenantState {
 $global:SeedProbeTenant = Get-StubTenantState -Mode $Mode
 $global:SeedProbeMessageCount = 0
 $global:SeedProbeReplyCount = 0
+$global:SeedProbeListPosts = 0
+$global:SeedProbeListItemPosts = 0
 
 # Deleted Items content: always the COMPLETE set of both threads. Any engine that counts the
 # unscoped /users/{upn}/messages collection therefore sees a complete thread and skips - which
@@ -285,6 +358,25 @@ function Get-StubPage {
 
 function Get-StubResponse {
     param([string]$Method, [string]$Uri)
+
+    # ── SharePoint writes ──
+    if ($Method -eq 'PUT' -and $Uri -match '/sites/[^/]+/drive/root:/.+:/content$') {
+        return [pscustomobject]@{ id = "stub-driveitem-$($global:SeedProbeRequests.Count)" }
+    }
+    if ($Method -eq 'PATCH' -and $Uri -match '/sites/[^/]+/lists/[^/]+/columns/Title$') {
+        return [pscustomobject]@{ name = 'Title' }
+    }
+    if ($Method -eq 'POST' -and $Uri -match '/sites/([^/]+)/lists/([^/?]+)/items$') {
+        $global:SeedProbeListItemPosts++
+        return [pscustomobject]@{ id = "stub-item-$($global:SeedProbeListItemPosts)" }
+    }
+    if ($Method -eq 'POST' -and $Uri -match '/sites/[^/]+/lists$') {
+        $global:SeedProbeListPosts++
+        return [pscustomobject]@{ id = "stub-list-created-$($global:SeedProbeListPosts)"; displayName = 'stub-created-list' }
+    }
+    if ($Method -eq 'POST' -and $Uri -match '/v1\.0/groups$') {
+        return [pscustomobject]@{ id = $global:SeedProbeGroupId; displayName = @($spData.sites)[0].displayName; mailNickname = @($spData.sites)[0].alias }
+    }
 
     if ($Method -eq 'POST') {
         if ($Uri -match '/teams/[^/]+/channels/[^/]+/completeMigration$') {
@@ -331,6 +423,32 @@ function Get-StubResponse {
     }
     if ($Method -ne 'GET') { throw "STUB: unexpected $Method $Uri" }
 
+    # ── SharePoint reads ──
+    if ($Uri -match '/groups/[^/]+/sites/root$') {
+        return [pscustomobject]@{ id = $global:SeedProbeSiteId; webUrl = 'https://stub.sharepoint.com/sites/stub' }
+    }
+    if ($Uri -match '/sites/[^/]+/lists/([^/?]+)/items') {
+        $listId = $Matches[1]
+        $titles = @()
+        if ($global:SeedProbeTenant.SiteListItems.ContainsKey($listId)) {
+            $titles = @($global:SeedProbeTenant.SiteListItems[$listId])
+        }
+        $items = @()
+        $index = 0
+        foreach ($t in $titles) {
+            $items += [pscustomobject]@{ id = "$listId-item-$index"; fields = [pscustomobject]@{ Title = $t } }
+            $index++
+        }
+        return Get-StubPage -Items $items -Uri $Uri -PageSize $global:SeedProbeTenant.SiteItemPageSize
+    }
+    if ($Uri -match '/sites/[^/]+/lists(\?|$)') {
+        if ($global:SeedProbeTenant.SiteListsExist) {
+            $allLists = Get-StubSiteLists
+            return [pscustomobject]@{ value = @($allLists) }
+        }
+        return [pscustomobject]@{ value = @() }
+    }
+
     if ($Uri -match '/groups\?') {
         if ($Uri -match '(?i)displayName%20eq') {
             if (-not $global:SeedProbeTenant.TeamExists) { return [pscustomobject]@{ value = @() } }
@@ -343,7 +461,16 @@ function Get-StubResponse {
                 })
             }
         }
-        # site alias lookup: nothing exists yet
+        # site alias lookup
+        if ($global:SeedProbeTenant.SiteGroupExists) {
+            return [pscustomobject]@{
+                value = @([pscustomobject]@{
+                    id           = $global:SeedProbeGroupId
+                    displayName  = @($spData.sites)[0].displayName
+                    mailNickname = @($spData.sites)[0].alias
+                })
+            }
+        }
         return [pscustomobject]@{ value = @() }
     }
 
@@ -438,6 +565,10 @@ try {
             -EmailsPath (Join-Path $ScenarioDir 'emails.json') `
             -TeamsMessagesPath (Join-Path $ScenarioDir 'teams-messages.json') `
             -SharePointPath (Join-Path $ScenarioDir 'sharepoint-sites.json')
+    } elseif ($Target -eq 'SharePoint') {
+        & (Join-Path $EngineDir 'Invoke-SeedSharePoint.ps1') `
+            -ConfigPath $ConfigPath `
+            -SharePointPath (Join-Path $ScenarioDir 'sharepoint-sites.json')
     } else {
         & (Join-Path $EngineDir 'Invoke-SeedTeamsChannel.ps1') `
             -ConfigPath $ConfigPath `
@@ -476,6 +607,9 @@ $result = [ordered]@{
     Requests     = @($global:SeedProbeRequests | ForEach-Object { [ordered]@{ Method = "$($_.Method)"; Uri = "$($_.Uri)"; Body = $(if ($null -eq $_.Body) { $null } else { "$($_.Body)" }) } })
     Findings     = $findings
     TeamsResult  = $teamsResult
+    SharePointResult = @($global:SeedSharePointResults | ForEach-Object {
+        [ordered]@{ Alias = "$($_.Alias)"; GroupId = "$($_.GroupId)"; SiteId = "$($_.SiteId)" }
+    })
 }
 
 $json = $result | ConvertTo-Json -Depth 8

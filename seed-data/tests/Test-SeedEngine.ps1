@@ -1261,7 +1261,7 @@ $script:ProbeCache = @{}
 
 function Invoke-SeedGraphProbe {
     param(
-        [Parameter(Mandatory)][ValidateSet('Preflight', 'Teams')][string]$Target,
+        [Parameter(Mandatory)][ValidateSet('Preflight', 'Teams', 'SharePoint')][string]$Target,
         [Parameter(Mandatory)][string]$Mode
     )
     $key = "$Target/$Mode"
@@ -1270,6 +1270,11 @@ function Invoke-SeedGraphProbe {
     New-Item -ItemType Directory -Force -Path $ProbeRoot | Out-Null
     $probeConfig = Join-Path $ProbeRoot 'config.json'
     Copy-Item (Join-Path $ScenarioDir 'config.json.example') $probeConfig -Force
+    # The SharePoint phase resolves filesSourceDir relative to the config, and the probe config
+    # lives in a temp folder, so the DEMO-FILE path is rewritten to reach the real scenario copy.
+    $probeCfg = Get-Content $probeConfig -Raw -Encoding UTF8 | ConvertFrom-Json
+    $probeCfg.filesSourceDir = [System.IO.Path]::GetRelativePath($ProbeRoot, (Join-Path $ScenarioDir 'DEMO-FILE'))
+    $probeCfg | ConvertTo-Json -Depth 10 | Set-Content -Path $probeConfig -Encoding UTF8
     $resultPath = Join-Path $ProbeRoot "result-$Target-$Mode.json"
     if (Test-Path $resultPath) { Remove-Item $resultPath -Force }
 
@@ -1539,6 +1544,66 @@ try {
         $ownerBodies = @($bodies | Where-Object { $_ -match '"roles"\s*:\s*\[\s*"owner"\s*\]' })
         ($ownerBodies.Count -eq 1) -and ($ownerBodies[0] -match [regex]::Escape($adminStubId))
     } 'only the demo/admin account may be seeded as team owner'
+
+    # --- SharePoint: first run writes everything, a second run must write no list content ---
+    $declaredListCount = 0
+    $declaredItemCount = 0
+    $spDeclared = Get-Content (Join-Path $ScenarioDir 'sharepoint-sites.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+    foreach ($site in @($spDeclared.sites)) {
+        foreach ($list in @($site.lists)) {
+            $declaredListCount++
+            $declaredItemCount += @($list.items).Count
+        }
+    }
+
+    $spFresh = Invoke-SeedGraphProbe -Target SharePoint -Mode 'SharePointFresh'
+    Assert-True 'SharePoint probe (empty tenant): run succeeds' {
+        -not $spFresh.Threw
+    } "sharepoint phase threw: $($spFresh.ErrorMessage)"
+    Assert-Value 'SharePoint probe (empty tenant): creates the site group once' 1 {
+        Get-ProbeRequestCount -Probe $spFresh -Method 'POST' -UriPattern '/v1\.0/groups$'
+    }
+    Assert-Value 'SharePoint probe (empty tenant): creates every declared list' $declaredListCount {
+        Get-ProbeRequestCount -Probe $spFresh -Method 'POST' -UriPattern '/sites/[^/]+/lists$'
+    }
+    Assert-Value 'SharePoint probe (empty tenant): posts every declared item' $declaredItemCount {
+        Get-ProbeRequestCount -Probe $spFresh -Method 'POST' -UriPattern '/sites/[^/]+/lists/[^/]+/items$'
+    }
+    Assert-True 'SharePoint probe (empty tenant): never deletes anything' {
+        @(@($spFresh.Requests) | Where-Object { $_.Method -eq 'DELETE' }).Count -eq 0
+    } 'the seeder must never delete a tenant resource'
+
+    # This is the run-2 property the live task has to prove: a second run over an already seeded
+    # site must not add a single list item. A snapshot that loses its shape on the way back from
+    # the reader would match nothing and silently double every list.
+    $spSeeded = Invoke-SeedGraphProbe -Target SharePoint -Mode 'SharePointSeeded'
+    Assert-True 'SharePoint probe (already seeded): run succeeds' {
+        -not $spSeeded.Threw
+    } "sharepoint phase threw: $($spSeeded.ErrorMessage)"
+    Assert-Value 'SharePoint probe (already seeded): creates no group' 0 {
+        Get-ProbeRequestCount -Probe $spSeeded -Method 'POST' -UriPattern '/v1\.0/groups$'
+    }
+    Assert-Value 'SharePoint probe (already seeded): creates no list' 0 {
+        Get-ProbeRequestCount -Probe $spSeeded -Method 'POST' -UriPattern '/sites/[^/]+/lists$'
+    }
+    Assert-Value 'SharePoint probe (already seeded): adds no list item' 0 {
+        Get-ProbeRequestCount -Probe $spSeeded -Method 'POST' -UriPattern '/sites/[^/]+/lists/[^/]+/items$'
+    }
+    Assert-True 'SharePoint probe (already seeded): reuses the existing group and site' {
+        @($spSeeded.SharePointResult).Count -eq 1 -and
+        "$(@($spSeeded.SharePointResult)[0].GroupId)" -eq 'stub-group-0001'
+    } 'an existing alias must be reused, never re-created'
+
+    $spPaged = Invoke-SeedGraphProbe -Target SharePoint -Mode 'SharePointSeededPaged'
+    Assert-True 'SharePoint probe (already seeded, paged snapshot): run succeeds' {
+        -not $spPaged.Threw
+    } "sharepoint phase threw: $($spPaged.ErrorMessage)"
+    Assert-Value 'SharePoint probe (already seeded, paged snapshot): still adds no list item' 0 {
+        Get-ProbeRequestCount -Probe $spPaged -Method 'POST' -UriPattern '/sites/[^/]+/lists/[^/]+/items$'
+    }
+    Assert-True 'SharePoint probe (already seeded, paged snapshot): follows @odata.nextLink' {
+        (Get-ProbeRequestCount -Probe $spPaged -Method 'GET' -UriPattern '/sites/[^/]+/lists/[^/]+/items.*skiptoken') -ge 1
+    } 'a truncated first page would make existing items look absent and duplicate them'
 } finally {
     if (Test-Path $ProbeRoot) { Remove-Item $ProbeRoot -Recurse -Force -ErrorAction SilentlyContinue }
 }
