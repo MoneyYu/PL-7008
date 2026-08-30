@@ -489,3 +489,18 @@ function Test-SeedAlreadyExistsError {
     if ([string]::IsNullOrEmpty($text)) { return $false }
     return [bool]($text -match 'already exist|nameAlreadyExists')
 }
+
+# Graph v1.0 list-channel-messages / list-replies require a ChannelMessage.Read.All or
+# ChannelMessage.Read.Group application role. That role is not part of the seeder's documented
+# permission set (see config.json.example), so a tenant that can create and migrate the team can
+# still be refused the read-back the idempotency verdict depends on. The 403 names the missing
+# role, which is what this predicate matches; a generic authorization failure must keep aborting.
+function Test-SeedChannelReadForbidden {
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param([Parameter(Mandatory)][AllowEmptyString()][AllowNull()][Alias('ErrorRecord')][object]$ErrorMessage)
+    $text = Get-SeedGraphErrorText -ErrorObject $ErrorMessage
+    if ([string]::IsNullOrEmpty($text)) { return $false }
+    if ($text -notmatch 'ChannelMessage\.Read') { return $false }
+    return [bool]($text -match '(?i)forbidden|403')
+}

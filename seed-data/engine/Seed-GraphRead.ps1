@@ -118,6 +118,36 @@ function Get-SeedTeamChannels {
     return , @($channels)
 }
 
+# Channel message reads are the one collection the seeder cannot always reach on v1.0: that
+# endpoint requires ChannelMessage.Read.All / ChannelMessage.Read.Group, which the documented
+# application permission set does not include, while the identical beta collection is served
+# under Group.ReadWrite.All. The version is probed once per script and then reused, so a run
+# issues exactly one 403 instead of one per request. Both variants are GET-only.
+$script:SeedChannelApiVersion = $null
+
+function Get-SeedChannelGraphCollection {
+    [CmdletBinding()]
+    param([Parameter(Mandatory)][string]$PathAndQuery)
+
+    if ($script:SeedChannelApiVersion) {
+        $cached = Get-SeedGraphCollection -Uri "https://graph.microsoft.com/$($script:SeedChannelApiVersion)$PathAndQuery"
+        return , @($cached)
+    }
+
+    try {
+        $items = Get-SeedGraphCollection -Uri "https://graph.microsoft.com/v1.0$PathAndQuery"
+        $script:SeedChannelApiVersion = 'v1.0'
+        return , @($items)
+    } catch {
+        if (-not (Test-SeedChannelReadForbidden -ErrorRecord $_)) { throw }
+        Write-Host ("      (channel read: v1.0 needs ChannelMessage.Read.*, which this app registration " +
+                    "does not hold - falling back to the read-only beta collection)") -ForegroundColor DarkGray
+        $items = Get-SeedGraphCollection -Uri "https://graph.microsoft.com/beta$PathAndQuery"
+        $script:SeedChannelApiVersion = 'beta'
+        return , @($items)
+    }
+}
+
 # Content fingerprint of one channel: the hashes of every top-level message plus, per parent,
 # the hashes of its replies. Replies must be fetched separately for every parent because
 # list-channel-messages never returns them.
@@ -131,7 +161,7 @@ function Get-SeedChannelMessageState {
     $topHashes = @()
     $replyMap = @{}
 
-    $messages = Get-SeedGraphCollection -Uri "https://graph.microsoft.com/v1.0/teams/$TeamId/channels/$ChannelId/messages?`$top=50"
+    $messages = Get-SeedChannelGraphCollection -PathAndQuery "/teams/$TeamId/channels/$ChannelId/messages?`$top=50"
     foreach ($m in @($messages)) {
         if ($m.messageType -and $m.messageType -ne 'message') { continue }
         if (-not $m.body -or -not $m.body.content) { continue }
@@ -139,7 +169,7 @@ function Get-SeedChannelMessageState {
         $hash = Get-SeedContentHash -Content $m.body.content
         $topHashes += $hash
 
-        $replies = Get-SeedGraphCollection -Uri "https://graph.microsoft.com/v1.0/teams/$TeamId/channels/$ChannelId/messages/$($m.id)/replies?`$top=50"
+        $replies = Get-SeedChannelGraphCollection -PathAndQuery "/teams/$TeamId/channels/$ChannelId/messages/$($m.id)/replies?`$top=50"
         $replyHashes = @()
         foreach ($r in @($replies)) {
             if ($r.messageType -and $r.messageType -ne 'message') { continue }

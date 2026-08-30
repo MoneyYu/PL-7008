@@ -780,6 +780,12 @@ $errNotInMigration = New-TestGraphErrorRecord -Json '{"error":{"code":"Request_B
 $errMemberExists = New-TestGraphErrorRecord -Json '{"error":{"code":"Request_BadRequest","message":"One or more added object references already exist for the following modified properties: ''members''."}}'
 $errNameExists = New-TestGraphErrorRecord -Json '{"error":{"code":"nameAlreadyExists","message":"An item with the same name already exists under the parent."}}'
 $errForbidden = New-TestGraphErrorRecord -Json '{"error":{"code":"Authorization_RequestDenied","message":"Insufficient privileges to complete the operation."}}' -Plain 'Response status code does not indicate success: 403 (Forbidden).'
+# Live 403 from the moneyyu tenant (SDD Task 4): v1.0 list-channel-messages demands a
+# ChannelMessage.Read.* role that the seeder's documented application permission set does not
+# contain, while the same read succeeds on beta under Group.ReadWrite.All.
+$errChannelReadRole = New-TestGraphErrorRecord -Json ('{"error":{"code":"Forbidden","message":"Missing role permissions on the request. ' +
+    'API requires one of ''ChannelMessage.Read.All, ChannelMessage.Read.Group''. Roles on the request ''Teamwork.Migrate.All, ' +
+    'Mail.ReadWrite, User.ReadWrite.All, Sites.ReadWrite.All, Group.ReadWrite.All''."}}') -Plain 'Response status code does not indicate success: 403 (Forbidden).'
 
 Assert-True 'fixture: the Graph payload lives only in ErrorDetails.Message' {
     ($errMigrationDone.Exception.Message -notmatch 'already been completed') -and
@@ -819,6 +825,18 @@ Assert-True 'Test-SeedAlreadyExistsError: ErrorRecord (JSON only in ErrorDetails
 Assert-True 'Predicates fed only .Exception.Message would misclassify (regression proof)' {
     -not (Test-SeedMigrationAlreadyComplete -ErrorMessage $errMigrationDone.Exception.Message)
 } 'this is why every catch path must pass $_ and not $_.Exception.Message'
+Assert-True 'Test-SeedChannelReadForbidden: missing ChannelMessage.Read role -> true' {
+    Test-SeedChannelReadForbidden -ErrorRecord $errChannelReadRole
+} 'the v1.0 channel read must be recognised as a permission gap, not a tenant defect'
+Assert-True 'Test-SeedChannelReadForbidden: generic 403 -> false' {
+    -not (Test-SeedChannelReadForbidden -ErrorRecord $errForbidden)
+} 'an unrelated authorization failure must still abort the run'
+Assert-True 'Test-SeedChannelReadForbidden: unrelated error -> false' {
+    -not (Test-SeedChannelReadForbidden -ErrorRecord $errMigrationDone)
+} 'only the missing-role 403 may trigger the read fallback'
+Assert-True 'Test-SeedChannelReadForbidden: $null -> false' {
+    -not (Test-SeedChannelReadForbidden -ErrorRecord $null)
+} 'null must not throw'
 
 # ═══════════════════════════════════════════════════════
 Write-Section 'Fail-fast: Graph catch paths pass the whole ErrorRecord'
@@ -1245,6 +1263,38 @@ try {
     Assert-Value 'Preflight probe (paged Inbox): complete thread 2 is reported Skip' 'Skip' {
         Get-ProbeFindingAction -Probe $pfPaged -Kind 'EmailThread' -KeyPattern '設備借用'
     }
+
+    # --- Preflight / Teams: v1.0 channel reads blocked by a missing ChannelMessage.Read role ---
+    # Live behaviour (SDD Task 4, moneyyu tenant): the seeder's documented application permission
+    # set grants Group.ReadWrite.All + Teamwork.Migrate.All but no ChannelMessage.Read.*, so the
+    # v1.0 list-channel-messages read answers 403 and every re-run of an existing dated team
+    # aborted in Phase 0.5. The identical beta read is allowed, so the read-only verification must
+    # fall back rather than treat a healthy tenant as broken.
+    $pfBeta = Invoke-SeedGraphProbe -Target Preflight -Mode 'ChannelReadNeedsBeta'
+    Assert-True 'Preflight probe (v1.0 channel read forbidden): does not abort' {
+        -not $pfBeta.Threw
+    } "preflight threw: $($pfBeta.ErrorMessage)"
+    Assert-True 'Preflight probe (v1.0 channel read forbidden): falls back to the beta read' {
+        (Get-ProbeRequestCount -Probe $pfBeta -Method 'GET' -UriPattern '/beta/teams/[^/]+/channels/[^/]+/messages') -ge 1
+    } 'the beta channel read is the only one the granted roles allow'
+    Assert-True 'Preflight probe (v1.0 channel read forbidden): stays read-only' {
+        @(@($pfBeta.Requests) | Where-Object { $_.Method -ne 'GET' }).Count -eq 0
+    } 'the fallback must not turn the collision report into a write'
+    Assert-Value 'Preflight probe (v1.0 channel read forbidden): channel content still verifies as Skip' 'Skip' {
+        Get-ProbeFindingAction -Probe $pfBeta -Kind 'TeamChannel' -KeyPattern '工單協作'
+    }
+    Assert-True 'Preflight probe (v1.0 channel read forbidden): probes v1.0 before beta' {
+        $v1 = Get-ProbeRequestCount -Probe $pfBeta -Method 'GET' -UriPattern '/v1\.0/teams/[^/]+/channels/[^/]+/messages'
+        $v1 -eq 1
+    } 'v1.0 must be tried once and the resolved version reused for the rest of the run'
+
+    $teamsBeta = Invoke-SeedGraphProbe -Target Teams -Mode 'ChannelReadNeedsBeta'
+    Assert-True 'Teams probe (v1.0 channel read forbidden): run succeeds' {
+        -not $teamsBeta.Threw
+    } "teams phase threw: $($teamsBeta.ErrorMessage)"
+    Assert-True 'Teams probe (v1.0 channel read forbidden): skips messages instead of duplicating them' {
+        @(@($teamsBeta.Requests) | Where-Object { $_.Method -eq 'POST' -and $_.Uri -match '/channels/[^/]+/messages' }).Count -eq 0
+    } 'a complete channel read over beta must still produce the Skip verdict'
 
     # --- Teams: a complete reused team must still complete migration at BOTH levels ---
     $teamsReuse = Invoke-SeedGraphProbe -Target Teams -Mode 'ReusedCompleteTeam'

@@ -166,6 +166,7 @@ function Get-StubTenantState {
         AllowCreation            = $false
         MigrationAlreadyComplete = $true
         MembersAlreadyExist      = $true
+        ChannelReadRequiresBeta  = $false
         Channels                 = @(
             [pscustomobject]@{ id = $global:SeedProbeGeneralId; displayName = 'General' }
             [pscustomobject]@{ id = $global:SeedProbeChannelId; displayName = @($teamsData.channels)[0].channelName }
@@ -218,6 +219,13 @@ function Get-StubTenantState {
         }
         'ReusedCompleteTeam' {
             $state.Inbox = @()
+        }
+        'ChannelReadNeedsBeta' {
+            # The moneyyu app registration holds Group.ReadWrite.All + Teamwork.Migrate.All but
+            # no ChannelMessage.Read.* role, so v1.0 list-channel-messages answers 403 while the
+            # identical beta read succeeds. The engine must fall back instead of aborting.
+            $state.ChannelReadRequiresBeta = $true
+            $state.Inbox = @(New-StubInboxThread -ThreadIndex 0 -Count 4) + @(New-StubInboxThread -ThreadIndex 1 -Count 3)
         }
         'ReusedIncompleteTeam' {
             $state.Messages = (New-StubChannelMessages -DropReply)
@@ -327,6 +335,11 @@ function Get-StubResponse {
     }
 
     if ($Uri -match '/teams/[^/]+/channels/([^/?]+)/messages/([^/?]+)/replies') {
+        if ($global:SeedProbeTenant.ChannelReadRequiresBeta -and $Uri -match '/v1\.0/') {
+            throw (New-StubGraphError -Json ('{"error":{"code":"Forbidden","message":"Missing role permissions on the request. ' +
+                'API requires one of ''ChannelMessage.Read.All, ChannelMessage.Read.Group''. Roles on the request ' +
+                '''Teamwork.Migrate.All, Group.ReadWrite.All''."}}') -Plain 'Response status code does not indicate success: 403 (Forbidden).')
+        }
         $messageId = $Matches[2]
         $parent = @($global:SeedProbeTenant.Messages | Where-Object { $_.id -eq $messageId })
         if ($parent.Count -eq 0) { return [pscustomobject]@{ value = @() } }
@@ -334,6 +347,11 @@ function Get-StubResponse {
     }
 
     if ($Uri -match '/teams/[^/]+/channels/([^/?]+)/messages') {
+        if ($global:SeedProbeTenant.ChannelReadRequiresBeta -and $Uri -match '/v1\.0/') {
+            throw (New-StubGraphError -Json ('{"error":{"code":"Forbidden","message":"Missing role permissions on the request. ' +
+                'API requires one of ''ChannelMessage.Read.All, ChannelMessage.Read.Group''. Roles on the request ' +
+                '''Teamwork.Migrate.All, Group.ReadWrite.All''."}}') -Plain 'Response status code does not indicate success: 403 (Forbidden).')
+        }
         # Two pages, so @odata.nextLink handling is exercised for channel messages too.
         return Get-StubPage -Items @($global:SeedProbeTenant.Messages) -Uri $Uri -PageSize 4
     }
