@@ -37,11 +37,14 @@ seed-data/scenarios/pl7008-it-helpdesk-20260831/
 - **一個 Microsoft Entra ID app registration**（client credentials flow），其 Microsoft Graph
   **Application permissions** 必須與 seeding scripts 實際呼叫的權限一致：
   `User.ReadWrite.All`、`Mail.Send`、`Mail.ReadWrite`、
-  `Teamwork.Migrate.All`、`TeamMember.Read.All`、`Group.ReadWrite.All`、`Files.ReadWrite.All`、
+  `Teamwork.Migrate.All`、`TeamMember.ReadWrite.All`、`Group.ReadWrite.All`、`Files.ReadWrite.All`、
   `Sites.Manage.All`、`Sites.ReadWrite.All`、`Sites.FullControl.All`。
   歷史 channel 訊息是透過 Teams **migration** API（`Teamwork.Migrate.All`）寫入的；這組 app-only
-  權限刻意不含任何訊息傳送權限，因為該傳送 scope 只有 *delegated* 版本。`TeamMember.Read.All`
-  則是讓 preflight 讀 `GET /teams/{id}/members`、證明**重用**的 team 已經把 admin 設為 owner。
+  權限刻意不含任何訊息傳送權限，因為該傳送 scope 只有 *delegated* 版本。`TeamMember.ReadWrite.All`
+  同時涵蓋 seeder 的兩種成員操作：preflight 讀 `GET /teams/{id}/members`、證明**重用**的 team 已經
+  把 admin 設為 owner，以及 Phase 4 送出帶 `roles ["owner"]` 的 `POST /teams/{id}/members`。只授予
+  唯讀的成員讀取角色無法完成後者（[team: add
+  member](https://learn.microsoft.com/graph/api/team-post-members)），會讓執行停在 Phase 4。
 - **一份真實的 `config.json`**，放在場景資料夾內，做法是複製 `config.json.example` 並填入
   `tenantId` / `clientId` / `clientSecret`。真實的 `config.json` **僅存在本機、且已被
   `.gitignore` 忽略**（`.gitignore` 內的 `seed-data/scenarios/*/config.json`）——只有 `.example`
@@ -101,10 +104,14 @@ items 看起來像出自一個真實的 IT 團隊。講師從不以這些角色�
 - **3** 個 SharePoint list：Service Catalog（**5** 筆）、IT Tickets（**11** 筆）、IT Policies
   （**5** 筆）。
 - **5** 份 SharePoint 文件（與 OneDrive 相同的 5 份政策文件）。
-- 補齊缺漏工單 `TKT-100011` 的那次修正執行**只新增了那一筆**（1 added / 10 skipped），其餘資源
-  完全未變動。其後**連續兩次執行**皆 exit 0 且完全沒有任何寫入：每次 **72/72** 唯讀驗證檢查
-  通過，跨 **196** 個 leaf value 的快照 diff 顯示兩次**零差異**；離線 unit / AST 測試套件通過
-  **393/393**。
+- 補齊缺漏工單 `TKT-100011` 的那次修正執行**只新增了那一筆**（1 added / 10 skipped）；該次執行前後
+  的 196-leaf 快照，差異只出現在 IT Tickets 的 leaf 與驗證器自身的失敗斷言計數。其後**連續兩次執行**
+  皆 exit 0，且**沒有新增任何
+  資源、沒有重複項目、沒有新增 list item、訊息或檔案**：每次 **72/72** 唯讀驗證檢查通過，跨 **196**
+  個 leaf value 的快照 diff 顯示兩次**零差異**。這兩次執行屬於 idempotent，而非完全不送出呼叫——
+  Phase 1 仍會對每個角色帳號送出 profile `PATCH`，Phase 4 仍會重送 `completeMigration` 與每位 team
+  member 一次 `POST`。這些呼叫都只是重新宣告既有狀態，所以第一次與第二次的 196-leaf 快照才會完全
+  一致。離線 unit / AST 測試套件通過 **418/418**。
 
 **行事曆事件與會議聊天記錄刻意不建立**——本場景中引擎的 Phase 5（Calendar）與 Phase 6（Meeting
 Chats）依設計被跳過。demo 時請勿預期看到行事曆項目或會議聊天記錄。

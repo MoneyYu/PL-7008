@@ -169,8 +169,9 @@ function Get-SeedGroupOwnerUpns {
 }
 
 # The team membership collection is the only place the Teams 'owner' ROLE exists — the group
-# owner collection does not carry it. GET /teams/{id}/members requires the TeamMember.Read.All
-# application role (documented in config.json.example):
+# owner collection does not carry it. GET /teams/{id}/members is served by the
+# TeamMember.ReadWrite.All application role that Phase 4's owner-membership POST already requires
+# (documented in config.json.example):
 # https://learn.microsoft.com/graph/api/team-list-members
 function Get-SeedTeamMembers {
     [CmdletBinding()]
@@ -181,9 +182,10 @@ function Get-SeedTeamMembers {
     } catch {
         throw ("Cannot read the membership of team $TeamId, so the demo operator's Teams owner role cannot be " +
                "proven: $(Get-SeedGraphErrorText -ErrorObject $_). GET /teams/{id}/members requires the " +
-               "TeamMember.Read.All application permission (see the permission list in config.json.example); " +
-               "grant and consent it, then re-run. The seeder fails closed rather than writing into a team " +
-               "whose ownership is unverified.")
+               "TeamMember.ReadWrite.All application permission (see the permission list in config.json.example; " +
+               "the same role is what lets Phase 4 add the admin with the 'owner' role); grant and consent it, " +
+               "then re-run. The seeder fails closed rather than writing into a team whose ownership is " +
+               "unverified.")
     }
     return , @($members)
 }

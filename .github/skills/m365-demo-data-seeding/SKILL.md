@@ -353,7 +353,7 @@ Entra admin center → App registrations → New → "M365-DemoSeeder"
 | `User.Read.All` | Resolve UPNs to user IDs |
 | `User.ReadWrite.All` | Update user JobTitle/Department |
 | `Group.ReadWrite.All` | Create Teams (groups) + M365 Groups (Phase 7) |
-| `TeamMember.ReadWrite.All` | Add members to teams |
+| `TeamMember.ReadWrite.All` | Add members to teams (incl. the `roles ["owner"]` POST) and read team membership for the reuse ownership proof |
 | `Channel.Create` | Create channels |
 | `Teamwork.Migrate.All` | Migration API (historical dates) |
 | `Calendars.ReadWrite` | Create calendar events |
@@ -1106,7 +1106,7 @@ The skill defines an architecture, not specific scenarios. Each repo using this 
 **`MoneyYu/PL-7008`** (hardened engine):
 
 - `seed-data/scenarios/pl7008-it-helpdesk-20260831` — PL-7008 delivery 2026-08-31, IT Helpdesk RAG backend (`-Industry technology`). Runs Phases 0, 0.5, 1, 2, 3, 4 and 7; Phases 5 and 6 are skipped by design.
-  **Live-verified 2026-08-31**: one corrective `run.ps1` added the single missing IT Tickets item `TKT-100011` (1 added / 10 skipped) and changed nothing else; the **two runs after it** both exited `0` and wrote nothing, each followed by a read-only verification of **72/72 checks**, and a 196-leaf snapshot comparison of those two verifications showed **0 differences** (every resource, message, item id/title and file id and size identical). The offline suite `seed-data/tests/Test-SeedEngine.ps1` passes **393/393**. No run created, replaced or deleted anything else — every other phase reused or skipped.
+  **Live-verified 2026-08-31**: one corrective `run.ps1` added the single missing IT Tickets item `TKT-100011` (1 added / 10 skipped), and the 196-leaf snapshots taken before and after it differ only in the IT Tickets leaves and in the verifier's own assertion-failure count; the **two runs after it** both exited `0` and produced **no new resources, no duplicates, no list items, no messages and no files**, each followed by a read-only verification of **72/72 checks**, and a 196-leaf snapshot comparison of those two verifications showed **0 differences** (every resource, message, item id/title and file id and size identical). Those reruns are idempotent, not silent: Phase 1 still sends a user-profile `PATCH` per role account and Phase 4 still re-issues `completeMigration` plus one `POST` per team member — each call re-asserts state that already exists, which is why the first and second snapshots match. The offline suite `seed-data/tests/Test-SeedEngine.ps1` passes **418/418**. No phase created, replaced or deleted any other resource — every other phase reused or skipped.
 
 **`lettucebo/Work`** (legacy engine — see [Engine Status](#engine-status--which-copy-is-safe-to-re-run) before running any of these):
 

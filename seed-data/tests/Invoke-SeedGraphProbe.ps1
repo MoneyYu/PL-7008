@@ -468,8 +468,8 @@ function Get-StubTenantState {
         }
         'TeamMembersForbidden' {
             # An app registration consented against the OLD documented permission set holds no
-            # TeamMember.Read.All, so the reused-team owner proof cannot be read. That must fail
-            # closed with a message naming the missing role, not with a bare 403.
+            # membership role at all, so the reused-team owner proof cannot be read. That must fail
+            # closed with a message naming the required role, not with a bare 403.
             $state.TeamMembersReadForbidden = $true
             $state.Inbox = @(New-StubInboxThread -ThreadIndex 0 -Count 4) + @(New-StubInboxThread -ThreadIndex 1 -Count 3)
         }

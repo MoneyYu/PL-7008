@@ -40,13 +40,17 @@ Before you can run the scenario, you need:
 - **A Microsoft Entra ID app registration** (client credentials flow) whose Microsoft Graph
   **Application permissions** actually match what the seeding scripts call:
   `User.ReadWrite.All`, `Mail.Send`, `Mail.ReadWrite`,
-  `Teamwork.Migrate.All`, `TeamMember.Read.All`, `Group.ReadWrite.All`, `Files.ReadWrite.All`,
+  `Teamwork.Migrate.All`, `TeamMember.ReadWrite.All`, `Group.ReadWrite.All`, `Files.ReadWrite.All`,
   `Sites.Manage.All`, `Sites.ReadWrite.All`, `Sites.FullControl.All`.
   Historical channel messages are written through the Teams **migration** API
   (`Teamwork.Migrate.All`); this app-only set deliberately contains no message-send permission,
-  because the message-send scope exists only in its *delegated* form. `TeamMember.Read.All` is
-  what lets the preflight read `GET /teams/{id}/members` and prove that a **reused** team
-  already has the admin as owner.
+  because the message-send scope exists only in its *delegated* form. `TeamMember.ReadWrite.All`
+  covers both membership operations the seeder performs: the preflight read of
+  `GET /teams/{id}/members` that proves a **reused** team already has the admin as owner, and the
+  `POST /teams/{id}/members` carrying `roles ["owner"]` in Phase 4. A read-only membership role
+  cannot satisfy that POST
+  ([team: add member](https://learn.microsoft.com/graph/api/team-post-members)), so consenting one
+  alone leaves the run failing at Phase 4.
 - **A real `config.json`** in the scenario folder, created by copying `config.json.example` and
   filling in `tenantId` / `clientId` / `clientSecret`. The real `config.json` is **local-only and
   git-ignored** (`seed-data/scenarios/*/config.json` in `.gitignore`) — only the `.example`
@@ -111,10 +115,16 @@ reproducible results:
   (**5** items).
 - **5** SharePoint documents (the same 5 policy files, also present in OneDrive).
 - The corrective run that added the missing ticket `TKT-100011` added **exactly that one item**
-  (1 added / 10 skipped) and changed nothing else. The **two runs after it** both exited 0 and
-  wrote nothing at all: **72/72** read-only verification checks passed after each, and a
-  snapshot diff across **196** leaf values showed **zero** differences between them. The offline
-  unit/AST test suite passes **393/393**.
+  (1 added / 10 skipped); the 196-leaf snapshot taken before it differs from the one taken after it
+  only in the IT Tickets leaves and in the verifier's own assertion-failure count. The **two runs
+  after it** both exited 0 and produced **no new
+  resources, no duplicates, no list items, no messages and no files**: **72/72** read-only
+  verification checks passed after each, and a snapshot diff across **196** leaf values showed
+  **zero** differences between them. Those reruns are idempotent, not silent — Phase 1 still sends
+  a user-profile `PATCH` per role account, and Phase 4 still re-issues its `completeMigration`
+  calls and one `POST` per team member. Every one of those calls re-asserts state that already
+  exists, which is why the first and second 196-leaf snapshots are identical. The offline unit/AST
+  test suite passes **418/418**.
 
 **Calendar events and Meeting Chats are intentionally not created** — Phases 5 (Calendar) and 6
 (Meeting Chats) of the engine are skipped by design for this scenario. Do not expect calendar

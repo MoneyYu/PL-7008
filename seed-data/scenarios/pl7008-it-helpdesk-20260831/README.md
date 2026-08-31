@@ -50,11 +50,13 @@ notepad config.json
 ```
 
 > ⚠️ **App Registration 必須擁有的 Microsoft Graph Application Permissions：**
-> User.ReadWrite.All / Mail.Send / Mail.ReadWrite / Teamwork.Migrate.All / TeamMember.Read.All / Group.ReadWrite.All / Files.ReadWrite.All / Sites.Manage.All / Sites.ReadWrite.All / Sites.FullControl.All
+> User.ReadWrite.All / Mail.Send / Mail.ReadWrite / Teamwork.Migrate.All / TeamMember.ReadWrite.All / Group.ReadWrite.All / Files.ReadWrite.All / Sites.Manage.All / Sites.ReadWrite.All / Sites.FullControl.All
 >
 > 歷史 channel 訊息一律透過 `Teamwork.Migrate.All`（Teams migration API）寫入，這組 app-only
-> 權限不包含任何只有 delegated 版本的訊息傳送權限。`TeamMember.Read.All` 供 preflight 讀
-> `GET /teams/{id}/members`，驗證重用的 team 是否已把 admin 設為 owner。
+> 權限不包含任何只有 delegated 版本的訊息傳送權限。`TeamMember.ReadWrite.All` 有兩個用途：
+> preflight 讀 `GET /teams/{id}/members` 驗證重用的 team 是否已把 admin 設為 owner，以及 Phase 4
+> 送出帶 `roles ["owner"]` 的 `POST /teams/{id}/members`；只授予唯讀的成員讀取角色無法完成後者
+>（見 <https://learn.microsoft.com/graph/api/team-post-members>）。
 
 ### 2. 一鍵執行
 

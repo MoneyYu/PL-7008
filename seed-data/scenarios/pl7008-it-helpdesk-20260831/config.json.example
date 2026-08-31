@@ -2,8 +2,8 @@
   "_description": "PL-7008 Scenario A（IT Helpdesk）2026-08-31 場次的設定檔範本。複製為 config.json 並填入實際租戶值。config.json 已被 .gitignore 忽略，永遠不要 commit。",
   "_notes": [
     "tenantId / clientId / clientSecret：來自 Azure Portal 的 App Registration（client credentials flow）",
-    "App 必須擁有以下 Microsoft Graph Application Permissions：User.ReadWrite.All / Mail.Send / Mail.ReadWrite / Teamwork.Migrate.All / TeamMember.Read.All / Group.ReadWrite.All / Files.ReadWrite.All / Sites.Manage.All / Sites.ReadWrite.All / Sites.FullControl.All",
-    "Teamwork.Migrate.All 是寫入歷史 channel 訊息的權限；TeamMember.Read.All 供 preflight 讀 GET /teams/{id}/members 驗證 admin 是否已是 team owner（重用既有 team 時的鐵則，engine 不會自行升級角色）",
+    "App 必須擁有以下 Microsoft Graph Application Permissions：User.ReadWrite.All / Mail.Send / Mail.ReadWrite / Teamwork.Migrate.All / TeamMember.ReadWrite.All / Group.ReadWrite.All / Files.ReadWrite.All / Sites.Manage.All / Sites.ReadWrite.All / Sites.FullControl.All",
+    "Teamwork.Migrate.All 是寫入歷史 channel 訊息的權限；TeamMember.ReadWrite.All 同時供 preflight 讀 GET /teams/{id}/members 驗證 admin 是否已是 team owner，以及 Phase 4 送出帶 roles owner 的 POST /teams/{id}/members（只授予唯讀的成員讀取角色不足以完成這個寫入；engine 仍不會升級既有成員的角色）",
     "demoUserUpn：所有 demo 操作的觀察者帳號（admin@moneyyu.com）— 同時也是 team owner",
     "adminUpn：與 demoUserUpn 相同 — engine 用此信箱作 email thread 的 idempotent key（admin 是每封信的 CC），並設定 SharePoint site / team owner",
     "filesSourceDir：DEMO-FILE 資料夾相對路徑（Phase 7 會把這裡的檔案 copy 到 SharePoint document library）",

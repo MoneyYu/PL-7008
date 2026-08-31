@@ -1477,7 +1477,7 @@ $ExpectedPermissions = @(
     'Mail.Send'
     'Mail.ReadWrite'
     'Teamwork.Migrate.All'
-    'TeamMember.Read.All'
+    'TeamMember.ReadWrite.All'
     'Group.ReadWrite.All'
     'Files.ReadWrite.All'
     'Sites.Manage.All'
@@ -1508,9 +1508,12 @@ foreach ($doc in $PermissionDocs.GetEnumerator()) {
     Assert-True "$docName keeps Teamwork.Migrate.All" {
         (Get-DeclaredPermissions -Path $docPath) -contains 'Teamwork.Migrate.All'
     } 'historical channel messages are written through the migration API'
-    Assert-True "$docName documents TeamMember.Read.All for the reused-team owner check" {
-        (Get-DeclaredPermissions -Path $docPath) -contains 'TeamMember.Read.All'
-    } 'GET /teams/{id}/members is an application read the seeder now depends on'
+    Assert-True "$docName documents TeamMember.ReadWrite.All for the team owner membership write" {
+        (Get-DeclaredPermissions -Path $docPath) -contains 'TeamMember.ReadWrite.All'
+    } 'POST /teams/{id}/members with roles ["owner"] needs TeamMember.ReadWrite.All (https://learn.microsoft.com/graph/api/team-post-members); the same role also covers the preflight membership read'
+    Assert-True "$docName does not list the read-only TeamMember.Read.All" {
+        (Get-DeclaredPermissions -Path $docPath) -notcontains 'TeamMember.Read.All'
+    } 'a read-only membership role cannot satisfy the owner membership POST the engine issues; consenting it alone makes Phase 4 fail at run time'
     Assert-True "$docName declares exactly the documented application permission set" {
         $declared = @(Get-DeclaredPermissions -Path $docPath)
         (@(Compare-Object -ReferenceObject $ExpectedPermissions -DifferenceObject $declared).Count -eq 0)
@@ -1521,6 +1524,97 @@ Assert-True 'EN and zh-TW demo-environment permission lists are fact-equivalent'
     $zh = @(Get-DeclaredPermissions -Path (Join-Path $RepoRoot 'docs\demo-environment.zh-TW.md'))
     ($en.Count -gt 0) -and (@(Compare-Object -ReferenceObject $en -DifferenceObject $zh).Count -eq 0)
 } 'a translated permission list that drifts is a live consent failure waiting to happen'
+
+# The permission list is derived from what the engine calls, so the write call and the documented
+# role must be checked together: Phase 4 POSTs a team membership carrying roles ["owner"], and the
+# application permission for that endpoint is TeamMember.ReadWrite.All, not the read-only role.
+# https://learn.microsoft.com/graph/api/team-post-members
+Assert-True 'Teams phase POSTs a team membership with the owner role' {
+    $teamsText = Get-Content (Join-Path $EngineDir 'Invoke-SeedTeamsChannel.ps1') -Raw -Encoding UTF8
+    ($teamsText -match "(?s)-Method\s+POST\s+-Uri\s+[^\r\n]*teams/\`$teamId/members") -and
+    ($teamsText -match "memberRoles\s*=\s*@\('owner'\)")
+} 'the owner membership write is what forces the ReadWrite membership permission'
+Assert-True 'every guidance file grants the membership permission the owner POST requires' {
+    $missing = @()
+    foreach ($doc in $PermissionDocs.GetEnumerator()) {
+        $declared = @(Get-DeclaredPermissions -Path $doc.Value)
+        if ($declared -notcontains 'TeamMember.ReadWrite.All') { $missing += $doc.Key }
+    }
+    $missing.Count -eq 0
+} 'documenting only TeamMember.Read.All would pass consent review and then fail on the owner POST'
+
+# ═══════════════════════════════════════════════════════
+Write-Section 'Committed live proof: bounded no-write claims, not absolute ones'
+# ═══════════════════════════════════════════════════════
+# The two authorized reruns were idempotent, not silent: the live logs show Phase 1 PATCHing every
+# role profile ("-> Updated"), and the Teams phase re-issuing completeMigration plus the team-member
+# POSTs. Committed evidence may therefore claim "no new resources / duplicates / list items /
+# messages / files" and identical snapshots, but never "wrote nothing".
+$LiveProofDocs = [ordered]@{
+    'docs/demo-environment.md'       = Join-Path $RepoRoot 'docs\demo-environment.md'
+    'docs/demo-environment.zh-TW.md' = Join-Path $RepoRoot 'docs\demo-environment.zh-TW.md'
+    'm365-demo-data-seeding/SKILL.md' = Join-Path $RepoRoot '.github\skills\m365-demo-data-seeding\SKILL.md'
+}
+$AbsoluteZeroWriteClaims = 'wrote nothing|writes? nothing|write-free|no writes|zero writes|without writing anything|沒有任何寫入|完全沒有寫入|零寫入|未執行任何寫入'
+
+function Get-LiveProofBlock {
+    # The live proof is one contiguous block of non-empty lines; it is anchored on the measured
+    # snapshot-leaf count, which occurs exactly once per file. The block is returned with its
+    # wrapping collapsed so an assertion never depends on where a sentence happens to wrap.
+    param([string]$Path)
+    if (-not (Test-Path $Path)) { return '' }
+    $lines = @(Get-Content $Path -Encoding UTF8)
+    $idx = -1
+    for ($i = 0; $i -lt $lines.Count; $i++) {
+        if ($lines[$i] -match '196') { $idx = $i; break }
+    }
+    if ($idx -lt 0) { return '' }
+    $start = $idx
+    while ($start -gt 0 -and $lines[$start - 1].Trim() -ne '') { $start-- }
+    $end = $idx
+    while ($end -lt ($lines.Count - 1) -and $lines[$end + 1].Trim() -ne '') { $end++ }
+    return ((($lines[$start..$end]) -join ' ') -replace '\s+', ' ')
+}
+
+foreach ($proof in $LiveProofDocs.GetEnumerator()) {
+    $proofName = $proof.Key
+    $proofPath = $proof.Value
+    Assert-True "$proofName live proof block is present and anchored on the measured 196 leaves" {
+        $block = Get-LiveProofBlock -Path $proofPath
+        ($block.Length -gt 0) -and ($block -match '196') -and ($block -match '72')
+    } 'the measured snapshot-leaf count and the 72/72 verification must stay in the committed proof'
+    Assert-True "$proofName live proof makes no absolute zero-write claim" {
+        $block = Get-LiveProofBlock -Path $proofPath
+        ($block.Length -gt 0) -and ($block -notmatch $AbsoluteZeroWriteClaims)
+    } 'the logs show profile PATCH and idempotent completeMigration/member calls on every run; claiming the runs wrote nothing is false evidence'
+    Assert-True "$proofName live proof names the write calls a rerun still issues" {
+        $block = Get-LiveProofBlock -Path $proofPath
+        ($block -match 'PATCH') -and ($block -match 'completeMigration') -and ($block -match '(?i)member')
+    } 'a reader must be told which calls re-run: the profile PATCH and the idempotent completeMigration/member calls'
+    Assert-True "$proofName live proof bounds the no-write claim to observable state" {
+        $block = Get-LiveProofBlock -Path $proofPath
+        if ($proofName -eq 'docs/demo-environment.zh-TW.md') {
+            # CJK prose carries no word spacing, so compare against the space-stripped block.
+            $cjk = ($block -replace '\s', '')
+            ($cjk -match '沒有新增任何資源') -and ($cjk -match '沒有重複項目') -and
+            ($cjk -match 'listitem') -and ($cjk -match '訊息') -and ($cjk -match '檔案')
+        } else {
+            ($block -match '(?i)no new\s*\**\s*resources') -and ($block -match '(?i)duplicate') -and
+            ($block -match '(?i)list items') -and ($block -match '(?i)messages') -and ($block -match '(?i)files')
+        }
+    } 'state exactly what did not happen: no new resources, duplicates, list items, messages or files'
+    Assert-True "$proofName live proof keeps the identical first-vs-second snapshot statement" {
+        $block = Get-LiveProofBlock -Path $proofPath
+        ($block -match '(?i)0 differences|zero\*{0,2} differences|\*{0,2}zero\*{0,2}\s*(differences|差異)|零差異')
+    } 'the identical 196-leaf snapshots are what the idempotency claim rests on'
+}
+Assert-True 'EN and zh-TW live proofs quote the same measured numbers' {
+    $en = Get-LiveProofBlock -Path (Join-Path $RepoRoot 'docs\demo-environment.md')
+    $zh = Get-LiveProofBlock -Path (Join-Path $RepoRoot 'docs\demo-environment.zh-TW.md')
+    $enNums = @([regex]::Matches($en, '\d+') | ForEach-Object { $_.Value } | Sort-Object -Unique)
+    $zhNums = @([regex]::Matches($zh, '\d+') | ForEach-Object { $_.Value } | Sort-Object -Unique)
+    ($enNums.Count -gt 0) -and (@(Compare-Object -ReferenceObject $enNums -DifferenceObject $zhNums).Count -eq 0)
+} 'a translated evidence paragraph that drifts numerically is unverifiable'
 
 # ═══════════════════════════════════════════════════════
 Write-Section 'Scenario data: IT Tickets cover every ticket number the narrative claims'
@@ -2206,9 +2300,12 @@ try {
     Assert-True 'Preflight probe (team membership read forbidden): aborts' {
         $pfMembersForbidden.Threw
     } "an unprovable owner role must fail closed, got: $($pfMembersForbidden.ErrorMessage)"
-    Assert-True 'Preflight probe (team membership read forbidden): names TeamMember.Read.All' {
-        $pfMembersForbidden.ErrorMessage -match 'TeamMember\.Read\.All'
-    } "the abort must name the missing application permission, got: $($pfMembersForbidden.ErrorMessage)"
+    Assert-True 'Preflight probe (team membership read forbidden): names TeamMember.ReadWrite.All' {
+        # Graph echoes its own role list in the 403 body, so match the seeder's own guidance
+        # sentence rather than the quoted payload.
+        ($pfMembersForbidden.ErrorMessage -match 'TeamMember\.ReadWrite\.All application permission') -and
+        ($pfMembersForbidden.ErrorMessage -notmatch 'TeamMember\.Read\.All application permission')
+    } "the abort must point at the permission the documented list grants, got: $($pfMembersForbidden.ErrorMessage)"
     Assert-True 'Preflight probe (team membership read forbidden): writes nothing' {
         @(@($pfMembersForbidden.Requests) | Where-Object { $_.Method -ne 'GET' }).Count -eq 0
     } 'the collision report must never write'
@@ -2249,6 +2346,21 @@ foreach ($f in $allScripts) {
     } else {
         Pass "AST parse: $($f.Name)"
     }
+}
+
+# ═══════════════════════════════════════════════════════
+Write-Section 'Committed live proof: the quoted offline suite size is the measured one'
+# ═══════════════════════════════════════════════════════
+# Runs last on purpose: the documented count can only be compared once every other assertion has
+# executed. The three assertions below are part of the total they check, so they are added up front
+# — the number quoted in the guidance is then exactly what a reader gets from
+# `pwsh -NoProfile -File seed-data\tests\Test-SeedEngine.ps1`.
+$ExpectedSuiteSize = $script:Passed + $script:Failed + $LiveProofDocs.Count
+foreach ($proof in $LiveProofDocs.GetEnumerator()) {
+    Assert-True "$($proof.Key) quotes the measured offline suite size ($ExpectedSuiteSize)" {
+        $block = Get-LiveProofBlock -Path $proof.Value
+        $block -match "$ExpectedSuiteSize\s*\**\s*/\s*\**\s*$ExpectedSuiteSize"
+    } "a stale offline test count is unverifiable evidence; expected $ExpectedSuiteSize/$ExpectedSuiteSize"
 }
 
 # ═══════════════════════════════════════════════════════
