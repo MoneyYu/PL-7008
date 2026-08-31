@@ -56,7 +56,7 @@ progress with a todo list and (for multi-step phases) a `plan.md`.
 |---|-------|-----------|
 | 0 | **Plan & track** — restate scope, create todos / `plan.md`, confirm the target GitHub repo | — |
 | 1 | **Research & verify the course** — confirm the *current* course identity, modules, labs, credential | [references/01-research.md](references/01-research.md) |
-| 2 | **Attendee README** — HackMD reference page: module-grouped Links, official-only Videos, and a markmap mind map at the end; verify every link & video | [references/02-readme.md](references/02-readme.md) |
+| 2 | **Attendee README** — HackMD reference page: module-grouped Links, one official-only Videos table with module labels, and a markmap mind map before Applied Skills; verify every link & video | [references/02-readme.md](references/02-readme.md) |
 | 3 | **Demo backup Terraform** — full stack to a completed (resources + data-plane) state | [references/03-terraform.md](references/03-terraform.md) |
 | 4 | **Model selection** — validate against the retirement schedule; latest GA | [references/04-models.md](references/04-models.md) |
 | 5 | **Validate & end-to-end test** — fmt/validate, AST parse, real apply + destroy | [references/05-validation.md](references/05-validation.md) |
@@ -83,7 +83,7 @@ Phases 2–4 are usually iterated together (README ↔ models ↔ Terraform). Ph
 6. **Verify every external link *semantically* before adding it** — check status **and** final URL
    (after redirects) **and** page title/locale, not just HTTP 200; drop links that 200 but redirect
    to a generic hub/browse page. **Videos: official Microsoft channels ONLY**, confirmed LIVE via
-   YouTube oEmbed, grouped by module, no third-party and no padding. Reuse
+   YouTube oEmbed, presented in one flat table with module labels, no third-party and no padding. Reuse
    [`scripts/link_check.py`](scripts/link_check.py) and re-verify before every delivery. Details:
    [references/02-readme.md](references/02-readme.md).
 7. **Python work uses a virtual environment (venv).** Commit only generated binary assets, not

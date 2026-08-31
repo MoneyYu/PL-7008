@@ -24,17 +24,26 @@ rationale, no Terraform, no internal notes. Those live in `docs/` (Phase 6 and
 5. **`## Lab`**
    - **Skillable**: ESI Labs link + `:::success` **Training key** + `:::info` redeem-once / valid
      6 months note.
-   - **Instruction**: the lab exercise links (grouped per lab repo if there are several), plus each
-     `main.zip`. Add a `:::warning` if labs aren't localized.
+   - **Instruction**: for each lab repo, write its exercise links consecutively as one flat list,
+     followed by that repo's single `main.zip` link. A course with one repo therefore has one list
+     and one ZIP link — not one subsection/ZIP per exercise. Add Simplified Chinese / Traditional
+     Chinese lab links only when the localized repositories actually exist and resolve to the
+     matching exercises. If they don't exist, omit them.
 6. **`## Links`** — curated, **module-grouped** authoritative Microsoft links: a
    `### Foundations & cross-cutting` group, then one `### Mxx - <module name>` group per course
    module. Keep it **link-only**: when the slides surface a comparison (e.g. *ChatCompletions API
    vs Responses API*, *Default vs Custom deployment settings*), add a concise `##### X vs Y` topic
    heading with the authoritative link(s) beneath — **no inline prose summaries or comparison
    tables**. The conceptual depth for those comparisons lives in `docs/teaching-guide.md`.
-7. **`## Videos`** — curated, **module-grouped** *official-only* videos. See **Videos** below.
-8. *(recommended)* **`## Mind Map`** — a ```` ```markmap ```` overview, placed **at the very end**
-   (only `## Contact` after it), mirroring the finalized Links taxonomy. See **Mind map** below.
+7. **`## Videos`** — one curated *official-only* table with a **Module** column. See **Videos**
+   below.
+8. *(recommended)* **`## Mind Map`** — a ```` ```markmap ```` overview placed after Videos and
+   immediately before `## Applied Skills`, mirroring the finalized Links taxonomy. See **Mind map**
+   below.
+9. **`## Applied Skills`** — include the verified credential title/link only when Phase 1 confirms
+   that a skill-based credential exists. If the course has only an Achievement Code, omit this
+   entire heading rather than leaving an empty section.
+10. **`## Contact`** — the trainer/contact block used by the course repo.
 
 ## Per-instance metadata to refresh every delivery
 
@@ -80,9 +89,35 @@ the *same* verified URLs. Re-run before every delivery — Microsoft rename/reti
 
 ## Videos
 
-The `## Videos` section is **module-grouped and official-only**. Structure it as a `### Foundations`
-group (a few genuinely foundational clips) plus one `### Mxx - <module name>` table per module.
-Use a 3-column table: `| No. | Name | Link |` with `youtu.be/<id>` links.
+The `## Videos` section is **one flat, official-only table**. Do not split it into Foundations or
+per-module subsections. Use a 4-column table:
+`| No. | Name | Module | Link |` with `youtu.be/<id>` links. Set Module to `Foundations` for
+cross-cutting videos or `M01`, `M02`, ... for a module-specific video.
+
+**Required shape**
+
+````markdown
+## Videos
+| No. | Name | Module | Link |
+| --- | --- | --- | --- |
+| 1 | <verified official video> | Foundations | [youtu.be/<id>](https://youtu.be/<id>) |
+| 2 | <verified official video> | M04 | [youtu.be/<id>](https://youtu.be/<id>) |
+
+## Mind Map
+```markmap
+# <course title>
+```
+
+## Applied Skills
+[<credential title>](<verified credential URL>)
+
+## Contact
+````
+
+When an Applied Skills credential exists, the tail order is exact:
+**Videos → Mind Map → Applied Skills → Contact**. When no credential exists, omit the entire
+Applied Skills section and use **Videos → Mind Map → Contact**. There are no `###` headings inside
+`## Videos`, no empty module tables, and no unrelated course sections after Videos.
 
 **Sourcing priority (best first):**
 1. The course's **own official video series/playlist** if one exists (search `aka.ms/<COURSE>onYouTube`
@@ -103,13 +138,16 @@ Use a 3-column table: `| No. | Name | Link |` with `youtu.be/<id>` links.
   (e.g. generic app-Copilot demos on an *agents* course) and **do not pad** a module with weak videos.
   Dated product branding in a title (e.g. an old product name) is a signal to look for a newer official
   replacement.
-- **No non-module catch-all sections.** Fold "customer stories" etc. into the relevant module only if
-  they specifically demonstrate that module's topic; otherwise omit.
+- **No absence placeholders.** If a module has no verified video, it simply has no row. Never add
+  text such as "No verified official module-specific video found."
+- **No catch-all padding.** Include customer stories or similar content only when it specifically
+  demonstrates a course module; label that row with the owning module. Otherwise omit it.
 
 ## Mind map
 
-Add a `## Mind Map` as the **last content section** (only `## Contact` follows it), like the sibling
-repos (e.g. `MoneyYu/AI-901`). It is a single ```` ```markmap ```` fenced block (HackMD renders it).
+Add a `## Mind Map` after `## Videos` and immediately before `## Applied Skills`; when no Applied
+Skills credential exists, place it immediately before `## Contact`. It is a single
+```` ```markmap ```` fenced block (HackMD renders it).
 
 **Structure**
 - **Root `#`** = the course title.

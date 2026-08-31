@@ -32,8 +32,9 @@ are frequently renamed and re-versioned.
    *mslearn-ai-information-extraction* for 5–8). Capture each exercise's published URL
    (`…github.io/<repo>/Instructions/Exercises/<n>-….html`) and the `main.zip` download.
 3. **Check localization.** Note whether the learning path and the lab repos have `zh-cn` / `zh-tw`
-   versions. Often the path is localized but the **labs are English-only** — state this in the
-   README (`:::warning`).
+   versions. Add localized lab links to the attendee README only when those repositories actually
+   exist and resolve to the correct exercises. Record unavailable localization in trainer research
+   notes or `docs/`, not as an absence warning in the attendee README.
 4. **Check for a skill-based credential.** Look in the **Applied Skills** catalog. Many courses only
    offer an **Achievement Code** (course-completion badge), *not* an Applied Skills credential.
    Verify against Learn; don't assume one exists.
