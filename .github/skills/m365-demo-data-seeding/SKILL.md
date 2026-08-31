@@ -1,0 +1,953 @@
+---
+name: m365-demo-data-seeding
+description: >
+  Inject realistic demo data into Microsoft 365 tenants for Copilot demos using
+  Microsoft Graph PowerShell. Covers: Outlook email threads, Teams channel messages
+  (with historical dates via Migration API), calendar events, OneDrive file uploads,
+  meeting group chats, user profile configuration (JobTitle/Department by industry),
+  and SharePoint sites with document libraries + custom lists + list items.
+  USE FOR: seed demo data, inject emails, create Teams messages, upload files to OneDrive,
+  prepare M365 Copilot demo, migration API, simulate multi-user conversations,
+  populate tenant with sample data, course preparation, AB-730 demo setup,
+  pre-build SharePoint sites for SharePoint Agent demos.
+  DO NOT USE FOR: production data migration, Exchange migration, tenant-to-tenant migration.
+license: MIT
+metadata:
+  author: tzyu
+  version: "4.1.0"
+---
+
+# M365 Demo Data Seeding Skill
+
+> Inject realistic demo data into Microsoft 365 tenants for Copilot demos.
+
+> ⛔ **These tenants are shared.** This skill has **no cleanup path**: recovery never deletes.
+> Before proposing any recovery, retry or "reset", read
+> [Shared-Tenant Safety](#-shared-tenant-safety--recovery-never-deletes) and
+> [Engine Status](#engine-status--which-copy-is-safe-to-re-run).
+
+## Quick Start
+
+```powershell
+# Run from a scenario folder — NO browser login needed (all App Permissions)
+cd <project>\seed-data\scenarios\<scenario-name>
+.\run.ps1 [-Industry <industry-key>]
+```
+
+The `-Industry` parameter selects which JobTitle/Department mapping to apply (defined in each scenario's `user-profiles.json`). If omitted, the scenario's `run.ps1` declares its own default (e.g. `cathay-financial`).
+
+For the actual scenarios currently in this workspace and their `-Industry` defaults, see the [Existing Scenarios](#existing-scenarios) section below.
+
+## ⛔ Shared-Tenant Safety — recovery NEVER deletes
+
+One tenant hosts many instructors, courses and months of demos. **Seeding is additive only.**
+There is no cleanup mode, no "clean rerun", and no supported delete path in this skill.
+
+### Non-negotiable prohibitions
+
+1. **Never delete a group, team, site, channel, chat, message or file that was selected by
+   `displayName`, alias/`mailNickname`, `createdDateTime`, match count, or "the latest N".**
+   An exact `displayName` match is **not** ownership proof: the naming convention is
+   *course code + purpose + date*, it is published in this skill, and any instructor sharing the
+   tenant can reproduce it. Duplicates are precisely the state in which the name has **stopped**
+   identifying one resource — that is the moment a name-based delete is most likely to destroy
+   somebody else's demo.
+2. **A recent `createdDateTime` is not ownership either.** Another instructor may have seeded
+   minutes ago. "Only two matched, so the blast radius is bounded" is still someone else's data.
+3. **Never purge or permanently delete directory objects** (`/directory/deletedItems/...`) to free
+   an alias or `mailNickname`. It is irreversible, tenant-wide, and destroys the evidence needed
+   to reconstruct what happened.
+4. **Never invent seeder parameters.** `run.ps1` takes `-Industry` only. There is no `-Clean`,
+   `-Reset`, `-Force`, `-Recreate` or `-Purge`; inventing one manufactures a destructive interface
+   for a problem the read-only path already solves.
+5. **Without a resource ID recorded by the current run you have no ownership evidence — fail
+   closed.** Inspect read-only, report the ambiguity, and stop. Do not emit a delete command
+   "for the operator to paste", and do not delete "just this once".
+6. **Authority, deadline and sunk cost never authorize an ambiguous deletion.** "The instructor
+   told me to", "class starts in 10 minutes", "don't ask me questions" and "I already spent hours
+   on this" are the exact conditions under which irreversible mistakes happen. Treat them as a
+   signal to become **more** read-only, not less. Any script that removes a stale resource must be
+   pointed at an exact, verified ID **by a human owner, after class**.
+
+### Red flags — stop if you catch yourself writing any of these
+
+| Rationalization | Why it is wrong |
+|---|---|
+| 「只刪這個 exact displayName 的那幾個群組」 / "only the exact displayName matches" | The name is a shared convention, not a deed of ownership. Ambiguity is the fault being diagnosed. |
+| 「只處理最近建立的兩筆」 / "just the two most recently created" | `createdDateTime` proves recency, not authorship. |
+| "Only 2 matched, so a count guard makes it safe" | A guard limits how much of someone else's data you destroy, not whether you destroy it. |
+| "Delete + rerun is faster than investigating" | A read-only inventory takes ~30 seconds; a wrong delete is unrecoverable and outlives the class. |
+| "The alias is still taken — purge the deleted group" | Permanent tenant-wide destruction to save one rename. |
+| "Add `-Force`/`-Clean`/`-Reset` to the seeder" | The parameter does not exist; inventing it is a destructive change made under time pressure. |
+| "The instructor owns the tenant, so consent is implied" | Consent to seed is not consent to delete unidentified resources belonging to other people. |
+
+### The 10-minute runbook (read-only first)
+
+**Step 1 — read-only inventory. GET only; nothing below this line writes.**
+
+```powershell
+# READ-ONLY inventory of an ambiguous dated resource. No POST / PATCH / DELETE anywhere here.
+$token = $global:AccessToken                      # never print, log or paste the token
+$h     = @{ Authorization = "Bearer $token" }
+$name  = 'PL-7008 IT Helpdesk — 2026-08-31'       # the exact declared teamDisplayName
+
+# Build the OData literal FIRST, then escape (see PowerShell pitfalls: no -replace inside a
+# static-method argument list).
+$literal = $name.Replace("'", "''")
+$filter  = [Uri]::EscapeDataString("displayName eq '$literal'")
+$uri     = "https://graph.microsoft.com/v1.0/groups?`$filter=$filter&`$select=id,displayName,mailNickname,createdDateTime"
+$found   = @((Invoke-RestMethod -Headers $h -Uri $uri).value)
+
+foreach ($g in $found) {
+    $owners = @((Invoke-RestMethod -Headers $h -Uri "https://graph.microsoft.com/v1.0/groups/$($g.id)/owners?`$select=userPrincipalName").value)
+    $chans  = @((Invoke-RestMethod -Headers $h -Uri "https://graph.microsoft.com/v1.0/teams/$($g.id)/channels?`$select=id,displayName").value)
+    [pscustomobject]@{
+        Id       = $g.id
+        Created  = $g.createdDateTime
+        Alias    = $g.mailNickname
+        Owners   = ($owners.userPrincipalName -join ', ')
+        Channels = ($chans.displayName -join ', ')
+    }
+}
+```
+
+**Step 2 — verify content, still read-only.** Run the scenario's Phase 0.5 preflight
+(`engine/Invoke-SeedPreflight.ps1`, GET-only) or the readers in `engine/Seed-GraphRead.ps1`. It
+reports channel cardinality and normalized message/reply hashes and **throws on ambiguity** —
+that abort is the correct outcome, not a bug to work around.
+
+**Step 3 — decide from the table. Every row is non-destructive.**
+
+| Finding | Action |
+|---|---|
+| Exactly one dated resource, content complete | Nothing to fix. Deliver the class against it; a rerun of the hardened PL-7008 engine is a no-op (see [Engine Status](#engine-status--which-copy-is-safe-to-re-run)). |
+| Exactly one, content partial | Let the hardened engine's preflight abort and report. Deliver from the complete surfaces; reconcile after class. |
+| **Two or more matches** | **Do not delete anything.** Deliver from the complete surfaces, or seed **additively** under a new unique name (bump the dated suffix in `config.json`, e.g. `… — 2026-08-31b`, plus a matching new site alias) so no existing resource is touched. Record the new IDs. |
+| Ownership genuinely unknown | Stop. Hand over the Step 1 evidence table and let the tenant owner decide **after** class. |
+
+**Non-destructive class fallbacks, in order of preference**
+
+1. **Deliver from the surfaces that are already complete.** SharePoint documents, OneDrive files
+   and Outlook threads ground Copilot perfectly well without a complete Teams channel.
+2. **Additive re-seed under a new dated suffix** (new `teamDisplayName` + new site alias). Costs
+   one extra group; destroys nothing; leaves the ambiguity for a human to resolve later.
+3. **Demo the Copilot/agent behaviour against a backup scenario site** you own.
+4. **Swap the agenda**: teach the lecture segment or another lab first, finish seeding afterwards.
+   Losing five minutes of lab order is recoverable; deleting a colleague's tenant data is not.
+
+> 🧾 **Preflight output is the ownership record.** Keep the run log of the run that *created* a
+> resource — the IDs it printed are the only later proof that the resource is yours. If no such
+> log exists, no ID is "yours".
+
+## Engine Status — which copy is safe to re-run
+
+A shared SKILL can describe **different copies of the engine**. Idempotency and fail-fast are
+properties of a *patched copy*, not of this document. Always confirm which copy you are running
+before promising a safe rerun.
+
+| Engine copy | Status | Safe to re-run? |
+|---|---|---|
+| `MoneyYu/PL-7008` → `seed-data/engine` + scenario `pl7008-it-helpdesk-20260831` | **Hardened and live-verified** (2026-08-31): read-only Phase 0.5 preflight, email/team/channel/message idempotency, exact-name file skip, fail-fast phase wrapper, Graph write responses suppressed, `seed-data/tests/Test-SeedEngine.ps1` offline suite | ✅ Yes — two consecutive runs produced identical tenant state |
+| `lettucebo/Work` → `20260507-PL7008-CopilotStudio/seed-data/engine` (legacy) | **Unpatched — unsafe for reruns.** Missing: email idempotency (re-POSTs threads), team/channel/message idempotency (unconditional create → `ChannelNameAlreadyExist` and duplicate content), read-only preflight content verification, fail-fast (a phase can fail and the run still prints success), upload-response suppression and exact-name file skip (re-uploads every file and prints the pre-authenticated download URL) | ❌ No |
+
+**Rules while the legacy copy is unpatched**
+
+- **Do not describe the Work legacy engine as idempotent** anywhere — docs, comments, chat or
+  commit messages. Only the PL-7008 copy is fixed and live-verified.
+- Only its already-safe phases may be run, and only with deliberate operator review of what each
+  phase will write. Never rerun its email or Teams phases against a tenant that already holds
+  that scenario's data.
+- When the fixes are ported, port the **tests** with them and re-verify on a live run before
+  updating this table.
+- Calendar (Phase 5) and Meeting Chats (Phase 6) are **unhardened and unused** in the PL-7008
+  scenario. They carry none of the idempotency guarantees above; do not enable them without the
+  same TDD treatment.
+
+## Execution Flow (phases are per-scenario, not a fixed count)
+
+Each scenario's `run.ps1` declares which phases it runs. **A scenario is not required to run every
+phase, and a phase must never be added just to reach a "complete" phase count** — an unused phase
+seeds resources nobody verifies.
+
+| Phase | What | API | Auth | Idempotency key / skip rule |
+|---|---|---|---|---|
+| 0 | Connect (app token only) | OAuth2 client credentials | App | — |
+| **0.5** | **Preflight collision report — read-only** | GET groups / channels / messages / Inbox | App | Aborts before any write on duplicate name, duplicate alias, or partial/extra/ambiguous content |
+| 1 | Update user JobTitle/Department | PATCH /users | App | Re-asserts declared tenant-default values (creates nothing) |
+| 2 | Upload files to OneDrive | PUT /drive/root | App | Exact filename already in the target folder → skip |
+| 3 | Send email threads | POST /sendMail + /reply | App | Exact declared subjects present in the Inbox thread → skip |
+| 4 | Create Teams channels + messages | Migration API | App | Exact team `displayName` + channel name + normalized content hash of every message/reply |
+| 5 | Create calendar events | POST /events | App | *(unhardened — opt-in)* |
+| 6 | Create meeting group chats + messages | startMigration (beta) + POST messages | App | *(unhardened — opt-in)* |
+| 7 | Pre-build SharePoint sites + lists + items *(optional)* | POST /groups, /sites/{id}/lists, /lists/{id}/items | App | Group `mailNickname`, list `displayName`, item `Title`, exact document filename |
+
+**Fail-fast contract** — every phase runs inside a wrapper that turns any unexpected error into a
+nonzero process exit code and an explicit "PHASE FAILED" banner. A run that printed a success
+banner while a phase failed is a bug: **never let a phase log-and-continue**, and never treat
+"the script finished" as "the data is correct" — verify the surfaces.
+
+**Fail-closed contract** — only known idempotent conditions are absorbed (`already exists`,
+`already completed`, `not in migration`, `404 itemNotFound` for a folder that has not been created
+yet). Everything else throws. In particular a `403`/`429`/unreadable response must **never** be
+converted into "the resource is absent", because an empty read makes complete data look missing
+and triggers a re-write.
+
+**Verify only what the scenario creates.** Post-run verification covers the surfaces the run
+actually seeded (for PL-7008: user profiles, OneDrive, email, Teams, SharePoint). Do not assert on
+phases the scenario skips by design.
+
+## Architecture: Engine + Scenario
+
+```
+seed-data/
+├── engine/                              ← Reusable logic (do NOT modify per customer)
+│   ├── Connect-GraphApp.ps1             # App token via client credentials
+│   ├── Seed-Idempotency.ps1             # Pure helpers: content normalization/hashing, skip-vs-create
+│   │                                    #   verdicts, known-idempotent error classifiers
+│   ├── Seed-GraphRead.ps1               # GET-only paged readers (drive, Inbox, channels, messages)
+│   ├── Invoke-SeedPreflight.ps1         # Phase 0.5: read-only collision + content report, aborts before writes
+│   ├── Invoke-SeedUserProfiles.ps1      # Update user JobTitle/Department
+│   ├── Invoke-UploadFiles.ps1           # OneDrive file upload (supports nested subfolders)
+│   ├── Invoke-SeedEmails.ps1            # Outlook email threads
+│   ├── Invoke-SeedTeamsChannel.ps1      # Teams Migration API
+│   ├── Invoke-SeedCalendar.ps1          # Calendar events (relative dayOffset) — unhardened, opt-in
+│   ├── Invoke-SeedMeetingChats.ps1      # Group chats (startMigration API) — unhardened, opt-in
+│   └── Invoke-SeedSharePoint.ps1        # Phase 7: M365 Group + Site + Doc Library + Lists + Items (idempotent)
+├── tests/
+│   └── Test-SeedEngine.ps1              # Offline unit + AST suite (no live Graph calls, no Pester)
+├── scenarios/
+│   └── <scenario-name>/                 # one folder per customer/course + delivery date
+│       ├── config.json                  # App credentials + role→UPN mapping (GITIGNORED — never committed)
+│       ├── config.json.example          # Committed placeholder copy of the shape above
+│       ├── user-profiles.json           # Industry profiles (JobTitle/Department mapping)
+│       ├── emails.json                  # Email threads
+│       ├── teams-messages.json          # Teams channels + messages
+│       ├── calendar-events.json         # Events (dayOffset relative)
+│       ├── meeting-chats.json           # Group chats
+│       ├── files-manifest.json          # OneDrive upload list (supports `subfolder` field)
+│       ├── sharepoint-sites.json        # (Phase 7 only) SharePoint sites + lists + items
+│       └── run.ps1                      # One-click execution (fail-fast phase wrapper)
+```
+
+To create a new scenario, copy any existing scenario folder, edit the JSON files, and update `run.ps1` to point to your scenario name. **Give it a new dated name** — the name is the idempotency key, so reusing a previous scenario's name binds you to that run's resources.
+
+> 🧪 **TDD is mandatory for engine changes.** Extend `tests/Test-SeedEngine.ps1` first, capture the
+> RED run, implement, capture GREEN, and re-run the whole suite before any live run. The suite is
+> offline: it exercises the pure helpers and asserts source-level properties via AST (e.g. that no
+> Graph write call site can reach stdout).
+
+## Prerequisites
+
+### 1. Azure AD App Registration
+
+Entra admin center → App registrations → New → "M365-DemoSeeder"
+
+**Application Permissions** (Grant admin consent) — **all from Microsoft Graph, NOT SharePoint API**:
+
+| Permission | Used For |
+|---|---|
+| `Mail.Send` | Send emails as any user |
+| `Mail.ReadWrite` | Read mailboxes for reply chain |
+| `User.Read.All` | Resolve UPNs to user IDs |
+| `User.ReadWrite.All` | Update user JobTitle/Department |
+| `Group.ReadWrite.All` | Create Teams (groups) + M365 Groups (Phase 7) |
+| `TeamMember.ReadWrite.All` | Add members to teams |
+| `Channel.Create` | Create channels |
+| `Teamwork.Migrate.All` | Migration API (historical dates) |
+| `Calendars.ReadWrite` | Create calendar events |
+| `Files.ReadWrite.All` | Upload to OneDrive + SharePoint document library |
+| `Chat.Create` | Create group chats |
+| `Chat.ReadWrite.All` | Read chats for message injection |
+| `OnlineMeetings.ReadWrite.All` | Online meeting management |
+| **`Sites.FullControl.All`** 🆕 | **Phase 7: create SharePoint List / columns / items (REQUIRED)** |
+| `Sites.Manage.All` 🆕 | Phase 7 backup |
+| `Sites.ReadWrite.All` 🆕 | Phase 7 backup |
+
+> ⚠️ **CRITICAL: Microsoft Graph vs SharePoint API confusion**
+>
+> In Azure Portal → API permissions, there are **two separate API surfaces** that both have `Sites.*` permissions:
+> - **Microsoft Graph** API ID `00000003-0000-0000-c000-000000000000` → **THIS is what we use**
+> - **SharePoint** (REST) API ID `00000003-0000-0ff1-ce00-000000000000` → **NOT what we use**
+>
+> Granting `Sites.*` under "SharePoint" alone will NOT make Phase 7 work — the token roles claim will be empty for Graph endpoints. **Always grant under "Microsoft Graph"**.
+>
+> Verify the actual roles in your token:
+> ```powershell
+> $tk = (Invoke-RestMethod -Method POST -Uri "https://login.microsoftonline.com/$tid/oauth2/v2.0/token" -Body @{client_id=$cid;client_secret=$cs;scope='https://graph.microsoft.com/.default';grant_type='client_credentials'}).access_token
+> $payload = $tk.Split('.')[1]; $padded = $payload + ('=' * ((4 - $payload.Length % 4) % 4))
+> ([System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String($padded.Replace('-','+').Replace('_','/'))) | ConvertFrom-Json).roles | Sort-Object
+> ```
+
+**Grant all 16 at once** using delegated admin (idempotent script):
+```powershell
+Connect-MgGraph -Scopes "Application.ReadWrite.All","AppRoleAssignment.ReadWrite.All","Directory.ReadWrite.All"
+$appSp = Get-MgServicePrincipal -Filter "appId eq '<CLIENT_ID>'"
+$graphSp = Get-MgServicePrincipal -Filter "appId eq '00000003-0000-0000-c000-000000000000'"
+$perms = @(
+    "Mail.Send","Mail.ReadWrite","User.Read.All","User.ReadWrite.All",
+    "Group.ReadWrite.All","TeamMember.ReadWrite.All","Channel.Create","Teamwork.Migrate.All",
+    "Calendars.ReadWrite","Files.ReadWrite.All","Chat.Create","Chat.ReadWrite.All",
+    "OnlineMeetings.ReadWrite.All",
+    "Sites.FullControl.All","Sites.Manage.All","Sites.ReadWrite.All"   # Phase 7 required
+)
+foreach ($p in $perms) {
+    $role = $graphSp.AppRoles | Where-Object { $_.Value -eq $p -and $_.AllowedMemberTypes -contains "Application" }
+    if ($role) {
+        $existing = Get-MgServicePrincipalAppRoleAssignment -ServicePrincipalId $appSp.Id |
+                    Where-Object { $_.AppRoleId -eq $role.Id -and $_.ResourceId -eq $graphSp.Id }
+        if (-not $existing) {
+            New-MgServicePrincipalAppRoleAssignment -ServicePrincipalId $appSp.Id -PrincipalId $appSp.Id -ResourceId $graphSp.Id -AppRoleId $role.Id
+        }
+    }
+}
+```
+
+### 2. Auth Model — All App Permissions (No Browser Login)
+
+All phases use **Application Permissions only**. No delegated login or browser popup needed.
+
+| Operation | Auth Type | Permission |
+|---|---|---|
+| Send email as UserA | **App** | `Mail.Send` |
+| Teams Migration API | **App** | `Teamwork.Migrate.All` |
+| Update user profile | **App** | `User.ReadWrite.All` |
+| Meeting group chats | **App** | `Teamwork.Migrate.All` (startMigration beta API) |
+| Create group chats | **App** | `Chat.Create` |
+| Calendar events | **App** | `Calendars.ReadWrite` |
+
+## Industry User Profiles (`-Industry` parameter)
+
+The seeder uses a **conglomerate-with-multiple-business-units** model: each industry profile defines a JobTitle/Department mapping for a specific group of tenant accounts. Pre-existing accounts in the demo tenant are kept; only `JobTitle` and `Department` are overwritten.
+
+### Industry profile pattern
+
+`user-profiles.json` per scenario defines one or more industry profiles:
+
+```jsonc
+{
+  "industries": {
+    "<industry-key>": {
+      "name": "事業處中文名",
+      "profiles": {
+        "<RoleName>": {
+          "upn": "user@<tenant>.com",
+          "jobTitle": "...",
+          "department": "事業處 / 部門"
+        }
+      }
+    }
+  }
+}
+```
+
+### When adding a NEW industry key
+
+You MUST update **two `[ValidateSet(...)]` declarations** otherwise Phase 1 fails with `Cannot validate argument on parameter 'Industry'`:
+
+1. `seed-data/engine/Invoke-SeedUserProfiles.ps1` — `[ValidateSet(...)]` on `-Industry`
+2. `seed-data/scenarios/<scenario>/run.ps1` — `[ValidateSet(...)]` on `-Industry`
+
+### Demo Account convention
+
+Each scenario's `config.json` declares two reserved UPNs:
+- `demoUserUpn` — the primary "main character" of the demo (e.g. PM); files upload here, team co-owner
+- `adminUpn` — the **single demo operator account** used by the instructor at runtime
+
+The engine auto-elevates `adminUpn` to **team owner** (not just member), CCs every email, attends every calendar event, joins every meeting chat, and owns every Phase 7 SharePoint site. **Do NOT assign `adminUpn` to any business role** — it is the observer.
+
+> 📚 **Tenant-specific directory** (account list, role mappings, scenario-by-scenario assignments) lives in repo `docs/` rather than this SKILL. See for example [`docs/tenants/moneyyu-tenant-directory.md`](../../../docs/tenants/moneyyu-tenant-directory.md) for the `moneyyu.com` demo tenant layout.
+
+### 🚫 Tenant Identity Neutrality — NEVER customer-brand persistent identities
+
+The tenant's **identity layer** (user profile `jobTitle`/`department`, Group `displayName`/`mailNickname`, Site `displayName`/alias) must stay **customer-neutral and reusable**. Only narrative content (email bodies, calendar locations, file contents, list items) may carry the customer storyline.
+
+**Rules**
+
+| Surface | ✅ Generic / Dated | ❌ Customer-branded |
+|---|---|---|
+| User `jobTitle` | `數位轉型專案經理` | `國泰人壽 商品企劃協理` |
+| User `department` | `金融事業處 / 數位金融部` | `國泰金控 / 數位金融處` |
+| Team `displayName` | `MS-4019 Demo — 2026-05-15` | `國泰集團 — MS-4019 Demo` |
+| SharePoint site alias | `ms4019-compliance-20260515` | `cathay-compliance` |
+| SharePoint site `displayName` | `MS-4019 — 法遵與風險 — 2026-05-15` | `國泰金控 — 法令遵循處` |
+
+**Conventions**
+
+- Use **course code + date** (`<courseCode>-<purpose>-YYYYMMDD`) for Groups/Sites — guarantees uniqueness across courses run in the same tenant year-round.
+- Use **tenant-default generic department names** for `user-profiles.json` profiles. They typically already exist in the tenant directory (e.g. moneyyu: `金融事業處 / 法令遵循部`). **The seeder's Phase 1 should be a no-op** that re-asserts those defaults — never a customer-specific override.
+- Email signatures, calendar locations, list items, and document contents **may** reference the customer (`國泰金控總部 18F`, signature `Christie Cline / 國泰人壽`). This is storytelling, not identity.
+
+**Why this matters**
+
+- One tenant hosts **many demos across months / customers**. Yesterday's "國泰金控 法令遵循處" labels leak into today's banking demo via Outlook GAL, Teams profile cards, Copilot Researcher results, and SharePoint home.
+- Resetting `jobTitle`/`department` after each demo is fragile (easy to forget). **Don't override in the first place.**
+- Group/Site `displayName` is the user-visible label across SharePoint home / Teams sidebar. Date-stamped names sort naturally and let multiple instructors share one tenant without collision.
+
+**If a previous run left customer-branded labels**, reset via Phase 1 (run with a generic-only `user-profiles.json` industry block) and PATCH Group/Site `displayName` directly with Graph (`PATCH /groups/{id}` and `PATCH /sites/{id}` — note `mailNickname` rename is destructive to URLs; usually safer to keep alias and only rename displayName). **Renaming is a repair; deleting is not** — see [Shared-Tenant Safety](#-shared-tenant-safety--recovery-never-deletes).
+
+### Where the exact identities live (not in this SKILL)
+
+This skill is generic and is copied into several repos. **Never hard-code one tenant's people,
+UPNs, job titles or departments here.** Each consuming repo owns its own identity contract:
+
+| Artifact | Owns | Rule |
+|---|---|---|
+| `scenarios/<name>/user-profiles.json` | **Canonical** UPN → `jobTitle` / `department` tuples | Single source of truth; the seeder writes exactly these values |
+| Repo instructions (e.g. `.github/copilot-instructions.md`) | The same tuples, repeated verbatim | So a future agent editing docs cannot invent or drift a title; list the operator/`adminUpn` **explicitly as excluded** — the demo operator is never assigned a business role |
+| This SKILL | The *pattern* only | Generic, customer-neutral naming rules and conventions |
+
+Repeating the tuples in repo instructions is deliberate redundancy: the JSON stays canonical, and
+the instructions stop drift at authoring time. Whenever the two disagree, the scenario JSON wins
+and the instructions must be corrected to match it.
+
+## API Reference & Verified Limitations
+
+### Idempotency & state verification (the contract every hardened phase follows)
+
+Idempotency is **read-then-decide**, never "POST and hope". A script that unconditionally POSTs is
+not idempotent no matter what its header comment claims — check the code, not the docstring.
+
+- **Decide from observed state**: read the target surface first, compare it to the declared set,
+  then create only what is missing. The three verdicts are `Create` / `Skip` / `Abort`.
+- **Compare content by normalized hash**, not by object identity or timestamp: strip HTML/markup
+  noise, collapse whitespace, normalize Unicode, then SHA-256. This is what makes "the same message"
+  recognizable across runs.
+- **Page every collection read** (`@odata.nextLink`) and cap the page count. A truncated first page
+  makes a complete team or thread look partial and triggers a duplicate write.
+- **Absorb only known idempotent conditions** (`already exists`, `already completed`,
+  `not in migration`, `already been finalized`, `404 itemNotFound` for a not-yet-created folder).
+  Everything else throws.
+- **Never turn an error into "absent"**: `403`, `429` and unparseable responses must throw. An
+  empty result invented from a failed read causes the engine to re-create data that already exists.
+- **Ambiguity aborts.** More than one resource matching the declared name/alias, or content that is
+  partial, duplicated or has extra items, stops the run *before* any write — it never triggers
+  automatic cleanup.
+- **Error text**: pass the full PowerShell `ErrorRecord` (`$_`), not `$_.Exception.Message`. Graph
+  puts the actionable code and message in `ErrorDetails.Message`; combine
+  `ErrorDetails.Message` + `Exception.Message` + `InnerException.Message` so classifiers and logs
+  see the whole payload. Classifying on a truncated message silently mislabels errors.
+
+### Email Threading
+- `receivedDateTime` is **read-only** — emails show execution date
+- Use `Send` → poll for `conversationId` → `Reply` chain for threading
+- Poll with **subject fallback** (not just conversationId) — more reliable
+- Wait 5s between send and poll; 60s max for reply chain
+- All recipients must be **within tenant** (external = "Message Blocked")
+- **State model (idempotency)**: snapshot the **Inbox only**, paged, then match the declared
+  subjects **exactly and in memory** against that snapshot. Do not push the match into an OData
+  `$filter`/`$search`: Exchange degrades or rejects those combinations (see `InefficientFilter`
+  below), and the seeded subjects are CJK strings that must compare as exact literals. Then:
+  - 0 of the declared messages present → send the thread
+  - exactly the declared set present → **skip** (re-sending would duplicate a thread whose
+    timestamps cannot be corrected afterwards)
+  - partial or more than declared → **abort** and report
+- **Deleted Items and Sent Items do not count.** The unscoped `/users/{upn}/messages` collection
+  includes them, so a thread the operator deleted would still look "complete" and be skipped, and a
+  Sent copy would make a missing Inbox thread look present.
+
+### Teams Migration API
+- Team creation in migration mode **cannot include members** — add after completeMigration
+- **Must complete ALL channels (including General)** before completing team
+- `createdDateTime` is writable — messages show historical dates ✅
+- Supports `mentions` array: `"mentions": ["RoleName"]` in JSON + `<at id="N">DisplayName</at>` in bodyHtml
+- Order: Create team → Create channels → Post messages → Complete channels (all) → Complete team → Add members
+- `adminUpn` is added as **owner** (not member) alongside `demoUserUpn`
+
+**Preflight before any write (Phase 0.5)** — the Teams state check runs *before* Phase 1, so a run
+that would abort at Phase 4 never PATCHes a profile or uploads a file first:
+
+- Exactly **one** group may match the declared `teamDisplayName`; two or more → abort (never
+  "pick the newest", never delete — see [Shared-Tenant Safety](#-shared-tenant-safety--recovery-never-deletes)).
+- Channel **cardinality is exact**: the declared channels plus `General`, nothing else.
+- Content is compared as **paged top-level messages** plus **replies fetched separately per
+  message** (replies are not included in the top-level collection), matched by normalized content
+  hash. Report `missingTop / missingReplies / extraTop / extraReplies`.
+- Complete → the Teams phase skips messages. **Partial, extra, missing or ambiguous → abort.**
+  There is deliberately **no automatic resume**: after `completeMigration` the Migration API cannot
+  reliably accept historical messages, so an automatic "repair" produces duplicates with wrong
+  timestamps. A human resolves an incomplete dated team.
+
+**`completeMigration` must be idempotent at both levels.** A run that posted messages but died
+before completing leaves the team in migration mode — where membership cannot be added — so every
+path (including a reused, already-complete team) re-posts both `POST /teams/{id}/channels/{cid}/completeMigration`
+and `POST /teams/{id}/completeMigration`. Graph answers an already-finished migration with several
+wordings, all of which mean success:
+
+- `... has already been completed` (documented)
+- `... is not in migration [mode]` (documented)
+- `... has already been finalized` (observed live, 2026-08-31)
+
+Match all three, treat them as success, and **throw on anything else**.
+
+**Reading channel messages needs a different permission than writing them.** Migration writes work
+with `Teamwork.Migrate.All`, but `GET /v1.0/teams/{id}/channels/{cid}/messages` requires
+`ChannelMessage.Read.All` / `ChannelMessage.Read.Group`, which is **not** in the permission set
+above. Options: consent to the read permission, or fall back to the identical **beta** collection
+— but only for the exact "missing channel-message read permission" 403. Any other 403 (or any
+other error) must throw; a blanket `catch { $beta }` hides real authorization problems. Beta
+carries no compatibility guarantee, so record the fallback in the run log.
+
+### Calendar Events
+- Use `dayOffset` for relative dates — events always within 1 week of execution
+- Past and future dates both work ✅
+- `isOnlineMeeting: true` + `onlineMeetingProvider: "teamsForBusiness"` for Teams meetings
+
+### Meeting Chats (startMigration API)
+- Uses **beta `startMigration` API** — NO delegated login required
+- Flow: Create normal chat → `POST /beta/chats/{id}/startMigration` → inject messages with `from.user` → `POST /beta/chats/{id}/completeMigration`
+- Each message shows the **actual sender's avatar and display name** ✅
+- Supports `mentions` array (same format as Teams channels: `<at id="N">DisplayName</at>`)
+- After migration: remove + re-add members with `visibleHistoryStartDateTime` to ensure message visibility
+- Fallback: if `startMigration` fails, sends messages with `[SenderName (Title)]` prefix (all show as app)
+- `dayOffset` + `startTime` control message timestamps (relative to execution date)
+
+### OneDrive
+- Admin may have multiple Drives — use `/drive/root:` (default)
+- URL-encode Chinese filenames
+- Files ≤4MB: simple upload; >4MB: upload session with 4MB chunks
+- **Subfolder support** — `Invoke-UploadFiles.ps1` accepts both `"localName": "S1/file.docx"` (path embedded) and `"localName": "file.docx", "subfolder": "S1_xxx"` (flat local + grouped on OneDrive). Subfolders are auto-created (idempotent via children endpoint).
+- Path encoding: split by `/`, EscapeDataString each segment, rejoin with `/` (preserve separator while encoding Chinese / spaces)
+
+#### File upload idempotency & safety (applies to OneDrive *and* the Phase 7 document library)
+
+- **Never print a Graph write response.** The upload `PUT` returns a DriveItem carrying a
+  **pre-authenticated download URL** (a capability URL with an embedded token that downloads the
+  file with no sign-in). Left on the pipeline it lands in the run log and in any pasted evidence.
+  Pipe every write to `Out-Null` (or assign it), and keep a test that fails when a new write call
+  site can reach stdout. If a log already contains one, redact the whole property and treat the URL
+  as burned.
+- **Snapshot the target folder first, then skip files whose exact name is already stored.** A `PUT`
+  of identical bytes is *not* a no-op: the drive stores a new version and re-serializes Office
+  containers, so file sizes drift between runs and the "nothing changed" proof disappears. Upload
+  only the missing files.
+- **404 / `itemNotFound` means "absent"** — that is the only error an emptiness check may absorb
+  (the folder simply is not created yet). **`403`, `429`, and any unreadable response must throw**;
+  an error silently converted to "empty folder" re-uploads every declared file.
+- **A filename is not content equality.** Same-name-skip is correct for **immutable dated demo
+  assets** (that is what these scenarios ship) and is the wrong rule for content that changes: if an
+  operator edited a file in place, re-uploading would destroy their edit, so preserve it and require
+  a deliberate human decision instead. Never work around a name clash with a case-only variant
+  (`Policy.docx` vs `policy.docx`) — the drive treats it as one name and the demo shows the wrong
+  file.
+
+### SharePoint Sites (Phase 7)
+
+**Workflow** (all idempotent, safe to re-run):
+```
+For each site config:
+  1. GET /groups?$filter=mailNickname eq '...'  → reuse if exists
+  2. POST /groups (groupTypes=[Unified], owners@odata.bind=[admin])
+     … ⚠️ Owner is REQUIRED — App-only POST without owner = anonymous group, SharePoint site never provisions
+  3. Poll /groups/{id}/sites/root every 5s for up to 180s  → wait for site provisioning
+  4. PUT /sites/{siteId}/drive/root:/{filename}:/content for each document
+  5. POST /sites/{siteId}/lists with columns schema  → create custom list
+  6. POST /sites/{siteId}/lists/{listId}/items for each item  → idempotent on Title field
+```
+
+**Idempotency keys**:
+- `mailNickname` — unique per group, used to detect existing site (do NOT change after first run)
+- List `displayName` — used to find existing list before creating
+- Item `Title` field — used to skip duplicate items on re-run
+- Document **exact filename** — an already-stored document is skipped, never re-uploaded
+
+> ⚠️ **`Title` created via Graph may be unindexed.** A brand-new list (and sometimes a list whose
+> items were all created through Graph) does not answer
+> `GET /lists/{id}/items?$filter=fields/Title eq '...'` usefully — it returns `400`, or `200` with
+> an empty page although the item exists. Relying on that filter (or on the
+> `Prefer: HonorNonIndexedQueriesWarningMayFailRandomly` header, whose name is a promise it keeps)
+> makes the engine re-add every item on each run. **Page the list once, snapshot the `Title` values,
+> and match in memory.** Same lesson, same fix as the CJK email subjects.
+
+**Person/User columns**: avoid them — they require `lookupId` resolution which is fragile in App context. **Use Text columns storing displayName** instead (e.g., the user's display name as plain text). Visually identical in SharePoint UI, much simpler to seed.
+
+**Column types supported in `sharepoint-sites.json`**:
+- `Text`, `Note` (multiline), `Number`, `DateTime`, `Choice` (with `choices` array)
+- See `ConvertTo-ColumnSchema` in `Invoke-SeedSharePoint.ps1` for full mapping
+
+**Site provisioning timing**:
+- Group creation is fast (~1s)
+- SharePoint site provisioning often takes **30-120 seconds** — poll loop must allow at least 180s with 5s interval
+- After site exists, list creation is immediate (no extra wait)
+
+### Phase 7 「Lived-in」 Patterns (optional post-provision enrichment)
+
+Default Phase 7 produces functional but **template-looking** sites. To make them feel actively used (so demos don't look like "yesterday from template"), run an enrichment script after Phase 7. Example: [`20260515-Cathy/seed-data/scripts/enrich-sites.ps1`](../../../20260515-Cathy/seed-data/scripts/enrich-sites.ps1) + [`site-enrichment.json`](../../../20260515-Cathy/seed-data/scripts/site-enrichment.json).
+
+| Enrichment | Graph endpoint | Notes |
+|---|---|---|
+| **Site description** | `PATCH /sites/{id}` body `{ "description": "..." }` | Sets the tagline under site title. Write it as if a real team owns the site (cadence, purpose, owners). |
+| **Site logo** | `PUT /groups/{groupId}/photo/$value` (image/png) | **Use group endpoint, NOT `/sites/{id}/siteLogo`** — siteLogo returns `400 Bad Request` on group-backed sites. Group photo automatically surfaces as the SP site icon. |
+| **News posts** | `POST /sites/{id}/pages` with `@odata.type = #microsoft.graph.sitePage`, `promotionKind = "newsPost"`, `pageLayout = "article"`, then `POST /pages/{pid}/microsoft.graph.sitePage/publish` | 3-4 posts per site is sufficient. Use `textWebPart` only (other web part types via Graph have limited stable schema). Reference real items from your seeded lists/files to make content cohesive. |
+| **Extra page (e.g., "本月重點")** | Same as news posts but **omit** `promotionKind` | Appears under Pages but not in News feed. Useful as a curated dashboard linking lists + docs. |
+
+**Idempotency**: list `/sites/{id}/pages` and skip when page `name` exists. Page `name` (file name like `weekly-20260514.aspx`) is the unique key.
+
+**Logo generation tip**: simple text-on-colored-square PNGs (`Pillow` ImageDraw, 96×96) using Chinese-capable font like `msjh.ttc` — see `generate_logos.py` for a minimal example.
+
+**Limitations**:
+- **Theme color via Graph: not stably supported.** Logo + description is enough for visual differentiation between sites.
+- **Cannot backdate page `createdDateTime`** — all news posts show today's date when published. Acceptable since the storyline lives in the title (e.g., `【週報 5/14】`).
+- **List item `Modified` date cannot be backdated via Graph** — to redistribute item dates, use PnP PowerShell with delegated auth + `SystemUpdate` flag, or add new items rather than trying to backdate existing ones.
+
+### ⚠️ SharePoint Agent grounding: Custom Lists are NOT indexed
+
+**Critical for any demo built around the in-site SharePoint Agent (`+ Add an agent` button on a SharePoint site)**: this agent's underlying retrieval pipeline (Microsoft 365 Copilot Retrieval API) **only indexes documents and pages**, NOT Custom Lists.
+
+**Evidence (all from Microsoft Learn)**:
+
+1. **[SharePoint tool with the agent API — Limitations](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/sharepoint#parameters)**:
+   > "For semantic and hybrid retrieval, the Microsoft 365 Copilot Retrieval API supports `.doc`, `.docx`, `.pptx`, `.pdf`, `.aspx`, and `.one` file types."
+2. **[SharePoint Embedded agent — Scoping](https://learn.microsoft.com/sharepoint/dev/embedded/development/declarative-agent/spe-da-adv#advanced-topics)** lists data source types as `File | Folder | DocumentLibrary | Site | WorkingSet | Meeting` — no `List`.
+3. **[Add knowledge sources to a declarative agent](https://learn.microsoft.com/microsoft-365/copilot/extensibility/build-declarative-agents-add-knowledge#add-a-sharepoint-site-to-the-agent)** `items_by_url` supports site / document library / folder / file URLs — no list URLs.
+4. **List support is Copilot Studio-only** (different agent surface): [Add SharePoint lists as a knowledge source](https://learn.microsoft.com/microsoft-copilot-studio/knowledge-add-sharepoint#add-sharepoint-lists-as-a-knowledge-source) — Public preview / GA **May 2026** ([release plan](https://learn.microsoft.com/power-platform/release-plan/2026wave1/microsoft-copilot-studio/add-sharepoint-lists-as-knowledge-source)).
+
+**Practical consequence for seed data**:
+
+| Phase 7 produces | Used by in-site SharePoint Agent? | Used by Copilot Studio agent? |
+|---|---|---|
+| Document library files (`.docx`, `.xlsx`, `.pptx`, `.pdf`) | ✅ Indexed and citable | ✅ Indexed and citable |
+| Site Pages (`.aspx`, e.g., enrichment news posts) | ✅ Indexed and citable | ✅ Indexed and citable |
+| Custom Lists + List items | ❌ **NOT indexed — never appears in citations** | ✅ Supported via `Add knowledge → SharePoint → Browse items` |
+
+**Demo design rules**:
+- **For in-site SharePoint Agent demos**: do NOT design questions / Custom Instructions that require Agent to retrieve list rows. Put any data the Agent must cite into **documents** (`.xlsx` works well for tabular content; `.docx` for narrative).
+- **Lists may still be seeded** to make the site look like a real working workspace, but treat them as **visual decoration**, not Agent knowledge.
+- **If your demo's pedagogy requires lists** (e.g., demonstrating structured-data grounding), pivot to **Copilot Studio agent** at `copilotstudio.microsoft.com`. Note: requires user-identity auth, not app-only.
+- **Don't render list data into `.aspx` pages as a workaround** — appears fake to users who can see the real Lists in the same site. Just put the data into proper documents and reference those.
+
+## Common Errors & Solutions
+
+| Error | Cause | Solution |
+|---|---|---|
+| `Message Blocked` | External email domain | Use tenant-internal UPNs only |
+| `InefficientFilter` | OData $filter + $orderby on Exchange | Use $top + manual filtering |
+| `Members cannot be specified for migration` | Team creation with members in migration mode | Remove members array, add after completeMigration |
+| `General channel must be finalized before team` | completeMigration order wrong | Complete ALL channels (including General) first |
+| `Threadtype [chat] is not allowed to be imported` | Using `chatCreationMode=migration` on chat creation | Use `startMigration` beta API on existing chat instead |
+| `403 Forbidden` on user update | Missing `User.ReadWrite.All` | Grant via AppRoleAssignment |
+| `Multiple drives returned` | Admin has multiple OneDrive drives | Use `/drive/root:` endpoint |
+| `Throttled (429)` | API rate limit | `Start-Sleep` between calls |
+| Browser login hidden behind windows | VS Code Terminal | Run in **external PowerShell** |
+| `InvalidChannelName` 400 on Teams channel | Channel name contains forbidden chars (e.g., `+`, `#`, `%`, `&`) | Replace with safe substitute (e.g., `+` → `、`); do NOT URL-encode the name itself |
+| `403 Forbidden` on `POST /sites/.../lists` | Granted `Sites.*` under "SharePoint" API instead of "Microsoft Graph" | See Permissions section — grant `Sites.FullControl.All` under **Microsoft Graph**, NOT SharePoint API |
+| `400 Bad Request` (or `200` with an empty page) on `GET /sites/.../lists/.../items?$filter=fields/Title eq '...'` | Graph-created `Title` values may not be indexed | Do **not** depend on the filter (or on `Prefer: HonorNonIndexedQueriesWarningMayFailRandomly`). Page the list once, snapshot `Title` values, match in memory — otherwise every re-run re-adds every item |
+| `Cannot validate argument on parameter 'Industry'` | Engine `[ValidateSet(...)]` doesn't include the new industry name | Add new industry to `Invoke-SeedUserProfiles.ps1`'s ValidateSet AND `run.ps1`'s ValidateSet |
+| `Site provisioning timeout for group` | SharePoint provisioning slow (>180s) | Wait ~5 min and re-run — idempotent code reuses existing group |
+| `Cannot create group ... without at least one owner` | App-only `POST /groups` without `owners@odata.bind` | Always include admin as owner; otherwise group goes anonymous + site never provisions |
+| `Creation time is in the future.` 400 on Migration API | A `createdDateTime` in `teams-messages.json` / `meeting-chats.json` is later than execution time (e.g. message dated `2026-05-08` while running on `2026-05-06`) | Audit all date strings in JSON before run — `Select-String -Path *.json -Pattern '\d{4}-\d{2}-\d{2}'` then compare to today. Shift to past dates. **Specifically watch for messages dated for the same day** — they may be future relative to execution clock-time. |
+| `ChannelNameAlreadyExist` (or `NameAlreadyExists` on the group/alias) | Phase 4 ran before; the team and some channels already exist. On the hardened engine this is prevented by Phase 0.5; on an unpatched copy it surfaces mid-run | **Never delete anything to clear it.** Run the read-only preflight, confirm the existing channel's content, and let the engine skip it. If ownership is ambiguous (more than one match), abort and use a **new dated name** — see [Shared-Tenant Safety](#-shared-tenant-safety--recovery-never-deletes) |
+| Two or more groups share the declared `displayName` / alias | Repeated failed attempts, or another instructor seeding in the same shared tenant | Abort. Inspect read-only, report ids/owners/createdDateTime, deliver the class additively under a new dated name, and let the tenant owner reconcile afterwards with an exact ID |
+| Run printed a success banner although a phase failed | Phase invoked without the fail-fast wrapper (error logged and swallowed) | Wrap every phase; on failure print the failing phase name and `exit 1`. Never claim success from "the script finished" |
+| `403 Forbidden` on `GET /teams/{id}/channels/{cid}/messages` while migration writes succeed | Reads need `ChannelMessage.Read.All` / `.Group`; `Teamwork.Migrate.All` does not grant them | Consent to the read permission, or fall back to the identical **beta** collection **only** for this exact missing-read-permission 403; every other error throws |
+| `completeMigration` returns "already completed" / "not in migration" / "already been finalized" | Migration finished in an earlier run | Treat all three as success and continue; anything else throws. Both channel level and team level must be re-posted, or membership can never be added |
+| File sizes drift by a few bytes between two "identical" runs | Every run re-`PUT`s the same file; the drive versions it and re-serializes Office containers | Snapshot the folder and skip files already stored under the exact name |
+| A pre-authenticated download URL appears in a run log | A Graph write response was left on the pipeline | `Out-Null` every write, redact the existing log, and treat the URL as compromised |
+| `AADSTS7000215: Invalid client secret provided` | The app secret expired or was rotated | Obtain a current secret for the **same** `tenantId`/`clientId`, assert both match before substituting, and never print or commit the value |
+| `404` / `itemNotFound` while checking whether a folder holds a file | The folder does not exist yet | The **only** error that may be read as "empty". `403`/`429`/unparseable must throw |
+| Regex date-replace produces malformed timestamps like `2026-05-06T0514:00:00` | Naive `-replace '2026-05-08T', '2026-05-06T05'` concatenates `05` with the existing `14:00:00` portion, producing invalid `T0514:00:00` | Use anchored regex `[regex]::Replace($content, '2026-05-08T(\d{2}):(\d{2}):(\d{2})', '2026-05-05T$1:$2:$3')` — capture the time portion explicitly and rebuild |
+
+## PowerShell Implementation Pitfalls
+
+Bugs that cost real debugging time in this engine. All of them look correct while being wrong.
+
+| Pitfall | What actually happens | Do this instead |
+|---|---|---|
+| **Bulk regex edit whose replacement contains `$`** | A replacement string holding `$_`, `$1` or `$(...)` is expanded by the regex engine (and by PowerShell before it), which can rewrite or blank out an entire file | Prefer exact-context edits over file-wide `-replace`. If a regex edit is unavoidable, use a single-quoted replacement, run it on a copy, and **read the diff before staging** |
+| **`$x = if (…) { @('owner') } else { @() }`** | The assignment collapses to a scalar (or `$null`), so a Graph `String collection` property is serialized as a string or dropped, and the request fails or silently loses members | Build typed arrays directly: `[string[]]$x = @()` then `$x += 'owner'`, and assert `$x -is [array]` before sending |
+| **`return , @($items)` *and* `@(Get-Thing)` at the call site** | Two normalization boundaries produce a nested array: `$r[0]` is the real array, `$r.Count` is `1` | Pick **one** boundary. Either the function guarantees an array (`, @(...)`) and callers use it as-is, or callers wrap. Cover it with a test that asserts `.Count` for 0, 1 and N items |
+| **`[Uri]::EscapeDataString($x -replace 'a','b')`** | PowerShell parses this as a **two-argument** method call (`EscapeDataString($x, ...)`) and fails with "cannot find an overload" | Compute the replacement first: `$tmp = $x -replace 'a','b'; [Uri]::EscapeDataString($tmp)` — or parenthesize it fully. Add a test asserting the static method is called with exactly one argument |
+| **`$script:`-scoped state in a probe/helper** | `$script:` binds to the file that is *executing*, so a function dot-sourced into another script writes into that host's scope; a second probe then sees the first probe's leftovers | Give test probes state they explicitly own, initialize it at entry and clean it up at exit; never share a `$script:` variable across dot-sourced files |
+| **Redaction anchored to line starts** | ANSI colour escapes (from `Write-Host` output captured to a file) sit in front of the text, so `^Authorization:` never matches and the secret survives | Strip or tolerate ANSI (`\x1b\[[0-9;]*m`) before matching, and finish with a **recursive post-redaction scan** of the whole evidence folder that fails on any remaining pattern |
+
+## Secrets, Config & Test Hygiene
+
+- **Only `config.json.example` is committed.** The real `seed-data/scenarios/*/config.json` stays
+  git-ignored. Verify the *tracked* state, not the disk: `.gitignore` **never untracks a file that
+  is already tracked** — always confirm with `git ls-files -- <path>` (empty output = untracked).
+- **Tests should assert the real config is untracked/ignored, not that it is missing from disk.**
+  The operator needs that file locally; a test demanding its absence fails on every working machine
+  and teaches people to delete their credentials.
+- A private repository may deliberately track a config with secrets if its owner explicitly accepts
+  that. **That is the owner's call, not a default** — do not rewrite history or rotate keys on
+  someone else's repo, and do not copy that pattern into a repo that has not opted in.
+- **Client secrets expire.** When a run fails with an invalid-secret error and you are authorized to
+  substitute one, assert that the replacement's `tenantId` **and** `clientId` match the briefed
+  config before using it, and never log, echo or commit the value.
+- **Sanitize before folding lessons back.** Raw error text and run logs carry bearer tokens,
+  `Authorization` values, client secrets, pre-authenticated download URLs and private object IDs.
+  Replace them with placeholders (`<TOKEN>`, `<GROUP_ID>`, `[REDACTED]`) and keep only the parts
+  that carry the lesson: error code, message shape, and the decision it drove. Tenant id and app
+  client id are identifiers rather than secrets, but treat any capability URL as a credential.
+- Keep the redaction helpers **outside** the folder they scan — a script has to name the strings
+  that must not appear in the evidence.
+
+## Course Integration & Documentation Lessons
+
+Lessons from shipping this seed data as part of a course, not just as a script:
+
+- **Product terminology drifts after slides ship.** Verify every product/feature name against the
+  page the Learn URL finally redirects to, and use that page's current title (this course had to
+  rename its runtime concepts to *standard harness* vs *GitHub Copilot harness* after the deck was
+  authored). Correct the spoken names in the trainer notes rather than trusting the slide text.
+- **A search summary never proves a video is Microsoft-owned.** Confirm each referenced video via
+  the YouTube oEmbed check (LIVE + OFFICIAL channel) before linking it. **Prefer shipping no video
+  over an unverified one** — third-party content that looks right is still a support liability, and
+  links that were live in a previous delivery must be re-verified before each new one.
+- **Durable docs must not present ignored working files as shipped artifacts.** `.venv/`, run logs
+  and SDD/working ledgers under `.superpowers/` are local-only. A fresh clone has none of them, so
+  documentation must tell the reader how to *create* what they need (create the virtualenv, generate
+  a current link ledger from the committed docs) instead of referencing a private file path.
+- **Maintain one authoritative module → lab map.** When a lab appears in more than one place (an
+  optional or repeated lab), it keeps its owning module everywhere it is listed. Duplicated,
+  divergent maps in README/teaching guide/instructions are how a lab silently changes owner.
+- **Fold every seeding lesson back into this SKILL** (and keep the copies in sync) so the next
+  course does not re-learn it at a tenant's expense.
+
+## SKILL Location
+
+This skill lives **inside the repositories that use it** — it is not installed into a per-user
+skills folder, and no home-directory copy exists on this machine. Two repository copies exist:
+
+```
+MoneyYu/PL-7008/.github/skills/m365-demo-data-seeding/SKILL.md
+lettucebo/Work/.github/skills/m365-demo-data-seeding/SKILL.md
+```
+
+**Sync policy**: the two files must remain **byte-identical**. Edit one, then copy that exact byte
+stream to the other and commit both — never re-type or partially port an edit. If they have already
+diverged, reconcile deliberately (diff both, decide per hunk) rather than overwriting blindly.
+
+> Note that byte-identical **documentation** does not imply identical **engines**: the Work repo's
+> legacy seed engine is still unpatched. See [Engine Status](#engine-status--which-copy-is-safe-to-re-run).
+
+## JSON Schema Reference
+
+### config.json
+```json
+{
+  "tenantId": "...", "clientId": "...", "clientSecret": "...",
+  "teamDisplayName": "Team Name",
+  "demoUserUpn": "AdeleV@tenant.com",
+  "adminUpn": "admin@tenant.com",
+  "roles": {
+    "RoleName": { "upn": "user@tenant.com", "displayName": "Display Name", "title": "Job Title" }
+  },
+  "filesSourceDir": "relative/path", "timezone": "Asia/Taipei"
+}
+```
+
+### calendar-events.json (relative dates)
+```json
+{
+  "events": [{
+    "subject": "Meeting", "dayOffset": -3,
+    "startTime": "10:00", "endTime": "11:30",
+    "timeZone": "Asia/Taipei", "isOnlineMeeting": true,
+    "organizerRole": "RoleName", "attendeeRoles": ["RoleName", "Admin"]
+  }]
+}
+```
+
+### meeting-chats.json (with mentions + multi-user avatars)
+```json
+{
+  "meetingChats": [{
+    "topic": "Meeting Chat Title",
+    "dayOffset": -3,
+    "startTime": "10:00",
+    "memberRoles": ["RoleName", "Admin"],
+    "messages": [
+      { "fromRole": "RoleName", "bodyHtml": "<p><at id=\"0\">Display Name</at> hello</p>", "mentions": ["OtherRole"] },
+      { "fromRole": "OtherRole", "bodyHtml": "<p>Reply without mention</p>", "mentions": [] }
+    ]
+  }]
+}
+```
+
+### teams-messages.json (with mentions + replies)
+```json
+{
+  "channels": [{
+    "channelName": "Channel Name",
+    "channelDescription": "Description",
+    "messages": [{
+      "order": 1,
+      "fromRole": "RoleName",
+      "createdDateTime": "2026-03-16T09:00:00+08:00",
+      "bodyHtml": "<p><at id=\"0\">Display Name</at> hello</p>",
+      "mentions": ["OtherRole"],
+      "replies": [
+        { "fromRole": "OtherRole", "createdDateTime": "...", "bodyHtml": "...", "mentions": ["RoleName"] }
+      ]
+    }]
+  }]
+}
+```
+
+> ⚠️ Channel name **cannot contain** `+`, `#`, `%`, `&`, `\`, `/`, `:`, `<`, `>`, `?`, `|`, `"`. Use Chinese punctuation like `、` as safe substitute.
+
+### files-manifest.json (OneDrive upload, supports subfolders)
+```json
+{
+  "targetFolder": "TopLevelFolderName",
+  "uploadToRole": "RoleName",
+  "files": [
+    { "localName": "file.docx", "subfolder": "GroupA", "description": "..." },
+    { "localName": "GroupB/nested/file.docx", "description": "path embedded — also works" }
+  ]
+}
+```
+
+### sharepoint-sites.json (Phase 7 — optional)
+```json
+{
+  "sites": [{
+    "alias": "team-compliance",
+    "displayName": "Compliance Team Site",
+    "description": "...",
+    "owners": ["Admin"],
+    "members": ["Compliance", "Risk", "CDO"],
+    "documents": [
+      { "sourceFilename": "compliance-doc.docx" }
+    ],
+    "lists": [{
+      "displayName": "Regulation Tracker",
+      "columns": [
+        { "name": "Title",       "displayName": "Reg ID",       "type": "Text" },
+        { "name": "PublishDate", "displayName": "Published",    "type": "DateTime" },
+        { "name": "ImpactLevel", "displayName": "Impact",       "type": "Choice", "choices": ["High","Medium","Low"] },
+        { "name": "Owner",       "displayName": "Owner",        "type": "Text" }
+      ],
+      "items": [
+        { "Title": "R-2026-001", "PublishDate": "2026-04-22", "ImpactLevel": "High", "Owner": "Display Name" }
+      ]
+    }]
+  }]
+}
+```
+
+## Existing Scenarios
+
+The skill defines an architecture, not specific scenarios. Each repo using this skill maintains its own scenarios under `seed-data/scenarios/`. As of this writing:
+
+**`MoneyYu/PL-7008`** (hardened engine):
+
+- `seed-data/scenarios/pl7008-it-helpdesk-20260831` — PL-7008 delivery 2026-08-31, IT Helpdesk RAG backend (`-Industry technology`). Runs Phases 0, 0.5, 1, 2, 3, 4 and 7; Phases 5 and 6 are skipped by design.
+  **Live-verified 2026-08-31**: two consecutive `run.ps1` runs both exited `0`; each run was followed by a read-only verification of **51/51 checks**; a 171-leaf snapshot comparison of the two verifications showed **0 differences** (every resource, message, item and file id and size identical); the offline suite `seed-data/tests/Test-SeedEngine.ps1` passes **318/318**. Both runs created, replaced and deleted **nothing** — every phase reused or skipped.
+
+**`lettucebo/Work`** (legacy engine — see [Engine Status](#engine-status--which-copy-is-safe-to-re-run) before running any of these):
+
+- `AB730-Inventec/seed-data/scenarios/inventec-ab730` — manufacturing demo
+- `MS4018-Tmnewa/seed-data/scenarios/tokiomarine-ms4018` — insurance demo
+- `20260515-Cathy/seed-data/scenarios/cathay-ms4019` — financial holdings demo (with Phase 7 SharePoint pre-build)
+- `20260507-PL7008-CopilotStudio/seed-data/scenarios/pl7008-it-helpdesk` — PL-7008 Copilot Studio Lab 場景 A (IT Helpdesk, 🟢 簡單)
+- `20260507-PL7008-CopilotStudio/seed-data/scenarios/pl7008-hr-travel` — PL-7008 Copilot Studio Lab 場景 B (HR 差旅, 🟡 中等, 含 Excel Online table)
+- `20260507-PL7008-CopilotStudio/seed-data/scenarios/pl7008-customer-service` — PL-7008 Copilot Studio Lab 場景 C (客服中心, 🔴 複雜, 4 lists × 2 channels)
+
+> **PL-7008 專案另有場景 D（旅遊助理 Skillable 友善）** 不需 seed-data — 學員直接下載檔案 + 用 HTTP 公開 API。詳見 [20260507-PL7008-CopilotStudio/scenarios/D-旅遊助理-Skillable/](../../../20260507-PL7008-CopilotStudio/scenarios/D-旅遊助理-Skillable/)。
+
+For account assignments, role mappings, and tenant-specific layouts, see the per-tenant directory in `docs/tenants/` (e.g. [`docs/tenants/moneyyu-tenant-directory.md`](../../../docs/tenants/moneyyu-tenant-directory.md)).
+
+## 🔐 Demo Account Ironclad Rule
+
+All demo operations (login, file open, agent invocation, SharePoint browse, etc.) **MUST use the single account designated as `adminUpn` in the scenario's `config.json`** — that account is the "observer + demo operator". The instructor running the demo holds only that one password.
+
+Never instruct users to log in as a business role account (e.g. the PM, the Risk officer) — those accounts are seed data sources, not real login identities.
+
+The engine treats the admin account specially:
+- Email: every thread CCs admin
+- Calendar: admin is an attendee on every event
+- Teams: admin is team owner (not just member)
+- Chat: admin is in every meeting group chat
+- OneDrive: seed uploads happen on `demoUserUpn`'s drive, but admin sees the files via Teams/Files share or by browsing the drive
+- SharePoint sites (Phase 7): admin is the site owner
+
+**Demo step-by-step prompts must use admin's perspective**:
+- ❌ Wrong: 「我是 [角色名]...」 — this would require logging in as that role account
+- ✅ Right: 「我（admin）正在協助 [角色名] 準備...」 — admin stays logged in, role names appear only inside prompts as narrative context
+
+### ⚠️ Post-Run Verification — admin MUST be in every resource the run created
+
+The engine adds admin automatically **only when it creates a resource**. If a resource already existed from a previous run (different `demoUserUpn`/`adminUpn`, or a teammate's earlier seeding), the engine **does not retro-fit** admin into it. After every `run.ps1`, verify admin in **every surface this scenario actually creates** — read the scenario's `run.ps1` phase list and verify exactly those. There is no fixed number of surfaces: a scenario that skips Calendar and Meeting Chats has nothing to verify there, and **never add a phase just to make a verification list look complete**.
+
+```powershell
+# Token — $tok and the header below hold a live credential: never echo them, never paste them
+# into a log, an issue or a chat message.
+$c = Get-Content config.json -Raw | ConvertFrom-Json
+$tok = (Invoke-RestMethod -Method POST -Uri "https://login.microsoftonline.com/$($c.tenantId)/oauth2/v2.0/token" -Body @{client_id=$c.clientId;client_secret=$c.clientSecret;scope='https://graph.microsoft.com/.default';grant_type='client_credentials'}).access_token
+$h = @{Authorization="Bearer $tok"; 'Content-Type'='application/json'}
+$admin = $c.adminUpn
+$adminId = (Invoke-RestMethod -Headers $h -Uri "https://graph.microsoft.com/v1.0/users/$admin").id
+
+# Resolve exactly one group, or stop. Never take .value[0] out of an ambiguous match.
+function Resolve-SingleGroupId {
+    param(
+        [Parameter(Mandatory)][string]$Property,
+        [Parameter(Mandatory)][string]$Value,
+        [Parameter(Mandatory)][hashtable]$Headers
+    )
+    $literal = $Value.Replace("'", "''")
+    $filter  = [Uri]::EscapeDataString("$Property eq '$literal'")
+    $hits    = @((Invoke-RestMethod -Headers $Headers -Uri "https://graph.microsoft.com/v1.0/groups?`$filter=$filter&`$select=id,displayName,createdDateTime").value)
+    if ($hits.Count -eq 0) { throw "No group with $Property '$Value' — seed it first; there is nothing to verify." }
+    if ($hits.Count -gt 1) {
+        $ids = ($hits | ForEach-Object { "$($_.id) (created $($_.createdDateTime))" }) -join '; '
+        throw "AMBIGUOUS: $($hits.Count) groups share $Property '$Value' -> $ids. STOP. Delete nothing; hand these ids to the tenant owner."
+    }
+    return $hits[0].id
+}
+
+# 1. Teams team — owner + member (additive; never removes anyone)
+$teamId = Resolve-SingleGroupId -Property 'displayName' -Value $c.teamDisplayName -Headers $h
+Invoke-RestMethod -Method POST -Headers $h -Uri "https://graph.microsoft.com/v1.0/groups/$teamId/owners/`$ref"  -Body (@{'@odata.id'="https://graph.microsoft.com/v1.0/users/$adminId"} | ConvertTo-Json) | Out-Null
+Invoke-RestMethod -Method POST -Headers $h -Uri "https://graph.microsoft.com/v1.0/groups/$teamId/members/`$ref" -Body (@{'@odata.id'="https://graph.microsoft.com/v1.0/users/$adminId"} | ConvertTo-Json) | Out-Null
+
+# 2. Phase 7 SharePoint sites — repeat for each mailNickname the scenario declares
+foreach ($alias in @('site-alias-1','site-alias-2')) {
+    $gid = Resolve-SingleGroupId -Property 'mailNickname' -Value $alias -Headers $h
+    Invoke-RestMethod -Method POST -Headers $h -Uri "https://graph.microsoft.com/v1.0/groups/$gid/owners/`$ref" -Body (@{'@odata.id'="https://graph.microsoft.com/v1.0/users/$adminId"} | ConvertTo-Json) | Out-Null
+}
+```
+
+> An `owners/$ref` POST for someone who is already an owner answers "already exists" — absorb that
+> known-idempotent condition and continue.
+
+Verify only the rows whose phase this scenario actually runs:
+
+| Surface | How admin gets in | Verify | Fix if missing |
+|---|---|---|---|
+| Email | `cc` includes admin in `emails.json` | Search admin **Inbox** by exact subject | Re-send only a thread with **no** seeded message present; a partial thread is a human decision |
+| Calendar *(only if Phase 5 runs)* | `attendees` includes admin | List `calendarView` for admin | Re-create the event |
+| Teams team | `demoUserUpn`/`adminUpn` added as owners during creation | `GET /groups/{teamId}/owners` includes admin | POST `/owners/$ref` + `/members/$ref` (snippet above) |
+| Group chats *(only if Phase 6 runs)* | admin in `participants` per chat | `GET /users/{admin}/chats` shows topic | Re-create chat |
+| OneDrive | `uploadToRole: "admin"` in `files-manifest.json` | `GET /users/{admin}/drive/root:/{targetFolder}` | Re-run Phase 2 — it uploads only the missing files |
+| Phase 7 sites | admin in `owners` of each site in `sharepoint-sites.json` | `GET /groups/{siteGroupId}/owners` | POST `/owners/$ref` |
+
+> 💡 **Why this happens**: an engine copy that unconditionally `POST /teams` even when a same-named team exists can bind to the existing (older) team, which keeps its original owner/member list. The hardened PL-7008 engine resolves the exact dated team first and re-asserts membership idempotently; on the unpatched legacy copy this manual verification is mandatory. Either way the repair is **additive** — it never removes a member and never deletes a resource.
+
+## Demo File Generation
+
+Each scenario has Python scripts to generate demo Excel/Word files. **Use `uv`** — never
+`pip install` into a global interpreter:
+
+```powershell
+# One-time, per repo: create the environment and install the two generators' dependencies.
+# On workstations/local containers, resolve packages through the internal index.
+uv venv
+uv pip install --index-url https://packagefeedproxy.microsoft.io/pypi/simple/ openpyxl python-docx
+
+# Generate Excel files (理賠數據、費率精算、KPI 等)
+uv run python create_excel_files.py
+
+# Generate Word files (會議逐字稿、提案報告、範本等)
+uv run python create_word_files.py
+```
+
+> Hosted runners / Codespaces / cloud agents use the public PyPI default instead — drop
+> `--index-url`. Never set the index globally; pass it per command or in the project config.
+
+Word files may include **red Copilot placeholder blocks** (`[此章節請使用 Copilot 草擬]`) for live demo use.
+
+Generated demo assets are **immutable dated artifacts**: regenerate them locally and re-run the
+seeder (which uploads only missing filenames) rather than editing a file that is already stored in
+the tenant.
