@@ -260,6 +260,8 @@ function Get-StubTenantState {
         MigrationFinalizedWording = $false
         ChannelReadRequiresBeta  = $false
         SiteGroupExists          = $false
+        GroupOwnersReadForbidden = $false
+        TeamMembersReadForbidden = $false
         SiteGroupDisplayName     = "$(@($spData.sites)[0].displayName)"
         SiteGroupAlias           = "$(@($spData.sites)[0].alias)"
         SiteGroupTypes           = @('Unified')
@@ -462,6 +464,17 @@ function Get-StubTenantState {
         'TeamExtraChannel' {
             # An undeclared channel is content the scenario cannot verify and must never delete.
             $state.Channels = @($state.Channels) + @([pscustomobject]@{ id = 'stub-ch-extra'; displayName = '臨時討論' })
+            $state.Inbox = @(New-StubInboxThread -ThreadIndex 0 -Count 4) + @(New-StubInboxThread -ThreadIndex 1 -Count 3)
+        }
+        'TeamMembersForbidden' {
+            # An app registration consented against the OLD documented permission set holds no
+            # TeamMember.Read.All, so the reused-team owner proof cannot be read. That must fail
+            # closed with a message naming the missing role, not with a bare 403.
+            $state.TeamMembersReadForbidden = $true
+            $state.Inbox = @(New-StubInboxThread -ThreadIndex 0 -Count 4) + @(New-StubInboxThread -ThreadIndex 1 -Count 3)
+        }
+        'TeamGroupOwnersForbidden' {
+            $state.GroupOwnersReadForbidden = $true
             $state.Inbox = @(New-StubInboxThread -ThreadIndex 0 -Count 4) + @(New-StubInboxThread -ThreadIndex 1 -Count 3)
         }
         'SiteAliasDisplayNameMismatch' {
@@ -711,6 +724,10 @@ function Get-StubResponse {
     # Owner collection of a group (site group and the group behind a team both use this).
     if ($Uri -match '/groups/([^/]+)/owners') {
         $groupId = $Matches[1]
+        if ($global:SeedProbeTenant.GroupOwnersReadForbidden) {
+            throw (New-StubGraphError -Json ('{"error":{"code":"Authorization_RequestDenied","message":"Insufficient privileges to complete the operation."}}') `
+                                      -Plain 'Response status code does not indicate success: 403 (Forbidden).')
+        }
         $upns = if ($groupId -eq $global:SeedProbeTeamId) {
             @($global:SeedProbeTenant.TeamGroupOwners)
         } else {
@@ -728,6 +745,12 @@ function Get-StubResponse {
 
     # Team membership carries the owner ROLE, which the group owner collection does not.
     if ($Uri -match '/teams/[^/]+/members') {
+        if ($global:SeedProbeTenant.TeamMembersReadForbidden) {
+            throw (New-StubGraphError -Json ('{"error":{"code":"Forbidden","message":"Missing role permissions on the request. ' +
+                'API requires one of ''TeamMember.Read.Group, TeamMember.Read.All, TeamMember.ReadWrite.All''. Roles on the ' +
+                'request ''Teamwork.Migrate.All, Group.ReadWrite.All''."}}') `
+                -Plain 'Response status code does not indicate success: 403 (Forbidden).')
+        }
         return Get-StubPage -Items @($global:SeedProbeTenant.TeamMembers) -Uri $Uri -PageSize 100
     }
 

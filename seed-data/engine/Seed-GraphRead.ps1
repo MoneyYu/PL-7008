@@ -150,7 +150,17 @@ function Get-SeedGroupOwnerUpns {
     [CmdletBinding()]
     param([Parameter(Mandatory)][string]$GroupId)
 
-    $owners = Get-SeedGraphCollection -Uri "https://graph.microsoft.com/v1.0/groups/$GroupId/owners?`$select=id,userPrincipalName"
+    try {
+        $owners = Get-SeedGraphCollection -Uri "https://graph.microsoft.com/v1.0/groups/$GroupId/owners?`$select=id,userPrincipalName"
+    } catch {
+        # Fail closed, but say what is missing: an unreadable owner collection is indistinguishable
+        # from "nobody owns it", and treating it as the latter would let a write land in a resource
+        # whose ownership was never proven.
+        throw ("Cannot read the owners of group $GroupId, so the demo operator's ownership cannot be proven: " +
+               "$(Get-SeedGraphErrorText -ErrorObject $_). GET /groups/{id}/owners is served by the " +
+               "Group.ReadWrite.All application permission (GroupMember.Read.All is the least-privileged " +
+               "alternative); grant and consent it, then re-run. Nothing was written.")
+    }
     # Assigned first on purpose: `@(Get-SeedUpnList ...)` would wrap the array the helper emits
     # as ONE pipeline object into a second array, and the nested value compares as
     # "System.Object[]" against every UPN.
@@ -166,7 +176,15 @@ function Get-SeedTeamMembers {
     [CmdletBinding()]
     param([Parameter(Mandatory)][string]$TeamId)
 
-    $members = Get-SeedGraphCollection -Uri "https://graph.microsoft.com/v1.0/teams/$TeamId/members"
+    try {
+        $members = Get-SeedGraphCollection -Uri "https://graph.microsoft.com/v1.0/teams/$TeamId/members"
+    } catch {
+        throw ("Cannot read the membership of team $TeamId, so the demo operator's Teams owner role cannot be " +
+               "proven: $(Get-SeedGraphErrorText -ErrorObject $_). GET /teams/{id}/members requires the " +
+               "TeamMember.Read.All application permission (see the permission list in config.json.example); " +
+               "grant and consent it, then re-run. The seeder fails closed rather than writing into a team " +
+               "whose ownership is unverified.")
+    }
     return , @($members)
 }
 

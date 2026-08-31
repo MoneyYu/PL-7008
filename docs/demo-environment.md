@@ -114,7 +114,7 @@ reproducible results:
   (1 added / 10 skipped) and changed nothing else. The **two runs after it** both exited 0 and
   wrote nothing at all: **72/72** read-only verification checks passed after each, and a
   snapshot diff across **196** leaf values showed **zero** differences between them. The offline
-  unit/AST test suite passes **388/388**.
+  unit/AST test suite passes **393/393**.
 
 **Calendar events and Meeting Chats are intentionally not created** — Phases 5 (Calendar) and 6
 (Meeting Chats) of the engine are skipped by design for this scenario. Do not expect calendar

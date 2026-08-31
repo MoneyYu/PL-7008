@@ -2198,6 +2198,29 @@ try {
         @(@($teamsNotOwner.Requests) | Where-Object { $_.Method -ne 'GET' }).Count -eq 0
     } 'a reused team with the wrong owner must not be migrated, promoted or written to'
 
+    # --- An unreadable ownership proof must fail closed AND name the missing permission ---
+    # An app registration consented against an older permission list can create and migrate the
+    # team but cannot read GET /teams/{id}/members. Aborting is correct; aborting with a bare 403
+    # would send the operator hunting for the wrong problem.
+    $pfMembersForbidden = Invoke-SeedGraphProbe -Target Preflight -Mode 'TeamMembersForbidden'
+    Assert-True 'Preflight probe (team membership read forbidden): aborts' {
+        $pfMembersForbidden.Threw
+    } "an unprovable owner role must fail closed, got: $($pfMembersForbidden.ErrorMessage)"
+    Assert-True 'Preflight probe (team membership read forbidden): names TeamMember.Read.All' {
+        $pfMembersForbidden.ErrorMessage -match 'TeamMember\.Read\.All'
+    } "the abort must name the missing application permission, got: $($pfMembersForbidden.ErrorMessage)"
+    Assert-True 'Preflight probe (team membership read forbidden): writes nothing' {
+        @(@($pfMembersForbidden.Requests) | Where-Object { $_.Method -ne 'GET' }).Count -eq 0
+    } 'the collision report must never write'
+
+    $pfOwnersForbidden = Invoke-SeedGraphProbe -Target Preflight -Mode 'TeamGroupOwnersForbidden'
+    Assert-True 'Preflight probe (group owner read forbidden): aborts' {
+        $pfOwnersForbidden.Threw
+    } "an unprovable group owner must fail closed, got: $($pfOwnersForbidden.ErrorMessage)"
+    Assert-True 'Preflight probe (group owner read forbidden): names the owner-read permission' {
+        $pfOwnersForbidden.ErrorMessage -match 'Group\.ReadWrite\.All|GroupMember\.Read\.All'
+    } "the abort must name the permission the read needs, got: $($pfOwnersForbidden.ErrorMessage)"
+
     $pfExtraChannel = Invoke-SeedGraphProbe -Target Preflight -Mode 'TeamExtraChannel'
     Assert-True 'Preflight probe (undeclared extra channel): aborts' {
         $pfExtraChannel.Threw
