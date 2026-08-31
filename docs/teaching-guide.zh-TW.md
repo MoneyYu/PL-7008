@@ -215,6 +215,11 @@
   依所提供的資料回答，應關閉 general knowledge。
 - 支援的 knowledge source：file upload、SharePoint/OneDrive、public website、Azure AI Search、
   Dataverse、Bing custom search、Power Platform/Copilot connector 等等。
+- **Copilot connectors vs Power Platform connectors 作為 knowledge。** Copilot connectors 會把
+  非 Microsoft 資料索引到 Microsoft Graph，提供可廣泛重複使用的 semantic grounding；
+  Power Platform connectors 則即時存取來源系統，也能用於不複製資料的 preview knowledge
+  情境。選擇 indexed search 或 live API access 時，請參考
+  [comparison guide](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-graph-vs-power-platform-connectors)。
 - Public website 限制：URL 不可重新導向到不同的頂層網站、不可要求身分驗證、最多只能深入兩層
   subpath（結尾的斜線沒問題）。
 - Document upload 限制：最多 **500 個檔案**，每個最大 **512 MB**；上傳的檔案存放在 Dataverse
@@ -244,6 +249,7 @@
 - [Knowledge sources summary](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-copilot-studio)
 - [Add knowledge to an existing agent](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-add-existing-copilot)
 - [Add Power Platform connectors as knowledge (preview)](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-real-time-connectors)
+- [Compare Copilot connectors and Power Platform connectors as knowledge sources](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-graph-vs-power-platform-connectors)
 - [Add a generative answers node](https://learn.microsoft.com/en-us/microsoft-copilot-studio/nlu-boost-node)
 
 ### M04 — Add structured automation to agents in Microsoft Copilot Studio
@@ -259,6 +265,9 @@
 - Agent flow 是**確定性的**、預先定義的動作序列（含 condition、loop、
   multi-stage/conditional approval）——是 agent 自身推理能力之外「可靠執行者」的角色；connector
   tool 則是對某個服務的直接單次呼叫。
+- 使用 [connector reference overview](https://learn.microsoft.com/en-us/connectors/connector-reference/)
+  檢查 connector 支援的產品、tier、release status、publisher，以及 connector-specific
+  documentation，再決定要用於 tool 或 workflow。
 - Workflow 若要能作為 agent tool 使用，必須符合：trigger 為 **When an agent calls the flow**；
   response action 為 **Respond to the agent**，且設定為**同步**（非非同步），須在 **100 秒**
   限制內回應；workflow 必須位於 **Dataverse solution** 中、已**發布**、關聯了 **Copilot Studio
@@ -286,6 +295,7 @@
 - [Use agent flows with your agent](https://learn.microsoft.com/en-us/microsoft-copilot-studio/advanced-flow)
 - [Create an agent flow as a tool](https://learn.microsoft.com/en-us/microsoft-copilot-studio/advanced-flow-create)
 - [Use connectors in Copilot Studio agents](https://learn.microsoft.com/en-us/microsoft-copilot-studio/advanced-connectors)
+- [Connector reference overview](https://learn.microsoft.com/en-us/connectors/connector-reference/)
 
 ## 6. 預期學員問題 Q&A
 

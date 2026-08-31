@@ -228,6 +228,12 @@ Introduce these early and reinforce them across modules:
   knowledge). Disable general knowledge when the agent must only answer from supplied data.
 - Supported knowledge sources: file upload, SharePoint/OneDrive, public websites, Azure AI Search,
   Dataverse, Bing custom search, Power Platform/Copilot connectors, and more.
+- **Copilot connectors vs Power Platform connectors as knowledge.** Copilot connectors index
+  non-Microsoft data into Microsoft Graph for broad, reusable semantic grounding; Power Platform
+  connectors access source systems in real time, including preview knowledge scenarios with no
+  data replication. Use the
+  [comparison guide](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-graph-vs-power-platform-connectors)
+  when choosing between indexed search and live API access.
 - Public website constraints: the URL must not redirect to a different top-level site, can't
   require authentication, and can only go up to two subpaths deep (a trailing slash is fine).
 - Document upload constraints: up to **500 files**, each up to **512 MB**; uploaded files are
@@ -259,6 +265,7 @@ Introduce these early and reinforce them across modules:
 - [Knowledge sources summary](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-copilot-studio)
 - [Add knowledge to an existing agent](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-add-existing-copilot)
 - [Add Power Platform connectors as knowledge (preview)](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-real-time-connectors)
+- [Compare Copilot connectors and Power Platform connectors as knowledge sources](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-graph-vs-power-platform-connectors)
 - [Add a generative answers node](https://learn.microsoft.com/en-us/microsoft-copilot-studio/nlu-boost-node)
 
 ### M04 — Add structured automation to agents in Microsoft Copilot Studio
@@ -274,6 +281,9 @@ Introduce these early and reinforce them across modules:
 - Agent flows are **deterministic**, predefined action sequences (with conditions, loops,
   multi-stage/conditional approvals) — the "reliable executor" complement to the agent's own
   reasoning; connector tools are direct one-shot calls into a service.
+- Use the [connector reference overview](https://learn.microsoft.com/en-us/connectors/connector-reference/)
+  to check a connector's supported products, tier, release status, publisher, and detailed
+  connector-specific documentation before selecting it for a tool or workflow.
 - Requirements for a workflow to be usable as an agent tool: trigger = **When an agent calls the
   flow**; response action = **Respond to the agent**, configured **synchronous** (not
   asynchronous), responding within the **100-second** limit; the workflow must live in a
@@ -303,6 +313,7 @@ Introduce these early and reinforce them across modules:
 - [Use agent flows with your agent](https://learn.microsoft.com/en-us/microsoft-copilot-studio/advanced-flow)
 - [Create an agent flow as a tool](https://learn.microsoft.com/en-us/microsoft-copilot-studio/advanced-flow-create)
 - [Use connectors in Copilot Studio agents](https://learn.microsoft.com/en-us/microsoft-copilot-studio/advanced-connectors)
+- [Connector reference overview](https://learn.microsoft.com/en-us/connectors/connector-reference/)
 
 ## 6. Expected learner Q&A
 

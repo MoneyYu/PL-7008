@@ -108,6 +108,9 @@ Valid for 6 months
 
 [Add Power Platform connectors as knowledge (preview)](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-real-time-connectors)
 
+##### Copilot connectors vs Power Platform connectors as knowledge sources
+[Compare Copilot connectors and Power Platform connectors as knowledge sources](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-graph-vs-power-platform-connectors)
+
 [Add a generative answers node](https://learn.microsoft.com/en-us/microsoft-copilot-studio/nlu-boost-node)
 
 ### M04 - Add structured automation to agents in Microsoft Copilot Studio
@@ -123,6 +126,8 @@ Valid for 6 months
 [Agent flows overview](https://learn.microsoft.com/en-us/microsoft-copilot-studio/flows-overview)
 
 [Use connectors in Copilot Studio agents](https://learn.microsoft.com/en-us/microsoft-copilot-studio/advanced-connectors)
+
+[Connector reference overview](https://learn.microsoft.com/en-us/connectors/connector-reference/)
 
 ## Videos
 | No. | Name | Module | Link |
@@ -162,11 +167,13 @@ Valid for 6 months
 ## M03 - Build intelligent agents in Microsoft Copilot Studio
 - Knowledge sources: file uploads, SharePoint/OneDrive, public websites, Dataverse, Azure AI Search, and more — [summary](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-copilot-studio)
 - **Specific knowledge sources** vs **general knowledge** (ungrounded model responses) shape how an agent answers
+- **Copilot connectors** (indexed, reusable semantic grounding) vs **Power Platform connectors** (real-time API access with no data replication) — [compare the knowledge-source options](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-graph-vs-power-platform-connectors)
 - [Add knowledge to an existing agent](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-add-existing-copilot); [real-time connector knowledge](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-real-time-connectors); [generative answers node](https://learn.microsoft.com/en-us/microsoft-copilot-studio/nlu-boost-node)
 - **Labs**: Lab 03 manage knowledge
 
 ## M04 - Add structured automation to agents in Microsoft Copilot Studio
 - **Agent flows** (deterministic, predefined action sequences, like Power Automate cloud flows) vs **connector tools** (direct one-shot calls to a service) — see [agent flows overview](https://learn.microsoft.com/en-us/microsoft-copilot-studio/flows-overview) and [connectors as tools](https://learn.microsoft.com/en-us/microsoft-copilot-studio/advanced-connectors)
+- Use the [connector reference](https://learn.microsoft.com/en-us/connectors/connector-reference/) to check connector availability, tier, release status, supported products, and publisher
 - Agent flows use dynamic content, expressions, conditions, and loops (apply for each / do until)
 - [Create an agent flow as a tool](https://learn.microsoft.com/en-us/microsoft-copilot-studio/advanced-flow-create); [use agent flows with your agent](https://learn.microsoft.com/en-us/microsoft-copilot-studio/advanced-flow)
 - **Labs**: Lab 04 use workflows as tools, Lab 05 (optional) new Copilot Studio experience
