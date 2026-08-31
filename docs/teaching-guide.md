@@ -1,0 +1,376 @@
+# PL-7008 Teaching Guide — Trainer Preparation
+
+> 🌐 **Language** — **English** | [繁體中文](teaching-guide.zh-TW.md)
+
+> **Trainer-only.** This document is not part of the attendee-facing `README.md`. See also
+> [`docs/demo-environment.md`](demo-environment.md) for how to prepare and safely run the M365
+> seed-data backend that this guide's demos and labs rely on.
+
+## 1. Course overview
+
+- **Current title:** *Create agents in Microsoft Copilot Studio*.
+- ⚠️ **Up-front warning:** an older 6-module README and a zh-TW 01–07 slide deck for this course
+  exist in this repository's history and are **retired/stale**. Use the **English 01–04 deck**
+  (`PL-7008-ENU-Powerpoint_Introduction/01/02/03/04/Conclusion.pptx`) and the current
+  `README.md`. Do not reuse the old 6-module content or the zh-TW deck for this delivery.
+- **Audience:** people who use Microsoft Copilot Studio to solve business problems with custom
+  agents. They know Copilot Studio's capabilities and limitations at a working level, are
+  self-directed and solution-focused, and are comfortable using technology to solve business
+  problems — but may not have formal IT training.
+- **Prerequisites:** familiarity with Microsoft Copilot Studio, Microsoft Teams, and Microsoft
+  Power Platform; basic data modeling, UX design, requirements analysis, and process analysis
+  skills.
+- **Positioning:** this course teaches the core skills for the **Create agents in Microsoft
+  Copilot Studio** Applied Skill and for day-to-day agent building in Copilot Studio.
+- **Delivery length:** designed for **one full day**, including labs, with the exact pacing
+  depending on student interest and questions.
+
+## 2. Current 4-module map
+
+| # | Module | Lab(s) |
+| - | --- | --- |
+| Setup | Lab environment setup | `00-ILT-setup` |
+| M01 | Get started with Microsoft Copilot Studio | `01-create-agents` (core) + `05-create-agent-new-experience` (optional) |
+| M02 | Design agent conversations using topics | `02-manage-topics` |
+| M03 | Build intelligent agents in Microsoft Copilot Studio | `03-knowledge` |
+| M04 | Add structured automation to agents in Microsoft Copilot Studio | `04-workflow-tools` |
+
+## 3. Recommended agenda and timing
+
+> This is a **recommended instructor plan**, not an official Microsoft-published duration. The
+> Trainer Preparation Guide only states per-activity estimates and that the course "is expected to
+> take 1 full (8 hour) day, including labs (with breaks taken into consideration)." The table below
+> adds a realistic set of breaks/lunch around those per-activity estimates.
+
+| Time | Activity |
+| --- | --- |
+| 09:00 – 09:15 | Course introduction |
+| 09:15 – 09:25 | Lab 0 — Lab setup |
+| 09:25 – 10:10 | M01 — Get started with Microsoft Copilot Studio |
+| 10:10 – 10:20 | Break |
+| 10:20 – 11:05 | Lab 1 — Create agents with Copilot Studio |
+| 11:05 – 11:25 | M02 — Design agent conversations using topics |
+| 11:25 – 12:10 | Lab 2 — Manage topics in Copilot Studio agents |
+| 12:10 – 13:00 | Lunch |
+| 13:00 – 13:30 | M03 — Build intelligent agents in Microsoft Copilot Studio |
+| 13:30 – 14:30 | Lab 3 — Manage knowledge in Copilot Studio agents |
+| 14:30 – 14:40 | Break |
+| 14:40 – 15:10 | M04 — Add structured automation to agents |
+| 15:10 – 15:55 | Lab 4 — Use workflows as tools |
+| 15:55 – 16:25 | Lab 5 — Create an agent using the new Copilot Studio experience (optional) |
+| 16:25 – 16:30 | Wrap-up, survey, achievement code |
+
+Adjust for your own classroom activities (ad-hoc demos, discussions, games) that aren't in the
+slide deck.
+
+## 4. Cross-cutting concepts
+
+Introduce these early and reinforce them across modules:
+
+- **Standard harness vs GitHub Copilot harness.** The harness is the runtime that decides when to
+  call the model, what to send it, and which tools to invoke. Standard harness = you author
+  topics/triggers/nodes and the agent follows the paths you built (predictable, rule-based).
+  GitHub Copilot harness = you author instructions/skills/tools/workflows and the agent reasons out
+  its own plan (multi-step, reasoning-heavy). **There is no migration path between them** — decide
+  at creation time. **This course's core labs are built in the classic experience on the standard
+  harness**; Lab 05 (optional) is the only place students touch the new experience. See
+  [Harnesses in Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/harnesses-overview)
+  and [Switch between agent experiences](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/switch-experiences).
+- **Topics (deterministic paths) vs generative orchestration.** Classic orchestration matches one
+  topic via trigger phrases and calls tools explicitly from inside that topic. Generative
+  orchestration (the default for new agents) picks topics, tools, knowledge, and other agents by
+  their names/descriptions and builds a plan — adaptive, but less explicitly controlled. See
+  [Create and edit topics](https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-create-edit-topics?tabs=webApp)
+  and [Orchestrate agent behavior with generative AI](https://learn.microsoft.com/en-us/microsoft-copilot-studio/advanced-generative-actions).
+- **Knowledge grounding and generative answers.** Knowledge sources (files, SharePoint, public
+  websites, Dataverse, connectors) ground the agent's generative answers in real data; "Allow
+  ungrounded responses" (general knowledge) is a separate, independently toggled setting. See
+  [Knowledge sources summary](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-copilot-studio)
+  and [Add a generative answers node](https://learn.microsoft.com/en-us/microsoft-copilot-studio/nlu-boost-node).
+- **Agent flows vs connector tools.** An agent flow is a deterministic, predefined multi-step
+  automation (conditions, loops, approvals) that runs the same way every time; a connector tool is
+  a direct, one-shot call into an external service. Both are "tools" the orchestrator can select.
+  See [Agent flows overview](https://learn.microsoft.com/en-us/microsoft-copilot-studio/flows-overview)
+  and [Use connectors in Copilot Studio agents](https://learn.microsoft.com/en-us/microsoft-copilot-studio/advanced-connectors).
+- **Security/governance, environment/solution boundaries, testing/publishing.** Every agent has an
+  authentication setting (No authentication / Authenticate with Microsoft — default — / Authenticate
+  manually); environments are containers for agents, data, and access controls, and always be
+  selected deliberately before creating an agent; agents are tested in the Test panel (with the
+  activity map for generative orchestration, or "Track between topics" for classic) before
+  publishing to a channel such as Teams. See
+  [Security and governance](https://learn.microsoft.com/en-us/microsoft-copilot-studio/security-and-governance),
+  [Work with Power Platform environments](https://learn.microsoft.com/en-us/microsoft-copilot-studio/environments-first-run-experience),
+  and [Publish and deploy your agent](https://learn.microsoft.com/en-us/microsoft-copilot-studio/publication-fundamentals-publish-channels?tabs=web).
+- **Achievement code vs the separate Applied Skills assessment.** Completing this course lets a
+  student redeem an **achievement code** (via their Microsoft Learn profile) that only records
+  course completion — it is not a graded assessment. The
+  [Microsoft Applied Skills: Build an agent in Microsoft Copilot Studio](https://learn.microsoft.com/en-us/credentials/applied-skills/build-an-agent-in-microsoft-copilot-studio/)
+  credential is a **separate, independently booked, graded** assessment students take on their own
+  time — this course prepares them for it but does not include it.
+
+## 5. Module-by-module guide
+
+### M01 — Get started with Microsoft Copilot Studio
+
+**Learning objectives**
+- Create agents.
+- Work with topics and generative AI.
+- Understand Copilot Studio experience and harness options.
+
+**Teaching points**
+- What is an agent: intelligent AI assistants using generative AI/LLMs to assist with complex
+  cognitive tasks; agents range across a **retrieval → task → autonomous** spectrum (these are
+  informal categories, not official technical classifications).
+- Responsible AI: fairness, reliability & safety, privacy & security, inclusiveness, transparency,
+  accountability.
+- Three harnesses: standard, GitHub Copilot, and Copilot chat (extends Microsoft 365 Copilot Chat
+  with org knowledge). This course's core labs use the standard harness in the classic experience.
+- Classic vs new agent experience: **no migration path** either direction — decide at creation
+  time. If a tenant has the new agent experience turned on, learners will see a single **Build /
+  Preview / Evaluate / Monitor** surface instead of separate topics/tools/settings sections; flag
+  this and point forward to Lab 05.
+- Environments: a default environment is created on first sign-in; add more via the Power Platform
+  admin center for regions/orgs/data-residency needs; always confirm the target environment before
+  creating an agent.
+- Ways to build agents: Microsoft 365 Copilot Agent Builder (declarative agents — no-code, small
+  team/personal, Graph-knowledge-only) vs Copilot Studio (multi-step workflows, connectors,
+  compliance/governance, broad publishing) vs Microsoft Foundry (code-first, full model/data
+  control). A declarative agent can be **copied into Copilot Studio** to gain more capability.
+- Crafting agent instructions: Role, Scope, Context, Tone, Error handling.
+- Testing: the **Test** panel; the **activity map** for generative orchestration; **Track between
+  topics** for classic orchestration.
+- Security: **No authentication** / **Authenticate with Microsoft** (default; Teams, Power Apps,
+  M365 Copilot) / **Authenticate manually** (Entra ID or OAuth 2.0, any channel).
+
+**Demo/Lab links**
+- Lab: [00 — ILT setup](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/00-ILT-setup.html)
+- Lab: [01 — Create agents with Copilot Studio](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/01-create-agents.html)
+- Lab (optional): [05 — Create an agent using the new Copilot Studio experience](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/05-create-agent-new-experience.html)
+
+**Common questions/pitfalls**
+- "Which experience should I build in?" — existing/production agents stay in the classic
+  experience; new agents can start in the new experience when natural-language authoring and
+  planning-based orchestration add value. There is no conversion either direction.
+- Knowledge-check topics to verify students can explain: what represents a conversational path in
+  an agent (a **topic**, not a channel/entity/variable); what Copilot in Copilot Studio is
+  primarily for (accelerating agent creation via natural language, not automating website
+  searches or deploying to multiple platforms); how to test an agent (the **Test** button, not
+  deploying to Azure or publishing to a test site).
+
+**Important verified links**
+- [M01 module page](https://learn.microsoft.com/en-us/training/modules/power-virtual-agents-bots/)
+- [Create and delete agents](https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-first-bot?tabs=web)
+- [Quickstart: create and deploy an agent with the standard harness](https://learn.microsoft.com/en-us/microsoft-copilot-studio/fundamentals-get-started)
+- [Work with Power Platform environments](https://learn.microsoft.com/en-us/microsoft-copilot-studio/environments-first-run-experience)
+- [Publish and deploy your agent](https://learn.microsoft.com/en-us/microsoft-copilot-studio/publication-fundamentals-publish-channels?tabs=web)
+- [Security and governance](https://learn.microsoft.com/en-us/microsoft-copilot-studio/security-and-governance)
+- [Harnesses in Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/harnesses-overview)
+
+### M02 — Design agent conversations using topics
+
+**Learning objectives**
+- Create topics in Microsoft Copilot Studio.
+- Define the conversation path with nodes.
+- Manage topics.
+- Work with variables.
+- Work with entities.
+
+**Teaching points**
+- A topic is a reusable conversation flow, created **from blank** or **from a description with
+  Copilot**. Every agent ships with **system topics** (Conversation Start, Conversational
+  boosting, End of Conversation, Escalate, Fallback, Multiple Topics Matched, On Error, Reset
+  Conversation, Sign in) that can be disabled/edited but not deleted; makers add **custom topics**.
+- **Conversational boosting** and **Fallback** both trigger on unknown intent, but boosting runs
+  **first**; Fallback only fires if boosting produces no answer.
+- Topic authoring best practices: bite-size topics, reusable topics, avoid trigger-phrase overlap
+  (overlap causes "Multiple Topics Matched"), and use **entities** to collapse near-duplicate
+  topics (e.g. one `Order` topic + a `FoodType` entity instead of three separate order topics).
+- Entities: prebuilt (person, location, numbers, dates, colors), **closed list** (small enumerated
+  value sets, with synonyms), and **regex** (uses .NET regular-expression syntax) — used in a
+  question node's "Identify" setting to extract and save input to a variable.
+- Variable scopes: **topic** (default, limited to the topic), **global** (`Global.` prefix,
+  available everywhere), **system** (read-only, e.g. `System.Conversation.Id`), and **environment**
+  (Power Platform configuration values).
+
+**Demo/Lab links**
+- Lab: [02 — Manage topics in Copilot Studio agents](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/02-manage-topics.html)
+
+**Common questions/pitfalls**
+- Knowledge-check topics to verify: choosing **Fallback** (not "On error"/"Multiple Topics
+  Matched"/"Conversational boosting") to ask clarifying questions before an unmatched query
+  escalates; using an **Add a tool** node (not "Ask a question") to call a workflow/connector from
+  a topic; recognizing that only a **`global.`**-prefixed variable (e.g. `global.UserName`) is
+  available across every topic.
+- Common pitfall: students expect the Fallback topic to fire on every unmatched message, but if
+  Conversational boosting successfully answers from knowledge first, Fallback never runs.
+
+**Important verified links**
+- [M02 module page](https://learn.microsoft.com/en-us/training/modules/copilot-studio-topics/)
+- [Create and edit topics](https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-create-edit-topics?tabs=webApp)
+- [Use system topics](https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-system-topics?tabs=webApp)
+- [Manage topics](https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-topic-management?tabs=webApp)
+- [Follow topic authoring best practices](https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/topic-authoring-best-practices)
+- [Use entities and slot filling in agents](https://learn.microsoft.com/en-us/microsoft-copilot-studio/advanced-entities-slot-filling)
+- [.NET regular expressions](https://learn.microsoft.com/en-us/dotnet/standard/base-types/regular-expressions)
+- [Variables overview](https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-variables-about)
+- [Work with global variables](https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-variables-bot?tabs=webApp)
+
+### M03 — Build intelligent agents in Microsoft Copilot Studio
+
+**Learning objectives**
+- Create and configure an agent to use generative AI.
+- Add knowledge sources to an agent.
+- Configure knowledge sources for generative answers.
+
+**Teaching points**
+- Generative answers serve two purposes: **specific knowledge sources** (grounded in what you
+  added) and **general knowledge** ("Allow ungrounded responses" — the model's own training
+  knowledge). Disable general knowledge when the agent must only answer from supplied data.
+- Supported knowledge sources: file upload, SharePoint/OneDrive, public websites, Azure AI Search,
+  Dataverse, Bing custom search, Power Platform/Copilot connectors, and more.
+- Public website constraints: the URL must not redirect to a different top-level site, can't
+  require authentication, and can only go up to two subpaths deep (a trailing slash is fine).
+- Document upload constraints: up to **500 files**, each up to **512 MB**; uploaded files are
+  stored in Dataverse, indexed (may take several minutes — not usable until Status = Ready), and
+  their contents are **visible to every agent user regardless of file-level permissions**.
+- Dataverse tables as knowledge require **Authenticate with Microsoft**; you can add synonyms and
+  glossary terms per column to improve grounding.
+- A knowledge source can be marked as an **official/trusted source** so its answers don't need the
+  "verify this" caveat shown for unverified sources.
+- The **Generative answers node** (default in the Conversational boosting topic) exposes: add
+  knowledge, restrict knowledge to specific sources, web search, allow general knowledge, content
+  moderation level, and save-LLM-response mode (Complete response vs Text only).
+
+**Demo/Lab links**
+- Lab: [03 — Manage knowledge in Copilot Studio agents](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/03-knowledge.html)
+
+**Common questions/pitfalls**
+- Knowledge-check topics to verify: which data source the Generative answers feature can connect
+  to directly among the options given (a **public-facing website** — not an internal site, a
+  personal OneDrive-hosted PDF, or a GitHub file); the **512 MB** maximum document upload size; the
+  **Conversational boosting topic** as the feature that answers from multiple sources without
+  requiring topics to be authored for each.
+- Common pitfall: students assume uploaded document permissions are respected per-user — remind
+  them that document contents are visible to **all** agent users once added as knowledge,
+  regardless of the source file's own access controls.
+
+**Important verified links**
+- [M03 module page](https://learn.microsoft.com/en-us/training/modules/copilot-studio-knowledge/)
+- [Knowledge sources summary](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-copilot-studio)
+- [Add knowledge to an existing agent](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-add-existing-copilot)
+- [Add Power Platform connectors as knowledge (preview)](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-real-time-connectors)
+- [Add a generative answers node](https://learn.microsoft.com/en-us/microsoft-copilot-studio/nlu-boost-node)
+
+### M04 — Add structured automation to agents in Microsoft Copilot Studio
+
+**Learning objectives**
+- Create workflows (agent flows) in Copilot Studio for use as tools by agents.
+- Add workflows as tools to agents in Copilot Studio.
+- Use variables to pass information between workflows and agents.
+
+**Teaching points**
+- Terminology note: Microsoft is renaming "agent flows" to "Copilot Studio workflows" — expect to
+  see both terms in slides and the UI.
+- Agent flows are **deterministic**, predefined action sequences (with conditions, loops,
+  multi-stage/conditional approvals) — the "reliable executor" complement to the agent's own
+  reasoning; connector tools are direct one-shot calls into a service.
+- Requirements for a workflow to be usable as an agent tool: trigger = **When an agent calls the
+  flow**; response action = **Respond to the agent**, configured **synchronous** (not
+  asynchronous), responding within the **100-second** limit; the workflow must live in a
+  **Dataverse solution**, be **published**, have a **Copilot Studio plan** associated, and use only
+  **string, number, or boolean** parameters.
+- Two ways to build a workflow: the visual **designer** (canvas, actions/conditions/loops), or
+  **natural language** (describe it, then refine in the designer).
+- Workflows created from the Flows page automatically appear in the **Tools registry**; a workflow
+  missing the two required trigger/action pieces above cannot be added as a tool.
+- Name the workflow meaningfully and uniquely — the orchestrator uses that name (plus its
+  description) to decide when to call it.
+
+**Demo/Lab links**
+- Lab: [04 — Use workflows as tools](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/04-workflow-tools.html)
+- Lab (optional, not required for the Applied Skill assessment): [05 — Create an agent using the new Copilot Studio experience](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/05-create-agent-new-experience.html)
+
+**Common questions/pitfalls**
+- Knowledge-check topics to verify: which data types are valid workflow-tool input parameters
+  (**Boolean**, Number, and String — not arbitrary types like Date or Email); using **Custom
+  value** to fill a workflow input from a variable; using **agent instructions** (not "Knowledge"
+  or "Fill using") to influence when generative AI decides to call a given workflow tool.
+- Common pitfall: students try to make a workflow respond asynchronously and then wonder why it
+  can't be added as a tool — the response action must be synchronous.
+
+**Important verified links**
+- [M04 module page](https://learn.microsoft.com/en-us/training/modules/copilot-studio-structured-automation/)
+- [Agent flows overview](https://learn.microsoft.com/en-us/microsoft-copilot-studio/flows-overview)
+- [Use agent flows with your agent](https://learn.microsoft.com/en-us/microsoft-copilot-studio/advanced-flow)
+- [Create an agent flow as a tool](https://learn.microsoft.com/en-us/microsoft-copilot-studio/advanced-flow-create)
+- [Use connectors in Copilot Studio agents](https://learn.microsoft.com/en-us/microsoft-copilot-studio/advanced-connectors)
+
+## 6. Expected learner Q&A
+
+- **"Do I get a certificate from this course?"** No skill-based credential is issued by the course
+  itself — completing it lets you redeem an **achievement code** on your Microsoft Learn profile.
+  The **Applied Skills** credential (*Build an agent in Microsoft Copilot Studio*) is a separate,
+  independently booked and graded assessment that this course prepares you for.
+- **"Will the agent I build in Lab 2 carry over into Lab 3?"** No — each lab is self-contained; you
+  create a fresh environment and solution for every lab.
+- **"The lab screenshots don't match what I see in the UI — what do I do?"** Copilot Studio's UI
+  changes frequently; work through subtle mismatches yourself first (this mirrors real-world cloud
+  product work), and only ask the trainer if you're genuinely stuck. If you find a real mismatch,
+  it should be reported in the course's GitHub repository so Microsoft can update the lab
+  instructions.
+- **"What's the difference between a Microsoft 365 Copilot declarative agent and a Copilot Studio
+  agent?"** Declarative agents (built with Agent Builder) are no-code, personal/team-scale, and
+  grounded only in Microsoft Graph content (email, Teams, SharePoint/OneDrive). Copilot Studio
+  agents support multi-step workflows, external system integration, broader publishing, and
+  enterprise governance/compliance controls — and a declarative agent can be copied into Copilot
+  Studio to gain those capabilities.
+- **"Should I use the new Copilot Studio experience for my real project?"** This course's core labs
+  are built in the classic experience/standard harness; the new experience is covered only in the
+  optional Lab 05. There's no migration path between the two, so encourage students to evaluate
+  deliberately before committing a production agent to either one.
+
+## 7. Pre-class checklist (1–2 days before)
+
+- Confirm your **Skillable** training key redemption and login still work (redeem once; valid 6
+  months).
+- Confirm environment provisioning: a Power Platform environment with Copilot Studio
+  access/licensing (start a Copilot Studio trial if using an ALH lab environment without one).
+- Re-run the course's link checker against `.superpowers/sdd/plan/urls.txt` (or the current ledger)
+  so no Learn/lab links have moved or gone stale since the last delivery.
+- Run the seed-data health check: the offline suite
+  (`pwsh -NoProfile -File seed-data\tests\Test-SeedEngine.ps1`), then a live `.\run.ps1` **4–24
+  hours** before class so Microsoft Graph finishes indexing the SharePoint content the agents will
+  ground against.
+- Confirm you can sign in as `admin@moneyyu.com` and that the seeded content (Team, channel,
+  SharePoint site/lists, OneDrive files, Inbox threads) still matches
+  [`docs/demo-environment.md`](demo-environment.md) section 6 — see that document for the safe
+  runbook and known limitations.
+- Confirm publishing/channel readiness: that the tenant/environment used for Lab 1 and demos can
+  actually publish an agent to a Microsoft Teams channel.
+
+## 8. Instructor tips
+
+- **What to demo live vs. use the prebuilt backup:** if you don't have live Copilot Studio access,
+  the deck includes screenshots you can talk through instead of a live demo. For M03/M04, prefer
+  the prebuilt seed-data content (SharePoint policies, Service Catalog/IT Tickets lists) over
+  building demo data live — it saves setup time and is already verified (see
+  [`docs/demo-environment.md`](demo-environment.md)).
+- **Timing rescue:** over 50% of class time is hands-on labs — don't over-talk and crowd out lab
+  time. If you're behind schedule, sprinkle knowledge-check questions into the lecture instead of
+  a dedicated review, or move them to a short review at the start of the next day.
+- **Standard vs GitHub Copilot harness UI differences:** the core labs stay in the classic
+  experience/standard harness the whole day; only the optional Lab 05 exposes the new experience's
+  single Build/Preview/Evaluate/Monitor surface. If a student's tenant defaults to the new
+  experience in M01, flag the difference explicitly and point them forward to Lab 05 rather than
+  troubleshooting it mid-lab.
+- Results from agent-building labs (and Copilot-authored topics/content) can differ meaningfully
+  between classes and even between students in the same class — set that expectation up front.
+
+## 9. References
+
+- Learning path: [Create agents in Microsoft Copilot Studio](https://learn.microsoft.com/en-us/training/paths/create-extend-custom-copilots-microsoft-copilot-studio/)
+- Lab instructions: [Lab 00](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/00-ILT-setup.html) · [Lab 01](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/01-create-agents.html) · [Lab 02](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/02-manage-topics.html) · [Lab 03](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/03-knowledge.html) · [Lab 04](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/04-workflow-tools.html) · [Lab 05](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/05-create-agent-new-experience.html)
+- Lab repo archive: [mslearn-copilotstudio (main.zip)](https://github.com/MicrosoftLearning/mslearn-copilotstudio/archive/refs/heads/main.zip)
+- Applied Skills credential: [Build an agent in Microsoft Copilot Studio](https://learn.microsoft.com/en-us/credentials/applied-skills/build-an-agent-in-microsoft-copilot-studio/)
+- This course's other trainer docs: [`docs/demo-environment.md`](demo-environment.md), the
+  attendee-facing `README.md` (not to be edited by trainers as prep material).
