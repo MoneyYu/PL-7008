@@ -853,6 +853,62 @@ Lessons from shipping this seed data as part of a course, not just as a script:
 - **Fold every seeding lesson back into this SKILL** (and keep the copies in sync) so the next
   course does not re-learn it at a tenant's expense.
 
+## Git & GitHub Delivery Pitfalls
+
+Publishing the course artifacts is part of the delivery, and it fails in ways that look like
+permission problems but are not. Both pitfalls below are **fail-closed**: the first left the remote
+untouched, the second read the wrong URL after a write that had already succeeded. In neither case
+is the correct response to weaken a safety setting, retry with force, or re-do the write.
+
+| Symptom | Cause | Safe fix | Verify |
+|---|---|---|---|
+| A non-interactive `git push` aborts with `fatal: Cannot prompt because user interactivity has been disabled`, `Git credentials for <remote> not found` (often next to a Git LFS locking-API warning), and the remote ref is unchanged | The only configured `credential.helper` is an interactive GUI manager. A Git LFS `pre-push` hook resolves credentials in its **own child process**, so an earlier `fetch` that succeeded on a cached credential proves nothing about push | Supply an already-authorized non-interactive helper **on the command line only** (snippet below). Do **not** persist it in any config scope, and do **not** set `lfs.<url>.locksverify=false` — git suggests it, but it permanently disables a safety check and supplies no credential | Remote head equals the pushed commit, and `git -C <repo> config --local --get-all credential.helper` still prints nothing |
+| `GET /repos/{owner}/{repo}/issues/{number}/comments/{comment_id}` returns `404 Not Found` immediately after the comment was created successfully | Wrong endpoint, not a failed write. `/issues/{number}/comments` is the **list/create** collection; appending an id to it does not address a comment | Read a single comment from the repository-scoped collection: `/repos/{owner}/{repo}/issues/comments/{comment_id}` | Re-read returns the expected body; cross-check with the list endpoint or the `html_url` returned by the create call |
+
+**Authenticated push through a command-local helper.** The two `-c` values below apply to one
+command: the empty first helper clears any inherited interactive helper, the second delegates to the
+already-signed-in CLI, and both propagate to the `git-lfs` child process. Nothing is persisted.
+
+> This is a **mechanical fix for a push the repository owner already authorized** — it is not
+> permission to push. If you are not sure the push was requested for that exact repo and branch,
+> stop and ask instead of running it.
+
+```powershell
+# TEMPLATE (not runnable as written) — replace <repo> and <branch>.
+# Explicit refspec, never --force / --force-with-lease, never a bare `git push`.
+git -C <repo> `
+  -c "credential.helper=" `
+  -c "credential.helper=!gh auth git-credential" `
+  push origin HEAD:<branch>
+```
+
+Verify afterwards that the push landed and that no credential configuration survived it:
+
+```powershell
+# Read-only push verification. $repo = working copy path; $branch = the branch you pushed to.
+$localSha  = (git -C $repo rev-parse HEAD).Trim()
+$remoteSha = ((git -C $repo ls-remote origin "refs/heads/$branch") -split '\s+')[0]
+if ($localSha -ne $remoteSha) { throw "Push did not land: local $localSha, remote '$remoteSha'." }
+git -C $repo config --local --get-all credential.helper   # expect: no output
+```
+
+**Issue comments — three endpoints, three jobs.** A 404 on read-back is a URL bug until proven
+otherwise; confirm the comment through the list endpoint or its `html_url`
+before concluding the write failed.
+
+```text
+POST /repos/{owner}/{repo}/issues/{number}/comments      # create a comment on issue {number}
+GET  /repos/{owner}/{repo}/issues/{number}/comments      # LIST that issue's comments
+GET  /repos/{owner}/{repo}/issues/comments/{comment_id}  # read ONE comment (no issue number)
+```
+
+- **Never re-post after an unverified read.** Re-running a create because the read-back 404'd is how
+  an issue collects duplicate comments; check the list endpoint first.
+- **Keep the diagnosis read-only.** `gh auth status`, `git config --get-all`, `git lfs status` and
+  `git ls-remote` answer "who am I, what is configured, what would move" without changing anything.
+- **Same sanitization rule as the tenant work.** Push output, `gh api` responses and auth diagnostics
+  can carry tokens and private ids — redact before pasting them into an issue, log or report.
+
 ## SKILL Location
 
 This skill lives **inside the repositories that use it** — it is not installed into a per-user
