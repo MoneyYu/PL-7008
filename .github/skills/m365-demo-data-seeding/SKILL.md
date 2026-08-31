@@ -865,7 +865,7 @@ retry with force, or re-do the write.
 |---|---|---|---|
 | A non-interactive `git push` aborts with `fatal: Cannot prompt because user interactivity has been disabled`, `Git credentials for <remote> not found` (often next to a Git LFS locking-API warning), and the remote ref is unchanged | The only configured `credential.helper` is an interactive GUI manager. A Git LFS `pre-push` hook resolves credentials in its **own child process**, so an earlier `fetch` that succeeded on a cached credential proves nothing about push | Supply an already-authorized non-interactive helper **on the command line only** (snippet below). Do **not** persist it in any config scope, and do **not** set `lfs.<url>.locksverify=false` — git suggests it, but it permanently disables a safety check and supplies no credential | Remote head equals the pushed commit, and `git -C <repo> config --local --get-all credential.helper` still prints nothing |
 | `GET /repos/{owner}/{repo}/issues/{number}/comments/{comment_id}` returns `404 Not Found` immediately after the comment was created successfully | Wrong endpoint, not a failed write. `/issues/{number}/comments` is the **list/create** collection; appending an id to it does not address a comment | Read a single comment from the repository-scoped collection: `/repos/{owner}/{repo}/issues/comments/{comment_id}` | Re-read returns the expected body; cross-check with the list endpoint or the `html_url` returned by the create call |
-| A ref-qualified Contents read (`GET /repos/{owner}/{repo}/contents/{path}?ref={sha-or-branch}`) returns `404 Not Found` for a file that was just pushed, while the same path without `?ref=` returns it and the qualified call succeeds on a later retry | **Observed failure mode; root cause not proven.** It is a read-side symptom of a second system, not evidence about the push — `git ls-remote` already showed the branch head advanced | Ask git, not the REST API, whether the push landed: `git ls-remote <remote> refs/heads/<branch>`, then compare file content through fetched git refs (`git fetch` + `git rev-parse <remote>/<branch>:<path>`, `git cat-file`). Retry the Contents API only when you need byte-level readback evidence | Remote branch head equals the pushed commit and the remote-tracking blob hash equals the local blob hash |
+| A ref-qualified Contents read (`GET /repos/{owner}/{repo}/contents/{path}?ref={sha-or-branch}`) returns `404 Not Found` for a file that was just pushed, while the same path without `?ref=` returns it and the qualified call succeeds on a later retry | **First rule out the verb** (next row): only a call proven to be a real GET — `gh api -X GET …` or a plain query-string request — can be read this way. For a confirmed GET it is an **observed failure mode; root cause not proven** — a read-side symptom of a second system, not evidence about the push, because `git ls-remote` already showed the branch head advanced | Ask git, not the REST API, whether the push landed: `git ls-remote <remote> refs/heads/<branch>`, then compare file content through fetched git refs (`git fetch` with an explicit refspec + `git rev-parse refs/remotes/<remote>/<branch>:<path>`, `git cat-file`), checking the exit status of every step. Retry the Contents API only when you need byte-level readback evidence | The failing call is confirmed `-X GET`, the remote branch head equals the pushed commit, and the remote-tracking blob hash equals the local blob hash |
 | A `gh api` **read** that supplies fields, e.g. `gh api <read-endpoint> -f ref=main`, returns a generic `404` although the endpoint and ref are correct | `-f`/`-F` make `gh api` default to **POST**, so a read path is routed as a write. The 404 is a method error, not a missing object | Set the verb explicitly whenever a read carries parameters: `gh api -X GET <read-endpoint> -f ref=main` (or move the parameters into the query string) | The identical call with `-X GET` returns the resource — a 404 that disappears when only the verb changes was never about the resource |
 
 **Authenticated push through a command-local helper.** The two `-c` values below apply to one
@@ -888,9 +888,12 @@ git -C <repo> `
 Verify afterwards that the push landed and that no credential configuration survived it:
 
 ```powershell
-# Read-only push verification. $repo = working copy path; $branch = the branch you pushed to.
-$localSha  = (git -C $repo rev-parse HEAD).Trim()
-$remoteSha = ((git -C $repo ls-remote origin "refs/heads/$branch") -split '\s+')[0]
+# Read-only push verification. $repo = working copy path; $remote = the remote you pushed to
+# (`origin` in the push command above); $branch = the branch you pushed to.
+$localSha = (git -C $repo rev-parse HEAD).Trim()
+$lsRemote = (git -C $repo ls-remote --exit-code $remote "refs/heads/$branch" | Out-String)
+if ($LASTEXITCODE -ne 0) { throw "ls-remote could not read ${remote}/${branch} (exit $LASTEXITCODE) - delivery is unverified, not proven failed." }
+$remoteSha = ($lsRemote -split '\s+')[0]
 if ($localSha -ne $remoteSha) { throw "Push did not land: local $localSha, remote '$remoteSha'." }
 git -C $repo config --local --get-all credential.helper   # expect: no output
 ```
@@ -899,20 +902,49 @@ git -C $repo config --local --get-all credential.helper   # expect: no output
 reads the remote's refs directly and is the authoritative branch-delivery check. A REST read is a
 second system with its own routing and caching: a ref-qualified Contents call (`?ref=<sha-or-branch>`)
 has been **observed** returning 404 for a path immediately after a successful push — while the
-unqualified read of the same path worked and the qualified read succeeded when retried later. The
-root cause was never proven, so treat it as an observed failure mode, not a guaranteed consistency
-model, and never as proof that the push failed. Prove file-level delivery from fetched git refs, and
-reach for the Contents API only when you specifically need the bytes as the API will serve them:
+unqualified read of the same path worked and the qualified read succeeded when retried later. That
+explanation is the **last** one to reach for: first prove the failing call was a real GET (see
+"Confirm the verb" below). Even then the root cause was never proven, so treat it as an observed
+failure mode, not a guaranteed consistency model, and never as proof that the push failed. Prove
+file-level delivery from fetched git refs — checking the exit status of every step, so a fetch that
+fails can never be answered from a stale remote-tracking ref — and reach for the Contents API only
+when you specifically need the bytes as the API will serve them:
 
 ```powershell
-# File-level delivery check. Reads only: nothing is written to the remote, only local
-# remote-tracking refs are updated. $repo = working copy path, $branch = the branch you pushed to,
-# $path = repo-relative file path. Compares the local blob with the fetched remote-tracking blob.
-git -C $repo fetch origin --quiet
-$localBlob  = (git -C $repo rev-parse "HEAD:$path").Trim()
-$remoteBlob = (git -C $repo rev-parse "origin/${branch}:$path").Trim()
-if ($localBlob -ne $remoteBlob) { throw "File not delivered: local $localBlob, remote '$remoteBlob'." }
+# File-level delivery check. Writes nothing to the remote; the only local change is the
+# remote-tracking ref refs/remotes/$remote/$branch. $repo = working copy path, $remote = the remote
+# you pushed to, $branch = the branch you pushed to, $path = repo-relative file path.
+# Every step is checked, so a failed fetch throws instead of answering from a stale ref.
+$remoteRef = "refs/remotes/$remote/$branch"
+
+$lsRemote = (git -C $repo ls-remote --exit-code $remote "refs/heads/$branch" | Out-String)
+if ($LASTEXITCODE -ne 0) { throw "ls-remote could not read ${remote}/${branch} (exit $LASTEXITCODE) - delivery is unverified." }
+$remoteHead = ($lsRemote -split '\s+')[0]
+
+# Explicit refspec: refreshes exactly this branch's remote-tracking ref, nothing else.
+git -C $repo fetch --quiet $remote "refs/heads/${branch}:$remoteRef"
+if ($LASTEXITCODE -ne 0) { throw "fetch of ${remote}/${branch} failed (exit $LASTEXITCODE) - refusing to compare the possibly stale $remoteRef." }
+
+$fetchedHead = (git -C $repo rev-parse --verify --quiet "$remoteRef" | Out-String).Trim()
+if ($LASTEXITCODE -ne 0 -or -not $fetchedHead) { throw "$remoteRef does not exist after a reportedly successful fetch - delivery is unverified." }
+if ($fetchedHead -ne $remoteHead) { throw "$remoteRef is stale: it points at $fetchedHead but ${remote}/${branch} is at $remoteHead." }
+
+$localBlob = (git -C $repo rev-parse --verify --quiet "HEAD:$path" | Out-String).Trim()
+if ($LASTEXITCODE -ne 0 -or -not $localBlob) { throw "'$path' does not exist in local HEAD - check the repo-relative path and that the change was committed; nothing was compared." }
+
+$remoteBlob = (git -C $repo rev-parse --verify --quiet "${remoteRef}:$path" | Out-String).Trim()
+if ($LASTEXITCODE -ne 0 -or -not $remoteBlob) { throw "'$path' does not exist in ${remote}/${branch} at $fetchedHead - the file was not delivered (do not re-push blindly: confirm the path and the commit first)." }
+
+if ($localBlob -ne $remoteBlob) { throw "File not delivered: local $localBlob, ${remote}/${branch} $remoteBlob." }
 ```
+
+**Confirm the verb before you blame the lag mode.** A ref-qualified Contents 404 only counts as the
+observed behaviour above once you have confirmed the failing request was a real GET — an explicit
+`gh api -X GET ...` (or a plain query-string GET). If the call passed fields with `-f`/`-F` and no
+`-X GET`, `gh api` sent a **POST**, the generic route 404 is that method bug, and retrying the same
+call — or re-pushing because of it — only repeats it. Re-issue it as a GET first; the two look
+different once you read the body, because a genuine Contents 404 answers for the contents route
+while the method error answers generically for a route that does not accept POST.
 
 **`gh api -f` silently switches the verb.** Supplying fields with `-f`/`-F` makes `gh api` default
 to `POST`, so a read endpoint is routed as a write and answers with a generic `404` that reads like
@@ -935,9 +967,10 @@ GET  /repos/{owner}/{repo}/issues/comments/{comment_id}  # read ONE comment (no 
 
 - **Never re-post after an unverified read.** Re-running a create because the read-back 404'd is how
   an issue collects duplicate comments; check the list endpoint first.
-- **A read-side 404 is never a reason to re-push.** Confirm the branch head with `git ls-remote` and
-  the file through fetched refs before touching the remote again; re-pushing or re-committing to
-  "fix" a failed read delivers nothing and leaves empty or duplicated history behind.
+- **A read-side 404 is never a reason to re-push.** Check the verb first, then confirm the branch
+  head with `git ls-remote` and the file through fetched refs before touching the remote again;
+  re-pushing or re-committing to "fix" a failed read delivers nothing and leaves empty or duplicated
+  history behind.
 - **Keep the diagnosis read-only.** `gh auth status`, `git config --get-all`, `git lfs status` and
   `git ls-remote` answer "who am I, what is configured, what would move" without changing anything.
 - **Same sanitization rule as the tenant work.** Push output, `gh api` responses and auth diagnostics
