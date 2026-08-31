@@ -97,21 +97,24 @@ Two different kinds of naming apply, and they must not be mixed up:
 
 ## 6. Exact live-verified results (this scenario, this tenant)
 
-The scenario was run live, twice in a row, against the real `moneyyu.com` tenant, with the
-following exact, reproducible results:
+The scenario was run live against the real `moneyyu.com` tenant, with the following exact,
+reproducible results:
 
 - Team **`PL-7008 IT Helpdesk — 2026-08-31`**, id `51e15c12-73cd-49e9-bcf8-6594a59314e9`.
-- Channel **`工單協作`**: **6** top-level messages + **9** replies.
+- Channel **`工單協作`**: **6** top-level messages + **9** replies (plus `General`, and no other
+  channel — the preflight aborts on any extra channel).
 - SharePoint site alias **`pl7008-it-helpdesk-20260831`**, group id
-  `4fe90660-9286-49c2-9a4e-80ac20a074f1`.
+  `4fe90660-9286-49c2-9a4e-80ac20a074f1`, owned by `admin@moneyyu.com`.
 - OneDrive folder **`PL7008-IT-Helpdesk`**: **5** files.
 - **2** Inbox conversations: **4** messages + **3** messages.
 - **3** SharePoint lists: Service Catalog (**5** items), IT Tickets (**11** items), IT Policies
   (**5** items).
 - **5** SharePoint documents (the same 5 policy files, also present in OneDrive).
-- **Two consecutive runs both exited 0**; **51/51** read-only verification checks passed on each
-  run; a snapshot diff across **171** leaf values showed **zero** differences between the two
-  runs; the offline unit/AST test suite passed **318/318**.
+- The corrective run that added the missing ticket `TKT-100011` added **exactly that one item**
+  (1 added / 10 skipped) and changed nothing else. The **two runs after it** both exited 0 and
+  wrote nothing at all: **72/72** read-only verification checks passed after each, and a
+  snapshot diff across **196** leaf values showed **zero** differences between them. The offline
+  unit/AST test suite passes **388/388**.
 
 **Calendar events and Meeting Chats are intentionally not created** — Phases 5 (Calendar) and 6
 (Meeting Chats) of the engine are skipped by design for this scenario. Do not expect calendar

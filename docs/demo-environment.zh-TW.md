@@ -89,19 +89,22 @@ items 看起來像出自一個真實的 IT 團隊。講師從不以這些角色�
 
 ## 6. 實際 live 驗證結果（本場景、本租戶）
 
-本場景已針對真實 `moneyyu.com` 租戶連續實際執行兩次，得到以下精確、可重現的結果：
+本場景已針對真實 `moneyyu.com` 租戶實際執行，得到以下精確、可重現的結果：
 
 - Team **`PL-7008 IT Helpdesk — 2026-08-31`**，id `51e15c12-73cd-49e9-bcf8-6594a59314e9`。
-- Channel **`工單協作`**：**6** 則 top-level 訊息 + **9** 則回覆。
+- Channel **`工單協作`**：**6** 則 top-level 訊息 + **9** 則回覆（另有 `General`，且沒有其他
+  channel——多出任何 channel 會在 preflight 直接中止）。
 - SharePoint site alias **`pl7008-it-helpdesk-20260831`**，group id
-  `4fe90660-9286-49c2-9a4e-80ac20a074f1`。
+  `4fe90660-9286-49c2-9a4e-80ac20a074f1`，owner 為 `admin@moneyyu.com`。
 - OneDrive 資料夾 **`PL7008-IT-Helpdesk`**：**5** 個檔案。
 - **2** 個 Inbox 對話串：**4** 封 + **3** 封訊息。
 - **3** 個 SharePoint list：Service Catalog（**5** 筆）、IT Tickets（**11** 筆）、IT Policies
   （**5** 筆）。
 - **5** 份 SharePoint 文件（與 OneDrive 相同的 5 份政策文件）。
-- **連續兩次執行皆 exit 0**；每次 **51/51** 唯讀驗證檢查通過；跨 **171** 個 leaf value 的快照
-  diff 顯示兩次執行**零差異**；離線 unit / AST 測試套件通過 **318/318**。
+- 補齊缺漏工單 `TKT-100011` 的那次修正執行**只新增了那一筆**（1 added / 10 skipped），其餘資源
+  完全未變動。其後**連續兩次執行**皆 exit 0 且完全沒有任何寫入：每次 **72/72** 唯讀驗證檢查
+  通過，跨 **196** 個 leaf value 的快照 diff 顯示兩次**零差異**；離線 unit / AST 測試套件通過
+  **388/388**。
 
 **行事曆事件與會議聊天記錄刻意不建立**——本場景中引擎的 Phase 5（Calendar）與 Phase 6（Meeting
 Chats）依設計被跳過。demo 時請勿預期看到行事曆項目或會議聊天記錄。

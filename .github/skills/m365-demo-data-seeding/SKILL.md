@@ -1106,7 +1106,7 @@ The skill defines an architecture, not specific scenarios. Each repo using this 
 **`MoneyYu/PL-7008`** (hardened engine):
 
 - `seed-data/scenarios/pl7008-it-helpdesk-20260831` — PL-7008 delivery 2026-08-31, IT Helpdesk RAG backend (`-Industry technology`). Runs Phases 0, 0.5, 1, 2, 3, 4 and 7; Phases 5 and 6 are skipped by design.
-  **Live-verified 2026-08-31**: two consecutive `run.ps1` runs both exited `0`; each run was followed by a read-only verification of **51/51 checks**; a 171-leaf snapshot comparison of the two verifications showed **0 differences** (every resource, message, item and file id and size identical); the offline suite `seed-data/tests/Test-SeedEngine.ps1` passes **318/318**. Both runs created, replaced and deleted **nothing** — every phase reused or skipped.
+  **Live-verified 2026-08-31**: one corrective `run.ps1` added the single missing IT Tickets item `TKT-100011` (1 added / 10 skipped) and changed nothing else; the **two runs after it** both exited `0` and wrote nothing, each followed by a read-only verification of **72/72 checks**, and a 196-leaf snapshot comparison of those two verifications showed **0 differences** (every resource, message, item id/title and file id and size identical). The offline suite `seed-data/tests/Test-SeedEngine.ps1` passes **388/388**. No run created, replaced or deleted anything else — every other phase reused or skipped.
 
 **`lettucebo/Work`** (legacy engine — see [Engine Status](#engine-status--which-copy-is-safe-to-re-run) before running any of these):
 
