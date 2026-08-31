@@ -39,9 +39,14 @@ Before you can run the scenario, you need:
   Studio user license), so you can create, test, and publish the agents the labs describe.
 - **A Microsoft Entra ID app registration** (client credentials flow) whose Microsoft Graph
   **Application permissions** actually match what the seeding scripts call:
-  `User.ReadWrite.All`, `Mail.Send`, `Mail.ReadWrite`, `ChannelMessage.Send`,
-  `Teamwork.Migrate.All`, `Group.ReadWrite.All`, `Files.ReadWrite.All`, `Sites.Manage.All`,
-  `Sites.ReadWrite.All`, `Sites.FullControl.All`.
+  `User.ReadWrite.All`, `Mail.Send`, `Mail.ReadWrite`,
+  `Teamwork.Migrate.All`, `TeamMember.Read.All`, `Group.ReadWrite.All`, `Files.ReadWrite.All`,
+  `Sites.Manage.All`, `Sites.ReadWrite.All`, `Sites.FullControl.All`.
+  Historical channel messages are written through the Teams **migration** API
+  (`Teamwork.Migrate.All`); this app-only set deliberately contains no message-send permission,
+  because the message-send scope exists only in its *delegated* form. `TeamMember.Read.All` is
+  what lets the preflight read `GET /teams/{id}/members` and prove that a **reused** team
+  already has the admin as owner.
 - **A real `config.json`** in the scenario folder, created by copying `config.json.example` and
   filling in `tenantId` / `clientId` / `clientSecret`. The real `config.json` is **local-only and
   git-ignored** (`seed-data/scenarios/*/config.json` in `.gitignore`) — only the `.example`
@@ -101,7 +106,7 @@ following exact, reproducible results:
   `4fe90660-9286-49c2-9a4e-80ac20a074f1`.
 - OneDrive folder **`PL7008-IT-Helpdesk`**: **5** files.
 - **2** Inbox conversations: **4** messages + **3** messages.
-- **3** SharePoint lists: Service Catalog (**5** items), IT Tickets (**10** items), IT Policies
+- **3** SharePoint lists: Service Catalog (**5** items), IT Tickets (**11** items), IT Policies
   (**5** items).
 - **5** SharePoint documents (the same 5 policy files, also present in OneDrive).
 - **Two consecutive runs both exited 0**; **51/51** read-only verification checks passed on each

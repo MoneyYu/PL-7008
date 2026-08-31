@@ -1,11 +1,12 @@
 {
-  "_description": "PL-7008 Scenario A（2026-08-31 場次）— 1 個 SharePoint Site (pl7008-it-helpdesk-20260831) + 3 個 List + ~20 items + 5 份 IT 政策文件。Site 由 M365 Group 自動 provision，admin 為 owner。",
+  "_description": "PL-7008 Scenario A（2026-08-31 場次）— 1 個 SharePoint Site (pl7008-it-helpdesk-20260831) + 3 個 List + 21 items + 5 份 IT 政策文件。Site 由 M365 Group 自動 provision，admin 為 owner。",
   "_notes": [
     "Owners 必填且至少一位（Admin），否則 App-only 建立 group 會 anonymous 而 SharePoint site 不會 provision",
     "Person/User 欄位刻意改用 Text 存 displayName，避免 lookupId 解析複雜度（學員 demo 看 displayName 即可）",
     "List items 以 Title 欄位作 idempotent key — 重跑時已存在則跳過",
     "Service Catalog 的 ServiceType 5 個 Choice 對應 Topic #1 / Topic #2 用的 closed list entity（密碼重設 / 設備借用 / 軟體安裝 / 帳號授權 / 網路問題）",
-    "IT Tickets 的 Title 用 TKT-100001 ~ TKT-100010 — 對應 Topic #3 regex entity TKT-\\d{6}",
+    "IT Tickets 的 Title 用 TKT-100001 ~ TKT-100011（11 筆）— 對應 Topic #3 regex entity TKT-\\d{6}",
+    "TKT-100011 是 emails.json thread 1（筆電黑屏報修）信中明確說「已建立到 IT Tickets list」的那張單；emails / teams-messages 引用的每個工單編號都必須在此 list 中存在",
     "IT Policies list 提供文件名稱、生效日、負責人，文件本體在 SharePoint document library（從 DEMO-FILE 複製）"
   ],
   "sites": [
@@ -65,7 +66,8 @@
             { "Title": "TKT-100007", "RequestedBy": "Irvin Sayers",   "ServiceType": "軟體安裝", "Subject": "Adobe Acrobat Pro 升級到最新版",                "Description": "目前版本 2022 已不支援新格式 PDF。已取得授權核可。",                    "Urgency": "Low",    "Status": "Open",         "AssignedTo": "Joni Sherman",   "CreatedDate": "2026-05-03T09:30:00Z" },
             { "Title": "TKT-100008", "RequestedBy": "Johanna Lorenz", "ServiceType": "密碼重設", "Subject": "Microsoft 365 MFA 手機遺失，無法登入",          "Description": "週末手機遺失，新手機已申辦但 Authenticator 無法接管。需 IT 重置 MFA。", "Urgency": "High",   "Status": "Resolved",     "AssignedTo": "Christie Cline", "CreatedDate": "2026-05-04T08:50:00Z" },
             { "Title": "TKT-100009", "RequestedBy": "Lidia Holloway", "ServiceType": "網路問題", "Subject": "5 樓會議室 Wi-Fi 訊號弱、頻繁斷線",             "Description": "5F-Conf-A 會議室訊號 1 ~ 2 格，視訊會議畫面卡頓。需要請工程師現場勘查。", "Urgency": "Medium", "Status": "In Progress",  "AssignedTo": "Isaiah Langer",  "CreatedDate": "2026-05-05T13:15:00Z" },
-            { "Title": "TKT-100010", "RequestedBy": "Irvin Sayers",   "ServiceType": "帳號授權", "Subject": "離職交接：移除前同事的 SharePoint 權限",        "Description": "前同事 5/15 離職，名下行銷部 SharePoint 子站需把他從 owner 移除，改我接手。", "Urgency": "Medium", "Status": "Open",         "AssignedTo": "Christie Cline", "CreatedDate": "2026-05-06T10:00:00Z" }
+            { "Title": "TKT-100010", "RequestedBy": "Irvin Sayers",   "ServiceType": "帳號授權", "Subject": "離職交接：移除前同事的 SharePoint 權限",        "Description": "前同事 5/15 離職，名下行銷部 SharePoint 子站需把他從 owner 移除，改我接手。", "Urgency": "Medium", "Status": "Open",         "AssignedTo": "Christie Cline", "CreatedDate": "2026-05-06T10:00:00Z" },
+            { "Title": "TKT-100011", "RequestedBy": "Irvin Sayers",   "ServiceType": "設備借用", "Subject": "公司筆電開機後黑屏，需備援機支援當天客戶簡報", "Description": "資產編號 NB-2024-0876 開機約 3 秒後黑屏，外接螢幕同樣無畫面。判定顯卡晶片故障，原機收回送原廠維修，改配發備援機 NB-LOAN-005（借用上限 7 天）並完成 OneDrive 已知資料夾同步。對應 email thread「【報修】我的公司筆電開機後黑屏，急需處理」。", "Urgency": "High",   "Status": "Resolved",     "AssignedTo": "Isaiah Langer",  "CreatedDate": "2026-05-07T09:20:00Z" }
           ]
         },
         {

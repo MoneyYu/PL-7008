@@ -36,9 +36,12 @@ seed-data/scenarios/pl7008-it-helpdesk-20260831/
   Copilot Studio user license），才能依 labs 說明建立、測試並發布 agent。
 - **一個 Microsoft Entra ID app registration**（client credentials flow），其 Microsoft Graph
   **Application permissions** 必須與 seeding scripts 實際呼叫的權限一致：
-  `User.ReadWrite.All`、`Mail.Send`、`Mail.ReadWrite`、`ChannelMessage.Send`、
-  `Teamwork.Migrate.All`、`Group.ReadWrite.All`、`Files.ReadWrite.All`、`Sites.Manage.All`、
-  `Sites.ReadWrite.All`、`Sites.FullControl.All`。
+  `User.ReadWrite.All`、`Mail.Send`、`Mail.ReadWrite`、
+  `Teamwork.Migrate.All`、`TeamMember.Read.All`、`Group.ReadWrite.All`、`Files.ReadWrite.All`、
+  `Sites.Manage.All`、`Sites.ReadWrite.All`、`Sites.FullControl.All`。
+  歷史 channel 訊息是透過 Teams **migration** API（`Teamwork.Migrate.All`）寫入的；這組 app-only
+  權限刻意不含任何訊息傳送權限，因為該傳送 scope 只有 *delegated* 版本。`TeamMember.Read.All`
+  則是讓 preflight 讀 `GET /teams/{id}/members`、證明**重用**的 team 已經把 admin 設為 owner。
 - **一份真實的 `config.json`**，放在場景資料夾內，做法是複製 `config.json.example` 並填入
   `tenantId` / `clientId` / `clientSecret`。真實的 `config.json` **僅存在本機、且已被
   `.gitignore` 忽略**（`.gitignore` 內的 `seed-data/scenarios/*/config.json`）——只有 `.example`
@@ -94,7 +97,7 @@ items 看起來像出自一個真實的 IT 團隊。講師從不以這些角色�
   `4fe90660-9286-49c2-9a4e-80ac20a074f1`。
 - OneDrive 資料夾 **`PL7008-IT-Helpdesk`**：**5** 個檔案。
 - **2** 個 Inbox 對話串：**4** 封 + **3** 封訊息。
-- **3** 個 SharePoint list：Service Catalog（**5** 筆）、IT Tickets（**10** 筆）、IT Policies
+- **3** 個 SharePoint list：Service Catalog（**5** 筆）、IT Tickets（**11** 筆）、IT Policies
   （**5** 筆）。
 - **5** 份 SharePoint 文件（與 OneDrive 相同的 5 份政策文件）。
 - **連續兩次執行皆 exit 0**；每次 **51/51** 唯讀驗證檢查通過；跨 **171** 個 leaf value 的快照

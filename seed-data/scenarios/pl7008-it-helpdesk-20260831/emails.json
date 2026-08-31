@@ -3,7 +3,7 @@
   "_notes": [
     "Thread 1：員工筆電故障 → 開工單 → IT 排查 → 換機完成（4 emails）",
     "Thread 2：行銷部設備借用申請（投影機）→ IT 審核 → 借出 + 歸還提醒（3 emails）",
-    "對應到 IT Tickets list 的 TKT-100002（投影機借用）與一筆未編號的筆電故障案例",
+    "對應到 IT Tickets list 的 TKT-100002（投影機借用）與 TKT-100011（筆電黑屏報修）",
     "首封 action=send；後續 action=reply（engine 會自動掛同一 conversation）",
     "Admin（觀察者）始終在 ccRoles 中，方便 demo 在 admin 信箱看到完整討論串"
   ],

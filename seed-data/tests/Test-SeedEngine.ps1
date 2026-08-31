@@ -1468,6 +1468,111 @@ Assert-True 'No engine script promotes a membership role on a reused resource' {
 } 'shared-tenant policy is fail closed: report a wrong role, never repair it'
 
 # ═══════════════════════════════════════════════════════
+Write-Section 'Committed guidance: Graph application permissions match what the engine calls'
+# ═══════════════════════════════════════════════════════
+$RepoRoot = Split-Path $SeedRoot -Parent
+$PermissionVocabulary = '(?<![A-Za-z.])(?:User|Mail|ChannelMessage|Teamwork|TeamMember|Team|Group|GroupMember|Files|Sites|Directory)\.(?:Read|ReadWrite|Send|Migrate|Manage|FullControl)[A-Za-z.]*(?<![.])'
+$ExpectedPermissions = @(
+    'User.ReadWrite.All'
+    'Mail.Send'
+    'Mail.ReadWrite'
+    'Teamwork.Migrate.All'
+    'TeamMember.Read.All'
+    'Group.ReadWrite.All'
+    'Files.ReadWrite.All'
+    'Sites.Manage.All'
+    'Sites.ReadWrite.All'
+    'Sites.FullControl.All'
+) | Sort-Object
+
+$PermissionDocs = [ordered]@{
+    'scenario config.json.example' = Join-Path $ScenarioDir 'config.json.example'
+    'scenario README.md'           = Join-Path $ScenarioDir 'README.md'
+    'docs/demo-environment.md'     = Join-Path $RepoRoot 'docs\demo-environment.md'
+    'docs/demo-environment.zh-TW.md' = Join-Path $RepoRoot 'docs\demo-environment.zh-TW.md'
+}
+
+function Get-DeclaredPermissions {
+    param([string]$Path)
+    if (-not (Test-Path $Path)) { return @() }
+    $t = Get-Content $Path -Raw -Encoding UTF8
+    return @([regex]::Matches($t, $PermissionVocabulary) | ForEach-Object { $_.Value } | Sort-Object -Unique)
+}
+
+foreach ($doc in $PermissionDocs.GetEnumerator()) {
+    $docName = $doc.Key
+    $docPath = $doc.Value
+    Assert-True "$docName does not list the delegated-only ChannelMessage.Send" {
+        (Get-DeclaredPermissions -Path $docPath) -notcontains 'ChannelMessage.Send'
+    } 'ChannelMessage.Send has no application variant; the engine writes messages through Teamwork.Migrate.All'
+    Assert-True "$docName keeps Teamwork.Migrate.All" {
+        (Get-DeclaredPermissions -Path $docPath) -contains 'Teamwork.Migrate.All'
+    } 'historical channel messages are written through the migration API'
+    Assert-True "$docName documents TeamMember.Read.All for the reused-team owner check" {
+        (Get-DeclaredPermissions -Path $docPath) -contains 'TeamMember.Read.All'
+    } 'GET /teams/{id}/members is an application read the seeder now depends on'
+    Assert-True "$docName declares exactly the documented application permission set" {
+        $declared = @(Get-DeclaredPermissions -Path $docPath)
+        (@(Compare-Object -ReferenceObject $ExpectedPermissions -DifferenceObject $declared).Count -eq 0)
+    } "expected: $($ExpectedPermissions -join ', ')"
+}
+Assert-True 'EN and zh-TW demo-environment permission lists are fact-equivalent' {
+    $en = @(Get-DeclaredPermissions -Path (Join-Path $RepoRoot 'docs\demo-environment.md'))
+    $zh = @(Get-DeclaredPermissions -Path (Join-Path $RepoRoot 'docs\demo-environment.zh-TW.md'))
+    ($en.Count -gt 0) -and (@(Compare-Object -ReferenceObject $en -DifferenceObject $zh).Count -eq 0)
+} 'a translated permission list that drifts is a live consent failure waiting to happen'
+
+# ═══════════════════════════════════════════════════════
+Write-Section 'Scenario data: IT Tickets cover every ticket number the narrative claims'
+# ═══════════════════════════════════════════════════════
+$itTicketsList = $null
+if ($spData) {
+    $itTicketsList = @(@($spData.sites)[0].lists | Where-Object { $_.displayName -eq 'IT Tickets' })[0]
+}
+$itTicketTitles = @(@($itTicketsList.items) | ForEach-Object { "$($_.Title)" })
+
+Assert-Value 'sharepoint-sites.json: IT Tickets declares 11 items' 11 { @($itTicketsList.items).Count }
+Assert-True 'sharepoint-sites.json: IT Tickets runs TKT-100001..TKT-100011 with no gap or duplicate' {
+    $expected = @(1..11 | ForEach-Object { 'TKT-{0:D6}' -f (100000 + $_) })
+    (@(Compare-Object -ReferenceObject $expected -DifferenceObject @($itTicketTitles | Sort-Object)).Count -eq 0) -and
+    (@($itTicketTitles | Sort-Object -Unique).Count -eq $itTicketTitles.Count)
+} 'the regex entity TKT-\d{6} must resolve for every declared ticket'
+Assert-True 'every TKT number named in emails.json exists in the IT Tickets list' {
+    $raw = Get-Content $emailsJsonPath -Raw -Encoding UTF8
+    $referenced = @([regex]::Matches($raw, 'TKT-\d{6}') | ForEach-Object { $_.Value } | Sort-Object -Unique)
+    ($referenced.Count -gt 0) -and (@($referenced | Where-Object { $itTicketTitles -notcontains $_ }).Count -eq 0)
+} 'an email that says a ticket was created must be demonstrable in the list'
+Assert-True 'every TKT number named in teams-messages.json exists in the IT Tickets list' {
+    $raw = Get-Content $teamsJsonPath -Raw -Encoding UTF8
+    $referenced = @([regex]::Matches($raw, 'TKT-\d{6}') | ForEach-Object { $_.Value } | Sort-Object -Unique)
+    ($referenced.Count -gt 0) -and (@($referenced | Where-Object { $itTicketTitles -notcontains $_ }).Count -eq 0)
+} 'channel messages quote ticket numbers the agent must be able to look up'
+Assert-True 'TKT-100011 is the laptop black-screen incident from email thread 1' {
+    $item = @(@($itTicketsList.items) | Where-Object { "$($_.Title)" -eq 'TKT-100011' })[0]
+    ($null -ne $item) -and
+    ("$($item.RequestedBy)" -eq 'Irvin Sayers') -and
+    ("$($item.AssignedTo)" -eq 'Isaiah Langer') -and
+    ("$($item.Urgency)" -eq 'High') -and
+    ("$($item.Subject)" -match '黑屏|筆電')
+} 'the ticket the email says was created must describe the same incident'
+Assert-True 'sharepoint-sites.json notes state the TKT-100001 ~ TKT-100011 range' {
+    $raw = Get-Content $spPath -Raw -Encoding UTF8
+    $raw -match 'TKT-100001\s*~\s*TKT-100011'
+} 'the data file must not advertise a range it no longer holds'
+Assert-True 'scenario README states 11 IT Tickets over the full range' {
+    $readme = Get-Content (Join-Path $ScenarioDir 'README.md') -Raw -Encoding UTF8
+    ($readme -match '11\s*筆工單') -and ($readme -match 'TKT-100001\s*~\s*TKT-100011') -and ($readme -notmatch 'TKT-100001\s*~\s*TKT-100010')
+} 'the scenario README count/range must match the data'
+Assert-True 'docs/demo-environment.md states 11 IT Tickets' {
+    $t = Get-Content (Join-Path $RepoRoot 'docs\demo-environment.md') -Raw -Encoding UTF8
+    ($t -match 'IT Tickets \(\*\*11\*\* items\)') -and ($t -notmatch 'IT Tickets \(\*\*10\*\* items\)')
+} 'the trainer guide count must match the data'
+Assert-True 'docs/demo-environment.zh-TW.md states 11 IT Tickets' {
+    $t = Get-Content (Join-Path $RepoRoot 'docs\demo-environment.zh-TW.md') -Raw -Encoding UTF8
+    ($t -match 'IT Tickets（\*\*11\*\* 筆）') -and ($t -notmatch 'IT Tickets（\*\*10\*\* 筆）')
+} 'both language guides must state the same count'
+
+# ═══════════════════════════════════════════════════════
 Write-Section 'Static invariants: preflight verifies content, mail lookups are Inbox-scoped'
 # ═══════════════════════════════════════════════════════
 Assert-True 'engine/Seed-GraphRead.ps1 exists (shared read-only Graph collection helpers)' {

@@ -199,7 +199,7 @@ Write-Host "║  3. OneDrive   → PL7008-IT-Helpdesk 資料夾（5 檔）      
 Write-Host "║  4. SharePoint → pl7008-it-helpdesk-20260831 site         ║" -ForegroundColor Green
 Write-Host "║                  + 3 lists（Service Catalog /            ║" -ForegroundColor Green
 Write-Host "║                    IT Tickets / IT Policies）             ║" -ForegroundColor Green
-Write-Host "║                  + ~20 items + 5 PDF/DOCX 文件            ║" -ForegroundColor Green
+Write-Host "║                  + 21 items + 5 PDF/DOCX 文件             ║" -ForegroundColor Green
 Write-Host "║                                                          ║" -ForegroundColor Green
 Write-Host "║  No browser login required — all App Permissions.        ║" -ForegroundColor Green
 Write-Host "║  建議課前 4-24 小時跑一次，讓 Copilot 完成索引。          ║" -ForegroundColor Green

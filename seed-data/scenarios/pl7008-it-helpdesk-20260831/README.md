@@ -1,6 +1,6 @@
 # PL-7008 場景 A — IT Helpdesk Seed Data（2026-08-31 場次）
 
-> 自動建立 PL-7008 場景 A（IT 服務小幫手）所需的整套 M365 後端：1 個 SharePoint Site、3 個 List、~20 筆 list items、1 個 Teams team（6 訊息 + 9 回覆）、7 封 email、5 份 IT 政策文件。
+> 自動建立 PL-7008 場景 A（IT 服務小幫手）所需的整套 M365 後端：1 個 SharePoint Site、3 個 List、21 筆 list items、1 個 Teams team（6 訊息 + 9 回覆）、7 封 email、5 份 IT 政策文件。
 
 ---
 
@@ -50,7 +50,11 @@ notepad config.json
 ```
 
 > ⚠️ **App Registration 必須擁有的 Microsoft Graph Application Permissions：**
-> User.ReadWrite.All / Mail.Send / Mail.ReadWrite / ChannelMessage.Send / Teamwork.Migrate.All / Group.ReadWrite.All / Files.ReadWrite.All / Sites.Manage.All / Sites.ReadWrite.All / Sites.FullControl.All
+> User.ReadWrite.All / Mail.Send / Mail.ReadWrite / Teamwork.Migrate.All / TeamMember.Read.All / Group.ReadWrite.All / Files.ReadWrite.All / Sites.Manage.All / Sites.ReadWrite.All / Sites.FullControl.All
+>
+> 歷史 channel 訊息一律透過 `Teamwork.Migrate.All`（Teams migration API）寫入，這組 app-only
+> 權限不包含任何只有 delegated 版本的訊息傳送權限。`TeamMember.Read.All` 供 preflight 讀
+> `GET /teams/{id}/members`，驗證重用的 team 是否已把 admin 設為 owner。
 
 ### 2. 一鍵執行
 
@@ -143,7 +147,7 @@ pwsh -NoProfile -File ..\..\tests\Test-SeedEngine.ps1
 | **Teams** | `PL-7008 IT Helpdesk — 2026-08-31` team、`工單協作` channel、6 訊息 + 9 回覆 |
 | **SharePoint** | `pl7008-it-helpdesk-20260831` site，owner = admin |
 | ⤷ **List：Service Catalog** | 5 筆服務（密碼重設 / 設備借用 / 軟體安裝 / 帳號授權 / 網路問題） |
-| ⤷ **List：IT Tickets** | 10 筆工單（TKT-100001 ~ TKT-100010） |
+| ⤷ **List：IT Tickets** | 11 筆工單（TKT-100001 ~ TKT-100011；TKT-100011 = email thread 1 的筆電黑屏報修） |
 | ⤷ **List：IT Policies** | 5 筆政策 metadata，對應 5 份文件 |
 | ⤷ **Document Library** | 5 份政策文件副本（從 DEMO-FILE 複製） |
 
