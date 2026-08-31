@@ -38,12 +38,7 @@ Valid for 6 months
 :::
 
 ### Instruction
-[Lab 00 - ILT setup](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/00-ILT-setup.html)
-[Lab 01 - Create agents with Copilot Studio](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/01-create-agents.html)
-[Lab 02 - Manage topics in Copilot Studio agents](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/02-manage-topics.html)
-[Lab 03 - Manage knowledge in Copilot Studio agents](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/03-knowledge.html)
-[Lab 04 - Use workflows as tools](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/04-workflow-tools.html)
-[Lab 05 - Create an agent using the new Copilot Studio experience](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/05-create-agent-new-experience.html)
+[PL-7008 Labs](https://microsoftlearning.github.io/mslearn-copilotstudio/)
 [PL-7008 Lab files](https://github.com/MicrosoftLearning/mslearn-copilotstudio/archive/refs/heads/main.zip)
 
 ## Links
