@@ -67,7 +67,7 @@ foreach ($industryKey in $industriesToApply) {
         }
 
         try {
-            Invoke-Graph -Method PATCH -Uri "https://graph.microsoft.com/v1.0/users/$upn" -Body $updateBody
+            Invoke-Graph -Method PATCH -Uri "https://graph.microsoft.com/v1.0/users/$upn" -Body $updateBody | Out-Null
             Write-Host "    -> Updated" -ForegroundColor Green
         } catch {
             throw "Failed to update the profile of '$upn' ($roleName): $(Get-SeedGraphErrorText -ErrorObject $_)"

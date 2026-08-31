@@ -147,7 +147,7 @@ foreach ($thread in $emailData.emailThreads) {
             }
             if ($ccRecipients.Count -gt 0) { $mailBody.message.ccRecipients = $ccRecipients }
 
-            Invoke-Graph -Method POST -Uri "https://graph.microsoft.com/v1.0/users/$fromUpn/sendMail" -Body $mailBody
+            Invoke-Graph -Method POST -Uri "https://graph.microsoft.com/v1.0/users/$fromUpn/sendMail" -Body $mailBody | Out-Null
 
             $sent = Wait-SeedForMailboxMessage -Upn $adminUpn -Subject $email.subject -MaxRetries 12 -DelaySec 5
             if (-not $sent) {
@@ -183,7 +183,7 @@ foreach ($thread in $emailData.emailThreads) {
             }
             if ($ccRecipients.Count -gt 0) { $replyBody.message.ccRecipients = $ccRecipients }
 
-            Invoke-Graph -Method POST -Uri "https://graph.microsoft.com/v1.0/users/$fromUpn/messages/$($msgInMailbox.id)/reply" -Body $replyBody
+            Invoke-Graph -Method POST -Uri "https://graph.microsoft.com/v1.0/users/$fromUpn/messages/$($msgInMailbox.id)/reply" -Body $replyBody | Out-Null
             Write-Host "    -> Replied successfully" -ForegroundColor Green
 
             Start-Sleep -Seconds 5

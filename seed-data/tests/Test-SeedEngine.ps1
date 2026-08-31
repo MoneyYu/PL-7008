@@ -377,6 +377,58 @@ Assert-True 'Invoke-SeedSharePoint.ps1 pages the list-item snapshot' {
 } 'a truncated first page would make an existing item look absent and duplicate it'
 
 # ═══════════════════════════════════════════════════════
+Write-Section 'Drive files: exact-name skip so a re-run creates no new version'
+# ═══════════════════════════════════════════════════════
+# Live defect (SDD Task 4, fix round 1): every run re-PUT all 5 OneDrive files and all 5
+# SharePoint documents. A PUT with identical bytes is not a no-op — SharePoint keeps a new
+# version of the file and re-serialises the OOXML container, which is exactly why the DOCX
+# `size` drifted by 2-3 bytes between the two verified runs. A file whose exact name is
+# already in the target folder must be skipped; a missing one must still be uploaded.
+Assert-True 'Test-SeedDriveFileExists: exact name present -> true' {
+    Test-SeedDriveFileExists -ExistingNames @('a.pdf', 'b.docx') -Name 'b.docx'
+} 'an existing file must be skipped, never re-uploaded'
+Assert-True 'Test-SeedDriveFileExists: name absent -> false' {
+    -not (Test-SeedDriveFileExists -ExistingNames @('a.pdf', 'b.docx') -Name 'c.docx')
+} 'a missing file must still be uploaded'
+Assert-True 'Test-SeedDriveFileExists: empty snapshot -> false' {
+    -not (Test-SeedDriveFileExists -ExistingNames @() -Name 'a.pdf')
+} 'an empty folder must receive every declared file'
+Assert-True 'Test-SeedDriveFileExists: null snapshot -> false' {
+    -not (Test-SeedDriveFileExists -ExistingNames $null -Name 'a.pdf')
+} 'null must not throw'
+Assert-True 'Test-SeedDriveFileExists: CJK file name matches exactly' {
+    Test-SeedDriveFileExists -ExistingNames @('IT政策_密碼規範.pdf', 'IT_FAQ常見問題.docx') -Name 'IT政策_密碼規範.pdf'
+} 'every declared demo file name in this scenario is CJK'
+Assert-True 'Test-SeedDriveFileExists: surrounding whitespace is ignored' {
+    Test-SeedDriveFileExists -ExistingNames @('  IT_FAQ常見問題.docx ') -Name 'IT_FAQ常見問題.docx'
+} 'a padded name must not cause a needless re-upload'
+Assert-True 'Test-SeedDriveFileExists: comparison is case sensitive' {
+    -not (Test-SeedDriveFileExists -ExistingNames @('IT_FAQ.docx') -Name 'it_faq.docx')
+} 'declared file names are exact keys; a loose match could leave a declared file absent'
+Assert-True 'Test-SeedDriveFileExists: empty declared name -> false' {
+    -not (Test-SeedDriveFileExists -ExistingNames @('a.pdf', '') -Name '  ')
+} 'an empty name is never "already present"'
+
+# A folder that does not exist yet answers its children read with 404 itemNotFound; that means
+# "nothing is there", not "the run is broken". Everything else must keep aborting, otherwise a
+# transient Graph failure would silently look like an empty folder.
+Assert-True 'Test-SeedNotFoundError: Graph itemNotFound payload -> true' {
+    Test-SeedNotFoundError -ErrorRecord '{"error":{"code":"itemNotFound","message":"The resource could not be found."}}'
+} 'a missing folder is an empty snapshot'
+Assert-True 'Test-SeedNotFoundError: 404 status text -> true' {
+    Test-SeedNotFoundError -ErrorRecord 'Response status code does not indicate success: 404 (Not Found).'
+} 'PowerShell 7 reports the status line in Exception.Message'
+Assert-True 'Test-SeedNotFoundError: 403 Forbidden -> false' {
+    -not (Test-SeedNotFoundError -ErrorRecord '{"error":{"code":"accessDenied","message":"Access denied"}}')
+} 'an authorization failure must never be read as an empty folder'
+Assert-True 'Test-SeedNotFoundError: throttling -> false' {
+    -not (Test-SeedNotFoundError -ErrorRecord 'Response status code does not indicate success: 429 (Too Many Requests).')
+} 'a throttled read must abort, not re-upload every file'
+Assert-True 'Test-SeedNotFoundError: empty input -> false' {
+    -not (Test-SeedNotFoundError -ErrorRecord '')
+} 'an empty error must not be classified'
+
+# ═══════════════════════════════════════════════════════
 Write-Section 'Scenario data: teams-messages.json plan (6 top-level / 9 replies)'
 # ═══════════════════════════════════════════════════════
 $teamsJsonPath = Join-Path $ScenarioDir 'teams-messages.json'
@@ -628,6 +680,83 @@ Assert-True 'No engine script deletes by display name or wildcard' {
 Assert-True 'run.ps1 never deletes a tenant resource' {
     $runText -notmatch '(?i)-Method\s+["'']?DELETE'
 } 'the scenario runner must not delete anything'
+
+# ── Upload phases: exact-name skip + no Graph response on stdout ──
+$uploadScript = Join-Path $EngineDir 'Invoke-UploadFiles.ps1'
+$uploadAst = if (Test-Path $uploadScript) { Get-ScriptAst $uploadScript } else { $null }
+$uploadText = if (Test-Path $uploadScript) { Get-Content $uploadScript -Raw -Encoding UTF8 } else { '' }
+$spScriptPath = Join-Path $EngineDir 'Invoke-SeedSharePoint.ps1'
+$spAst = if (Test-Path $spScriptPath) { Get-ScriptAst $spScriptPath } else { $null }
+$spText = if (Test-Path $spScriptPath) { Get-Content $spScriptPath -Raw -Encoding UTF8 } else { '' }
+
+Assert-True 'Invoke-UploadFiles.ps1 loads the shared read-only reader' {
+    $uploadText -match 'Seed-GraphRead\.ps1'
+} 'the folder snapshot must come from the shared paging reader'
+Assert-True 'Invoke-UploadFiles.ps1 snapshots the target folder before uploading' {
+    $uploadAst -and (Get-CommandNameCount -Ast $uploadAst.Ast -CommandName 'Get-SeedDriveChildNames') -ge 1
+} 'the engine must know which files are already there'
+Assert-True 'Invoke-UploadFiles.ps1 decides the skip through the shared helper' {
+    $uploadAst -and (Get-CommandNameCount -Ast $uploadAst.Ast -CommandName 'Test-SeedDriveFileExists') -ge 1
+} 'the upload/skip decision must live in the tested pure helper'
+Assert-True 'Invoke-SeedSharePoint.ps1 snapshots the document library before uploading' {
+    $spAst -and (Get-CommandNameCount -Ast $spAst.Ast -CommandName 'Get-SeedDriveChildNames') -ge 1
+} 'the document library state must be read before any PUT'
+Assert-True 'Invoke-SeedSharePoint.ps1 decides the document skip through the shared helper' {
+    $spAst -and (Get-CommandNameCount -Ast $spAst.Ast -CommandName 'Test-SeedDriveFileExists') -ge 1
+} 'the upload/skip decision must live in the tested pure helper'
+
+# Live defect (SDD Task 4, fix round 1): the OneDrive upload PUT left the Graph DriveItem on the
+# pipeline, so every run printed @microsoft.graph.downloadUrl — a PRE-AUTHENTICATED capability
+# URL whose `tempauth=` parameter downloads the file without any sign-in — straight into the
+# ignored run logs. No write call in a script this scenario executes may reach stdout with its
+# response body.
+$GraphCallCommands = @('Invoke-Graph', 'Invoke-RestMethod')
+function Get-UnsuppressedGraphCalls {
+    param($Ast, [string[]]$CommandNames)
+    $offenders = @()
+    $calls = $Ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.CommandAst] }, $true)
+    foreach ($c in $calls) {
+        $name = $c.GetCommandName()
+        if (-not $name -or $CommandNames -notcontains $name) { continue }
+
+        $pipeline = $c.Parent
+        if ($pipeline -isnot [System.Management.Automation.Language.PipelineAst]) { continue }
+
+        $elements = @($pipeline.PipelineElements)
+        $last = $elements[$elements.Count - 1]
+        if (-not [object]::ReferenceEquals($last, $c)) {
+            $lastName = if ($last -is [System.Management.Automation.Language.CommandAst]) { $last.GetCommandName() } else { '<expression>' }
+            if ($lastName -eq 'Out-Null') { continue }
+            $offenders += "line $($c.Extent.StartLineNumber): piped to '$lastName' instead of Out-Null"
+            continue
+        }
+
+        $parent = $pipeline.Parent
+        if ($parent -is [System.Management.Automation.Language.AssignmentStatementAst] -or
+            $parent -is [System.Management.Automation.Language.ReturnStatementAst] -or
+            $parent -is [System.Management.Automation.Language.ParenExpressionAst] -or
+            $parent -is [System.Management.Automation.Language.SubExpressionAst] -or
+            $parent -is [System.Management.Automation.Language.ArrayExpressionAst]) { continue }
+
+        $offenders += "line $($c.Extent.StartLineNumber): $name result reaches stdout"
+    }
+    return , $offenders
+}
+
+foreach ($name in $ScenarioEngineScripts) {
+    $path = Join-Path $EngineDir $name
+    if (-not (Test-Path $path)) {
+        Fail "$name : Graph responses never reach stdout" 'file not found'
+        continue
+    }
+    $parsed = Get-ScriptAst $path
+    $leaks = Get-UnsuppressedGraphCalls -Ast $parsed.Ast -CommandNames $GraphCallCommands
+    if ($leaks.Count -eq 0) {
+        Pass "$name : Graph responses never reach stdout"
+    } else {
+        Fail "$name : Graph responses never reach stdout" ("unsuppressed Graph call at: " + ($leaks -join '; '))
+    }
+}
 
 # ═══════════════════════════════════════════════════════
 Write-Section 'Fail-fast: catch blocks must rethrow'
@@ -1261,7 +1390,7 @@ $script:ProbeCache = @{}
 
 function Invoke-SeedGraphProbe {
     param(
-        [Parameter(Mandatory)][ValidateSet('Preflight', 'Teams', 'SharePoint')][string]$Target,
+        [Parameter(Mandatory)][ValidateSet('Preflight', 'Teams', 'SharePoint', 'Upload')][string]$Target,
         [Parameter(Mandatory)][string]$Mode
     )
     $key = "$Target/$Mode"
@@ -1295,8 +1424,17 @@ function Invoke-SeedGraphProbe {
             Requests = @(); Findings = @(); TeamsResult = $null
         }
     }
+    # The child process stdout is evidence in its own right: anything the engine leaves on the
+    # pipeline lands here, and in a live run it lands in the operator's log file.
+    $result | Add-Member -NotePropertyName 'Stdout' -NotePropertyValue "$probeOut" -Force
     $script:ProbeCache[$key] = $result
     return $result
+}
+
+function Get-ProbeStdout {
+    param($Probe)
+    if (@($Probe.PSObject.Properties.Name) -contains 'Stdout') { return "$($Probe.Stdout)" }
+    return ''
 }
 
 function Get-ProbeRequestCount {
@@ -1549,6 +1687,7 @@ try {
     $declaredListCount = 0
     $declaredItemCount = 0
     $spDeclared = Get-Content (Join-Path $ScenarioDir 'sharepoint-sites.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+    $mfDeclared = Get-Content (Join-Path $ScenarioDir 'files-manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json
     foreach ($site in @($spDeclared.sites)) {
         foreach ($list in @($site.lists)) {
             $declaredListCount++
@@ -1604,6 +1743,118 @@ try {
     Assert-True 'SharePoint probe (already seeded, paged snapshot): follows @odata.nextLink' {
         (Get-ProbeRequestCount -Probe $spPaged -Method 'GET' -UriPattern '/sites/[^/]+/lists/[^/]+/items.*skiptoken') -ge 1
     } 'a truncated first page would make existing items look absent and duplicate them'
+
+    # --- SharePoint documents: an existing exact filename must never be re-uploaded ---
+    # Live defect (SDD Task 4, fix round 1): Phase 2 PUT all 5 declared documents on every run.
+    # The PUT is not a no-op — SharePoint keeps a new version and re-serialises the OOXML
+    # container, which is the measured 2-3 byte DOCX `size` drift between the two verified runs.
+    $declaredDocCount = 0
+    foreach ($site in @($spDeclared.sites)) { $declaredDocCount += @($site.documents).Count }
+
+    Assert-Value 'SharePoint probe (empty tenant): uploads every declared document' $declaredDocCount {
+        Get-ProbeRequestCount -Probe $spFresh -Method 'PUT' -UriPattern '/sites/[^/]+/drive/root:/.+:/content$'
+    }
+    Assert-True 'SharePoint probe (empty tenant): reads the document library before uploading' {
+        (Get-ProbeRequestCount -Probe $spFresh -Method 'GET' -UriPattern '/sites/[^/]+/drive/root/children') -ge 1
+    } 'the engine must know which documents are already there'
+    Assert-Value 'SharePoint probe (already seeded): re-uploads no document' 0 {
+        Get-ProbeRequestCount -Probe $spSeeded -Method 'PUT' -UriPattern '/sites/[^/]+/drive/root:/.+:/content$'
+    }
+    Assert-Value 'SharePoint probe (already seeded, paged library): re-uploads no document' 0 {
+        Get-ProbeRequestCount -Probe $spPaged -Method 'PUT' -UriPattern '/sites/[^/]+/drive/root:/.+:/content$'
+    }
+    Assert-True 'SharePoint probe (already seeded, paged library): pages the document snapshot' {
+        (Get-ProbeRequestCount -Probe $spPaged -Method 'GET' -UriPattern '/sites/[^/]+/drive/root/children.*skiptoken') -ge 1
+    } 'a truncated first page would re-upload every document but the first'
+
+    $spDocsPartial = Invoke-SeedGraphProbe -Target SharePoint -Mode 'SharePointDocsPartial'
+    Assert-True 'SharePoint probe (2 of 5 documents present): run succeeds' {
+        -not $spDocsPartial.Threw
+    } "sharepoint phase threw: $($spDocsPartial.ErrorMessage)"
+    Assert-Value 'SharePoint probe (2 of 5 documents present): uploads only the 3 missing ones' 3 {
+        Get-ProbeRequestCount -Probe $spDocsPartial -Method 'PUT' -UriPattern '/sites/[^/]+/drive/root:/.+:/content$'
+    }
+    Assert-True 'SharePoint probe (2 of 5 documents present): uploads exactly the missing names' {
+        $declaredDocNames = @()
+        foreach ($site in @($spDeclared.sites)) { $declaredDocNames += @($site.documents | ForEach-Object { "$($_.sourceFilename)" }) }
+        $present = @($declaredDocNames | Select-Object -First 2)
+        $missing = @($declaredDocNames | Select-Object -Skip 2)
+        $puts = @(@($spDocsPartial.Requests) | Where-Object { $_.Method -eq 'PUT' -and $_.Uri -match '/sites/[^/]+/drive/root:/.+:/content$' } |
+                  ForEach-Object { [System.Uri]::UnescapeDataString((($_.Uri -replace '.*/drive/root:/', '') -replace ':/content$', '')) })
+        (@($puts | Where-Object { $present -contains $_ }).Count -eq 0) -and
+        (@($missing | Where-Object { $puts -contains $_ }).Count -eq $missing.Count)
+    } 'a present document must be skipped and a missing one must still be uploaded'
+    Assert-True 'SharePoint probe: the upload response never reaches stdout' {
+        $out = Get-ProbeStdout -Probe $spFresh
+        ($out -notmatch '(?i)downloadUrl') -and ($out -notmatch '(?i)tempauth=') -and ($out -notmatch 'STUBTEMPAUTHTOKEN')
+    } 'a printed DriveItem puts a pre-authenticated download URL into the run log'
+
+    # --- OneDrive upload phase: same exact-name skip, same stdout hygiene ---
+    $declaredOneDriveNames = @(@($mfDeclared.files) | ForEach-Object { ((($_.localName -replace '\\', '/').Trim('/')) -split '/')[-1] })
+
+    $upFresh = Invoke-SeedGraphProbe -Target Upload -Mode 'OneDriveFresh'
+    Assert-True 'Upload probe (empty folder): run succeeds' {
+        -not $upFresh.Threw
+    } "upload phase threw: $($upFresh.ErrorMessage)"
+    Assert-Value 'Upload probe (empty folder): uploads every declared file' $declaredOneDriveNames.Count {
+        Get-ProbeRequestCount -Probe $upFresh -Method 'PUT' -UriPattern '/users/[^/]+/drive/root:/.+:/content$'
+    }
+    Assert-True 'Upload probe (empty folder): reads the folder before uploading' {
+        (Get-ProbeRequestCount -Probe $upFresh -Method 'GET' -UriPattern '/users/[^/]+/drive/root:/[^:]+:/children') -ge 1
+    } 'the engine must know which files are already there'
+    Assert-True 'Upload probe (empty folder): never deletes anything' {
+        @(@($upFresh.Requests) | Where-Object { $_.Method -eq 'DELETE' }).Count -eq 0
+    } 'the seeder must never delete a tenant resource'
+    Assert-True 'Upload probe (empty folder): the upload response never reaches stdout' {
+        $out = Get-ProbeStdout -Probe $upFresh
+        ($out -notmatch '(?i)downloadUrl') -and ($out -notmatch '(?i)tempauth=') -and ($out -notmatch 'STUBTEMPAUTHTOKEN')
+    } 'a printed DriveItem puts a pre-authenticated download URL into the run log'
+
+    $upSeeded = Invoke-SeedGraphProbe -Target Upload -Mode 'OneDriveSeeded'
+    Assert-True 'Upload probe (already seeded): run succeeds' {
+        -not $upSeeded.Threw
+    } "upload phase threw: $($upSeeded.ErrorMessage)"
+    Assert-Value 'Upload probe (already seeded): uploads nothing' 0 {
+        Get-ProbeRequestCount -Probe $upSeeded -Method 'PUT' -UriPattern '/users/[^/]+/drive/root:/.+:/content$'
+    }
+    Assert-True 'Upload probe (already seeded): the existing folder is reused, not re-created' {
+        @(@($upSeeded.Requests) | Where-Object { $_.Method -eq 'DELETE' }).Count -eq 0
+    } 'an existing folder answers nameAlreadyExists and must be treated as idempotent'
+
+    $upPaged = Invoke-SeedGraphProbe -Target Upload -Mode 'OneDriveSeededPaged'
+    Assert-True 'Upload probe (already seeded, paged folder): run succeeds' {
+        -not $upPaged.Threw
+    } "upload phase threw: $($upPaged.ErrorMessage)"
+    Assert-Value 'Upload probe (already seeded, paged folder): still uploads nothing' 0 {
+        Get-ProbeRequestCount -Probe $upPaged -Method 'PUT' -UriPattern '/users/[^/]+/drive/root:/.+:/content$'
+    }
+    Assert-True 'Upload probe (already seeded, paged folder): follows @odata.nextLink' {
+        (Get-ProbeRequestCount -Probe $upPaged -Method 'GET' -UriPattern '/users/[^/]+/drive/root:/[^:]+:/children.*skiptoken') -ge 1
+    } 'a truncated first page would re-upload every file but the first'
+
+    $upPartial = Invoke-SeedGraphProbe -Target Upload -Mode 'OneDrivePartial'
+    Assert-True 'Upload probe (2 of 5 files present): run succeeds' {
+        -not $upPartial.Threw
+    } "upload phase threw: $($upPartial.ErrorMessage)"
+    Assert-Value 'Upload probe (2 of 5 files present): uploads only the 3 missing ones' 3 {
+        Get-ProbeRequestCount -Probe $upPartial -Method 'PUT' -UriPattern '/users/[^/]+/drive/root:/.+:/content$'
+    }
+    Assert-True 'Upload probe (2 of 5 files present): uploads exactly the missing names' {
+        $present = @($declaredOneDriveNames | Select-Object -First 2)
+        $missing = @($declaredOneDriveNames | Select-Object -Skip 2)
+        $puts = @(@($upPartial.Requests) | Where-Object { $_.Method -eq 'PUT' -and $_.Uri -match '/users/[^/]+/drive/root:/.+:/content$' } |
+                  ForEach-Object { [System.Uri]::UnescapeDataString(((($_.Uri -replace '.*/drive/root:/', '') -replace ':/content$', '') -split '/')[-1]) })
+        (@($puts | Where-Object { $present -contains $_ }).Count -eq 0) -and
+        (@($missing | Where-Object { $puts -contains $_ }).Count -eq $missing.Count)
+    } 'a present file must be skipped and a missing one must still be uploaded'
+
+    $upUnreadable = Invoke-SeedGraphProbe -Target Upload -Mode 'OneDriveFolderUnreadable'
+    Assert-True 'Upload probe (folder children 404): run succeeds' {
+        -not $upUnreadable.Threw
+    } "a missing folder must mean an empty snapshot, got: $($upUnreadable.ErrorMessage)"
+    Assert-Value 'Upload probe (folder children 404): uploads every declared file' $declaredOneDriveNames.Count {
+        Get-ProbeRequestCount -Probe $upUnreadable -Method 'PUT' -UriPattern '/users/[^/]+/drive/root:/.+:/content$'
+    }
 } finally {
     if (Test-Path $ProbeRoot) { Remove-Item $ProbeRoot -Recurse -Force -ErrorAction SilentlyContinue }
 }

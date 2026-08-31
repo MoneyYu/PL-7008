@@ -12,6 +12,9 @@
                        /groups/{id}/sites/root for up to 180 sec.
       Phase 2 — For each document, copy from DEMO-FILE/{sourceFilename}
                 and PUT to /sites/{siteId}/drive/root:/{filename}:/content.
+                A document whose EXACT filename is already in the library is skipped:
+                a re-PUT keeps a new version and re-serialises Office containers, so the
+                stored file would change on every run. Missing documents are still uploaded.
       Phase 3 — For each list:
                 Try GET /sites/{siteId}/lists/{listName} (idempotent).
                 If not exists → POST with columns.
@@ -187,14 +190,23 @@ function Wait-ForSiteProvisioning {
 }
 
 # Upload a single file from DEMO-FILE/{sourceFilename} to site drive root.
+# Returns $true when the document was uploaded, $false when an identically named document was
+# already in the library. The Graph answer is discarded: a DriveItem carries
+# @microsoft.graph.downloadUrl, a pre-authenticated capability URL that must never be printed.
 function Upload-SiteDocument {
     param(
         [Parameter(Mandatory)][string]$SiteId,
-        [Parameter(Mandatory)][string]$SourceFilename
+        [Parameter(Mandatory)][string]$SourceFilename,
+        [Parameter()][AllowNull()][AllowEmptyCollection()][string[]]$ExistingNames
     )
     $localPath = Join-Path $sourceDir $SourceFilename
     if (-not (Test-Path $localPath)) {
         throw "Declared site document is missing: $localPath (sharepoint-sites.json sourceFilename '$SourceFilename')."
+    }
+
+    if (Test-SeedDriveFileExists -ExistingNames $ExistingNames -Name $SourceFilename) {
+        Write-Host "      SKIP: $SourceFilename — already in the document library (not re-uploaded)" -ForegroundColor DarkGray
+        return $false
     }
 
     $fileBytes = [System.IO.File]::ReadAllBytes($localPath)
@@ -359,12 +371,21 @@ foreach ($site in $spData.sites) {
     # Phase 2: upload documents
     if ($site.documents -and $site.documents.Count -gt 0) {
         Write-Host "    Uploading $($site.documents.Count) documents..." -ForegroundColor White
+        $existingDocNames = Get-SeedDriveChildNames -ChildrenUri "https://graph.microsoft.com/v1.0/sites/$siteId/drive/root/children?`$select=id,name&`$top=200"
+        Write-Host "      Existing documents: $(@($existingDocNames).Count)" -ForegroundColor DarkGray
         $okDocs = 0
+        $skippedDocs = 0
         foreach ($doc in $site.documents) {
-            Upload-SiteDocument -SiteId $siteId -SourceFilename $doc.sourceFilename | Out-Null
-            $okDocs++
+            $uploaded = Upload-SiteDocument -SiteId $siteId -SourceFilename $doc.sourceFilename -ExistingNames $existingDocNames
+            if ($uploaded) {
+                $okDocs++
+                # Keep the snapshot authoritative for the rest of this site.
+                $existingDocNames = @($existingDocNames) + @("$($doc.sourceFilename)")
+            } else {
+                $skippedDocs++
+            }
         }
-        Write-Host "    Documents: $okDocs uploaded (any failure aborts the run)" -ForegroundColor Gray
+        Write-Host "    Documents: $okDocs uploaded / $skippedDocs already present (any failure aborts the run)" -ForegroundColor Gray
     }
 
     # Phase 3: lists + items

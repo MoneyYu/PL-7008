@@ -110,6 +110,36 @@ function Test-SeedListItemExists {
 }
 
 # ───────────────────────────────────────────────────────
+# Drive file state (OneDrive folders and SharePoint document libraries)
+# ───────────────────────────────────────────────────────
+
+# Is a declared file already stored in the target folder? Matched against a snapshot of the
+# folder's child names (see engine/Seed-GraphRead.ps1 Get-SeedDriveChildNames).
+#
+# A PUT of identical bytes is NOT a no-op: OneDrive and SharePoint keep a new version of the
+# item and re-serialise Office containers on the way in, so an unconditional re-upload changes
+# the stored file on every run of the same dated scenario. The comparison is ordinal
+# (case sensitive) on the trimmed name — the declared name is the exact key, and a loose match
+# would report a differently named file as present and leave the declared one missing.
+function Test-SeedDriveFileExists {
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param(
+        [Parameter()][AllowNull()][AllowEmptyCollection()][string[]]$ExistingNames,
+        [Parameter(Mandatory)][AllowEmptyString()][string]$Name
+    )
+
+    $key = "$Name".Trim()
+    if ([string]::IsNullOrEmpty($key)) { return $false }
+
+    foreach ($existing in @($ExistingNames)) {
+        if ($null -eq $existing) { continue }
+        if ([string]::Equals("$existing".Trim(), $key, [System.StringComparison]::Ordinal)) { return $true }
+    }
+    return $false
+}
+
+# ───────────────────────────────────────────────────────
 # Resource cardinality
 # ───────────────────────────────────────────────────────
 
@@ -541,6 +571,20 @@ function Test-SeedAlreadyExistsError {
     $text = Get-SeedGraphErrorText -ErrorObject $ErrorMessage
     if ([string]::IsNullOrEmpty($text)) { return $false }
     return [bool]($text -match 'already exist|nameAlreadyExists')
+}
+
+# A drive folder that does not exist yet answers a children read with 404 itemNotFound. For a
+# snapshot reader that means "nothing is stored there", not "the run is broken". Everything else
+# — throttling, an authorization failure, a transient 5xx — must keep aborting: a failed read
+# silently treated as an empty folder would re-upload every declared file and add a version to
+# each of them.
+function Test-SeedNotFoundError {
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param([Parameter(Mandatory)][AllowEmptyString()][AllowNull()][Alias('ErrorRecord')][object]$ErrorMessage)
+    $text = Get-SeedGraphErrorText -ErrorObject $ErrorMessage
+    if ([string]::IsNullOrEmpty($text)) { return $false }
+    return [bool]($text -match '(?i)itemNotFound|(?i)resourceNotFound|(?i)404\s*\(not found\)')
 }
 
 # Graph v1.0 list-channel-messages / list-replies require a ChannelMessage.Read.All or

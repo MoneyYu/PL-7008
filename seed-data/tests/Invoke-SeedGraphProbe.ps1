@@ -15,7 +15,7 @@
       Threw / ErrorMessage / Requests[] / Findings[] / TeamsResult
 
 .PARAMETER Target
-    Which engine script to drive: Preflight or Teams.
+    Which engine script to drive: Preflight, Teams, SharePoint or Upload.
 .PARAMETER Mode
     Fake tenant state, see Get-StubTenantState below.
 .PARAMETER EngineDir
@@ -28,7 +28,7 @@
     Where to write the JSON probe result.
 #>
 param(
-    [Parameter(Mandatory)][ValidateSet('Preflight', 'Teams', 'SharePoint')][string]$Target,
+    [Parameter(Mandatory)][ValidateSet('Preflight', 'Teams', 'SharePoint', 'Upload')][string]$Target,
     [Parameter(Mandatory)][string]$Mode,
     [Parameter(Mandatory)][string]$EngineDir,
     [Parameter(Mandatory)][string]$ScenarioDir,
@@ -53,6 +53,7 @@ $global:SeedProbeConfig = Get-Content $ConfigPath -Raw -Encoding UTF8 | ConvertF
 $teamsData = Get-Content (Join-Path $ScenarioDir 'teams-messages.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $emailData = Get-Content (Join-Path $ScenarioDir 'emails.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $spData = Get-Content (Join-Path $ScenarioDir 'sharepoint-sites.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$fileData = Get-Content (Join-Path $ScenarioDir 'files-manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 
 $global:SeedProbeGroupId = 'stub-group-0001'
 $global:SeedProbeSiteId = 'stub.sharepoint.com,stub-site-0001,stub-web-0001'
@@ -193,6 +194,54 @@ function Get-StubSeededListItems {
     return $map
 }
 
+# ───────────────────────────────────────────────────────
+# Fake drive content (OneDrive folder + SharePoint document library)
+# ───────────────────────────────────────────────────────
+
+# A real Graph DriveItem answer to an upload PUT carries @microsoft.graph.downloadUrl, a
+# short-lived PRE-AUTHENTICATED URL whose `tempauth=` query parameter is a bearer capability
+# token: anyone holding the string can download the file without signing in. Live evidence
+# (SDD Task 4) showed those URLs in the ignored run logs because the upload PUT left its
+# response on the pipeline, so the stub reproduces the exact shape and the harness asserts the
+# engine never prints it.
+$global:SeedProbeDownloadUrl = 'https://stubtenant-my.sharepoint.com/personal/stub/_layouts/15/download.aspx?UniqueId=stub-unique-id&Translate=false&tempauth=STUBTEMPAUTHTOKEN.eyJzdHViIjoibm90LWEtcmVhbC10b2tlbiJ9.stub-signature&ApiVersion=2.0'
+
+function New-StubDriveItem {
+    param(
+        [Parameter(Mandatory)][string]$Id,
+        [Parameter(Mandatory)][string]$Name,
+        [int]$Size = 40017
+    )
+    return [pscustomobject]@{
+        '@microsoft.graph.downloadUrl' = $global:SeedProbeDownloadUrl
+        id                             = $Id
+        name                           = $Name
+        size                           = $Size
+        webUrl                         = "https://stubtenant.sharepoint.com/Documents/$Name"
+        lastModifiedDateTime           = '2026-08-31T00:00:00Z'
+        file                           = [pscustomobject]@{ mimeType = 'application/octet-stream' }
+    }
+}
+
+# File names declared by files-manifest.json, i.e. what a completed OneDrive upload leaves behind.
+function Get-StubDeclaredOneDriveNames {
+    $names = @()
+    foreach ($f in @($fileData.files)) {
+        $rel = ($f.localName -replace '\\', '/').Trim('/')
+        $names += ($rel -split '/')[-1]
+    }
+    return , @($names)
+}
+
+# File names declared by sharepoint-sites.json, i.e. what a completed document upload leaves.
+function Get-StubDeclaredSiteDocumentNames {
+    $names = @()
+    foreach ($site in @($spData.sites)) {
+        foreach ($d in @($site.documents)) { $names += "$($d.sourceFilename)" }
+    }
+    return , @($names)
+}
+
 # Mode -> fake tenant state.
 function Get-StubTenantState {
     param([Parameter(Mandatory)][string]$Mode)
@@ -208,6 +257,11 @@ function Get-StubTenantState {
         SiteListsExist           = $false
         SiteListItems            = @{}
         SiteItemPageSize         = 200
+        SiteDriveFiles           = @()
+        DriveFolderFiles         = @()
+        DriveFolderExists        = $false
+        DriveFolderMissing       = $false
+        DriveChildPageSize       = 200
         Channels                 = @(
             [pscustomobject]@{ id = $global:SeedProbeGeneralId; displayName = 'General' }
             [pscustomobject]@{ id = $global:SeedProbeChannelId; displayName = @($teamsData.channels)[0].channelName }
@@ -281,17 +335,32 @@ function Get-StubTenantState {
             $state.AllowCreation = $true
             $state.SiteGroupExists = $false
             $state.SiteListsExist = $false
+            $state.SiteDriveFiles = @()
             $state.Inbox = @()
         }
         'SharePointSeeded' {
             # A previous run already wrote everything. The second run must add nothing: the
             # list-item snapshot has to survive its return trip intact, otherwise every declared
-            # item is posted again and the lists silently double.
+            # item is posted again and the lists silently double. The document library already
+            # holds all declared files, so re-uploading them would only add versions.
             $state.TeamExists = $false
             $state.AllowCreation = $true
             $state.SiteGroupExists = $true
             $state.SiteListsExist = $true
             $state.SiteListItems = (Get-StubSeededListItems)
+            $state.SiteDriveFiles = (Get-StubDeclaredSiteDocumentNames)
+            $state.Inbox = @()
+        }
+        'SharePointDocsPartial' {
+            # Two declared documents survive in the library, three are gone. The missing three
+            # must still be uploaded; the two present ones must not be touched.
+            $declaredDocs = Get-StubDeclaredSiteDocumentNames
+            $state.TeamExists = $false
+            $state.AllowCreation = $true
+            $state.SiteGroupExists = $true
+            $state.SiteListsExist = $true
+            $state.SiteListItems = (Get-StubSeededListItems)
+            $state.SiteDriveFiles = @($declaredDocs | Select-Object -First 2)
             $state.Inbox = @()
         }
         'SharePointSeededPaged' {
@@ -303,6 +372,57 @@ function Get-StubTenantState {
             $state.SiteListsExist = $true
             $state.SiteListItems = (Get-StubSeededListItems)
             $state.SiteItemPageSize = 1
+            $state.SiteDriveFiles = (Get-StubDeclaredSiteDocumentNames)
+            $state.DriveChildPageSize = 1
+            $state.Inbox = @()
+        }
+        'OneDriveFresh' {
+            # The target folder does not exist yet: it is created and all 5 declared files are
+            # uploaded for the first time.
+            $state.TeamExists = $false
+            $state.AllowCreation = $true
+            $state.DriveFolderExists = $false
+            $state.DriveFolderFiles = @()
+            $state.Inbox = @()
+        }
+        'OneDriveSeeded' {
+            # A previous run already uploaded every declared file. Re-uploading identical bytes
+            # is not free: SharePoint/OneDrive keeps a new version and re-serialises Office
+            # containers, so the stored size drifts on every run. The second run must upload
+            # nothing.
+            $state.TeamExists = $false
+            $state.AllowCreation = $true
+            $state.DriveFolderExists = $true
+            $state.DriveFolderFiles = (Get-StubDeclaredOneDriveNames)
+            $state.Inbox = @()
+        }
+        'OneDriveSeededPaged' {
+            # Same as OneDriveSeeded, but the folder snapshot is served one child per page: a
+            # reader that stops at the first page would re-upload 4 of the 5 files.
+            $state.TeamExists = $false
+            $state.AllowCreation = $true
+            $state.DriveFolderExists = $true
+            $state.DriveFolderFiles = (Get-StubDeclaredOneDriveNames)
+            $state.DriveChildPageSize = 1
+            $state.Inbox = @()
+        }
+        'OneDrivePartial' {
+            # Two declared files survive in the folder, three were removed by hand. Only the
+            # three missing files may be uploaded.
+            $declaredFiles = Get-StubDeclaredOneDriveNames
+            $state.TeamExists = $false
+            $state.AllowCreation = $true
+            $state.DriveFolderExists = $true
+            $state.DriveFolderFiles = @($declaredFiles | Select-Object -First 2)
+            $state.Inbox = @()
+        }
+        'OneDriveFolderUnreadable' {
+            # The folder children read answers 404 itemNotFound (the folder was just created and
+            # is not queryable yet). "Nothing is there" must mean upload everything, never abort.
+            $state.TeamExists = $false
+            $state.AllowCreation = $true
+            $state.DriveFolderExists = $false
+            $state.DriveFolderMissing = $true
             $state.Inbox = @()
         }
         'ReusedIncompleteTeam' {
@@ -360,8 +480,14 @@ function Get-StubResponse {
     param([string]$Method, [string]$Uri)
 
     # ── SharePoint writes ──
-    if ($Method -eq 'PUT' -and $Uri -match '/sites/[^/]+/drive/root:/.+:/content$') {
-        return [pscustomobject]@{ id = "stub-driveitem-$($global:SeedProbeRequests.Count)" }
+    if ($Method -eq 'PUT' -and $Uri -match '/sites/[^/]+/drive/root:/(.+):/content$') {
+        $docName = [System.Uri]::UnescapeDataString((($Matches[1] -split '/')[-1]))
+        return (New-StubDriveItem -Id "stub-driveitem-$($global:SeedProbeRequests.Count)" -Name $docName)
+    }
+    # ── OneDrive writes ──
+    if ($Method -eq 'PUT' -and $Uri -match '/users/[^/]+/drive/root:/(.+):/content$') {
+        $fileName = [System.Uri]::UnescapeDataString((($Matches[1] -split '/')[-1]))
+        return (New-StubDriveItem -Id "stub-onedrive-put-$($global:SeedProbeRequests.Count)" -Name $fileName)
     }
     if ($Method -eq 'PATCH' -and $Uri -match '/sites/[^/]+/lists/[^/]+/columns/Title$') {
         return [pscustomobject]@{ name = 'Title' }
@@ -379,6 +505,14 @@ function Get-StubResponse {
     }
 
     if ($Method -eq 'POST') {
+        # OneDrive folder creation: an existing folder answers nameAlreadyExists, which the
+        # engine must treat as idempotent.
+        if ($Uri -match '/users/[^/]+/drive/root(:/[^:]*:)?/children$') {
+            if ($global:SeedProbeTenant.DriveFolderExists) {
+                throw (New-StubGraphError -Json '{"error":{"code":"nameAlreadyExists","message":"An item with the same name already exists under the parent."}}')
+            }
+            return [pscustomobject]@{ id = 'stub-folder-0001'; name = 'stub-folder'; folder = [pscustomobject]@{ childCount = 0 } }
+        }
         if ($Uri -match '/teams/[^/]+/channels/[^/]+/completeMigration$') {
             if ($global:SeedProbeTenant.MigrationFinalizedWording) {
                 throw (New-StubGraphError -Json '{"error":{"code":"BadRequest","message":"Channel has already been finalized."}}')
@@ -426,6 +560,29 @@ function Get-StubResponse {
     # ── SharePoint reads ──
     if ($Uri -match '/groups/[^/]+/sites/root$') {
         return [pscustomobject]@{ id = $global:SeedProbeSiteId; webUrl = 'https://stub.sharepoint.com/sites/stub' }
+    }
+    # ── Drive reads (SharePoint document library + OneDrive folder) ──
+    if ($Uri -match '/sites/[^/]+/drive/root(:/[^:]*:)?/children') {
+        $docItems = @()
+        $docIndex = 0
+        foreach ($n in @($global:SeedProbeTenant.SiteDriveFiles)) {
+            $docItems += (New-StubDriveItem -Id "stub-sitedoc-$docIndex" -Name $n)
+            $docIndex++
+        }
+        return Get-StubPage -Items $docItems -Uri $Uri -PageSize $global:SeedProbeTenant.DriveChildPageSize
+    }
+    if ($Uri -match '/users/[^/]+/drive/root(:/[^:]*:)?/children') {
+        if ($global:SeedProbeTenant.DriveFolderMissing) {
+            throw (New-StubGraphError -Json '{"error":{"code":"itemNotFound","message":"The resource could not be found."}}' `
+                                      -Plain 'Response status code does not indicate success: 404 (Not Found).')
+        }
+        $driveItems = @()
+        $driveIndex = 0
+        foreach ($n in @($global:SeedProbeTenant.DriveFolderFiles)) {
+            $driveItems += (New-StubDriveItem -Id "stub-onedrive-$driveIndex" -Name $n)
+            $driveIndex++
+        }
+        return Get-StubPage -Items $driveItems -Uri $Uri -PageSize $global:SeedProbeTenant.DriveChildPageSize
     }
     if ($Uri -match '/sites/[^/]+/lists/([^/?]+)/items') {
         $listId = $Matches[1]
@@ -569,6 +726,10 @@ try {
         & (Join-Path $EngineDir 'Invoke-SeedSharePoint.ps1') `
             -ConfigPath $ConfigPath `
             -SharePointPath (Join-Path $ScenarioDir 'sharepoint-sites.json')
+    } elseif ($Target -eq 'Upload') {
+        & (Join-Path $EngineDir 'Invoke-UploadFiles.ps1') `
+            -ConfigPath $ConfigPath `
+            -FilesManifestPath (Join-Path $ScenarioDir 'files-manifest.json')
     } else {
         & (Join-Path $EngineDir 'Invoke-SeedTeamsChannel.ps1') `
             -ConfigPath $ConfigPath `

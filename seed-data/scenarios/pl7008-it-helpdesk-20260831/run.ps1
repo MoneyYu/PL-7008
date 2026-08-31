@@ -17,7 +17,10 @@
       Phase 7  : Seed SharePoint site (PL-7008 — IT Helpdesk — 2026-08-31) + 3 lists + items + docs
 
     Idempotency (truthful description):
-      * User profiles / OneDrive files : re-applied every run (PATCH / replace by name).
+      * User profiles              : re-applied every run (PATCH with the declared values).
+      * OneDrive / SharePoint files: uploaded only when the exact filename is absent from the
+                                     target folder or document library. An existing file is
+                                     left untouched, so a re-run adds no new file version.
       * SharePoint site, lists, items  : reused when they already exist (alias / displayName / Title).
       * Email threads                  : created only when the admin INBOX holds 0 messages for
                                          the thread; skipped when the thread is exactly complete;

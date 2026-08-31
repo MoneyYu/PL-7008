@@ -15,9 +15,19 @@
     Subfolders are created automatically via the OneDrive children endpoint
     (idempotent — existing folders are reused, not overwritten).
 
+    Idempotency:
+      A file whose EXACT name is already stored in the target folder is skipped. Re-uploading
+      identical bytes is not a no-op — OneDrive keeps a new version of the item and Office
+      containers are re-serialised on the way in — so an unconditional re-upload changes the
+      stored file on every run of the same dated scenario. Missing files are still uploaded.
+
     File size handling:
       - <= 4MB : simple PUT
       - >  4MB : upload session with 4MB chunks
+
+    Nothing this script writes is echoed to the pipeline: a Graph DriveItem response carries
+    @microsoft.graph.downloadUrl, a pre-authenticated capability URL, which must never end up
+    in an operator's run log.
 .PARAMETER ConfigPath
     Path to the scenario config.json.
 .PARAMETER FilesManifestPath
@@ -31,6 +41,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 . "$PSScriptRoot\Seed-Idempotency.ps1"
+. "$PSScriptRoot\Seed-GraphRead.ps1"
 
 $config = Get-Content $ConfigPath -Raw | ConvertFrom-Json
 $manifest = Get-Content $FilesManifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -113,6 +124,47 @@ function Ensure-OneDriveFolder {
     $folderEnsuredCache[$cacheKey] = $true
 }
 
+# Snapshot the file names already stored in one OneDrive folder, once per folder. The snapshot
+# is what decides upload vs skip, so it is read through the shared paging reader: a truncated
+# first page would make a stored file look absent and re-upload it.
+$folderChildNamesCache = @{}
+function Get-OneDriveFolderFileNames {
+    param(
+        [Parameter(Mandatory)][string]$Upn,
+        [Parameter(Mandatory)][AllowEmptyString()][string]$RelativePath
+    )
+
+    $clean = ($RelativePath -replace '\\', '/').Trim('/')
+    $cacheKey = "$Upn|$clean"
+    if ($folderChildNamesCache.ContainsKey($cacheKey)) { return , @($folderChildNamesCache[$cacheKey]) }
+
+    if ($clean) {
+        $encoded = Encode-OneDrivePath $clean
+        $uri = "https://graph.microsoft.com/v1.0/users/$Upn/drive/root:/$encoded`:/children?`$select=id,name&`$top=200"
+    } else {
+        $uri = "https://graph.microsoft.com/v1.0/users/$Upn/drive/root/children?`$select=id,name&`$top=200"
+    }
+
+    $names = Get-SeedDriveChildNames -ChildrenUri $uri
+    $folderChildNamesCache[$cacheKey] = @($names)
+    return , @($names)
+}
+
+# Keep the snapshot authoritative after a successful upload, so a manifest that declares the
+# same file twice uploads it once.
+function Add-OneDriveFolderFileName {
+    param(
+        [Parameter(Mandatory)][string]$Upn,
+        [Parameter(Mandatory)][AllowEmptyString()][string]$RelativePath,
+        [Parameter(Mandatory)][string]$Name
+    )
+
+    $clean = ($RelativePath -replace '\\', '/').Trim('/')
+    $cacheKey = "$Upn|$clean"
+    $current = if ($folderChildNamesCache.ContainsKey($cacheKey)) { @($folderChildNamesCache[$cacheKey]) } else { @() }
+    $folderChildNamesCache[$cacheKey] = @($current) + @($Name)
+}
+
 Write-Host "`n===== Uploading Files to OneDrive =====" -ForegroundColor Cyan
 
 $uploadToUpn = $roleMap[$manifest.uploadToRole]
@@ -131,6 +183,7 @@ if ($targetFolder) {
 }
 
 $successCount = 0
+$skippedCount = 0
 
 foreach ($file in $manifest.files) {
     $localPath = Join-Path $sourceDir $file.localName
@@ -168,6 +221,15 @@ foreach ($file in $manifest.files) {
         Ensure-OneDriveFolder -Upn $uploadToUpn -RelativePath $folderPath
     }
 
+    # Already stored under the exact same name -> leave it alone. A re-PUT would only add a
+    # version and re-serialise the file.
+    $existingNames = Get-OneDriveFolderFileNames -Upn $uploadToUpn -RelativePath $folderPath
+    if (Test-SeedDriveFileExists -ExistingNames $existingNames -Name $fileName) {
+        Write-Host "  SKIP: $($file.localName) — already in /$folderPath/ (not re-uploaded)" -ForegroundColor DarkGray
+        $skippedCount++
+        continue
+    }
+
     # Encode path segments (preserving '/').
     $encodedFolder   = Encode-OneDrivePath $folderPath
     $encodedFileName = [System.Uri]::EscapeDataString($fileName)
@@ -177,10 +239,11 @@ foreach ($file in $manifest.files) {
 
     try {
         if ($fileInfo.Length -le 4MB) {
-            # Simple upload (< 4MB)
+            # Simple upload (< 4MB). The DriveItem answer is discarded on purpose: it carries
+            # @microsoft.graph.downloadUrl, a pre-authenticated capability URL.
             $fileBytes = [System.IO.File]::ReadAllBytes($localPath)
             $uploadUri = "https://graph.microsoft.com/v1.0/users/$uploadToUpn/drive/root:/$encodedFullPath`:/content"
-            Invoke-Graph -Method PUT -Uri $uploadUri -RawBody $fileBytes -ContentType "application/octet-stream"
+            Invoke-Graph -Method PUT -Uri $uploadUri -RawBody $fileBytes -ContentType "application/octet-stream" | Out-Null
         } else {
             # Large file: create upload session
             $sessionUri = "https://graph.microsoft.com/v1.0/users/$uploadToUpn/drive/root:/$encodedFullPath`:/createUploadSession"
@@ -206,13 +269,16 @@ foreach ($file in $manifest.files) {
                     "Content-Range" = $contentRange
                     "Content-Length" = $bytesRead
                 }
-                Invoke-RestMethod -Method PUT -Uri $uploadUrl -Body $chunk -Headers $chunkHeaders -ContentType "application/octet-stream"
+                # The final chunk answers with the completed DriveItem (download URL included),
+                # so this response is discarded too.
+                Invoke-RestMethod -Method PUT -Uri $uploadUrl -Body $chunk -Headers $chunkHeaders -ContentType "application/octet-stream" | Out-Null
                 $position += $bytesRead
             }
             $fileStream.Close()
         }
         Write-Host "    -> OK" -ForegroundColor Green
         $successCount++
+        Add-OneDriveFolderFileName -Upn $uploadToUpn -RelativePath $folderPath -Name $fileName
     } catch {
         throw "Failed to upload '$($file.localName)' to $uploadToUpn /$folderPath/: $(Get-SeedGraphErrorText -ErrorObject $_)"
     }
@@ -220,4 +286,4 @@ foreach ($file in $manifest.files) {
     Start-Sleep -Seconds 1
 }
 
-Write-Host "`n===== Upload Complete: $successCount file(s) uploaded (any failure aborts the run) =====" -ForegroundColor Cyan
+Write-Host "`n===== Upload Complete: $successCount file(s) uploaded / $skippedCount already present (any failure aborts the run) =====" -ForegroundColor Cyan

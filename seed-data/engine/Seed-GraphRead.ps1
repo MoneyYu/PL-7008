@@ -56,6 +56,38 @@ function Get-SeedGraphCollection {
 }
 
 # ───────────────────────────────────────────────────────
+# Drive folders (OneDrive and SharePoint document libraries)
+# ───────────────────────────────────────────────────────
+
+# The names of the items directly under one drive folder, following @odata.nextLink so a
+# truncated first page can never make a stored file look absent.
+#
+# A folder that does not exist yet answers 404 itemNotFound; that is reported as an empty
+# snapshot, because the caller creates the folder and uploads everything. Any other failure is
+# rethrown: an empty snapshot produced by a throttled or forbidden read would re-upload every
+# declared file and add a version to each of them.
+function Get-SeedDriveChildNames {
+    [CmdletBinding()]
+    param([Parameter(Mandatory)][string]$ChildrenUri)
+
+    $items = @()
+    try {
+        $items = Get-SeedGraphCollection -Uri $ChildrenUri
+    } catch {
+        if (-not (Test-SeedNotFoundError -ErrorRecord $_)) { throw }
+        return , @()
+    }
+
+    $names = @()
+    foreach ($item in @($items)) {
+        if ($null -eq $item) { continue }
+        $props = @($item.PSObject.Properties.Name)
+        if (($props -contains 'name') -and $item.name) { $names += "$($item.name)" }
+    }
+    return , @($names)
+}
+
+# ───────────────────────────────────────────────────────
 # Mailbox (Inbox only)
 # ───────────────────────────────────────────────────────
 
