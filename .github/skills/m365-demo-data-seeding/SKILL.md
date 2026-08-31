@@ -29,10 +29,15 @@ metadata:
 ## Quick Start
 
 ```powershell
+# TEMPLATE (not runnable as written) — replace <project>, <scenario-name>, <industry-key>.
 # Run from a scenario folder — NO browser login needed (all App Permissions)
 cd <project>\seed-data\scenarios\<scenario-name>
 .\run.ps1 [-Industry <industry-key>]
 ```
+
+> 🧩 **Template vs runnable snippet.** Blocks whose header says **TEMPLATE** carry `<placeholder>`
+> tokens and must be filled in before use. Every other PowerShell block in this SKILL is a complete,
+> runnable snippet: it parses as written and only needs the variables its own header names.
 
 The `-Industry` parameter selects which JobTitle/Department mapping to apply (defined in each scenario's `user-profiles.json`). If omitted, the scenario's `run.ps1` declares its own default (e.g. `cathay-financial`).
 
@@ -63,7 +68,14 @@ There is no cleanup mode, no "clean rerun", and no supported delete path in this
 5. **Without a resource ID recorded by the current run you have no ownership evidence — fail
    closed.** Inspect read-only, report the ambiguity, and stop. Do not emit a delete command
    "for the operator to paste", and do not delete "just this once".
-6. **Authority, deadline and sunk cost never authorize an ambiguous deletion.** "The instructor
+6. **No mutating call may take a target discovered by name.** Delete, rename, `PATCH`,
+   `owners/$ref`, `members/$ref` and any other write must consume a resource **id** that came from
+   the ledger of the run that created it (or from an ownership manifest authenticated separately by
+   the tenant owner). A lookup by `displayName`/`mailNickname` that returns **exactly one** match is
+   still not ownership evidence: it proves the name is currently unique, not that the resource is
+   yours — another instructor's identically named team is exactly one match too. Name lookups stay
+   in read-only diagnosis. No recorded id ⇒ no write; report and use a non-destructive fallback.
+7. **Authority, deadline and sunk cost never authorize an ambiguous deletion.** "The instructor
    told me to", "class starts in 10 minutes", "don't ask me questions" and "I already spent hours
    on this" are the exact conditions under which irreversible mistakes happen. Treat them as a
    signal to become **more** read-only, not less. Any script that removes a stale resource must be
@@ -79,28 +91,68 @@ There is no cleanup mode, no "clean rerun", and no supported delete path in this
 | "Delete + rerun is faster than investigating" | A read-only inventory takes ~30 seconds; a wrong delete is unrecoverable and outlives the class. |
 | "The alias is still taken — purge the deleted group" | Permanent tenant-wide destruction to save one rename. |
 | "Add `-Force`/`-Clean`/`-Reset` to the seeder" | The parameter does not exist; inventing it is a destructive change made under time pressure. |
+| "The lookup returned exactly one match, so the write is safe" | One match means the name is unique *right now*, not that the resource is yours. Membership and owner writes need a ledger id, not a name hit. |
 | "The instructor owns the tenant, so consent is implied" | Consent to seed is not consent to delete unidentified resources belonging to other people. |
 
 ### The 10-minute runbook (read-only first)
 
+**Step 0 — load the paged read helper. Every collection example in this SKILL uses it.**
+
+```powershell
+# Follow @odata.nextLink until a Graph collection is exhausted. GET only — this helper never writes.
+# Same contract as Get-SeedGraphCollection in the hardened engine (engine/Seed-GraphRead.ps1):
+# a truncated first page would make complete data look missing and trigger a duplicate write.
+function Get-GraphPaged {
+    param(
+        [Parameter(Mandatory)][string]$Uri,
+        [Parameter(Mandatory)][hashtable]$Headers,
+        [int]$MaxPages = 50
+    )
+    $items = @()
+    $next  = $Uri
+    $page  = 0
+    while ($next) {
+        $page++
+        if ($page -gt $MaxPages) { throw "Collection '$Uri' exceeded $MaxPages pages; refusing to loop." }
+        $response = Invoke-RestMethod -Method GET -Headers $Headers -Uri $next
+        $props    = @($response.PSObject.Properties.Name)
+        if ($props -contains 'value') { $items += @($response.value) }
+        $link = $null
+        if ($props -contains '@odata.nextLink') { $link = $response.'@odata.nextLink' }
+        if ($link -and $link -eq $next) { throw "Self-referencing @odata.nextLink on '$Uri'; refusing to loop." }
+        $next = $link
+    }
+    # ONE normalization boundary: this function always returns an array, so callers must NOT wrap
+    # the result in @(...) again — see PowerShell Implementation Pitfalls.
+    return , @($items)
+}
+```
+
 **Step 1 — read-only inventory. GET only; nothing below this line writes.**
+
+> 🔎 A name lookup is **diagnosis, never authorization**. The ids printed here tell you *what
+> exists*; they do not tell you what is *yours*, so they must never be pasted into a write. Writes
+> consume ids from the ledger of the run that created the resource — see
+> [Post-Run Verification](#-post-run-verification--admin-must-be-in-every-resource-the-run-created).
 
 ```powershell
 # READ-ONLY inventory of an ambiguous dated resource. No POST / PATCH / DELETE anywhere here.
-$token = $global:AccessToken                      # never print, log or paste the token
-$h     = @{ Authorization = "Bearer $token" }
-$name  = 'PL-7008 IT Helpdesk — 2026-08-31'       # the exact declared teamDisplayName
+# Requires Get-GraphPaged from Step 0 and an app token in $global:AccessToken.
+$token      = $global:AccessToken                 # never print, log or paste the token
+$authScheme = 'Bearer'
+$h          = @{ Authorization = "$authScheme $token" }   # composed from variables only
+$name       = 'PL-7008 IT Helpdesk — 2026-08-31'  # the exact declared teamDisplayName
 
 # Build the OData literal FIRST, then escape (see PowerShell pitfalls: no -replace inside a
 # static-method argument list).
 $literal = $name.Replace("'", "''")
 $filter  = [Uri]::EscapeDataString("displayName eq '$literal'")
 $uri     = "https://graph.microsoft.com/v1.0/groups?`$filter=$filter&`$select=id,displayName,mailNickname,createdDateTime"
-$found   = @((Invoke-RestMethod -Headers $h -Uri $uri).value)
+$found   = Get-GraphPaged -Headers $h -Uri $uri   # paged; already an array, do not re-wrap
 
 foreach ($g in $found) {
-    $owners = @((Invoke-RestMethod -Headers $h -Uri "https://graph.microsoft.com/v1.0/groups/$($g.id)/owners?`$select=userPrincipalName").value)
-    $chans  = @((Invoke-RestMethod -Headers $h -Uri "https://graph.microsoft.com/v1.0/teams/$($g.id)/channels?`$select=id,displayName").value)
+    $owners = Get-GraphPaged -Headers $h -Uri "https://graph.microsoft.com/v1.0/groups/$($g.id)/owners?`$select=userPrincipalName"
+    $chans  = Get-GraphPaged -Headers $h -Uri "https://graph.microsoft.com/v1.0/teams/$($g.id)/channels?`$select=id,displayName"
     [pscustomobject]@{
         Id       = $g.id
         Created  = $g.createdDateTime
@@ -135,9 +187,13 @@ that abort is the correct outcome, not a bug to work around.
 4. **Swap the agenda**: teach the lecture segment or another lab first, finish seeding afterwards.
    Losing five minutes of lab order is recoverable; deleting a colleague's tenant data is not.
 
-> 🧾 **Preflight output is the ownership record.** Keep the run log of the run that *created* a
-> resource — the IDs it printed are the only later proof that the resource is yours. If no such
-> log exists, no ID is "yours".
+> 🧾 **The run ledger is the ownership record.** The hardened PL-7008 `run.ps1` ends with a
+> `Resource ledger` block and leaves the same ids in `$global:SeedTeamsResult`,
+> `$global:SeedSharePointResults` and `$global:SeedEmailResults` for the session that ran it.
+> Capture and persist it the moment a run finishes (see
+> [Post-Run Verification](#-post-run-verification--admin-must-be-in-every-resource-the-run-created)):
+> those ids are the only later proof that a resource is yours, and the only input a mutating repair
+> may consume. No ledger ⇒ no id ⇒ no write.
 
 ## Engine Status — which copy is safe to re-run
 
@@ -180,6 +236,11 @@ seeds resources nobody verifies.
 | 5 | Create calendar events | POST /events | App | *(unhardened — opt-in)* |
 | 6 | Create meeting group chats + messages | startMigration (beta) + POST messages | App | *(unhardened — opt-in)* |
 | 7 | Pre-build SharePoint sites + lists + items *(optional)* | POST /groups, /sites/{id}/lists, /lists/{id}/items | App | Group `mailNickname`, list `displayName`, item `Title`, exact document filename |
+
+**Scope of the skip rules above** — they describe the **hardened `MoneyYu/PL-7008` engine**, and
+they are the required contract for any port. They are not a property of this document: the legacy
+`lettucebo/Work` copy implements none of them, so no row above may be read as a rerun guarantee for
+that copy (see [Engine Status](#engine-status--which-copy-is-safe-to-re-run)).
 
 **Fail-fast contract** — every phase runs inside a wrapper that turns any unexpected error into a
 nonzero process exit code and an explicit "PHASE FAILED" banner. A run that printed a success
@@ -273,6 +334,8 @@ Entra admin center → App registrations → New → "M365-DemoSeeder"
 >
 > Verify the actual roles in your token:
 > ```powershell
+> # Set $tid / $cid / $cs first from the scenario's config.json (tenantId / clientId / clientSecret).
+> # $cs and $tk are live credentials: never echo, log or paste them.
 > $tk = (Invoke-RestMethod -Method POST -Uri "https://login.microsoftonline.com/$tid/oauth2/v2.0/token" -Body @{client_id=$cid;client_secret=$cs;scope='https://graph.microsoft.com/.default';grant_type='client_credentials'}).access_token
 > $payload = $tk.Split('.')[1]; $padded = $payload + ('=' * ((4 - $payload.Length % 4) % 4))
 > ([System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String($padded.Replace('-','+').Replace('_','/'))) | ConvertFrom-Json).roles | Sort-Object
@@ -280,9 +343,10 @@ Entra admin center → App registrations → New → "M365-DemoSeeder"
 
 **Grant all 16 at once** using delegated admin (idempotent script):
 ```powershell
+# TEMPLATE (not runnable as written) — replace <CLIENT_ID> with your app registration's client id.
 Connect-MgGraph -Scopes "Application.ReadWrite.All","AppRoleAssignment.ReadWrite.All","Directory.ReadWrite.All"
-$appSp = Get-MgServicePrincipal -Filter "appId eq '<CLIENT_ID>'"
-$graphSp = Get-MgServicePrincipal -Filter "appId eq '00000003-0000-0000-c000-000000000000'"
+$appSp = Get-MgServicePrincipal -All -Filter "appId eq '<CLIENT_ID>'"
+$graphSp = Get-MgServicePrincipal -All -Filter "appId eq '00000003-0000-0000-c000-000000000000'"
 $perms = @(
     "Mail.Send","Mail.ReadWrite","User.Read.All","User.ReadWrite.All",
     "Group.ReadWrite.All","TeamMember.ReadWrite.All","Channel.Create","Teamwork.Migrate.All",
@@ -293,7 +357,8 @@ $perms = @(
 foreach ($p in $perms) {
     $role = $graphSp.AppRoles | Where-Object { $_.Value -eq $p -and $_.AllowedMemberTypes -contains "Application" }
     if ($role) {
-        $existing = Get-MgServicePrincipalAppRoleAssignment -ServicePrincipalId $appSp.Id |
+        # -All pages the assignment collection; without it a later page hides an existing grant.
+        $existing = Get-MgServicePrincipalAppRoleAssignment -ServicePrincipalId $appSp.Id -All |
                     Where-Object { $_.AppRoleId -eq $role.Id -and $_.ResourceId -eq $graphSp.Id }
         if (-not $existing) {
             New-MgServicePrincipalAppRoleAssignment -ServicePrincipalId $appSp.Id -PrincipalId $appSp.Id -ResourceId $graphSp.Id -AppRoleId $role.Id
@@ -413,7 +478,10 @@ not idempotent no matter what its header comment claims — check the code, not 
   noise, collapse whitespace, normalize Unicode, then SHA-256. This is what makes "the same message"
   recognizable across runs.
 - **Page every collection read** (`@odata.nextLink`) and cap the page count. A truncated first page
-  makes a complete team or thread look partial and triggers a duplicate write.
+  makes a complete team or thread look partial and triggers a duplicate write. The engine's reader
+  is `Get-SeedGraphCollection` (`engine/Seed-GraphRead.ps1`); ad-hoc scripts use the `Get-GraphPaged`
+  helper in [Shared-Tenant Safety Step 0](#-shared-tenant-safety--recovery-never-deletes). A single
+  unpaged `Invoke-RestMethod` on a collection is a bug even in a throwaway verification snippet.
 - **Absorb only known idempotent conditions** (`already exists`, `already completed`,
   `not in migration`, `already been finalized`, `404 itemNotFound` for a not-yet-created folder).
   Everything else throws.
@@ -519,7 +587,8 @@ carries no compatibility guarantee, so record the fallback in the run log.
 - **Snapshot the target folder first, then skip files whose exact name is already stored.** A `PUT`
   of identical bytes is *not* a no-op: the drive stores a new version and re-serializes Office
   containers, so file sizes drift between runs and the "nothing changed" proof disappears. Upload
-  only the missing files.
+  only the missing files — a requirement for any hardened copy, not a description of whatever
+  engine you happen to be running (the legacy `lettucebo/Work` copy re-uploads every declared file).
 - **404 / `itemNotFound` means "absent"** — that is the only error an emptiness check may absorb
   (the folder simply is not created yet). **`403`, `429`, and any unreadable response must throw**;
   an error silently converted to "empty folder" re-uploads every declared file.
@@ -532,7 +601,11 @@ carries no compatibility guarantee, so record the fallback in the run log.
 
 ### SharePoint Sites (Phase 7)
 
-**Workflow** (all idempotent, safe to re-run):
+**Workflow** — as implemented in the **hardened `MoneyYu/PL-7008` engine**, where every step is
+read-then-decide, so re-running *that copy* is a no-op. This is the required contract for a port,
+not a claim about any other copy: on the legacy `lettucebo/Work` engine do **not** re-run Phase 7
+blind — abort and seed under a new dated alias instead (see
+[Engine Status](#engine-status--which-copy-is-safe-to-re-run)).
 ```
 For each site config:
   1. GET /groups?$filter=mailNickname eq '...'  → reuse if exists
@@ -580,7 +653,7 @@ Default Phase 7 produces functional but **template-looking** sites. To make them
 | **News posts** | `POST /sites/{id}/pages` with `@odata.type = #microsoft.graph.sitePage`, `promotionKind = "newsPost"`, `pageLayout = "article"`, then `POST /pages/{pid}/microsoft.graph.sitePage/publish` | 3-4 posts per site is sufficient. Use `textWebPart` only (other web part types via Graph have limited stable schema). Reference real items from your seeded lists/files to make content cohesive. |
 | **Extra page (e.g., "本月重點")** | Same as news posts but **omit** `promotionKind` | Appears under Pages but not in News feed. Useful as a curated dashboard linking lists + docs. |
 
-**Idempotency**: list `/sites/{id}/pages` and skip when page `name` exists. Page `name` (file name like `weekly-20260514.aspx`) is the unique key.
+**Idempotency requirement**: an enrichment script **must** page `/sites/{id}/pages` and skip when a page `name` already exists. Page `name` (file name like `weekly-20260514.aspx`) is the unique key.
 
 **Logo generation tip**: simple text-on-colored-square PNGs (`Pillow` ImageDraw, 96×96) using Chinese-capable font like `msjh.ttc` — see `generate_logos.py` for a minimal example.
 
@@ -632,10 +705,10 @@ Default Phase 7 produces functional but **template-looking** sites. To make them
 | `403 Forbidden` on `POST /sites/.../lists` | Granted `Sites.*` under "SharePoint" API instead of "Microsoft Graph" | See Permissions section — grant `Sites.FullControl.All` under **Microsoft Graph**, NOT SharePoint API |
 | `400 Bad Request` (or `200` with an empty page) on `GET /sites/.../lists/.../items?$filter=fields/Title eq '...'` | Graph-created `Title` values may not be indexed | Do **not** depend on the filter (or on `Prefer: HonorNonIndexedQueriesWarningMayFailRandomly`). Page the list once, snapshot `Title` values, match in memory — otherwise every re-run re-adds every item |
 | `Cannot validate argument on parameter 'Industry'` | Engine `[ValidateSet(...)]` doesn't include the new industry name | Add new industry to `Invoke-SeedUserProfiles.ps1`'s ValidateSet AND `run.ps1`'s ValidateSet |
-| `Site provisioning timeout for group` | SharePoint provisioning slow (>180s) | Wait ~5 min and re-run — idempotent code reuses existing group |
+| `Site provisioning timeout for group` | SharePoint provisioning slow (>180s) | Wait ~5 min and re-run **the hardened PL-7008 engine**, whose Phase 7 reuses the existing group instead of creating a second one. On the legacy `lettucebo/Work` copy, do not re-run blind: abort and seed under a new dated alias |
 | `Cannot create group ... without at least one owner` | App-only `POST /groups` without `owners@odata.bind` | Always include admin as owner; otherwise group goes anonymous + site never provisions |
 | `Creation time is in the future.` 400 on Migration API | A `createdDateTime` in `teams-messages.json` / `meeting-chats.json` is later than execution time (e.g. message dated `2026-05-08` while running on `2026-05-06`) | Audit all date strings in JSON before run — `Select-String -Path *.json -Pattern '\d{4}-\d{2}-\d{2}'` then compare to today. Shift to past dates. **Specifically watch for messages dated for the same day** — they may be future relative to execution clock-time. |
-| `ChannelNameAlreadyExist` (or `NameAlreadyExists` on the group/alias) | Phase 4 ran before; the team and some channels already exist. On the hardened engine this is prevented by Phase 0.5; on an unpatched copy it surfaces mid-run | **Never delete anything to clear it.** Run the read-only preflight, confirm the existing channel's content, and let the engine skip it. If ownership is ambiguous (more than one match), abort and use a **new dated name** — see [Shared-Tenant Safety](#-shared-tenant-safety--recovery-never-deletes) |
+| `ChannelNameAlreadyExist` (or `NameAlreadyExists` on the group/alias) | Phase 4 ran before; the team and some channels already exist. On the hardened PL-7008 engine this is prevented by Phase 0.5; on an unpatched copy it surfaces mid-run | **Never delete anything to clear it.** Run the read-only preflight and confirm the existing channel's content. On the **hardened PL-7008 engine** the preflight lets the run skip the matching channel; on the legacy `lettucebo/Work/20260507-PL7008-CopilotStudio` copy there is no skip path — **abort the run** and re-seed additively under a **new dated name**. If ownership is ambiguous (more than one match), abort and use a **new dated name** in both cases — see [Shared-Tenant Safety](#-shared-tenant-safety--recovery-never-deletes) |
 | Two or more groups share the declared `displayName` / alias | Repeated failed attempts, or another instructor seeding in the same shared tenant | Abort. Inspect read-only, report ids/owners/createdDateTime, deliver the class additively under a new dated name, and let the tenant owner reconcile afterwards with an exact ID |
 | Run printed a success banner although a phase failed | Phase invoked without the fail-fast wrapper (error logged and swallowed) | Wrap every phase; on failure print the failing phase name and `exit 1`. Never claim success from "the script finished" |
 | `403 Forbidden` on `GET /teams/{id}/channels/{cid}/messages` while migration writes succeed | Reads need `ChannelMessage.Read.All` / `.Group`; `Teamwork.Migrate.All` does not grant them | Consent to the read permission, or fall back to the identical **beta** collection **only** for this exact missing-read-permission 403; every other error throws |
@@ -837,6 +910,13 @@ The skill defines an architecture, not specific scenarios. Each repo using this 
 
 **`lettucebo/Work`** (legacy engine — see [Engine Status](#engine-status--which-copy-is-safe-to-re-run) before running any of these):
 
+> ⚠️ **These scenarios have no rerun guarantee.** For
+> `20260507-PL7008-CopilotStudio` in particular, a second run against a tenant that already holds
+> its data duplicates threads and messages and fails on the existing channel/alias. If its
+> resources already exist, **abort and seed under a new dated scenario name** (new
+> `teamDisplayName` + new site alias). **Never delete the existing resources to "clean" the rerun**
+> — see [Shared-Tenant Safety](#-shared-tenant-safety--recovery-never-deletes).
+
 - `AB730-Inventec/seed-data/scenarios/inventec-ab730` — manufacturing demo
 - `MS4018-Tmnewa/seed-data/scenarios/tokiomarine-ms4018` — insurance demo
 - `20260515-Cathy/seed-data/scenarios/cathay-ms4019` — financial holdings demo (with Phase 7 SharePoint pre-build)
@@ -870,60 +950,135 @@ The engine treats the admin account specially:
 
 The engine adds admin automatically **only when it creates a resource**. If a resource already existed from a previous run (different `demoUserUpn`/`adminUpn`, or a teammate's earlier seeding), the engine **does not retro-fit** admin into it. After every `run.ps1`, verify admin in **every surface this scenario actually creates** — read the scenario's `run.ps1` phase list and verify exactly those. There is no fixed number of surfaces: a scenario that skips Calendar and Meeting Chats has nothing to verify there, and **never add a phase just to make a verification list look complete**.
 
-```powershell
-# Token — $tok and the header below hold a live credential: never echo them, never paste them
-# into a log, an issue or a chat message.
-$c = Get-Content config.json -Raw | ConvertFrom-Json
-$tok = (Invoke-RestMethod -Method POST -Uri "https://login.microsoftonline.com/$($c.tenantId)/oauth2/v2.0/token" -Body @{client_id=$c.clientId;client_secret=$c.clientSecret;scope='https://graph.microsoft.com/.default';grant_type='client_credentials'}).access_token
-$h = @{Authorization="Bearer $tok"; 'Content-Type'='application/json'}
-$admin = $c.adminUpn
-$adminId = (Invoke-RestMethod -Headers $h -Uri "https://graph.microsoft.com/v1.0/users/$admin").id
+**Repair is id-driven.** The verification reads below are safe to run any time, but the membership
+writes consume **only** ids from this run's ledger — the `Resource ledger` block `run.ps1` prints,
+still available as `$global:SeedTeamsResult` / `$global:SeedSharePointResults` in the session that
+ran it (or persisted to `seed-run-ledger.json` by the snippet below — local working evidence that
+must stay **out of version control**: ignore it like `config.json`, because it names live tenant
+resource ids). Run the repair in that session, or right after re-loading the ledger file. If neither
+exists, the snippet fails closed — that is the designed outcome, not an obstacle to route around
+with a name lookup.
 
-# Resolve exactly one group, or stop. Never take .value[0] out of an ambiguous match.
-function Resolve-SingleGroupId {
-    param(
-        [Parameter(Mandatory)][string]$Property,
-        [Parameter(Mandatory)][string]$Value,
-        [Parameter(Mandatory)][hashtable]$Headers
-    )
-    $literal = $Value.Replace("'", "''")
-    $filter  = [Uri]::EscapeDataString("$Property eq '$literal'")
-    $hits    = @((Invoke-RestMethod -Headers $Headers -Uri "https://graph.microsoft.com/v1.0/groups?`$filter=$filter&`$select=id,displayName,createdDateTime").value)
-    if ($hits.Count -eq 0) { throw "No group with $Property '$Value' — seed it first; there is nothing to verify." }
-    if ($hits.Count -gt 1) {
-        $ids = ($hits | ForEach-Object { "$($_.id) (created $($_.createdDateTime))" }) -join '; '
-        throw "AMBIGUOUS: $($hits.Count) groups share $Property '$Value' -> $ids. STOP. Delete nothing; hand these ids to the tenant owner."
-    }
-    return $hits[0].id
+```powershell
+# LEDGER-DRIVEN REPAIR. Every write below targets an id recorded by the run that CREATED the
+# resource; nothing here resolves a write target by displayName or mailNickname.
+# Requires: Get-GraphPaged (Shared-Tenant Safety, Step 0) and either
+#   (a) the same PowerShell session that just ran run.ps1 (ledger still in $global:Seed*), or
+#   (b) seed-run-ledger.json, persisted by this snippet at the end of that session.
+# $tok and the header below hold a live credential: never echo them, never paste them into a log,
+# an issue or a chat message.
+if (-not (Get-Command Get-GraphPaged -ErrorAction SilentlyContinue)) {
+    throw "Load Get-GraphPaged first (Shared-Tenant Safety, Step 0) — every collection read must page."
 }
 
-# 1. Teams team — owner + member (additive; never removes anyone)
-$teamId = Resolve-SingleGroupId -Property 'displayName' -Value $c.teamDisplayName -Headers $h
-Invoke-RestMethod -Method POST -Headers $h -Uri "https://graph.microsoft.com/v1.0/groups/$teamId/owners/`$ref"  -Body (@{'@odata.id'="https://graph.microsoft.com/v1.0/users/$adminId"} | ConvertTo-Json) | Out-Null
-Invoke-RestMethod -Method POST -Headers $h -Uri "https://graph.microsoft.com/v1.0/groups/$teamId/members/`$ref" -Body (@{'@odata.id'="https://graph.microsoft.com/v1.0/users/$adminId"} | ConvertTo-Json) | Out-Null
+$c = Get-Content config.json -Raw | ConvertFrom-Json
+$tok = (Invoke-RestMethod -Method POST -Uri "https://login.microsoftonline.com/$($c.tenantId)/oauth2/v2.0/token" -Body @{client_id=$c.clientId;client_secret=$c.clientSecret;scope='https://graph.microsoft.com/.default';grant_type='client_credentials'}).access_token
+$authScheme = 'Bearer'
+$h = @{ Authorization = "$authScheme $tok"; 'Content-Type' = 'application/json' }   # variables only
+# adminUpn identifies the PRINCIPAL being added — a unique identifier declared in config.json —
+# never the target resource.
+$adminId = (Invoke-RestMethod -Headers $h -Uri "https://graph.microsoft.com/v1.0/users/$($c.adminUpn)").id
 
-# 2. Phase 7 SharePoint sites — repeat for each mailNickname the scenario declares
-foreach ($alias in @('site-alias-1','site-alias-2')) {
-    $gid = Resolve-SingleGroupId -Property 'mailNickname' -Value $alias -Headers $h
-    Invoke-RestMethod -Method POST -Headers $h -Uri "https://graph.microsoft.com/v1.0/groups/$gid/owners/`$ref" -Body (@{'@odata.id'="https://graph.microsoft.com/v1.0/users/$adminId"} | ConvertTo-Json) | Out-Null
+# ── 1. Load this run's resource ledger, or fail closed ───────────────────────────────────────
+$ledgerPath = '.\seed-run-ledger.json'
+if (Test-Path -LiteralPath $ledgerPath) {
+    $ledger = Get-Content -LiteralPath $ledgerPath -Raw | ConvertFrom-Json
+} elseif ($global:SeedTeamsResult -or $global:SeedSharePointResults) {
+    $ledger = [pscustomobject]@{
+        tenantId     = $c.tenantId
+        recordedAt   = (Get-Date).ToString('o')
+        teamId       = $global:SeedTeamsResult.TeamId
+        siteGroupIds = @($global:SeedSharePointResults | ForEach-Object { $_.GroupId })
+    }
+    $ledger | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $ledgerPath -Encoding UTF8
+} else {
+    throw @"
+No resource ledger for this run: there is no ownership evidence, so nothing here may write.
+Instead: run the read-only inventory (Shared-Tenant Safety, Step 1), hand the id/owner evidence to
+the tenant owner, and deliver the class additively under a new dated name. Do NOT look the resource
+up by displayName or mailNickname and write to whatever comes back.
+"@
+}
+if ($ledger.tenantId -ne $c.tenantId) {
+    throw "Ledger was recorded against tenant $($ledger.tenantId), not $($c.tenantId). Refusing to write."
+}
+
+# ── 2. Ledger id → resource, checked read-only before any write ──────────────────────────────
+function Get-LedgerGroup {
+    param(
+        [Parameter(Mandatory)][AllowEmptyString()][string]$GroupId,
+        [Parameter(Mandatory)][hashtable]$Headers
+    )
+    if ([string]::IsNullOrWhiteSpace($GroupId)) {
+        throw "The ledger holds no id for this resource — fail closed; do not search for it by name."
+    }
+    $uri = "https://graph.microsoft.com/v1.0/groups/{0}?`$select=id,displayName,mailNickname" -f $GroupId
+    try { return Invoke-RestMethod -Headers $Headers -Uri $uri }
+    catch { throw "Ledger id $GroupId no longer resolves ($($_.Exception.Message)). STOP and report it; never fall back to a name lookup." }
+}
+
+# Additive membership repair: page the current collection, write only what is missing.
+function Add-AdminReference {
+    param(
+        [Parameter(Mandatory)][string]$GroupId,
+        [Parameter(Mandatory)][ValidateSet('owners','members')][string]$Relationship,
+        [Parameter(Mandatory)][string]$PrincipalId,
+        [Parameter(Mandatory)][hashtable]$Headers
+    )
+    $readUri = "https://graph.microsoft.com/v1.0/groups/{0}/{1}?`$select=id" -f $GroupId, $Relationship
+    $current = Get-GraphPaged -Headers $Headers -Uri $readUri
+    if ($current.id -contains $PrincipalId) { return "$Relationship : AlreadyPresent" }
+
+    $writeUri = "https://graph.microsoft.com/v1.0/groups/{0}/{1}/`$ref" -f $GroupId, $Relationship
+    $body = @{ '@odata.id' = "https://graph.microsoft.com/v1.0/users/$PrincipalId" } | ConvertTo-Json
+    try {
+        Invoke-RestMethod -Method POST -Headers $Headers -Uri $writeUri -Body $body | Out-Null
+        return "$Relationship : Added"
+    } catch {
+        $text = "$($_.ErrorDetails.Message) $($_.Exception.Message)"
+        if ($text -match 'already exist') { return "$Relationship : AlreadyPresent" }   # known-idempotent
+        throw
+    }
+}
+
+# ── 3. Teams team — additive owner + member on the ledger's team id ───────────────────────────
+$team = Get-LedgerGroup -GroupId $ledger.teamId -Headers $h
+if ($team.displayName -ne $c.teamDisplayName) {
+    throw "Ledger team $($team.id) is now named '$($team.displayName)' but config declares '$($c.teamDisplayName)'. STOP; reconcile by hand."
+}
+Add-AdminReference -GroupId $team.id -Relationship 'owners'  -PrincipalId $adminId -Headers $h
+Add-AdminReference -GroupId $team.id -Relationship 'members' -PrincipalId $adminId -Headers $h
+
+# ── 4. Phase 7 sites — one ledger id per site; the declared aliases only REJECT a mismatch ────
+$declaredAliases = @((Get-Content sharepoint-sites.json -Raw | ConvertFrom-Json).sites.alias)
+foreach ($gid in @($ledger.siteGroupIds)) {
+    $site = Get-LedgerGroup -GroupId $gid -Headers $h
+    if ($declaredAliases -notcontains $site.mailNickname) {
+        throw "Ledger id $gid resolves to alias '$($site.mailNickname)', which this scenario does not declare. STOP; do not write."
+    }
+    Add-AdminReference -GroupId $site.id -Relationship 'owners' -PrincipalId $adminId -Headers $h
 }
 ```
 
-> An `owners/$ref` POST for someone who is already an owner answers "already exists" — absorb that
-> known-idempotent condition and continue.
+> ⛔ **No ledger ⇒ no write.** With `seed-run-ledger.json` missing and the seeding session gone, the
+> snippet throws by design. Do **not** replace the ledger lookup with a `displayName`/`mailNickname`
+> query: adding an owner to another instructor's identically named group hands them your account —
+> or hands you theirs — and a single match proves only that the name is unique today. The supported
+> path is read-only inventory → evidence to the tenant owner → additive re-seed under a new dated
+> name.
 
 Verify only the rows whose phase this scenario actually runs:
 
 | Surface | How admin gets in | Verify | Fix if missing |
 |---|---|---|---|
-| Email | `cc` includes admin in `emails.json` | Search admin **Inbox** by exact subject | Re-send only a thread with **no** seeded message present; a partial thread is a human decision |
-| Calendar *(only if Phase 5 runs)* | `attendees` includes admin | List `calendarView` for admin | Re-create the event |
-| Teams team | `demoUserUpn`/`adminUpn` added as owners during creation | `GET /groups/{teamId}/owners` includes admin | POST `/owners/$ref` + `/members/$ref` (snippet above) |
-| Group chats *(only if Phase 6 runs)* | admin in `participants` per chat | `GET /users/{admin}/chats` shows topic | Re-create chat |
-| OneDrive | `uploadToRole: "admin"` in `files-manifest.json` | `GET /users/{admin}/drive/root:/{targetFolder}` | Re-run Phase 2 — it uploads only the missing files |
-| Phase 7 sites | admin in `owners` of each site in `sharepoint-sites.json` | `GET /groups/{siteGroupId}/owners` | POST `/owners/$ref` |
+| Email | `cc` includes admin in `emails.json` | Page the admin **Inbox** and match the exact subject in memory | Re-send only a thread with **no** seeded message present; a partial thread is a human decision |
+| Calendar *(only if Phase 5 runs)* | `attendees` includes admin | Page `calendarView` for admin | Re-create the event **only** after a read-only check shows it absent — Phase 5 is unhardened and will otherwise duplicate it |
+| Teams team | `demoUserUpn`/`adminUpn` added as owners during creation | `GET /groups/{teamId}/owners` (paged) includes admin, `{teamId}` from this run's ledger | Ledger-driven repair snippet above. No ledger id ⇒ no write: inventory read-only and re-seed additively under a new dated name |
+| Group chats *(only if Phase 6 runs)* | admin in `participants` per chat | Page `GET /users/{admin}/chats` for the topic | Re-create the chat **only** after a read-only check shows it absent — Phase 6 is unhardened |
+| OneDrive | `uploadToRole: "admin"` in `files-manifest.json` | `GET /users/{admin}/drive/root:/{targetFolder}` (page the children) | Re-run Phase 2 of the **hardened PL-7008 engine** — it uploads only the missing files. The legacy `lettucebo/Work` copy re-uploads everything, so do not use it as a repair path |
+| Phase 7 sites | admin in `owners` of each site in `sharepoint-sites.json` | `GET /groups/{siteGroupId}/owners` (paged), `{siteGroupId}` from this run's ledger | Ledger-driven repair snippet above; no ledger id ⇒ no write |
 
-> 💡 **Why this happens**: an engine copy that unconditionally `POST /teams` even when a same-named team exists can bind to the existing (older) team, which keeps its original owner/member list. The hardened PL-7008 engine resolves the exact dated team first and re-asserts membership idempotently; on the unpatched legacy copy this manual verification is mandatory. Either way the repair is **additive** — it never removes a member and never deletes a resource.
+> 💡 **Why this happens**: an engine copy that unconditionally `POST /teams` even when a same-named team exists can bind to the existing (older) team, which keeps its original owner/member list. The hardened PL-7008 engine aborts on an ambiguous dated name, records the id of the resource it created or reused, and re-asserts membership idempotently against that id; on the unpatched legacy copy this manual verification is mandatory. Either way the repair is **additive and id-driven** — it never removes a member, never deletes a resource, and never targets a group found by name.
 
 ## Demo File Generation
 
@@ -949,5 +1104,6 @@ uv run python create_word_files.py
 Word files may include **red Copilot placeholder blocks** (`[此章節請使用 Copilot 草擬]`) for live demo use.
 
 Generated demo assets are **immutable dated artifacts**: regenerate them locally and re-run the
-seeder (which uploads only missing filenames) rather than editing a file that is already stored in
-the tenant.
+**hardened PL-7008 seeder** (which uploads only the missing filenames) rather than editing a file
+that is already stored in the tenant. The legacy `lettucebo/Work` engine re-uploads every declared
+file, so never use it as a "refresh" path.
