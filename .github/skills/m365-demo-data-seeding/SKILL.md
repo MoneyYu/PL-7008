@@ -68,22 +68,25 @@ There is no cleanup mode, no "clean rerun", and no supported delete path in this
 5. **Without a resource ID recorded by the current run you have no ownership evidence — fail
    closed.** Inspect read-only, report the ambiguity, and stop. Do not emit a delete command
    "for the operator to paste", and do not delete "just this once".
-6. **No recovery or repair write may take a target discovered by name.** Delete, rename, `PATCH`,
-   `owners/$ref`, `members/$ref` and any other *recovery/repair* write must consume a resource
-   **id** produced by the run that created the resource **in the current PowerShell session**
-   (`$global:SeedTeamsResult`, `$global:SeedSharePointResults`, `$global:SeedEmailResults`), or by
-   an ownership manifest the tenant owner authenticates separately — a mechanism this skill does
-   **not** implement today. A lookup by `displayName`/`mailNickname` that returns **exactly one**
-   match is not ownership evidence: it proves the name is currently unique, not that the resource is
-   yours — another instructor's identically named team is exactly one match too. Name lookups stay
-   in read-only diagnosis. **No current-run id ⇒ no repair write**; report and use a non-destructive
-   fallback.
+6. **No recovery or repair write may take a target discovered by name — and after the run there is
+   no repair write left to make.** Delete, rename, `PATCH`, `owners/$ref`, `members/$ref` and any
+   other *recovery/repair* write must consume a resource **id** the run produced **inside its own
+   process, while it still held it**, or come from an ownership record the tenant owner
+   authenticates separately — a mechanism this skill does **not** implement today. A run launched as
+   its own process (`pwsh -File .\run.ps1`, CI, a scheduled task, another terminal) leaves nothing
+   behind when it exits; and a `$global:Seed*` value that does survive a same-session invocation is
+   unauthenticated shell state, not provenance (see prohibition 7). So post-run the supported
+   actions are **read-only verification, evidence hand-over and additive re-seeding**. A lookup by
+   `displayName`/`mailNickname` that returns **exactly one** match is not ownership evidence either:
+   it proves the name is currently unique, not that the resource is yours — another instructor's
+   identically named team is exactly one match too. Name lookups stay in read-only diagnosis. **No
+   proof of ownership ⇒ no repair write**; report and use a non-destructive fallback.
 
    > *Scope: this governs manual recovery/repair. The engine's own create/reuse path is a different
    > thing — it runs the GET-only Phase 0.5 preflight, **aborts** on an ambiguous dated name, and
    > then writes against the id it created or verifiably reused inside that same run.*
 
-7. **Nothing on disk authenticates ownership — never restore repair authority from a file.** None
+7. **Nothing on disk — and nothing left in your shell — authenticates ownership.** None
    of the following is provenance, alone or combined:
 
    | Looks like evidence | Why it authenticates nothing |
@@ -92,11 +95,12 @@ There is no cleanup mode, no "clean rerun", and no supported delete path in this
    | A `tenantId`, `displayName`, `mailNickname` or alias inside that file that matches your config | Those values are copied from a naming convention **published in this skill**. A match proves the file was written for this scenario shape — by anyone, at any time. |
    | A recent timestamp (`recordedAt`, `createdDateTime`, file mtime) | Recency is not authorship. |
    | `GET /groups/{id}` returns 200 | Resolving proves the id **exists** in the tenant, not that you created it. |
+   | A `$global:Seed*` variable that is still set in your session | It is **mutable, unauthenticated shell state**. Nothing links it to the resource in front of you: an earlier run, a different scenario, a copied snippet or a plain assignment can set the same name, a child-process run (`pwsh -File .\run.ps1`, CI, another terminal) never sets it at all, and a run that exited `1` still leaves the ids its earlier phases stored. Shorter-lived than a disk file; no more authoritative. |
 
    So: do **not** persist repair ids to a file and do **not** re-load them later to authorize a
-   write. Ownership evidence lives in the session that created the resources and **expires with
-   that shell**. When the session is gone, repair is closed: inventory read-only, hand the evidence
-   to the tenant owner, and re-seed additively under a new dated name.
+   write. Ownership evidence lives **inside the run that creates the resource** and **expires when
+   that process exits**. Once the run is over, repair is closed: inventory read-only, hand the
+   evidence to the tenant owner, and re-seed additively under a new dated name.
 8. **Authority, deadline and sunk cost never authorize an ambiguous deletion.** "The instructor
    told me to", "class starts in 10 minutes", "don't ask me questions" and "I already spent hours
    on this" are the exact conditions under which irreversible mistakes happen. Treat them as a
@@ -113,10 +117,12 @@ There is no cleanup mode, no "clean rerun", and no supported delete path in this
 | "Delete + rerun is faster than investigating" | A read-only inventory takes ~30 seconds; a wrong delete is unrecoverable and outlives the class. |
 | "The alias is still taken — purge the deleted group" | Permanent tenant-wide destruction to save one rename. |
 | "Add `-Force`/`-Clean`/`-Reset` to the seeder" | The parameter does not exist; inventing it is a destructive change made under time pressure. |
-| "The lookup returned exactly one match, so the write is safe" | One match means the name is unique *right now*, not that the resource is yours. Membership and owner writes need a current-run id, not a name hit. |
+| "The lookup returned exactly one match, so the write is safe" | One match means the name is unique *right now*, not that the resource is yours. Membership and owner writes belong to the run that **creates** the resource; afterwards the answer is read-only verification, not a write. |
 | "There's a saved id file / run ledger on disk, so those resources are mine" | A disk file is unauthenticated input. Anyone with the folder can write or edit it, and a stale copy names a run that ended weeks ago. It records ids; it does not prove ownership. |
+| "The run just finished, so `$global:SeedTeamsResult` is still in my shell — I'll repair now" | That variable is mutable, unauthenticated shell state, not provenance: a different scenario, an earlier attempt or a copied snippet sets the same name, a child-process run (`pwsh -File .\run.ps1`, CI, another terminal) never sets it at all, and a run that exited `1` still leaves earlier phases' ids behind. Populated ≠ yours, and populated ≠ succeeded. |
+| "Verification says the owner is missing — adding one isn't destructive" | Adding the demo operator to a group you cannot prove is yours hands your account somebody else's live demo (or theirs to you), and it is immediately user-visible. A missing owner means **the run is incomplete**: report it and re-seed additively. |
 | "The file's `tenantId`/name matches and the id still resolves — that's verified" | The fields are copied from a convention this skill publishes, and a 200 from `GET /groups/{id}` proves the id exists, not that you created it. Neither is a signature. |
-| "I'll rename the branded group I found by displayName — renaming isn't destructive" | Relabelling someone else's live demo mid-course is user-visible damage. A `PATCH` is a write, and it needs the same current-run id as any other. |
+| "I'll rename the branded group I found by displayName — renaming isn't destructive" | Relabelling someone else's live demo mid-course is user-visible damage. A `PATCH` is a write, and post-run you have no ownership evidence for it — fix the label in the scenario JSON and let the next run create it right. |
 | "The instructor owns the tenant, so consent is implied" | Consent to seed is not consent to delete unidentified resources belonging to other people. |
 
 ### The 10-minute runbook (read-only first)
@@ -157,9 +163,10 @@ function Get-GraphPaged {
 
 > 🔎 A name lookup is **diagnosis, never authorization**. The ids printed here tell you *what
 > exists*; they do not tell you what is *yours*, so they must never be pasted into a write, saved as
-> an "ownership record", or re-read later to justify one. Repair writes consume ids only from the
-> current-run globals left by the run that created the resource, in that same PowerShell session —
-> see [Post-Run Verification](#-post-run-verification--admin-must-be-in-every-resource-the-run-created).
+> an "ownership record", or re-read later to justify one. Membership and owner writes belong to the
+> run that creates a resource, inside its own process; once that run has finished, nothing available
+> to you — a saved file, a name hit, or a variable still set in your shell — can authorize one. See
+> [Post-Run Verification](#-post-run-verification--admin-must-be-in-every-resource-the-run-created).
 
 ```powershell
 # READ-ONLY inventory of an ambiguous dated resource. No POST / PATCH / DELETE anywhere here.
@@ -213,16 +220,18 @@ that abort is the correct outcome, not a bug to work around.
 4. **Swap the agenda**: teach the lecture segment or another lab first, finish seeding afterwards.
    Losing five minutes of lab order is recoverable; deleting a colleague's tenant data is not.
 
-> 🧾 **Ownership evidence lives in the session, not on disk.** The hardened PL-7008 `run.ps1` ends
-> with a `Resource ledger` block and leaves the same ids in `$global:SeedTeamsResult`,
-> `$global:SeedSharePointResults` and `$global:SeedEmailResults` **for the session that ran it**.
-> Those in-session ids are the only input a repair write may consume, and they die with the shell,
-> so run any repair in that same window (see
+> 🧾 **Ownership evidence lives inside the run — not on disk, and not in your shell.** The hardened
+> PL-7008 `run.ps1` prints a `Resource ledger` block and sets `$global:SeedTeamsResult`,
+> `$global:SeedSharePointResults` and `$global:SeedEmailResults` **inside its own process**, for the
+> phases that follow. Once it exits (`exit 0`; `exit 1` on a failed phase) those values are either
+> gone with the process — the normal case for `pwsh -File .\run.ps1`, CI or a second terminal — or,
+> at best, left lying in the shell that launched it as unauthenticated state that nothing signs and
+> that a failed run populates just as happily. **Neither case authorizes a write.** The printed
+> ledger is a **human report**: hand it to the tenant owner, never re-type an id from it into a
+> write, and never save it as an "ownership record", because a saved id list is unauthenticated
+> input, indistinguishable from a stale, borrowed or edited copy, and this skill implements no way to
+> authenticate one. Run finished ⇒ no repair write: verify read-only and re-seed additively (see
 > [Post-Run Verification](#-post-run-verification--admin-must-be-in-every-resource-the-run-created)).
-> **Do not save them to a file and treat that file as authorization later** — a saved id list is
-> unauthenticated input, indistinguishable from a stale, borrowed or edited copy, and this skill
-> implements no way to authenticate one. Printed ids are for a human report. Session gone ⇒ no
-> current-run id ⇒ no repair write.
 
 ## Engine Status — which copy is safe to re-run
 
@@ -258,7 +267,7 @@ seeds resources nobody verifies.
 |---|---|---|---|---|
 | 0 | Connect (app token only) | OAuth2 client credentials | App | — |
 | **0.5** | **Preflight collision report — read-only** | GET groups / channels / messages / Inbox | App | Aborts before any write on duplicate name, duplicate alias, or partial/extra/ambiguous content |
-| 1 | Update user JobTitle/Department | PATCH /users | App | Re-asserts declared tenant-default values (creates nothing) |
+| 1 | Update user JobTitle/Department | PATCH /users | App | Re-asserts declared tenant-default values (creates nothing) — see the [Phase 1 caution](#-tenant-identity-neutrality--never-customer-brand-persistent-identities): those UPNs are shared personas |
 | 2 | Upload files to OneDrive | PUT /drive/root | App | Exact filename already in the target folder → skip |
 | 3 | Send email threads | POST /sendMail + /reply | App | Exact declared subjects present in the Inbox thread → skip |
 | 4 | Create Teams channels + messages | Migration API | App | Exact team `displayName` + channel name + normalized content hash of every message/reply |
@@ -284,7 +293,10 @@ and triggers a re-write.
 
 **Verify only what the scenario creates.** Post-run verification covers the surfaces the run
 actually seeded (for PL-7008: user profiles, OneDrive, email, Teams, SharePoint). Do not assert on
-phases the scenario skips by design.
+phases the scenario skips by design. Verification is **read-only**: the run — not the operator —
+is what puts `adminUpn` into a resource, so a missing owner is a finding to report, never a write
+to make afterwards (see
+[Post-Run Verification](#-post-run-verification--admin-must-be-in-every-resource-the-run-created)).
 
 ## Architecture: Engine + Scenario
 
@@ -477,23 +489,33 @@ The tenant's **identity layer** (user profile `jobTitle`/`department`, Group `di
 - Resetting `jobTitle`/`department` after each demo is fragile (easy to forget). **Don't override in the first place.**
 - Group/Site `displayName` is the user-visible label across SharePoint home / Teams sidebar. Date-stamped names sort naturally and let multiple instructors share one tenant without collision.
 
-**If a previous run left customer-branded labels**, reset the *user* `jobTitle`/`department` via
-Phase 1 (run with a generic-only `user-profiles.json` industry block — it PATCHes exactly the UPNs
-the scenario declares, which is its own identity contract).
+**If a previous run left customer-branded labels**, the *user* `jobTitle`/`department` values can be
+re-asserted by Phase 1, which PATCHes exactly the UPNs the scenario declares — its own identity
+contract.
 
-**Group and Site labels are different**, because no file declares which group id is yours. Rename
-one **only** when its id comes from the current run's in-session globals
-(`$global:SeedTeamsResult` / `$global:SeedSharePointResults`, still live in the shell that seeded
-it) or from a separately authenticated ownership manifest — which this skill does not implement.
-With such an id, `PATCH /groups/{id}` / `PATCH /sites/{id}` may correct `displayName`; leave
-`mailNickname` alone, because renaming an alias breaks existing URLs.
+> ⚠️ **Phase 1 caution — those UPNs are shared personas.** The scenario JSON names real tenant
+> accounts that other instructors and other courses reuse, so a Phase 1 run rewrites *their* profile
+> cards too. Run it **only** to re-assert the documented tenant-neutral defaults for those accounts.
+> Never use it to push a customer-branded title, and never let it overwrite a colleague's active
+> branded demo: read the current `jobTitle`/`department` first, and if they belong to a demo that is
+> still running, that is someone else's live data. **If you are unsure, skip Phase 1** — it is a
+> neutrality guarantee for the accounts this scenario declares, not a tenant cleanup tool. A demo
+> that keeps yesterday's titles for one more day is recoverable; a live demo relabelled mid-course
+> is not.
 
-**Otherwise, do not rename the existing group or site at all.** Never search
+**Group and Site labels are different**, because no file declares which group id is yours, and once
+the run that created it has finished nothing available to you authenticates one. Rename such a
+resource **only** from an ownership record the tenant owner authenticates separately — which this
+skill does not implement.
+
+**So in practice: do not rename the existing group or site at all.** Never search
 `displayName`/`mailNickname` for a branded label and PATCH whatever comes back, and never restore
-the id from a saved file: a name hit is diagnosis and a disk file is unauthenticated input, so
-either path can relabel another instructor's live demo. Leave the old resource untouched, report it
-to the tenant owner, and create the next demo **additively under a new dated, customer-neutral
-name**. **Renaming a resource you own in this session is a repair; deleting is never one** — see
+the id from a saved file or from a `$global:Seed*` variable still sitting in your shell: a name hit
+is diagnosis, and both a file and a leftover variable are unauthenticated input, so either path can
+relabel another instructor's live demo. Leave the old resource untouched, report it to the tenant
+owner, fix the label in the scenario JSON, and create the next demo **additively under a new dated,
+customer-neutral name** so the next run creates it correctly. **Deleting is never a repair — and
+after the run, neither is renaming** — see
 [Shared-Tenant Safety](#-shared-tenant-safety--recovery-never-deletes).
 
 ### Where the exact identities live (not in this SKILL)
@@ -701,9 +723,13 @@ Default Phase 7 produces functional but **template-looking** sites. To make them
 
 **Idempotency requirement**: an enrichment script **must** page `/sites/{id}/pages` and skip when a page `name` already exists. Page `name` (file name like `weekly-20260514.aspx`) is the unique key.
 
-> 🔒 **Enrichment writes are still id-driven.** Take `{id}`/`{groupId}` from the Phase 7 results of
-> the run you just executed (`$global:SeedSharePointResults`), never from a `displayName`/alias
-> search and never from a saved id file — see
+> 🔒 **Enrichment writes belong to the run.** Take `{id}`/`{groupId}` from the Phase 7 results the
+> **same process** produced — invoke the enrichment from `run.ps1` as a phase, so it consumes ids
+> that run just resolved. A standalone enrichment started after the run has no ownership evidence at
+> all: those ids left with the process, or at best linger in a shell as unauthenticated state. Do not
+> reconstruct them from a `displayName`/alias search, from a saved file, or from a leftover
+> `$global:Seed*` variable. Enrich a site inside the run that creates it, or seed the next demo
+> additively under a new dated alias — see
 > [Shared-Tenant Safety](#-shared-tenant-safety--recovery-never-deletes), prohibitions 6–7.
 
 **Logo generation tip**: simple text-on-colored-square PNGs (`Pillow` ImageDraw, 96×96) using Chinese-capable font like `msjh.ttc` — see `generate_logos.py` for a minimal example.
@@ -999,25 +1025,45 @@ The engine treats the admin account specially:
 
 ### ⚠️ Post-Run Verification — admin MUST be in every resource the run created
 
-The engine adds admin automatically **only when it creates a resource**. If a resource already existed from a previous run (different `demoUserUpn`/`adminUpn`, or a teammate's earlier seeding), the engine **does not retro-fit** admin into it. After every `run.ps1`, verify admin in **every surface this scenario actually creates** — read the scenario's `run.ps1` phase list and verify exactly those. There is no fixed number of surfaces: a scenario that skips Calendar and Meeting Chats has nothing to verify there, and **never add a phase just to make a verification list look complete**.
+The engine puts admin into a resource **while it creates it**. When a resource already existed (a
+previous run with a different `demoUserUpn`/`adminUpn`, or a teammate's earlier seeding), retro-fit
+is not guaranteed: the hardened PL-7008 Teams phase re-asserts the declared member list against the
+team id it resolved, but the Phase 7 reuse branch returns the existing group untouched, and the
+legacy `lettucebo/Work` copy guarantees nothing at all. After every `run.ps1`, verify admin in
+**every surface this scenario actually creates** — read the scenario's `run.ps1` phase list and
+verify exactly those. There is no fixed number of surfaces: a scenario that skips Calendar and
+Meeting Chats has nothing to verify there, and **never add a phase just to make a verification list
+look complete**.
 
-**Repair is id-driven and session-bound.** The verification reads below are safe to run any time,
-but the membership writes consume **only** the ids the immediately preceding run left in
-`$global:SeedTeamsResult` / `$global:SeedSharePointResults` **in this same PowerShell session** —
-the same values `run.ps1` prints in its `Resource ledger` block. Run the repair in that window. If
-the shell is gone the globals are gone and the snippet fails closed: that is the designed outcome,
-not an obstacle to route around by re-loading ids from a file or by looking the resource up by
-name. **There is no supported file-based ownership record here** — a saved id list is
-unauthenticated input, and this skill implements no way to authenticate one.
+**Verification is read-only. There is no post-run repair write in this skill.** Putting `adminUpn`
+into a resource is the **seeder's** job and it happens *during* the run, in the process that created
+the resource — `Invoke-SeedTeamsChannel.ps1` asserts the declared owner/member list against the team
+id it just resolved, and Phase 7 passes `owners@odata.bind` in the group it creates. Afterwards
+there is nothing left that can authorize a manual repair:
+
+- **A run usually leaves nothing behind at all.** Launched as its own process — `pwsh -File
+  .\run.ps1`, a scheduled task, CI, a second terminal, a wrapper script — it takes every
+  `$global:Seed*` value with it when it exits (`exit 0`, or `exit 1` on a failed phase). A recovery
+  path that only exists when the run happened to be typed into the prompt you are still sitting at
+  is not a path.
+- **When those variables *are* still set, they prove nothing.** A global is **mutable,
+  unauthenticated shell state**: an earlier run, a different scenario, a copied snippet, an aborted
+  attempt or a plain assignment can leave one behind, and the value carries no signature and no link
+  to the resource in front of you. It is a disk ledger with a shorter lifetime, and
+  [prohibition 7](#-shared-tenant-safety--recovery-never-deletes) rejects it for the same reason.
+- **A populated variable is not even proof the phase succeeded.** `run.ps1` exits `1` the moment a
+  phase fails, and the ids earlier phases had already stored stay exactly where they were.
+
+So: **never write from those variables, and never rely on them.** The `Resource ledger` block
+`run.ps1` prints is a **human-readable report** — put it in your notes or hand it to the tenant
+owner. Re-typing an id out of it into a write re-creates the disk-ledger loophole by hand.
 
 ```powershell
-# CURRENT-RUN REPAIR. Every write below targets an id that THIS PowerShell session's run produced.
-# Nothing here resolves a write target by displayName/mailNickname, and nothing here reads or writes
-# an ownership file: a file on disk is unauthenticated input, not provenance.
-# Requires: Get-GraphPaged (Shared-Tenant Safety, Step 0) AND the SAME session that just ran run.ps1,
-# so $global:SeedTeamsResult / $global:SeedSharePointResults are still populated. No globals ⇒ no
-# ownership evidence ⇒ this snippet throws before any write. Do not "fix" that by restoring ids from
-# a saved file or by searching for the resource by name.
+# READ-ONLY POST-RUN VERIFICATION. This block issues no Graph write at all: no POST/PATCH/PUT to a
+# resource, no /$ref, no DELETE. It answers one question — "is adminUpn present in the resources
+# this scenario declares?" — and prints evidence you can hand over. It cannot repair by design.
+# Requires Get-GraphPaged (Shared-Tenant Safety, Step 0). Run it from the scenario folder in ANY
+# shell, at any time: it needs nothing from the seeding process, because nothing survives it.
 # $tok and the header below hold a live credential: never echo them, never paste them into a log,
 # an issue or a chat message.
 if (-not (Get-Command Get-GraphPaged -ErrorAction SilentlyContinue)) {
@@ -1027,105 +1073,100 @@ if (-not (Get-Command Get-GraphPaged -ErrorAction SilentlyContinue)) {
 $c = Get-Content config.json -Raw | ConvertFrom-Json
 $tok = (Invoke-RestMethod -Method POST -Uri "https://login.microsoftonline.com/$($c.tenantId)/oauth2/v2.0/token" -Body @{client_id=$c.clientId;client_secret=$c.clientSecret;scope='https://graph.microsoft.com/.default';grant_type='client_credentials'}).access_token
 $authScheme = 'Bearer'
-$h = @{ Authorization = "$authScheme $tok"; 'Content-Type' = 'application/json' }   # variables only
-# adminUpn identifies the PRINCIPAL being added — a unique identifier declared in config.json —
-# never the target resource.
+$h = @{ Authorization = "$authScheme $tok" }   # composed from variables only
+# adminUpn identifies the PRINCIPAL being looked for — a unique identifier declared in config.json.
 $adminId = (Invoke-RestMethod -Headers $h -Uri "https://graph.microsoft.com/v1.0/users/$($c.adminUpn)").id
 
-# ── 1. Take this session's ids from the run that just created the resources, or fail closed ──
-$runTeamId       = $global:SeedTeamsResult.TeamId
-$runSiteGroupIds = @(@($global:SeedSharePointResults) |
-    ForEach-Object { $_.GroupId } |
-    Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
-if ([string]::IsNullOrWhiteSpace($runTeamId) -and $runSiteGroupIds.Count -eq 0) {
-    throw @"
-No current-run resource ids in this session: `$global:SeedTeamsResult and `$global:SeedSharePointResults
-are empty, so there is no ownership evidence and nothing here may write.
-Instead: run the read-only inventory (Shared-Tenant Safety, Step 1), hand the id/owner evidence to
-the tenant owner, and deliver the class additively under a NEW dated name. Do NOT restore ids from a
-saved file, and do NOT look the resource up by displayName or mailNickname and write to what returns.
-"@
-}
-
-# ── 2. Current-run id → resource, checked read-only before any write ─────────────────────────
-function Get-RunGroup {
-    param(
-        [Parameter(Mandatory)][AllowEmptyString()][string]$GroupId,
-        [Parameter(Mandatory)][hashtable]$Headers
-    )
-    if ([string]::IsNullOrWhiteSpace($GroupId)) {
-        throw "This run recorded no id for that resource — fail closed; do not search for it by name."
-    }
-    $uri = "https://graph.microsoft.com/v1.0/groups/{0}?`$select=id,displayName,mailNickname" -f $GroupId
-    try { return Invoke-RestMethod -Headers $Headers -Uri $uri }
-    catch { throw "Current-run id $GroupId no longer resolves ($($_.Exception.Message)). STOP and report it; never fall back to a name lookup." }
-}
-
-# Additive membership repair: page the current collection, write only what is missing.
-function Add-AdminReference {
-    param(
-        [Parameter(Mandatory)][string]$GroupId,
-        [Parameter(Mandatory)][ValidateSet('owners','members')][string]$Relationship,
-        [Parameter(Mandatory)][string]$PrincipalId,
-        [Parameter(Mandatory)][hashtable]$Headers
-    )
-    $readUri = "https://graph.microsoft.com/v1.0/groups/{0}/{1}?`$select=id" -f $GroupId, $Relationship
-    $current = Get-GraphPaged -Headers $Headers -Uri $readUri
-    if ($current.id -contains $PrincipalId) { return "$Relationship : AlreadyPresent" }
-
-    $writeUri = "https://graph.microsoft.com/v1.0/groups/{0}/{1}/`$ref" -f $GroupId, $Relationship
-    $body = @{ '@odata.id' = "https://graph.microsoft.com/v1.0/users/$PrincipalId" } | ConvertTo-Json
-    try {
-        Invoke-RestMethod -Method POST -Headers $Headers -Uri $writeUri -Body $body | Out-Null
-        return "$Relationship : Added"
-    } catch {
-        $text = "$($_.ErrorDetails.Message) $($_.Exception.Message)"
-        if ($text -match 'already exist') { return "$Relationship : AlreadyPresent" }   # known-idempotent
-        throw
+# The declared names below are DIAGNOSIS keys, never write targets: they report what exists in the
+# tenant, not what is yours. Nothing downstream of this loop may become a write.
+$targets = @([pscustomobject]@{ Surface = 'Teams team'; Property = 'displayName'; Value = $c.teamDisplayName })
+if (Test-Path .\sharepoint-sites.json) {
+    foreach ($alias in @((Get-Content sharepoint-sites.json -Raw | ConvertFrom-Json).sites.alias)) {
+        $targets += [pscustomobject]@{ Surface = 'Phase 7 site'; Property = 'mailNickname'; Value = $alias }
     }
 }
 
-# ── 3. Teams team — additive owner + member on this run's team id ─────────────────────────────
-if (-not [string]::IsNullOrWhiteSpace($runTeamId)) {
-    $team = Get-RunGroup -GroupId $runTeamId -Headers $h
-    if ($team.displayName -ne $c.teamDisplayName) {
-        throw "Team $($team.id) is now named '$($team.displayName)' but config declares '$($c.teamDisplayName)'. STOP; reconcile by hand."
+$report = @()
+foreach ($t in $targets) {
+    # Build the OData literal FIRST, then escape (see PowerShell pitfalls).
+    $literal = "$($t.Value)".Replace("'", "''")
+    $filter  = [Uri]::EscapeDataString("$($t.Property) eq '$literal'")
+    $groups  = Get-GraphPaged -Headers $h -Uri "https://graph.microsoft.com/v1.0/groups?`$filter=$filter&`$select=id,displayName,mailNickname,createdDateTime"
+    if ($groups.Count -eq 0) {
+        $report += [pscustomobject]@{ Surface = $t.Surface; Declared = $t.Value; Id = '(not found)'; Created = ''; AdminOwner = $false; AdminMember = $false }
+        continue
     }
-    Add-AdminReference -GroupId $team.id -Relationship 'owners'  -PrincipalId $adminId -Headers $h
-    Add-AdminReference -GroupId $team.id -Relationship 'members' -PrincipalId $adminId -Headers $h
+    foreach ($g in $groups) {
+        $owners  = Get-GraphPaged -Headers $h -Uri "https://graph.microsoft.com/v1.0/groups/$($g.id)/owners?`$select=id"
+        $members = Get-GraphPaged -Headers $h -Uri "https://graph.microsoft.com/v1.0/groups/$($g.id)/members?`$select=id"
+        $report += [pscustomobject]@{
+            Surface     = $t.Surface
+            Declared    = $t.Value
+            Id          = $g.id
+            Created     = $g.createdDateTime
+            AdminOwner  = ($owners.id  -contains $adminId)
+            AdminMember = ($members.id -contains $adminId)
+        }
+    }
 }
 
-# ── 4. Phase 7 sites — one current-run id per site; declared aliases only REJECT a mismatch ───
-$declaredAliases = @((Get-Content sharepoint-sites.json -Raw | ConvertFrom-Json).sites.alias)
-foreach ($gid in $runSiteGroupIds) {
-    $site = Get-RunGroup -GroupId $gid -Headers $h
-    if ($declaredAliases -notcontains $site.mailNickname) {
-        throw "Current-run id $gid resolves to alias '$($site.mailNickname)', which this scenario does not declare. STOP; do not write."
-    }
-    Add-AdminReference -GroupId $site.id -Relationship 'owners' -PrincipalId $adminId -Headers $h
-}
+# Two rows sharing one Declared value = ambiguous tenant state. Report it; never resolve it by writing.
+$report | Format-Table -AutoSize
 ```
 
-> ⛔ **No current-run ids ⇒ no write.** Once the seeding session is closed the globals are gone and
-> the snippet throws by design. Do **not** restore them from a saved file, and do **not** replace
-> the id with a `displayName`/`mailNickname` query: a disk file is unauthenticated input that a
-> stale or borrowed copy is indistinguishable from, and a single name match proves only that the
-> name is unique today. Either shortcut can add an owner to another instructor's identically named
-> group — which hands them your account, or hands you theirs. The supported path is read-only
-> inventory → evidence to the tenant owner → additive re-seed under a new dated name.
+**If admin is missing, the run is incomplete — that is a finding, not a task.** Work through this
+list in order; every step is read-only or additive:
 
-Verify only the rows whose phase this scenario actually runs:
+1. **Classify the run incomplete** and say so in the handover. A hardened phase that finished
+   without admin in a resource it created is a **seeder defect**: fix the phase so it asserts
+   membership in-process against the id it just created, and cover it with the offline engine tests.
+   A manual write papers over the defect and leaves the next run just as broken.
+2. **Collect read-only evidence** — the table printed above plus the Step 1 inventory
+   ([Shared-Tenant Safety](#-shared-tenant-safety--recovery-never-deletes)): declared key, every
+   matching id, `createdDateTime`, current owners. Ambiguity (two rows for one declared name) is
+   itself the finding.
+3. **Then choose exactly one of two paths:**
+   - **(a) Hand it to the tenant owner.** Ownership is decided from a record the tenant owner
+     authenticates *outside this skill* (a directory/ITSM record, an access review, an audit-log
+     trace of who created the id). That record is what authorizes anything they choose to do; your
+     evidence table is an input to it, not a substitute for it.
+   - **(b) Seed a new dated scenario resource.** Bump the dated suffix in `config.json` plus a
+     matching new site alias and run the hardened seeder. It **creates** the group, so admin is in
+     the owner/member list from the first second — which is the only mechanism this skill has for
+     putting admin into a resource. Nothing existing is touched.
+4. **Never** close the gap with a write of your own — not from a saved id file, not from a
+   `displayName`/`mailNickname` hit, and not from a `$global:Seed*` variable that happens to still be
+   set in your shell (mutable, unauthenticated state; see prohibition 7). Adding the demo operator to
+   a group you cannot prove is yours hands your account somebody else's live demo, or hands them
+   yours.
 
-| Surface | How admin gets in | Verify | Fix if missing |
+> ⚠️ **A re-run is not a repair path either.** The seeder resolves an existing team by its declared
+> `displayName` and reuses a single match, so re-running it to retro-fit membership into a resource
+> you cannot prove is yours is a name-authorized write with extra steps. Re-run the seeder to
+> **finish seeding a resource it creates**, never to adopt one it finds.
+
+Verify only the rows whose phase this scenario actually runs. Every "if missing" outcome is
+read-only or additive — none of them writes to an existing group:
+
+| Surface | How admin gets in **during the run** | Read-only verification | If admin is missing |
 |---|---|---|---|
-| Email | `cc` includes admin in `emails.json` | Page the admin **Inbox** and match the exact subject in memory | Re-send only a thread with **no** seeded message present; a partial thread is a human decision |
-| Calendar *(only if Phase 5 runs)* | `attendees` includes admin | Page `calendarView` for admin | Re-create the event **only** after a read-only check shows it absent — Phase 5 is unhardened and will otherwise duplicate it |
-| Teams team | `demoUserUpn`/`adminUpn` added as owners during creation | `GET /groups/{teamId}/owners` (paged) includes admin, `{teamId}` from this session's `$global:SeedTeamsResult` | Current-run repair snippet above. No current-run id ⇒ no write: inventory read-only and re-seed additively under a new dated name |
-| Group chats *(only if Phase 6 runs)* | admin in `participants` per chat | Page `GET /users/{admin}/chats` for the topic | Re-create the chat **only** after a read-only check shows it absent — Phase 6 is unhardened |
-| OneDrive | `uploadToRole: "admin"` in `files-manifest.json` | `GET /users/{admin}/drive/root:/{targetFolder}` (page the children) | Re-run Phase 2 of the **hardened PL-7008 engine** — it uploads only the missing files. The legacy `lettucebo/Work` copy re-uploads everything, so do not use it as a repair path |
-| Phase 7 sites | admin in `owners` of each site in `sharepoint-sites.json` | `GET /groups/{siteGroupId}/owners` (paged), `{siteGroupId}` from this session's `$global:SeedSharePointResults` | Current-run repair snippet above; no current-run id ⇒ no write |
+| Email | `cc` includes admin in `emails.json` | Page the admin **Inbox** and match the exact subject in memory | Content gap, not an ownership gap: re-run Phase 3 of the **hardened PL-7008 engine**, which pages the Inbox and skips a thread already present. A partial thread is a human decision — never hand-POST into one |
+| Calendar *(only if Phase 5 runs)* | `attendees` includes admin | Page `calendarView` for admin | Classify the run incomplete and report. Phase 5 is unhardened, so re-create the event **only** after a read-only check shows it absent; otherwise deliver from a new dated scenario |
+| Teams team | the run asserts the declared owner/member list against the team id it resolved | `GET /groups/{teamId}/owners` (paged) includes admin — `{teamId}` from the read-only verification above, reported not written | **Incomplete run.** Read-only evidence → tenant owner's authenticated ownership record, **or** a new dated scenario resource whose creation puts admin in from the start. No manual owner/member write, and no re-run aimed at adopting the existing team |
+| Group chats *(only if Phase 6 runs)* | admin in `participants` per chat | Page `GET /users/{admin}/chats` for the topic | Classify the run incomplete and report. Phase 6 is unhardened; re-create the chat **only** after a read-only check shows it absent |
+| OneDrive | `uploadToRole: "admin"` in `files-manifest.json` | `GET /users/{admin}/drive/root:/{targetFolder}` (page the children) | Content gap: re-run Phase 2 of the **hardened PL-7008 engine** — it uploads only the missing files into the declared UPN's drive. The legacy `lettucebo/Work` copy re-uploads everything, so do not use it as a repair path. If the folder holds content you did not seed, stop and use a new dated folder |
+| Phase 7 sites | admin is in `owners@odata.bind` of the group the run **creates** | `GET /groups/{siteGroupId}/owners` (paged) — `{siteGroupId}` from the read-only verification above | **Incomplete run.** Read-only evidence → tenant owner's authenticated ownership record, **or** a new dated site alias. A reused site is never retro-fitted, by the engine or by hand |
 
-> 💡 **Why this happens**: an engine copy that unconditionally `POST /teams` even when a same-named team exists can bind to the existing (older) team, which keeps its original owner/member list. The hardened PL-7008 engine aborts on an ambiguous dated name, records the id of the resource it created or reused, and re-asserts membership idempotently against that id; on the unpatched legacy copy this manual verification is mandatory. Either way the repair is **additive, id-driven and session-bound** — it never removes a member, never deletes a resource, never targets a group found by name, and never restores its target id from a file on disk.
+> 💡 **Why this happens**: an engine copy that unconditionally `POST /teams` even when a same-named
+> team exists can bind to the existing (older) team, which keeps its original owner/member list. The
+> hardened PL-7008 engine aborts on an ambiguous dated name and asserts the declared owner/member
+> list in-process against the id it resolved, so a *complete* run leaves admin in place. Phase 7 is
+> the known gap: its reuse branch returns the existing group untouched, so a site the run did not
+> create keeps whatever owners it had — which is exactly why a missing site owner is answered with a
+> **new dated alias** (whose creation sets `owners@odata.bind`), never with a post-run owner write.
+> Either way the post-run posture is the same: **verify read-only, classify, hand over or re-seed
+> additively** — never remove a member, never delete a resource, never write to a group found by
+> name, and never restore a write target from a file or a leftover shell variable.
 
 ## Demo File Generation
 
