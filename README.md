@@ -46,10 +46,6 @@ Valid for 6 months
 [Lab 05 - Create an agent using the new Copilot Studio experience](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/05-create-agent-new-experience.html)
 [PL-7008 Lab files](https://github.com/MicrosoftLearning/mslearn-copilotstudio/archive/refs/heads/main.zip)
 
-:::warning
-The labs are English-only. Localized (e.g. zh-CN) lab instruction repos aren't available for this course.
-:::
-
 ## Links
 ### Foundations & cross-cutting
 [Copilot Studio overview](https://learn.microsoft.com/en-us/microsoft-copilot-studio/fundamentals-what-is-copilot-studio)
@@ -134,27 +130,16 @@ The labs are English-only. Localized (e.g. zh-CN) lab instruction repos aren't a
 [Use connectors in Copilot Studio agents](https://learn.microsoft.com/en-us/microsoft-copilot-studio/advanced-connectors)
 
 ## Videos
-### Foundations
-| No. | Name | Link |
-| --- | --- | --- |
-| 1 | Build autonomous agents in Copilot Studio — your MCPs, your models & multi-agent | [youtu.be/OmJAtDFcSZY](https://youtu.be/OmJAtDFcSZY) |
-
-### M01 - Get started with Microsoft Copilot Studio
-*No verified official module-specific video found.*
-
-### M02 - Design agent conversations using topics
-*No verified official module-specific video found.*
-
-### M03 - Build intelligent agents in Microsoft Copilot Studio
-*No verified official module-specific video found.*
-
-### M04 - Add structured automation to agents in Microsoft Copilot Studio
-| No. | Name | Link |
-| --- | --- | --- |
-| 1 | Agent Flows: Build Agentic Automations You Can Trust | [youtu.be/ewtKKEkNdr4](https://youtu.be/ewtKKEkNdr4) |
-
-## Applied Skills
-[Microsoft Applied Skills: Build an agent in Microsoft Copilot Studio](https://learn.microsoft.com/en-us/credentials/applied-skills/build-an-agent-in-microsoft-copilot-studio/)
+| No. | Name | Module | Link |
+| --- | --- | --- | --- |
+| 1 | Build autonomous agents in Copilot Studio — your MCPs, your models & multi-agent | Foundations | [youtu.be/OmJAtDFcSZY](https://youtu.be/OmJAtDFcSZY) |
+| 2 | Build an initial agent with Microsoft Copilot Studio PL-7008 — Episode 1 | M01 | [youtu.be/hzN2-K-8PP0](https://youtu.be/hzN2-K-8PP0) |
+| 3 | Deploy an agent to Teams PL-7008 — Episode 6 | M01 | [youtu.be/aW2e4_EoDxs](https://youtu.be/aW2e4_EoDxs) |
+| 4 | Manage topics in Microsoft Copilot Studio PL-7008 — Episode 2 | M02 | [youtu.be/IOXMxuL9NrI](https://youtu.be/IOXMxuL9NrI) |
+| 5 | Work with entities and variables in Microsoft Copilot Studio PL-7008 — Episode 3 | M02 | [youtu.be/YANyM1hWxlo](https://youtu.be/YANyM1hWxlo) |
+| 6 | Deep dive into Generative Orchestration — Part 1 — Power CAT AI Webinars | M02 | [youtu.be/Vvvyxy-zeRg](https://youtu.be/Vvvyxy-zeRg) |
+| 7 | Add knowledge to your copilots | M03 | [youtu.be/DKd5sb-iikE](https://youtu.be/DKd5sb-iikE) |
+| 8 | Agent Flows: Build Agentic Automations You Can Trust | M04 | [youtu.be/ewtKKEkNdr4](https://youtu.be/ewtKKEkNdr4) |
 
 ## Mind Map
 ```markmap
@@ -191,6 +176,9 @@ The labs are English-only. Localized (e.g. zh-CN) lab instruction repos aren't a
 - [Create an agent flow as a tool](https://learn.microsoft.com/en-us/microsoft-copilot-studio/advanced-flow-create); [use agent flows with your agent](https://learn.microsoft.com/en-us/microsoft-copilot-studio/advanced-flow)
 - **Labs**: Lab 04 use workflows as tools, Lab 05 (optional) new Copilot Studio experience
 ```
+
+## Applied Skills
+[Microsoft Applied Skills: Build an agent in Microsoft Copilot Studio](https://learn.microsoft.com/en-us/credentials/applied-skills/build-an-agent-in-microsoft-copilot-studio/)
 
 ## Contact
 - Money Yu
