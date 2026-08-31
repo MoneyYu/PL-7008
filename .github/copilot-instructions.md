@@ -28,7 +28,15 @@ behavioral — this is not a place for narrative history.
   (e.g. `pl7008-it-helpdesk-20260831`, `PL-7008 IT Helpdesk — 2026-08-31`) — this name is the
   idempotency key; renaming creates a new resource. Persistent user-profile identity
   (`jobTitle`/`department` for the six seeded role accounts) must stay at the exact tenant-default
-  values already declared in the scenario's `user-profiles.json` — never customer-branded.
+  values already declared in the scenario's `user-profiles.json` — never customer-branded. These
+  are the six exact tenant-neutral UPN / jobTitle / department tuples (do **not** add `admin@moneyyu.com`
+  to this list — admin is always the demo operator, never assigned a role):
+  - `ChristieC@moneyyu.com` / 數位轉型專案經理 / 金融事業處 / 數位金融部
+  - `IsaiahL@moneyyu.com` / 資深系統架構師 / 金融事業處 / 資訊科技部
+  - `JoniS@moneyyu.com` / 資料工程師 / 金融事業處 / 資訊科技部
+  - `IrvinS@moneyyu.com` / 風險管理副理 / 金融事業處 / 風險管理部
+  - `JohannaL@moneyyu.com` / 法遵稽核經理 / 金融事業處 / 法令遵循部
+  - `LidiaH@moneyyu.com` / 金融事業處 副總 / 金融事業處
   Customer-like scenario narrative belongs only inside content (emails, messages, documents, list
   items), never in persistent identity or Team/Site names.
 - **Admin-only demo rule:** every login, file open, agent operation, SharePoint/Teams/Outlook
@@ -54,8 +62,13 @@ behavioral — this is not a place for narrative history.
   run, then implement, then capture GREEN. Engine and scenario scripts must **fail closed** —
   unexpected errors throw rather than log-and-continue; only known idempotent "already
   exists/completed" conditions are absorbed explicitly.
-- Run the link checker through the repo's pinned environment, not a system Python:
-  `.venv\Scripts\python.exe .github\skills\course-prep\scripts\link_check.py <urls-file>`.
+- `.venv/` and any URL ledger under `.superpowers/` are **local/untracked** — a fresh clone has
+  neither. Before running the link checker: (1) create the venv once with
+  `python -m venv .venv` (the checker only needs the standard library, no extra packages); (2)
+  generate a **current, temporary** `label | url` ledger by extracting every link from the
+  committed `README.md` and `docs/*.md` files — never assume a `.superpowers/sdd/plan/urls.txt`
+  ledger already exists or is shipped, it is private SDD working state; then (3) run
+  `.venv\Scripts\python.exe .github\skills\course-prep\scripts\link_check.py <your-ledger-file>`.
   Re-verify all links and videos before each delivery — a link that was live in a prior delivery
   is not assumed still live.
 - Videos referenced anywhere in course materials must be confirmed **LIVE** and on an

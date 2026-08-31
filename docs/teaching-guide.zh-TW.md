@@ -53,7 +53,7 @@
 | 14:30 – 14:40 | 休息 |
 | 14:40 – 15:10 | M04 — Add structured automation to agents |
 | 15:10 – 15:55 | Lab 4 — Use workflows as tools |
-| 15:55 – 16:25 | Lab 5 — Create an agent using the new Copilot Studio experience（選修） |
+| 15:55 – 16:25 | Lab 5（M01 選修延伸）— Create an agent using the new Copilot Studio experience，時間允許時進行 |
 | 16:25 – 16:30 | 課程總結、問卷、achievement code |
 
 請依照你自己的課堂活動（臨時 demo、討論、遊戲——這些不在投影片內）自行調整。
@@ -271,7 +271,6 @@
 
 **Demo / Lab 連結**
 - Lab：[04 — Use workflows as tools](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/04-workflow-tools.html)
-- Lab（選修，Applied Skill 評測不要求）：[05 — Create an agent using the new Copilot Studio experience](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/05-create-agent-new-experience.html)
 
 **常見問題 / 坑**
 - 需確認學員能回答的知識檢查重點：哪些資料型別是合法的 workflow-tool input parameter
@@ -312,7 +311,11 @@
 - 確認 **Skillable** training key 兌換與登入仍正常（只需兌換一次；效期 6 個月）。
 - 確認環境已備妥：具備 Copilot Studio 存取權／授權的 Power Platform environment（若使用沒有
   授權的 ALH lab environment，請先啟動 Copilot Studio trial）。
-- 針對 `.superpowers/sdd/plan/urls.txt`（或目前使用的 ledger）重新執行課程的 link checker，
+- 開課前重新驗證連結：`.venv/` 與 `.superpowers/` 底下的任何 SDD ledger 都是本機／未受版控的
+  檔案，**在全新 clone 中並不存在**。請先建立一次性的 venv（`python -m venv .venv`），再從已
+  提交的 `README.md` 與 `docs/*.md` 擷取所有連結、產生一份**當下、暫時性**的 `label | url`
+  ledger，然後執行
+  `.venv\Scripts\python.exe .github\skills\course-prep\scripts\link_check.py <你產生的 ledger 檔>`，
   確認自上次開課後沒有 Learn/lab 連結失效或變動。
 - 執行 seed-data 健康檢查：先跑離線測試套件
   （`pwsh -NoProfile -File seed-data\tests\Test-SeedEngine.ps1`），再於開課前 **4–24 小時**

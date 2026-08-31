@@ -57,7 +57,7 @@
 | 14:30 – 14:40 | Break |
 | 14:40 – 15:10 | M04 — Add structured automation to agents |
 | 15:10 – 15:55 | Lab 4 — Use workflows as tools |
-| 15:55 – 16:25 | Lab 5 — Create an agent using the new Copilot Studio experience (optional) |
+| 15:55 – 16:25 | Lab 5 (M01 optional extension) — Create an agent using the new Copilot Studio experience, if time allows |
 | 16:25 – 16:30 | Wrap-up, survey, achievement code |
 
 Adjust for your own classroom activities (ad-hoc demos, discussions, games) that aren't in the
@@ -288,7 +288,6 @@ Introduce these early and reinforce them across modules:
 
 **Demo/Lab links**
 - Lab: [04 — Use workflows as tools](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/04-workflow-tools.html)
-- Lab (optional, not required for the Applied Skill assessment): [05 — Create an agent using the new Copilot Studio experience](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/05-create-agent-new-experience.html)
 
 **Common questions/pitfalls**
 - Knowledge-check topics to verify: which data types are valid workflow-tool input parameters
@@ -335,7 +334,11 @@ Introduce these early and reinforce them across modules:
   months).
 - Confirm environment provisioning: a Power Platform environment with Copilot Studio
   access/licensing (start a Copilot Studio trial if using an ALH lab environment without one).
-- Re-run the course's link checker against `.superpowers/sdd/plan/urls.txt` (or the current ledger)
+- Re-verify links before delivery: `.venv/` and any SDD ledger under `.superpowers/` are
+  local/untracked and are **not** present in a fresh clone. Create the venv once
+  (`python -m venv .venv`), generate a **current, temporary** `label | url` ledger by extracting
+  every link from the committed `README.md` and `docs/*.md` files, then run
+  `.venv\Scripts\python.exe .github\skills\course-prep\scripts\link_check.py <your-ledger-file>`
   so no Learn/lab links have moved or gone stale since the last delivery.
 - Run the seed-data health check: the offline suite
   (`pwsh -NoProfile -File seed-data\tests\Test-SeedEngine.ps1`), then a live `.\run.ps1` **4–24
