@@ -13,15 +13,21 @@
       * more than one matching team group or site group -> throw, listing ids/names only
       * a partially seeded or duplicated email thread    -> throw
       * an existing single exact dated team is inspected here, before any write phase:
-        channel cardinality plus BOTH top-level and reply content hashes must match the
-        declared set exactly. Complete -> allowed (the Teams phase will skip messages);
-        partial, extra, missing or ambiguous -> throw, so no profile / OneDrive / mail write
-        can happen in front of a Teams phase that would abort anyway.
-      * a single existing site group is reported and allowed through; the owning phase then
-        verifies its lists/items/documents item by item.
+        the demo operator admin must already be a Microsoft 365 group owner AND carry the
+        Teams 'owner' role; channel cardinality (exactly one General, exactly one instance of
+        every declared channel, nothing else) plus BOTH top-level and reply content hashes must
+        match the declared set exactly. Complete -> allowed (the Teams phase will skip
+        messages); partial, extra, missing, ambiguous or wrongly owned -> throw, so no profile /
+        OneDrive / mail write can happen in front of a Teams phase that would abort anyway.
+      * an existing site alias must prove its identity before it is accepted: exact
+        mailNickname, exact displayName, Unified (Microsoft 365) group characteristics and the
+        admin among its owners. A mailNickname is a tenant-wide key an unrelated site can
+        already hold, so an alias match alone is never treated as this scenario's site. The
+        owning phase then verifies its lists/items/documents item by item.
 
-    This script performs GET requests only. It never creates, modifies or deletes
-    anything, and it never matches tenant resources by wildcard.
+    Nothing here is renamed, re-owned, promoted or deleted: a collision is reported and the run
+    aborts. This script performs GET requests only, and it never matches tenant resources by
+    wildcard.
 .PARAMETER ConfigPath
     Path to the scenario config.json.
 .PARAMETER EmailsPath
@@ -70,7 +76,7 @@ function Get-SeedPreflightGroupsByAlias {
     param([Parameter(Mandatory)][string]$Alias)
     $escaped = $Alias -replace "'", "''"
     $filter = [System.Uri]::EscapeDataString("mailNickname eq '$escaped'")
-    $r = Invoke-Graph -Method GET -Uri "https://graph.microsoft.com/v1.0/groups?`$filter=$filter&`$select=id,displayName,mailNickname"
+    $r = Invoke-Graph -Method GET -Uri "https://graph.microsoft.com/v1.0/groups?`$filter=$filter&`$select=id,displayName,mailNickname,groupTypes"
     return @($r.value)
 }
 
@@ -103,11 +109,25 @@ if ($groupsByName.Count -gt $teamGroups.Count -and $teamAction -eq 'Create') {
 
 $teamId = $null
 if ($teamAction -eq 'Reuse') {
-    # An existing dated team is only acceptable when its content can be verified NOW, before
-    # Phase 1 writes anything. Channel cardinality and both content levels are checked; the
-    # verdict throws on partial, extra, missing or ambiguous state.
+    # An existing dated team is only acceptable when BOTH its ownership and its content can be
+    # verified NOW, before Phase 1 writes anything. Ownership is proven first: the demo operator
+    # admin must already be a group owner AND carry the Teams 'owner' role. Channel cardinality
+    # and both content levels follow; the verdict throws on partial, extra, missing or ambiguous
+    # state.
     $teamId = $teamGroups[0].id
-    Write-Host "      ACTION: Reuse ($teamId) - verifying declared channels and message/reply content" -ForegroundColor White
+    Write-Host "      ACTION: Reuse ($teamId) - verifying admin ownership, declared channels and message/reply content" -ForegroundColor White
+
+    $groupOwnerUpns = Get-SeedGroupOwnerUpns -GroupId $teamId
+    Write-Host "      FOUND group owners: $(@($groupOwnerUpns) -join ', ')" -ForegroundColor Gray
+    $teamMembers = Get-SeedTeamMembers -TeamId $teamId
+    Write-Host "      FOUND team members: $(@($teamMembers).Count)" -ForegroundColor Gray
+
+    $ownership = Get-SeedTeamOwnershipVerdict -GroupOwners $groupOwnerUpns `
+                                              -TeamMembers $teamMembers `
+                                              -AdminUpn $adminUpn `
+                                              -TeamKey $teamDisplayName
+    Write-Host "      OWNERSHIP: '$adminUpn' is both a group owner and a team owner -> $($ownership.Action)" -ForegroundColor White
+    $findings += [pscustomobject]@{ Kind = 'TeamOwnership'; Key = $teamDisplayName; Action = $ownership.Action; Id = $teamId }
 
     $existingChannels = Get-SeedTeamChannels -TeamId $teamId
     foreach ($ch in @($existingChannels)) {
@@ -134,13 +154,24 @@ foreach ($site in @($spData.sites)) {
     $alias = $site.alias
     $siteGroups = Get-SeedPreflightGroupsByAlias -Alias $alias
     foreach ($g in $siteGroups) {
-        Write-Host "      FOUND group: $($g.id) | $($g.displayName) | alias=$($g.mailNickname)" -ForegroundColor Gray
+        Write-Host "      FOUND group: $($g.id) | $($g.displayName) | alias=$($g.mailNickname) | groupTypes=$(@($g.groupTypes) -join ',')" -ForegroundColor Gray
     }
     if ($siteGroups.Count -eq 0) { Write-Host "      '$alias' none - will be created" -ForegroundColor Gray }
 
-    $siteAction = Get-SeedResourceAction -Existing $siteGroups -ResourceKind 'site group (mailNickname)' -ResourceKey $alias
-    Write-Host "      '$alias' ACTION: $siteAction$(if ($siteAction -eq 'Reuse') { " ($($siteGroups[0].id)) - lists/items/documents are verified item by item" })" -ForegroundColor White
-    $findings += [pscustomobject]@{ Kind = 'SiteGroup'; Key = $alias; Action = $siteAction; Id = $(if ($siteGroups.Count -eq 1) { $siteGroups[0].id } else { $null }) }
+    # An alias match alone is not identity: a mailNickname is a tenant-wide key an unrelated
+    # group can already hold. Exact displayName, Unified group characteristics and admin
+    # ownership are all proven here, before Phase 1, so no write can land in a foreign site.
+    $siteVerdict = Get-SeedSiteGroupVerdict -ExistingGroups $siteGroups `
+                                            -Alias $alias `
+                                            -DisplayName $site.displayName `
+                                            -AdminUpn $adminUpn `
+                                            -OwnerProvider { param($Group) Get-SeedGroupOwnerUpns -GroupId $Group.id }
+    $siteAction = $siteVerdict.Action
+    if ($siteAction -eq 'Reuse') {
+        Write-Host "      '$alias' IDENTITY: displayName '$($siteVerdict.DisplayName)' | Unified group | owners $(@($siteVerdict.OwnerUpns) -join ', ')" -ForegroundColor Gray
+    }
+    Write-Host "      '$alias' ACTION: $siteAction$(if ($siteAction -eq 'Reuse') { " ($($siteVerdict.GroupId)) - lists/items/documents are verified item by item" })" -ForegroundColor White
+    $findings += [pscustomobject]@{ Kind = 'SiteGroup'; Key = $alias; Action = $siteAction; Id = $siteVerdict.GroupId }
 }
 
 # --- 3. Email thread first-message subjects ---

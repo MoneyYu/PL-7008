@@ -6,8 +6,10 @@
 .DESCRIPTION
     Workflow:
       Phase 1 — For each site config:
-                Try GET /groups?$filter=mailNickname eq 'X' (idempotent).
-                If exists → reuse groupId/siteId.
+                GET /groups?$filter=mailNickname eq 'X' (idempotent).
+                If exists → the group must PROVE it is this scenario's site (exact alias, exact
+                       displayName, Unified M365 group, admin among the owners) before it is
+                       reused; any mismatch aborts before a single write.
                 Else → POST /groups (with owners + members), then poll
                        /groups/{id}/sites/root for up to 180 sec.
       Phase 2 — For each document, copy from DEMO-FILE/{sourceFilename}
@@ -54,6 +56,9 @@ $ErrorActionPreference = "Stop"
 
 $config = Get-Content $ConfigPath -Raw | ConvertFrom-Json
 $spData = Get-Content $SharePointPath -Raw -Encoding UTF8 | ConvertFrom-Json
+
+$adminUpn = $config.adminUpn
+if (-not $adminUpn) { throw "config.json is missing 'adminUpn' - a reused site group must be provably owned by the demo operator." }
 
 # Build role→user info lookup
 $roleMap = @{}
@@ -127,15 +132,25 @@ function Get-OrCreate-M365Group {
         [string[]]$MemberRoles = @()
     )
 
-    # 1. Idempotent lookup keyed on the exact mailNickname (never a wildcard).
+    # 1. Idempotent lookup keyed on the exact mailNickname (never a wildcard). An alias match is
+    #    NOT identity: a mailNickname is a tenant-wide key an unrelated group can already hold,
+    #    so the resolved group must also prove the exact displayName, Unified (Microsoft 365)
+    #    group characteristics and the demo operator admin among its owners before a single
+    #    document or list item is written into its site. Preflight ran the same proof; this is
+    #    the defense-in-depth repeat immediately before the write window.
     $filter = "mailNickname%20eq%20%27" + (ConvertTo-SeedODataLiteral -Value $MailNickname) + "%27"
-    $r = Invoke-Graph -Method GET -Uri "https://graph.microsoft.com/v1.0/groups?`$filter=$filter"
+    $r = Invoke-Graph -Method GET -Uri "https://graph.microsoft.com/v1.0/groups?`$filter=$filter&`$select=id,displayName,mailNickname,groupTypes"
     $matchedGroups = @($r.value)
-    $action = Get-SeedResourceAction -Existing $matchedGroups -ResourceKind 'site group (mailNickname)' -ResourceKey $MailNickname
+    $verdict = Get-SeedSiteGroupVerdict -ExistingGroups $matchedGroups `
+                                        -Alias $MailNickname `
+                                        -DisplayName $DisplayName `
+                                        -AdminUpn $adminUpn `
+                                        -OwnerProvider { param($Group) Get-SeedGroupOwnerUpns -GroupId $Group.id }
 
-    if ($action -eq 'Reuse') {
+    if ($verdict.Action -eq 'Reuse') {
         $existing = $matchedGroups[0]
-        Write-Host "    EXISTS: $DisplayName ($($existing.id)) — reusing" -ForegroundColor Yellow
+        Write-Host "    EXISTS: $DisplayName ($($verdict.GroupId)) — identity and admin ownership verified, reusing" -ForegroundColor Yellow
+        Write-Host "      owners: $(@($verdict.OwnerUpns) -join ', ')" -ForegroundColor DarkGray
         return $existing
     }
 

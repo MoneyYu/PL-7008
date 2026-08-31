@@ -1289,6 +1289,185 @@ Assert-Throws 'Get-SeedTeamContentVerdict: duplicate declared channel -> abort' 
 }
 
 # ═══════════════════════════════════════════════════════
+Write-Section 'Team content verdict: channel cardinality must be exact'
+# ═══════════════════════════════════════════════════════
+# An extra channel is content the scenario never declared. It cannot be verified, it changes
+# what the demo shows, and the seeder must never delete it — so a reused team carrying one has
+# to abort before migration completion and membership are written.
+Assert-Throws 'Get-SeedTeamContentVerdict: an undeclared extra channel -> abort' -Pattern 'Aborting|unexpected|extra' -Script {
+    Get-SeedTeamContentVerdict -PlanChannels $verdictPlanChannels `
+        -ExistingChannels ($verdictExisting + @([pscustomobject]@{ id = 'ch-extra'; displayName = '臨時討論' })) `
+        -ChannelStateProvider $verdictComplete -TeamKey 'PL-7008 IT Helpdesk — 2026-08-31'
+}
+Assert-Throws 'Get-SeedTeamContentVerdict: missing General channel -> abort' -Pattern 'Aborting|General' -Script {
+    Get-SeedTeamContentVerdict -PlanChannels $verdictPlanChannels `
+        -ExistingChannels @([pscustomobject]@{ id = 'ch-0001'; displayName = $verdictChannelName }) `
+        -ChannelStateProvider $verdictComplete -TeamKey 'PL-7008 IT Helpdesk — 2026-08-31'
+}
+Assert-Throws 'Get-SeedTeamContentVerdict: duplicated General channel -> abort' -Pattern 'Aborting|General|Ambiguous' -Script {
+    Get-SeedTeamContentVerdict -PlanChannels $verdictPlanChannels `
+        -ExistingChannels ($verdictExisting + @([pscustomobject]@{ id = 'ch-general-2'; displayName = 'General' })) `
+        -ChannelStateProvider $verdictComplete -TeamKey 'PL-7008 IT Helpdesk — 2026-08-31'
+}
+Assert-True 'Get-SeedTeamContentVerdict: the extra-channel abort happens before any channel state is read' {
+    $script:ChannelStateReads = 0
+    try {
+        Get-SeedTeamContentVerdict -PlanChannels $verdictPlanChannels `
+            -ExistingChannels ($verdictExisting + @([pscustomobject]@{ id = 'ch-extra'; displayName = '臨時討論' })) `
+            -ChannelStateProvider { param($Channel) $script:ChannelStateReads++; New-SeedFakeChannelState -PlanChannel $verdictPlanChannels[0] } `
+            -TeamKey 'PL-7008 IT Helpdesk — 2026-08-31' | Out-Null
+    } catch { }
+    $script:ChannelStateReads -eq 0
+} 'cardinality is the cheapest check and must gate the message reads'
+Assert-Value 'Get-SeedTeamContentVerdict: exactly General + declared channel still -> Skip' 'Skip' {
+    (Get-SeedTeamContentVerdict -PlanChannels $verdictPlanChannels -ExistingChannels $verdictExisting `
+        -ChannelStateProvider $verdictComplete -TeamKey 'PL-7008 IT Helpdesk — 2026-08-31').MessageAction
+}
+
+# ═══════════════════════════════════════════════════════
+Write-Section 'Reused site identity: a matching alias alone must never authorize a write'
+# ═══════════════════════════════════════════════════════
+# A mailNickname is a tenant-wide key an unrelated group can already hold. Before Phase 7 writes
+# a document or a list item into a site, the group behind the alias has to prove it is the
+# scenario's own site: exact alias, exact displayName, a Unified (M365) group, and the operator
+# admin among its owners.
+$siteAlias       = 'pl7008-it-helpdesk-20260831'
+$siteDisplayName = 'PL-7008 — IT Helpdesk — 2026-08-31'
+$siteAdminUpn    = 'admin@moneyyu.com'
+$siteGroupOk     = [pscustomobject]@{ id = 'grp-site-1'; displayName = $siteDisplayName; mailNickname = $siteAlias; groupTypes = @('Unified') }
+$siteOwnersOk    = { param($Group) @('ChristieC@moneyyu.com', 'admin@moneyyu.com') }
+$siteOwnersNoAdmin = { param($Group) @('ChristieC@moneyyu.com') }
+
+Assert-Value 'Get-SeedSiteGroupVerdict: no group holds the alias -> Create' 'Create' {
+    (Get-SeedSiteGroupVerdict -ExistingGroups @() -Alias $siteAlias -DisplayName $siteDisplayName `
+        -AdminUpn $siteAdminUpn -OwnerProvider $siteOwnersOk).Action
+}
+Assert-Value 'Get-SeedSiteGroupVerdict: exact identity + admin owner -> Reuse' 'Reuse' {
+    (Get-SeedSiteGroupVerdict -ExistingGroups @($siteGroupOk) -Alias $siteAlias -DisplayName $siteDisplayName `
+        -AdminUpn $siteAdminUpn -OwnerProvider $siteOwnersOk).Action
+}
+Assert-Value 'Get-SeedSiteGroupVerdict: the verdict carries the resolved group id' 'grp-site-1' {
+    (Get-SeedSiteGroupVerdict -ExistingGroups @($siteGroupOk) -Alias $siteAlias -DisplayName $siteDisplayName `
+        -AdminUpn $siteAdminUpn -OwnerProvider $siteOwnersOk).GroupId
+}
+Assert-True 'Get-SeedSiteGroupVerdict: an admin owner is matched case-insensitively' {
+    $g = [pscustomobject]@{ id = 'grp-site-1'; displayName = $siteDisplayName; mailNickname = $siteAlias; groupTypes = @('Unified') }
+    (Get-SeedSiteGroupVerdict -ExistingGroups @($g) -Alias $siteAlias -DisplayName $siteDisplayName `
+        -AdminUpn $siteAdminUpn -OwnerProvider { param($Group) @('Admin@MoneyYu.com') }).Action -eq 'Reuse'
+} 'UPNs are case-insensitive in Entra ID'
+Assert-Throws 'Get-SeedSiteGroupVerdict: displayName mismatch -> abort' -Pattern 'displayName|Aborting' -Script {
+    $g = [pscustomobject]@{ id = 'grp-other'; displayName = '行銷部共用區'; mailNickname = $siteAlias; groupTypes = @('Unified') }
+    Get-SeedSiteGroupVerdict -ExistingGroups @($g) -Alias $siteAlias -DisplayName $siteDisplayName `
+        -AdminUpn $siteAdminUpn -OwnerProvider $siteOwnersOk
+}
+Assert-Throws 'Get-SeedSiteGroupVerdict: non-Unified group -> abort' -Pattern 'Unified|Aborting' -Script {
+    $g = [pscustomobject]@{ id = 'grp-sec'; displayName = $siteDisplayName; mailNickname = $siteAlias; groupTypes = @() }
+    Get-SeedSiteGroupVerdict -ExistingGroups @($g) -Alias $siteAlias -DisplayName $siteDisplayName `
+        -AdminUpn $siteAdminUpn -OwnerProvider $siteOwnersOk
+}
+Assert-Throws 'Get-SeedSiteGroupVerdict: admin is not an owner -> abort' -Pattern 'owner|Aborting' -Script {
+    Get-SeedSiteGroupVerdict -ExistingGroups @($siteGroupOk) -Alias $siteAlias -DisplayName $siteDisplayName `
+        -AdminUpn $siteAdminUpn -OwnerProvider $siteOwnersNoAdmin
+}
+Assert-Throws 'Get-SeedSiteGroupVerdict: alias mismatch -> abort' -Pattern 'alias|mailNickname|Aborting' -Script {
+    $g = [pscustomobject]@{ id = 'grp-site-1'; displayName = $siteDisplayName; mailNickname = 'pl7008-it-helpdesk-20260101'; groupTypes = @('Unified') }
+    Get-SeedSiteGroupVerdict -ExistingGroups @($g) -Alias $siteAlias -DisplayName $siteDisplayName `
+        -AdminUpn $siteAdminUpn -OwnerProvider $siteOwnersOk
+}
+Assert-Throws 'Get-SeedSiteGroupVerdict: two groups share the alias -> abort without choosing' -Pattern 'Ambiguous|ambiguous' -Script {
+    $g2 = [pscustomobject]@{ id = 'grp-site-2'; displayName = $siteDisplayName; mailNickname = $siteAlias; groupTypes = @('Unified') }
+    Get-SeedSiteGroupVerdict -ExistingGroups @($siteGroupOk, $g2) -Alias $siteAlias -DisplayName $siteDisplayName `
+        -AdminUpn $siteAdminUpn -OwnerProvider $siteOwnersOk
+}
+Assert-Throws 'Get-SeedSiteGroupVerdict: an unreadable owner collection -> abort (never assume ownership)' -Pattern 'owner|Aborting|forbidden' -Script {
+    Get-SeedSiteGroupVerdict -ExistingGroups @($siteGroupOk) -Alias $siteAlias -DisplayName $siteDisplayName `
+        -AdminUpn $siteAdminUpn -OwnerProvider { param($Group) throw 'Response status code does not indicate success: 403 (Forbidden).' }
+}
+
+# ═══════════════════════════════════════════════════════
+Write-Section 'Reused Team ownership: admin must already be owner at both levels'
+# ═══════════════════════════════════════════════════════
+# Shared-tenant policy is fail closed: a reused team whose admin is only a member is reported
+# and aborted, never promoted by the seeder.
+$teamOwnersOk      = @('admin@moneyyu.com')
+$teamMembersOwner  = @(
+    [pscustomobject]@{ id = 'mem-1'; email = 'admin@moneyyu.com'; roles = @('owner') }
+    [pscustomobject]@{ id = 'mem-2'; email = 'ChristieC@moneyyu.com'; roles = @() }
+)
+$teamMembersNoOwner = @(
+    [pscustomobject]@{ id = 'mem-1'; email = 'admin@moneyyu.com'; roles = @() }
+    [pscustomobject]@{ id = 'mem-2'; email = 'ChristieC@moneyyu.com'; roles = @('owner') }
+)
+
+Assert-Value 'Get-SeedTeamOwnershipVerdict: admin owns group and team -> Verified' 'Verified' {
+    (Get-SeedTeamOwnershipVerdict -GroupOwners $teamOwnersOk -TeamMembers $teamMembersOwner `
+        -AdminUpn $siteAdminUpn -TeamKey 'PL-7008 IT Helpdesk — 2026-08-31').Action
+}
+Assert-True 'Get-SeedTeamOwnershipVerdict: reports the resolved owner UPNs' {
+    $v = Get-SeedTeamOwnershipVerdict -GroupOwners $teamOwnersOk -TeamMembers $teamMembersOwner `
+        -AdminUpn $siteAdminUpn -TeamKey 'PL-7008 IT Helpdesk — 2026-08-31'
+    (@($v.GroupOwnerUpns) -contains 'admin@moneyyu.com') -and (@($v.TeamOwnerUpns) -contains 'admin@moneyyu.com')
+} 'the verdict must expose what it proved'
+Assert-True 'Get-SeedTeamOwnershipVerdict: owner objects are accepted as well as UPN strings' {
+    $owners = @([pscustomobject]@{ id = 'u1'; userPrincipalName = 'admin@moneyyu.com' })
+    (Get-SeedTeamOwnershipVerdict -GroupOwners $owners -TeamMembers $teamMembersOwner `
+        -AdminUpn $siteAdminUpn -TeamKey 'PL-7008 IT Helpdesk — 2026-08-31').Action -eq 'Verified'
+} 'Graph returns owner objects, the helper must read userPrincipalName'
+Assert-Throws 'Get-SeedTeamOwnershipVerdict: admin missing from group owners -> abort' -Pattern 'owner|Aborting' -Script {
+    Get-SeedTeamOwnershipVerdict -GroupOwners @('ChristieC@moneyyu.com') -TeamMembers $teamMembersOwner `
+        -AdminUpn $siteAdminUpn -TeamKey 'PL-7008 IT Helpdesk — 2026-08-31'
+}
+Assert-Throws 'Get-SeedTeamOwnershipVerdict: admin is a member without the owner role -> abort' -Pattern 'owner|Aborting' -Script {
+    Get-SeedTeamOwnershipVerdict -GroupOwners $teamOwnersOk -TeamMembers $teamMembersNoOwner `
+        -AdminUpn $siteAdminUpn -TeamKey 'PL-7008 IT Helpdesk — 2026-08-31'
+}
+Assert-Throws 'Get-SeedTeamOwnershipVerdict: admin absent from team membership -> abort' -Pattern 'owner|member|Aborting' -Script {
+    Get-SeedTeamOwnershipVerdict -GroupOwners $teamOwnersOk `
+        -TeamMembers @([pscustomobject]@{ id = 'mem-2'; email = 'ChristieC@moneyyu.com'; roles = @('owner') }) `
+        -AdminUpn $siteAdminUpn -TeamKey 'PL-7008 IT Helpdesk — 2026-08-31'
+}
+Assert-Throws 'Get-SeedTeamOwnershipVerdict: an empty membership collection -> abort' -Pattern 'owner|member|Aborting' -Script {
+    Get-SeedTeamOwnershipVerdict -GroupOwners $teamOwnersOk -TeamMembers @() `
+        -AdminUpn $siteAdminUpn -TeamKey 'PL-7008 IT Helpdesk — 2026-08-31'
+}
+Assert-True 'Get-SeedTeamOwnershipVerdict: the owner role is matched case-insensitively' {
+    $members = @([pscustomobject]@{ id = 'mem-1'; email = 'Admin@MoneyYu.com'; roles = @('Owner') })
+    (Get-SeedTeamOwnershipVerdict -GroupOwners $teamOwnersOk -TeamMembers $members `
+        -AdminUpn $siteAdminUpn -TeamKey 'PL-7008 IT Helpdesk — 2026-08-31').Action -eq 'Verified'
+} 'Graph casing must not decide a tenant safety verdict'
+
+# ═══════════════════════════════════════════════════════
+Write-Section 'Static invariants: reused resources are proven, never promoted'
+# ═══════════════════════════════════════════════════════
+Assert-True 'Preflight proves the site group identity before Phase 1' {
+    $preflightAst -and (Get-CommandNameCount -Ast $preflightAst.Ast -CommandName 'Get-SeedSiteGroupVerdict') -ge 1
+} 'an alias match alone must not be reported as a safe Reuse'
+Assert-True 'Preflight proves admin ownership of a reused team before Phase 1' {
+    $preflightAst -and (Get-CommandNameCount -Ast $preflightAst.Ast -CommandName 'Get-SeedTeamOwnershipVerdict') -ge 1
+} 'a reused team that left admin as a plain member must abort before any write'
+Assert-True 'Preflight reads the group owner collection' {
+    $preflightAst -and (Get-CommandNameCount -Ast $preflightAst.Ast -CommandName 'Get-SeedGroupOwnerUpns') -ge 1
+} 'ownership cannot be assumed from the group object'
+Assert-True 'Invoke-SeedSharePoint.ps1 repeats the identity proof before writing' {
+    $spAst -and (Get-CommandNameCount -Ast $spAst.Ast -CommandName 'Get-SeedSiteGroupVerdict') -ge 1
+} 'defense in depth: Phase 7 must not trust a preflight that ran minutes earlier'
+Assert-True 'Invoke-SeedTeamsChannel.ps1 repeats the ownership proof before writing' {
+    $teamsAst -and (Get-CommandNameCount -Ast $teamsAst.Ast -CommandName 'Get-SeedTeamOwnershipVerdict') -ge 1
+} 'defense in depth: Phase 4 must re-prove admin ownership of a reused team'
+Assert-True 'No engine script promotes a membership role on a reused resource' {
+    $hits = @()
+    foreach ($name in $ScenarioEngineScripts) {
+        $path = Join-Path $EngineDir $name
+        if (-not (Test-Path $path)) { continue }
+        $t = Get-Content $path -Raw -Encoding UTF8
+        foreach ($m in [regex]::Matches($t, '(?i)-Method\s+["'']?(PATCH|PUT)[^\r\n]*')) {
+            if ($m.Value -match '(?i)/members|/owners') { $hits += "$name : $($m.Value.Trim())" }
+        }
+    }
+    $hits.Count -eq 0
+} 'shared-tenant policy is fail closed: report a wrong role, never repair it'
+
+# ═══════════════════════════════════════════════════════
 Write-Section 'Static invariants: preflight verifies content, mail lookups are Inbox-scoped'
 # ═══════════════════════════════════════════════════════
 Assert-True 'engine/Seed-GraphRead.ps1 exists (shared read-only Graph collection helpers)' {
@@ -1855,6 +2034,75 @@ try {
     Assert-Value 'Upload probe (folder children 404): uploads every declared file' $declaredOneDriveNames.Count {
         Get-ProbeRequestCount -Probe $upUnreadable -Method 'PUT' -UriPattern '/users/[^/]+/drive/root:/.+:/content$'
     }
+
+    # --- Reused identity: an alias collision must abort before Phase 1 and before Phase 7 ---
+    # A dated alias is a tenant-wide key. If it resolves to a group that is not this scenario's
+    # site (different displayName, not a Unified M365 group, or without the operator admin as
+    # owner), the run must stop while it is still read-only.
+    $pfSiteName = Invoke-SeedGraphProbe -Target Preflight -Mode 'SiteAliasDisplayNameMismatch'
+    Assert-True 'Preflight probe (alias held by a differently named group): aborts' {
+        $pfSiteName.Threw
+    } "expected an identity abort, got: $($pfSiteName.ErrorMessage)"
+    Assert-True 'Preflight probe (alias held by a differently named group): stays read-only' {
+        @(@($pfSiteName.Requests) | Where-Object { $_.Method -ne 'GET' }).Count -eq 0
+    } 'the collision report must never write'
+
+    $pfSiteType = Invoke-SeedGraphProbe -Target Preflight -Mode 'SiteAliasNotUnified'
+    Assert-True 'Preflight probe (alias held by a non-Unified group): aborts' {
+        $pfSiteType.Threw
+    } "expected an identity abort, got: $($pfSiteType.ErrorMessage)"
+
+    $pfSiteOwner = Invoke-SeedGraphProbe -Target Preflight -Mode 'SiteAliasNoAdminOwner'
+    Assert-True 'Preflight probe (site group without the admin owner): aborts' {
+        $pfSiteOwner.Threw
+    } "expected an ownership abort, got: $($pfSiteOwner.ErrorMessage)"
+    Assert-True 'Preflight probe: reads the site group owner collection' {
+        (Get-ProbeRequestCount -Probe $pfComplete -Method 'GET' -UriPattern '/groups/[^/]+/owners') -ge 1
+    } 'ownership must be proven, not assumed'
+
+    $spSiteName = Invoke-SeedGraphProbe -Target SharePoint -Mode 'SharePointAliasDisplayNameMismatch'
+    Assert-True 'SharePoint probe (alias held by a differently named group): aborts' {
+        $spSiteName.Threw
+    } "expected an identity abort, got: $($spSiteName.ErrorMessage)"
+    Assert-True 'SharePoint probe (alias held by a differently named group): writes nothing' {
+        @(@($spSiteName.Requests) | Where-Object { $_.Method -ne 'GET' }).Count -eq 0
+    } 'no document, list or item may be written into an unrelated site'
+
+    $spSiteOwner = Invoke-SeedGraphProbe -Target SharePoint -Mode 'SharePointAliasNoAdminOwner'
+    Assert-True 'SharePoint probe (site group without the admin owner): aborts' {
+        $spSiteOwner.Threw
+    } "expected an ownership abort, got: $($spSiteOwner.ErrorMessage)"
+    Assert-True 'SharePoint probe (site group without the admin owner): writes nothing' {
+        @(@($spSiteOwner.Requests) | Where-Object { $_.Method -ne 'GET' }).Count -eq 0
+    } 'the abort must happen before the first PUT or POST'
+
+    # --- Reused team ownership: admin must already be owner, and is never promoted ---
+    $pfTeamOwner = Invoke-SeedGraphProbe -Target Preflight -Mode 'TeamAdminNotOwner'
+    Assert-True 'Preflight probe (admin is only a team member): aborts' {
+        $pfTeamOwner.Threw
+    } "expected an ownership abort, got: $($pfTeamOwner.ErrorMessage)"
+    Assert-True 'Preflight probe: reads the team membership roles of a reused team' {
+        (Get-ProbeRequestCount -Probe $pfComplete -Method 'GET' -UriPattern '/teams/[^/]+/members') -ge 1
+    } 'the owner role lives on the team membership, not on the group'
+
+    $teamsNotOwner = Invoke-SeedGraphProbe -Target Teams -Mode 'TeamAdminNotOwner'
+    Assert-True 'Teams probe (admin is only a team member): aborts' {
+        $teamsNotOwner.Threw
+    } "expected an ownership abort, got: $($teamsNotOwner.ErrorMessage)"
+    Assert-True 'Teams probe (admin is only a team member): writes nothing' {
+        @(@($teamsNotOwner.Requests) | Where-Object { $_.Method -ne 'GET' }).Count -eq 0
+    } 'a reused team with the wrong owner must not be migrated, promoted or written to'
+
+    $pfExtraChannel = Invoke-SeedGraphProbe -Target Preflight -Mode 'TeamExtraChannel'
+    Assert-True 'Preflight probe (undeclared extra channel): aborts' {
+        $pfExtraChannel.Threw
+    } "expected a channel-cardinality abort, got: $($pfExtraChannel.ErrorMessage)"
+
+    $teamsExtraChannel = Invoke-SeedGraphProbe -Target Teams -Mode 'TeamExtraChannel'
+    Assert-True 'Teams probe (undeclared extra channel): aborts before migration and membership' {
+        $teamsExtraChannel.Threw -and
+        (@(@($teamsExtraChannel.Requests) | Where-Object { $_.Method -ne 'GET' }).Count -eq 0)
+    } "expected an abort with no write, got: $($teamsExtraChannel.ErrorMessage)"
 } finally {
     if (Test-Path $ProbeRoot) { Remove-Item $ProbeRoot -Recurse -Force -ErrorAction SilentlyContinue }
 }

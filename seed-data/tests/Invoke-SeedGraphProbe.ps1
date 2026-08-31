@@ -246,6 +246,12 @@ function Get-StubDeclaredSiteDocumentNames {
 function Get-StubTenantState {
     param([Parameter(Mandatory)][string]$Mode)
 
+    $adminUpn = "$($global:SeedProbeConfig.adminUpn)"
+    $roleUpns = @()
+    foreach ($p in @($global:SeedProbeConfig.roles.PSObject.Properties)) {
+        if ("$($p.Value.upn)" -ne $adminUpn) { $roleUpns += "$($p.Value.upn)" }
+    }
+
     $state = [pscustomobject]@{
         TeamExists               = $true
         AllowCreation            = $false
@@ -254,6 +260,16 @@ function Get-StubTenantState {
         MigrationFinalizedWording = $false
         ChannelReadRequiresBeta  = $false
         SiteGroupExists          = $false
+        SiteGroupDisplayName     = "$(@($spData.sites)[0].displayName)"
+        SiteGroupAlias           = "$(@($spData.sites)[0].alias)"
+        SiteGroupTypes           = @('Unified')
+        SiteGroupOwners          = @($adminUpn)
+        TeamGroupTypes           = @('Unified')
+        TeamGroupOwners          = @($adminUpn)
+        TeamMembers              = @(
+            @([pscustomobject]@{ id = 'stub-member-admin'; email = $adminUpn; displayName = 'Tenant Admin'; roles = @('owner') }) +
+            @($roleUpns | ForEach-Object { [pscustomobject]@{ id = "stub-member-$($_ -replace '[^a-zA-Z0-9]', '-')"; email = $_; displayName = $_; roles = @() } })
+        )
         SiteListsExist           = $false
         SiteListItems            = @{}
         SiteItemPageSize         = 200
@@ -273,6 +289,9 @@ function Get-StubTenantState {
 
     switch ($Mode) {
         'TeamCompleteMailComplete' {
+            # Everything this scenario declares already exists and is correct: the reused team is
+            # complete and admin-owned, and the dated alias resolves to the scenario's own site.
+            $state.SiteGroupExists = $true
             $state.Inbox = @(New-StubInboxThread -ThreadIndex 0 -Count 4) + @(New-StubInboxThread -ThreadIndex 1 -Count 3)
         }
         'TeamMissingReply' {
@@ -427,6 +446,62 @@ function Get-StubTenantState {
         }
         'ReusedIncompleteTeam' {
             $state.Messages = (New-StubChannelMessages -DropReply)
+            $state.Inbox = @()
+        }
+        'TeamAdminNotOwner' {
+            # A previous operator left admin as a plain member of the reused team. Promoting a
+            # role on a shared tenant is a write the seeder must never make on its own, so the
+            # run has to stop while it is still read-only.
+            $state.TeamMembers = @($state.TeamMembers | ForEach-Object {
+                if ("$($_.email)" -eq "$($global:SeedProbeConfig.adminUpn)") {
+                    [pscustomobject]@{ id = $_.id; email = $_.email; displayName = $_.displayName; roles = @() }
+                } else { $_ }
+            })
+            $state.Inbox = @(New-StubInboxThread -ThreadIndex 0 -Count 4) + @(New-StubInboxThread -ThreadIndex 1 -Count 3)
+        }
+        'TeamExtraChannel' {
+            # An undeclared channel is content the scenario cannot verify and must never delete.
+            $state.Channels = @($state.Channels) + @([pscustomobject]@{ id = 'stub-ch-extra'; displayName = '臨時討論' })
+            $state.Inbox = @(New-StubInboxThread -ThreadIndex 0 -Count 4) + @(New-StubInboxThread -ThreadIndex 1 -Count 3)
+        }
+        'SiteAliasDisplayNameMismatch' {
+            # The dated alias resolves to an unrelated group: same mailNickname, different site.
+            $state.TeamExists = $false
+            $state.SiteGroupExists = $true
+            $state.SiteGroupDisplayName = '行銷部共用資料區'
+            $state.Inbox = @()
+        }
+        'SiteAliasNotUnified' {
+            # A security group carrying the alias provisions no SharePoint site at all.
+            $state.TeamExists = $false
+            $state.SiteGroupExists = $true
+            $state.SiteGroupTypes = @()
+            $state.Inbox = @()
+        }
+        'SiteAliasNoAdminOwner' {
+            $state.TeamExists = $false
+            $state.SiteGroupExists = $true
+            $state.SiteGroupOwners = @('ChristieC@moneyyu.com')
+            $state.Inbox = @()
+        }
+        'SharePointAliasDisplayNameMismatch' {
+            $state.TeamExists = $false
+            $state.AllowCreation = $true
+            $state.SiteGroupExists = $true
+            $state.SiteGroupDisplayName = '行銷部共用資料區'
+            $state.SiteListsExist = $true
+            $state.SiteListItems = (Get-StubSeededListItems)
+            $state.SiteDriveFiles = (Get-StubDeclaredSiteDocumentNames)
+            $state.Inbox = @()
+        }
+        'SharePointAliasNoAdminOwner' {
+            $state.TeamExists = $false
+            $state.AllowCreation = $true
+            $state.SiteGroupExists = $true
+            $state.SiteGroupOwners = @('ChristieC@moneyyu.com')
+            $state.SiteListsExist = $true
+            $state.SiteListItems = (Get-StubSeededListItems)
+            $state.SiteDriveFiles = (Get-StubDeclaredSiteDocumentNames)
             $state.Inbox = @()
         }
         'NewTeam' {
@@ -614,6 +689,7 @@ function Get-StubResponse {
                     id                          = $global:SeedProbeTeamId
                     displayName                 = $global:SeedProbeConfig.teamDisplayName
                     mailNickname                = 'stub-team-alias'
+                    groupTypes                  = @($global:SeedProbeTenant.TeamGroupTypes)
                     resourceProvisioningOptions = @('Team')
                 })
             }
@@ -623,12 +699,36 @@ function Get-StubResponse {
             return [pscustomobject]@{
                 value = @([pscustomobject]@{
                     id           = $global:SeedProbeGroupId
-                    displayName  = @($spData.sites)[0].displayName
-                    mailNickname = @($spData.sites)[0].alias
+                    displayName  = $global:SeedProbeTenant.SiteGroupDisplayName
+                    mailNickname = $global:SeedProbeTenant.SiteGroupAlias
+                    groupTypes   = @($global:SeedProbeTenant.SiteGroupTypes)
                 })
             }
         }
         return [pscustomobject]@{ value = @() }
+    }
+
+    # Owner collection of a group (site group and the group behind a team both use this).
+    if ($Uri -match '/groups/([^/]+)/owners') {
+        $groupId = $Matches[1]
+        $upns = if ($groupId -eq $global:SeedProbeTeamId) {
+            @($global:SeedProbeTenant.TeamGroupOwners)
+        } else {
+            @($global:SeedProbeTenant.SiteGroupOwners)
+        }
+        $owners = @($upns | ForEach-Object {
+            [pscustomobject]@{
+                '@odata.type'     = '#microsoft.graph.user'
+                id                = "stub-user-$($_ -replace '[^a-zA-Z0-9]', '-')"
+                userPrincipalName = $_
+            }
+        })
+        return Get-StubPage -Items $owners -Uri $Uri -PageSize 100
+    }
+
+    # Team membership carries the owner ROLE, which the group owner collection does not.
+    if ($Uri -match '/teams/[^/]+/members') {
+        return Get-StubPage -Items @($global:SeedProbeTenant.TeamMembers) -Uri $Uri -PageSize 100
     }
 
     if ($Uri -match '/teams/[^/]+/channels/([^/?]+)/messages/([^/?]+)/replies') {

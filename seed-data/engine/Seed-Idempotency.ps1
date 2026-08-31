@@ -450,6 +450,43 @@ function Get-SeedTeamContentVerdict {
     $existing = @(@($ExistingChannels) | Where-Object { $null -ne $_ })
     $results = @()
 
+    # Channel cardinality is settled for the WHOLE team before a single message is read:
+    # exactly one General, exactly one instance of every declared channel, and nothing else.
+    # An extra channel is undeclared content the seeder can neither verify nor delete, and a
+    # demo grounded on it would show material the scenario never described.
+    $expectedNames = @('General')
+    foreach ($planChannel in @($PlanChannels)) {
+        $planName = "$($planChannel.ChannelName)".Trim()
+        if (@($expectedNames | Where-Object { [string]::Equals($_, $planName, [System.StringComparison]::OrdinalIgnoreCase) }).Count -eq 0) {
+            $expectedNames += $planName
+        }
+    }
+
+    $existingNames = @($existing | ForEach-Object { "$($_.displayName)".Trim() })
+    $unexpected = @($existingNames | Where-Object {
+        $candidate = $_
+        @($expectedNames | Where-Object { [string]::Equals($_, $candidate, [System.StringComparison]::OrdinalIgnoreCase) }).Count -eq 0
+    })
+    if ($unexpected.Count -gt 0) {
+        throw ("Aborting: team '$TeamKey' holds $($unexpected.Count) channel(s) the scenario never declared " +
+               "($(@($unexpected | Select-Object -Unique) -join '; ')). The declared set is " +
+               "($($expectedNames -join '; ')). Unexpected content cannot be verified and is never deleted by " +
+               "this seeder: resolve the team manually, or seed under a new dated team name, then re-run.")
+    }
+
+    foreach ($expectedName in $expectedNames) {
+        $count = @($existingNames | Where-Object { [string]::Equals($_, $expectedName, [System.StringComparison]::OrdinalIgnoreCase) }).Count
+        if ($count -eq 1) { continue }
+        if ($count -eq 0) {
+            throw ("Aborting: team '$TeamKey' already exists but its '$expectedName' channel is missing. " +
+                   "A channel cannot be added in migration mode to a team whose migration is already complete, " +
+                   "so the declared history can no longer be written. Resolve the team manually, then re-run.")
+        }
+        throw ("Aborting: team '$TeamKey' holds $count channels named '$expectedName'. The tenant state is " +
+               "ambiguous; the seeder never picks one of them and never deletes anything. Resolve this " +
+               "manually, then re-run.")
+    }
+
     foreach ($planChannel in @($PlanChannels)) {
         $channelName = $planChannel.ChannelName
         $matched = @($existing | Where-Object { $_.displayName -eq $channelName })
@@ -501,6 +538,187 @@ function Get-SeedTeamContentVerdict {
         TeamKey       = $TeamKey
         Channels      = $results
         MessageAction = 'Skip'
+    }
+}
+
+# ───────────────────────────────────────────────────────
+# Identity of a REUSED tenant resource
+# ───────────────────────────────────────────────────────
+
+# Normalize an owner / member collection to plain UPN strings. Graph answers
+# /groups/{id}/owners with directoryObject entries (userPrincipalName) and
+# /teams/{id}/members with aadUserConversationMember entries (email); callers and tests also
+# hand in plain strings. All three shapes have to reach the same comparison.
+function Get-SeedUpnList {
+    [CmdletBinding()]
+    [OutputType([string[]])]
+    param([Parameter()][AllowNull()][AllowEmptyCollection()]$Items)
+
+    $upns = @()
+    foreach ($item in @($Items)) {
+        if ($null -eq $item) { continue }
+        if ($item -is [string]) {
+            if (-not [string]::IsNullOrWhiteSpace($item)) { $upns += $item.Trim() }
+            continue
+        }
+        $props = @($item.PSObject.Properties.Name)
+        foreach ($name in @('userPrincipalName', 'email', 'upn', 'mail')) {
+            if (($props -contains $name) -and $item.$name) {
+                $upns += "$($item.$name)".Trim()
+                break
+            }
+        }
+    }
+    return , @($upns)
+}
+
+# UPNs are case-insensitive in Microsoft Entra ID, so a casing difference must never decide a
+# tenant-safety verdict.
+function Test-SeedUpnInList {
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param(
+        [Parameter()][AllowNull()][AllowEmptyCollection()]$Upns,
+        [Parameter(Mandatory)][string]$Upn
+    )
+
+    $key = $Upn.Trim()
+    foreach ($candidate in @($Upns)) {
+        if ($null -eq $candidate) { continue }
+        if ([string]::Equals("$candidate".Trim(), $key, [System.StringComparison]::OrdinalIgnoreCase)) { return $true }
+    }
+    return $false
+}
+
+# Decide what to do with the M365 group behind a dated SharePoint site alias.
+#
+# A mailNickname is a tenant-wide key that an unrelated group can already hold, so "one group
+# matches the alias" is NOT proof that the site belongs to this scenario. Before any document
+# or list item is written, the group has to prove all of:
+#   * the exact expected mailNickname (the lookup key really is this alias),
+#   * the exact expected displayName,
+#   * Unified (Microsoft 365) group characteristics — only those provision a SharePoint site,
+#   * the demo operator admin among its owners.
+# 0 matches -> 'Create'; a proven match -> 'Reuse'; anything else throws. Nothing is renamed,
+# re-owned or deleted: the operator resolves the collision (or picks a new dated alias).
+#
+# OwnerProvider receives the resolved group and must return its owners (engine/Seed-GraphRead.ps1
+# Get-SeedGroupOwnerUpns does exactly that). Keeping the Graph read behind a callback lets the
+# whole decision be unit tested without touching a tenant.
+function Get-SeedSiteGroupVerdict {
+    [CmdletBinding()]
+    param(
+        [Parameter()][AllowNull()][AllowEmptyCollection()][object[]]$ExistingGroups,
+        [Parameter(Mandatory)][string]$Alias,
+        [Parameter(Mandatory)][string]$DisplayName,
+        [Parameter(Mandatory)][string]$AdminUpn,
+        [Parameter()][AllowNull()][scriptblock]$OwnerProvider
+    )
+
+    # 0 -> Create, 1 -> keep verifying, >1 -> throws and lists ids/names only.
+    $action = Get-SeedResourceAction -Existing $ExistingGroups -ResourceKind 'site group (mailNickname)' -ResourceKey $Alias
+    if ($action -eq 'Create') {
+        return [pscustomobject]@{ Action = 'Create'; GroupId = $null; DisplayName = $DisplayName; OwnerUpns = @() }
+    }
+
+    $group = @(@($ExistingGroups) | Where-Object { $null -ne $_ })[0]
+    $props = @($group.PSObject.Properties.Name)
+    $groupId = if ($props -contains 'id') { "$($group.id)" } else { '<no-id>' }
+    $actualAlias = if ($props -contains 'mailNickname') { "$($group.mailNickname)".Trim() } else { '' }
+    $actualName = if ($props -contains 'displayName') { "$($group.displayName)".Trim() } else { '' }
+    $groupTypes = if ($props -contains 'groupTypes') { @(@($group.groupTypes) | ForEach-Object { "$_" }) } else { @() }
+
+    $prefix = "Aborting: the dated site alias '$Alias' resolves to group $groupId"
+    $tail = "The seeder never renames, re-owns or deletes a tenant resource: resolve this manually, " +
+            "or seed under a new dated alias, then re-run."
+
+    if (-not [string]::Equals($actualAlias, $Alias.Trim(), [System.StringComparison]::OrdinalIgnoreCase)) {
+        throw ("$prefix, whose mailNickname is '$actualAlias' and not the requested alias. The lookup key " +
+               "cannot be trusted, so nothing is written. $tail")
+    }
+    if (-not [string]::Equals($actualName, $DisplayName.Trim(), [System.StringComparison]::Ordinal)) {
+        throw ("$prefix, whose displayName is '$actualName' instead of the declared '$DisplayName'. A " +
+               "mailNickname is a tenant-wide key an unrelated site can already hold, so this alias match " +
+               "is not proof of identity and no document or list item may be written into it. $tail")
+    }
+    if (@($groupTypes | Where-Object { [string]::Equals($_, 'Unified', [System.StringComparison]::OrdinalIgnoreCase) }).Count -eq 0) {
+        throw ("$prefix, which is not a Unified (Microsoft 365) group (groupTypes: '$($groupTypes -join ', ')'). " +
+               "Only a Unified group provisions the SharePoint site this scenario seeds. $tail")
+    }
+
+    $ownerUpns = @()
+    if ($OwnerProvider) {
+        try {
+            # Assigned through a variable first: `@(...)` around a helper that emits an array as
+            # one pipeline object would nest it and defeat every UPN comparison.
+            $providedOwners = & $OwnerProvider $group
+            $ownerUpns = Get-SeedUpnList -Items $providedOwners
+        } catch {
+            throw ("$prefix, and its owner collection could not be read, so admin ownership cannot be proven: " +
+                   "$(Get-SeedGraphErrorText -ErrorObject $_). A site whose ownership is unverifiable is never written to. $tail")
+        }
+    }
+    if (-not (Test-SeedUpnInList -Upns $ownerUpns -Upn $AdminUpn)) {
+        throw ("$prefix, which does not carry the demo operator '$AdminUpn' as an owner (owners: " +
+               "'$($ownerUpns -join ', ')'). The instructor could not administer the site, and the seeder " +
+               "never adds itself or the operator as owner of a resource it did not create. $tail")
+    }
+
+    return [pscustomobject]@{
+        Action      = 'Reuse'
+        GroupId     = $groupId
+        DisplayName = $actualName
+        OwnerUpns   = @($ownerUpns)
+    }
+}
+
+# Prove that the demo operator admin already owns an EXISTING team, at both levels Teams uses:
+#   * the Microsoft 365 group owner collection, and
+#   * the team membership, where the admin entry must carry the 'owner' role.
+#
+# Both are required: a group owner who is only a team member cannot administer the team in the
+# Teams client, and a team owner missing from the group owners loses the site/mailbox rights.
+# Shared-tenant policy is fail closed — a wrong role is reported and the run aborts before any
+# write. The seeder never promotes a role on a resource it did not create.
+function Get-SeedTeamOwnershipVerdict {
+    [CmdletBinding()]
+    param(
+        [Parameter()][AllowNull()][AllowEmptyCollection()]$GroupOwners,
+        [Parameter()][AllowNull()][AllowEmptyCollection()]$TeamMembers,
+        [Parameter(Mandatory)][string]$AdminUpn,
+        [Parameter(Mandatory)][string]$TeamKey
+    )
+
+    $tail = "The seeder never promotes a membership role on a shared tenant and never deletes anything: " +
+            "grant the role manually in Teams, or seed under a new dated team name, then re-run."
+
+    $ownerUpns = Get-SeedUpnList -Items $GroupOwners
+    if (-not (Test-SeedUpnInList -Upns $ownerUpns -Upn $AdminUpn)) {
+        throw ("Aborting: the existing team '$TeamKey' does not list the demo operator '$AdminUpn' among its " +
+               "Microsoft 365 group owners (owners: '$($ownerUpns -join ', ')'). $tail")
+    }
+
+    $teamOwnerUpns = @()
+    foreach ($member in @($TeamMembers)) {
+        if ($null -eq $member) { continue }
+        $props = @($member.PSObject.Properties.Name)
+        $roles = if ($props -contains 'roles') { @(@($member.roles) | ForEach-Object { "$_" }) } else { @() }
+        if (@($roles | Where-Object { [string]::Equals($_, 'owner', [System.StringComparison]::OrdinalIgnoreCase) }).Count -eq 0) { continue }
+        # Assigned first: `@(Get-SeedUpnList ...)` nests the emitted array inside another array.
+        $memberUpns = Get-SeedUpnList -Items @($member)
+        $teamOwnerUpns += @($memberUpns)
+    }
+
+    if (-not (Test-SeedUpnInList -Upns $teamOwnerUpns -Upn $AdminUpn)) {
+        throw ("Aborting: the existing team '$TeamKey' does not carry the demo operator '$AdminUpn' as a team " +
+               "owner (team owners: '$($teamOwnerUpns -join ', ')'). A reused team that left admin as a plain " +
+               "member cannot run the demo. $tail")
+    }
+
+    return [pscustomobject]@{
+        Action         = 'Verified'
+        GroupOwnerUpns = @($ownerUpns)
+        TeamOwnerUpns  = @($teamOwnerUpns)
     }
 }
 

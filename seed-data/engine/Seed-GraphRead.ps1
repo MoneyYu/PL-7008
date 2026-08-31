@@ -139,6 +139,38 @@ function Get-SeedInboxThreadState {
 }
 
 # ───────────────────────────────────────────────────────
+# Group ownership and Teams membership (identity proofs)
+# ───────────────────────────────────────────────────────
+
+# UPNs of the owners of a Microsoft 365 group, paged. Used to prove that the demo operator
+# admin already owns a reused site group or the group behind a reused team.
+# GET /groups/{id}/owners is served by the documented Group.ReadWrite.All application role:
+# https://learn.microsoft.com/graph/api/group-list-owners
+function Get-SeedGroupOwnerUpns {
+    [CmdletBinding()]
+    param([Parameter(Mandatory)][string]$GroupId)
+
+    $owners = Get-SeedGraphCollection -Uri "https://graph.microsoft.com/v1.0/groups/$GroupId/owners?`$select=id,userPrincipalName"
+    # Assigned first on purpose: `@(Get-SeedUpnList ...)` would wrap the array the helper emits
+    # as ONE pipeline object into a second array, and the nested value compares as
+    # "System.Object[]" against every UPN.
+    $upns = Get-SeedUpnList -Items $owners
+    return , @($upns)
+}
+
+# The team membership collection is the only place the Teams 'owner' ROLE exists — the group
+# owner collection does not carry it. GET /teams/{id}/members requires the TeamMember.Read.All
+# application role (documented in config.json.example):
+# https://learn.microsoft.com/graph/api/team-list-members
+function Get-SeedTeamMembers {
+    [CmdletBinding()]
+    param([Parameter(Mandatory)][string]$TeamId)
+
+    $members = Get-SeedGraphCollection -Uri "https://graph.microsoft.com/v1.0/teams/$TeamId/members"
+    return , @($members)
+}
+
+# ───────────────────────────────────────────────────────
 # Teams
 # ───────────────────────────────────────────────────────
 

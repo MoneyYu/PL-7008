@@ -10,7 +10,13 @@
           0 matching team groups -> create
           1 matching team group  -> reuse
           >1                     -> throw, listing resource ids/names only
-      * Channels are keyed by exact channel displayName (reuse one, throw on duplicates).
+      * A reused team must first PROVE that the demo operator admin already owns it: the
+        Microsoft 365 group owner collection must contain the admin, and the team membership
+        must carry the admin with a 'roles' entry of 'owner'. Either one missing -> ABORT
+        before any write. The seeder never promotes a role on a team it did not create.
+      * Channels are keyed by exact channel displayName (reuse one, throw on duplicates), and
+        the channel set must match exactly: one General, one instance of every declared
+        channel, no extras.
       * Message identity is a SHA-256 hash of whitespace-normalized HTML content.
         Replies are fetched separately per parent via /messages/{id}/replies because
         list-channel-messages does not return replies.
@@ -162,6 +168,8 @@ Write-Host "`n===== Seeding Teams Channels =====" -ForegroundColor Cyan
 
 $teamDisplayName = $config.teamDisplayName
 if (-not $teamDisplayName) { throw "config.json is missing 'teamDisplayName' - the team is keyed on the exact dated display name." }
+$adminUpn = $config.adminUpn
+if (-not $adminUpn) { throw "config.json is missing 'adminUpn' - the demo operator must be provable as team owner." }
 
 $plan = Get-SeedExpectedTeamsPlan -Channels $teamsData.channels
 Write-Host "  Declared: $($plan.TopLevelCount) top-level messages / $($plan.ReplyCount) replies in $($plan.Channels.Count) channel(s)" -ForegroundColor Gray
@@ -192,6 +200,17 @@ $isNewTeam = $false
 if ($teamAction -eq 'Reuse') {
     $teamId = $existingTeams[0].id
     Write-Host "  REUSE: existing team group $teamId" -ForegroundColor Yellow
+
+    # Same ownership proof the preflight already ran, executed again against live state right
+    # before the write window (defense in depth). The demo operator admin must ALREADY be a
+    # group owner and carry the Teams 'owner' role; a reused team that left admin as a plain
+    # member aborts here, before migration completion and before any membership call. The
+    # seeder never promotes a role on a team it did not create.
+    $ownership = Get-SeedTeamOwnershipVerdict -GroupOwners (Get-SeedGroupOwnerUpns -GroupId $teamId) `
+                                              -TeamMembers (Get-SeedTeamMembers -TeamId $teamId) `
+                                              -AdminUpn $adminUpn `
+                                              -TeamKey $teamDisplayName
+    Write-Host "  OWNERSHIP: '$adminUpn' verified as group owner and team owner [$($ownership.Action)]" -ForegroundColor Yellow
 } else {
     Write-Host "  CREATE: new team in migration mode (createdDateTime $teamCreatedDate)" -ForegroundColor White
     $isNewTeam = $true
@@ -337,9 +356,12 @@ try {
 }
 
 # --- Step 5: add team members (idempotent) ---
+# A duplicate-member error is absorbed here ONLY because the reuse path above already proved
+# that the demo operator admin holds the expected owner role on this team (and the create path
+# built the team itself). Without that proof, "already exists" could be hiding a member entry
+# whose role is not the declared one.
 Write-Host "`n[Step 5] Adding team members..." -ForegroundColor Yellow
 
-$adminUpn = $config.adminUpn
 foreach ($prop in $config.roles.PSObject.Properties) {
     $role = $prop.Value
     $upn = $role.upn
