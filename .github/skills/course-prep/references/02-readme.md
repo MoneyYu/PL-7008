@@ -24,11 +24,11 @@ rationale, no Terraform, no internal notes. Those live in `docs/` (Phase 6 and
 5. **`## Lab`**
    - **Skillable**: ESI Labs link + `:::success` **Training key** + `:::info` redeem-once / valid
      6 months note.
-   - **Instruction**: for each lab repo, write its exercise links consecutively as one flat list,
-     followed by that repo's single `main.zip` link. A course with one repo therefore has one list
-     and one ZIP link — not one subsection/ZIP per exercise. Add Simplified Chinese / Traditional
-     Chinese lab links only when the localized repositories actually exist and resolve to the
-     matching exercises. If they don't exist, omit them.
+   - **Instruction**: for each lab repo, link only its hosted instruction index, followed by that
+     repo's single `main.zip` link. Do not enumerate individual exercises in the attendee README;
+     the hosted index is the exercise list. Add Simplified Chinese / Traditional Chinese hosted
+     index links only when the localized repositories actually exist and resolve correctly. If
+     they don't exist, omit them.
 6. **`## Links`** — curated, **module-grouped** authoritative Microsoft links: a
    `### Foundations & cross-cutting` group, then one `### Mxx - <module name>` group per course
    module. Keep it **link-only**: when the slides surface a comparison (e.g. *ChatCompletions API
