@@ -1,0 +1,318 @@
+{
+  "phase": 1,
+  "frozen_directory": "docs/retail",
+  "generated_utc": "2026-12-03T23:15:48Z",
+  "file_count": 62,
+  "files": [
+    {
+      "path": "docs/retail/assets/en/Employee-Leave-and-Benefits-Guide.pdf",
+      "bytes": 11594,
+      "sha256": "d42e4de8d510a237a41f8ae69e95b5f10c0889ff2049a786991da6b7266f6e40"
+    },
+    {
+      "path": "docs/retail/assets/en/Mega-Sale-FAQ.docx",
+      "bytes": 38191,
+      "sha256": "0229cceb32da3f6d0d24f26ec6d32a487079555c0c81900ba2301d6031af9eec"
+    },
+    {
+      "path": "docs/retail/assets/en/Mega-Sale-Playbook.pdf",
+      "bytes": 4670,
+      "sha256": "89d277b1e21e113692676c5bff5e0dd6b89285d0997f98d3e08ef9177c3a0a27"
+    },
+    {
+      "path": "docs/retail/assets/en/Store-Execution-Guide.docx",
+      "bytes": 38701,
+      "sha256": "e1c49187d2740c94ed8f682c635aed966c8175d3e52097faf1596d8e2788d42c"
+    },
+    {
+      "path": "docs/retail/assets/zh-cn/Employee-Leave-and-Benefits-Guide.pdf",
+      "bytes": 93317,
+      "sha256": "a5b6d8efcc993a32902cdab36c7a4ccd90872cd54e274c2c5d2cb7416165a6a7"
+    },
+    {
+      "path": "docs/retail/assets/zh-cn/Mega-Sale-FAQ.docx",
+      "bytes": 38599,
+      "sha256": "32c776b4e96c49713826d780db96edf699520a7204fd6601d52ce2697df18fb6"
+    },
+    {
+      "path": "docs/retail/assets/zh-cn/Mega-Sale-Playbook.pdf",
+      "bytes": 71928,
+      "sha256": "790fdabec2f78f70469a12ddfc9ad7960976a870371c5d65f06ded9f6fbdda31"
+    },
+    {
+      "path": "docs/retail/assets/zh-cn/Store-Execution-Guide.docx",
+      "bytes": 39099,
+      "sha256": "44b2ef151f9f2ccf5758c1213e729c0d89b2210c0fe0752fc210df451cc9fc16"
+    },
+    {
+      "path": "docs/retail/assets/zh-tw/Employee-Leave-and-Benefits-Guide.pdf",
+      "bytes": 100930,
+      "sha256": "7cfbd4216f06f069f479fc8ca9f810ed1e2049c1bf3e2cfc23c673542c10967f"
+    },
+    {
+      "path": "docs/retail/assets/zh-tw/Mega-Sale-FAQ.docx",
+      "bytes": 38600,
+      "sha256": "cddcb14213aad0d4a3d6180c35a162ad3d7ed5a527873e6a8d684057252e7e51"
+    },
+    {
+      "path": "docs/retail/assets/zh-tw/Mega-Sale-Playbook.pdf",
+      "bytes": 74601,
+      "sha256": "96d44df8924b5012ecffec7af5b16d05508b5e9fdaba30ad33f6a4c422e69704"
+    },
+    {
+      "path": "docs/retail/assets/zh-tw/Store-Execution-Guide.docx",
+      "bytes": 39101,
+      "sha256": "2714d8eb30109bf673b45a246140377d629e0d64f40c0710fefef91d9f8b4c1b"
+    },
+    {
+      "path": "docs/retail/copilot-01-policy-agent/en/index.md",
+      "bytes": 7741,
+      "sha256": "29281d623843260291268545edae89c920eb7a3de3e91d7896a2ac10436f9c05"
+    },
+    {
+      "path": "docs/retail/copilot-01-policy-agent/index.md",
+      "bytes": 642,
+      "sha256": "c9ed84128e3ad83b134b46eaea774e66352872435b0b354eeb6709e796c39205"
+    },
+    {
+      "path": "docs/retail/copilot-01-policy-agent/zh-cn/index.md",
+      "bytes": 5673,
+      "sha256": "ecfeff92d0983c2b84aa87e0a9c50f8be130844e598117c3893158fcc1e3f366"
+    },
+    {
+      "path": "docs/retail/copilot-01-policy-agent/zh-tw/index.md",
+      "bytes": 5748,
+      "sha256": "a25b851368635b44144c02fed6e47db9e114d9e171f98baaf0d71123d3b35d52"
+    },
+    {
+      "path": "docs/retail/copilot-02-knowledge-tools-skills/en/index.md",
+      "bytes": 10240,
+      "sha256": "326491c2d82f50cc60339f5cdab275d478757bf4a4dc23b54d524e4cb9dc1238"
+    },
+    {
+      "path": "docs/retail/copilot-02-knowledge-tools-skills/en/Store-Equipment-Inventory.csv",
+      "bytes": 909,
+      "sha256": "41582588eeee6d6ac2b758790f23e8a64c2ff3990bc2c324160d9bab79ad18b0"
+    },
+    {
+      "path": "docs/retail/copilot-02-knowledge-tools-skills/en/Store-Equipment-Policy.pdf",
+      "bytes": 2361,
+      "sha256": "345689e4b26644f3521d45762a296c0cbc7c4eb12052be713aa493af38e085c7"
+    },
+    {
+      "path": "docs/retail/copilot-02-knowledge-tools-skills/en/store-equipment-recommendation-skill.zip",
+      "bytes": 609,
+      "sha256": "ec8e8b2693edd950fa0753b3e4f8d0be73323702ddb919c91c648ab310af00fe"
+    },
+    {
+      "path": "docs/retail/copilot-02-knowledge-tools-skills/index.md",
+      "bytes": 676,
+      "sha256": "0846b2fece5484b0ca03a43c26f992578b188cf443e1d912bf7a8244d186a7d0"
+    },
+    {
+      "path": "docs/retail/copilot-02-knowledge-tools-skills/zh-cn/index.md",
+      "bytes": 7480,
+      "sha256": "c97b7467f2a78185639c15901b7eae5d5d169d45081d5e31607e31453aab6172"
+    },
+    {
+      "path": "docs/retail/copilot-02-knowledge-tools-skills/zh-cn/Store-Equipment-Inventory.csv",
+      "bytes": 842,
+      "sha256": "7decca1b82614f06c52971b285c61f74756a7a85d4c8faf56356dbdea44cf4ce"
+    },
+    {
+      "path": "docs/retail/copilot-02-knowledge-tools-skills/zh-cn/Store-Equipment-Policy.pdf",
+      "bytes": 117025,
+      "sha256": "d6b97bd8d693559afa1fa3762cc9306c856d57ecc8dcc6fdbb06da859116a211"
+    },
+    {
+      "path": "docs/retail/copilot-02-knowledge-tools-skills/zh-cn/store-equipment-recommendation-skill.zip",
+      "bytes": 702,
+      "sha256": "58aafdaf88b10ac425ee63a1ca240d9dc32cc8319794cfd8dfb82fc249e86b99"
+    },
+    {
+      "path": "docs/retail/copilot-02-knowledge-tools-skills/zh-tw/index.md",
+      "bytes": 8099,
+      "sha256": "ab119c43ca637dc27f19ec8b96d117e21de14ebcd1885b9ff6248652958851f3"
+    },
+    {
+      "path": "docs/retail/copilot-02-knowledge-tools-skills/zh-tw/Store-Equipment-Inventory.csv",
+      "bytes": 824,
+      "sha256": "056c53b3bf60512e14439643bf4558cab8b55fd0d15e34761aa93c8ae849204b"
+    },
+    {
+      "path": "docs/retail/copilot-02-knowledge-tools-skills/zh-tw/Store-Equipment-Policy.pdf",
+      "bytes": 114741,
+      "sha256": "2e14c13aad49262ba680747fd1c3ba11294814fbcfbc6823fe5347e439f05ee2"
+    },
+    {
+      "path": "docs/retail/copilot-02-knowledge-tools-skills/zh-tw/store-equipment-recommendation-skill.zip",
+      "bytes": 690,
+      "sha256": "2a5707b482eb2f244a8d92e0d7761456de7cec33ee6e9eab8aed20fa62d8d0a3"
+    },
+    {
+      "path": "docs/retail/copilot-03-workflow-automation/en/index.md",
+      "bytes": 12333,
+      "sha256": "7b8b45e77ad3910da6228249914da27fef1c4748388f24806f7bac042ed6208a"
+    },
+    {
+      "path": "docs/retail/copilot-03-workflow-automation/index.md",
+      "bytes": 615,
+      "sha256": "48f99d9a63e15ce07cf8473c08cb74a8da5a85a43deac6553c2c4d08b27d052d"
+    },
+    {
+      "path": "docs/retail/copilot-03-workflow-automation/zh-cn/index.md",
+      "bytes": 9643,
+      "sha256": "8abca1eb80fc773ccd43c35a76f0aa4ed8120df52d6323a26b7f95b3409fe5e0"
+    },
+    {
+      "path": "docs/retail/copilot-03-workflow-automation/zh-tw/index.md",
+      "bytes": 9910,
+      "sha256": "573760959932d3aa249b61e66a0a6f6c7ca2c6b17a078b404affdb48b631c290"
+    },
+    {
+      "path": "docs/retail/copilot-04-evaluate-publish/en/index.md",
+      "bytes": 13137,
+      "sha256": "4a9bfee6c934eefb5a0f56f3b782c9ec30992cf5406342b2d6f1294661ad1da2"
+    },
+    {
+      "path": "docs/retail/copilot-04-evaluate-publish/index.md",
+      "bytes": 684,
+      "sha256": "afff8131b58334a67c48c5c817b2ce5a42c16c12bfa51bbe016bc44486b76c1a"
+    },
+    {
+      "path": "docs/retail/copilot-04-evaluate-publish/zh-cn/index.md",
+      "bytes": 10155,
+      "sha256": "cf8da53ad6cfbefe3b5befeb817040e0b97907c51b5257198c92e3e1dba2c670"
+    },
+    {
+      "path": "docs/retail/copilot-04-evaluate-publish/zh-tw/index.md",
+      "bytes": 10531,
+      "sha256": "45722fee0cbf8138e52601e6b4e6460a3f97237e577d564b13045ce763add62a"
+    },
+    {
+      "path": "docs/retail/index.md",
+      "bytes": 7051,
+      "sha256": "cf6a6b130524d76b1417938710ff4f25561cbc2055e83390bbc2e93db7ea7dd7"
+    },
+    {
+      "path": "docs/retail/standard-01-create-agents/en/index.md",
+      "bytes": 15563,
+      "sha256": "902d13aaf4d2aaf24bffe0b2e0134f128dbbf672883e0166180baf67c6f3d667"
+    },
+    {
+      "path": "docs/retail/standard-01-create-agents/index.md",
+      "bytes": 822,
+      "sha256": "2cfd3ea68edd37d998122ea445ad29c33b5655f7d76f4a9d158caa13f5b95bd8"
+    },
+    {
+      "path": "docs/retail/standard-01-create-agents/zh-cn/index.md",
+      "bytes": 15439,
+      "sha256": "5f30292d5533b1fe6e0f8ed35953415e1630f8264bc599b22a0494d234d27cd4"
+    },
+    {
+      "path": "docs/retail/standard-01-create-agents/zh-tw/index.md",
+      "bytes": 15346,
+      "sha256": "74e4c8ee9d99fdea59c15434a7b908a75394aa5d808c574480d54b0ad3903e39"
+    },
+    {
+      "path": "docs/retail/standard-02-manage-topics/en/index.md",
+      "bytes": 31767,
+      "sha256": "ddb045f6eb25c3a514c2764db2ad62b20c82daa0106173eefe5a29176df92c0c"
+    },
+    {
+      "path": "docs/retail/standard-02-manage-topics/index.md",
+      "bytes": 844,
+      "sha256": "52df9dcf0170e9a0ffcb228a2c158ae792232fc623cbad99064f014e4c40fa1e"
+    },
+    {
+      "path": "docs/retail/standard-02-manage-topics/zh-cn/index.md",
+      "bytes": 32240,
+      "sha256": "6137526364716038cb5bb87086f8c6664a2aae282101c33293b079f0b4536525"
+    },
+    {
+      "path": "docs/retail/standard-02-manage-topics/zh-tw/index.md",
+      "bytes": 32074,
+      "sha256": "a639cceefaa2a513b0b77cec64364eb03ad940b8267d14550e38c5cea74221ee"
+    },
+    {
+      "path": "docs/retail/standard-03-manage-knowledge/en/index.md",
+      "bytes": 23581,
+      "sha256": "a108f9ca88b4e51789d33ecd6a0f4e88de75c2864e32efc5c045f2c7e67f103a"
+    },
+    {
+      "path": "docs/retail/standard-03-manage-knowledge/en/Mega-Sale-Product-Catalog.csv",
+      "bytes": 771,
+      "sha256": "a669163b05294299791f32be3569f617b003939dd671617f00f8cc0bb7f1c661"
+    },
+    {
+      "path": "docs/retail/standard-03-manage-knowledge/index.md",
+      "bytes": 884,
+      "sha256": "ac0c6e861fee54d73afaccade6443d214e0935e5f030d7186afc0eaa198191f1"
+    },
+    {
+      "path": "docs/retail/standard-03-manage-knowledge/zh-cn/index.md",
+      "bytes": 24350,
+      "sha256": "70975d16650a7b205f6c4832485fc0b04d7344e907f4d01270dad278d158312a"
+    },
+    {
+      "path": "docs/retail/standard-03-manage-knowledge/zh-cn/Mega-Sale-Product-Catalog.csv",
+      "bytes": 816,
+      "sha256": "816477123dd001886a3c82d26354384e4e90e93835fcf5e400dfd9fe8e54f4ee"
+    },
+    {
+      "path": "docs/retail/standard-03-manage-knowledge/zh-tw/index.md",
+      "bytes": 24106,
+      "sha256": "c124600aa4edf5dddbfee01db945c9e1cabc0f2298eb291c0462fe8ec2f13e2d"
+    },
+    {
+      "path": "docs/retail/standard-03-manage-knowledge/zh-tw/Mega-Sale-Product-Catalog.csv",
+      "bytes": 813,
+      "sha256": "50fd7475577c500be17fcef24cc8c825dcdf44afcd5714a71c53ff8c060a1460"
+    },
+    {
+      "path": "docs/retail/standard-04-workflow-tools/en/index.md",
+      "bytes": 18948,
+      "sha256": "67dc8d124dbe969883a567a82f3a5e8aee06af5b9f503973f51fae059b66df6e"
+    },
+    {
+      "path": "docs/retail/standard-04-workflow-tools/en/Store-Issues-Tracker.xlsx",
+      "bytes": 6410,
+      "sha256": "8bf7223e03870ff3a27f97961ba164d5cc1ddf959b660bcb9934c866fbcb33a6"
+    },
+    {
+      "path": "docs/retail/standard-04-workflow-tools/index.md",
+      "bytes": 873,
+      "sha256": "b9e323e7ea25240e7f96aa30c0412d9ce0496f42c8fc3705c1b26543f612f729"
+    },
+    {
+      "path": "docs/retail/standard-04-workflow-tools/zh-cn/index.md",
+      "bytes": 12904,
+      "sha256": "5f2cc09e6487e20afa1212be00331000993b0d331a7d0d814ad22e11bfa4dcc8"
+    },
+    {
+      "path": "docs/retail/standard-04-workflow-tools/zh-cn/Store-Issues-Tracker.xlsx",
+      "bytes": 6508,
+      "sha256": "f6ef9564b27df9e54f78ef33313805eb930f9550a0640514114f1af436f17764"
+    },
+    {
+      "path": "docs/retail/standard-04-workflow-tools/zh-tw/index.md",
+      "bytes": 14848,
+      "sha256": "104eb9f384a30abc23b2985792b473c02f6006fdd97f3303df00e51ec06d2cbe"
+    },
+    {
+      "path": "docs/retail/standard-04-workflow-tools/zh-tw/Store-Issues-Tracker.xlsx",
+      "bytes": 6509,
+      "sha256": "adf7a294346e368eaf4c84dbf5f118cb755b5793227e45f3d8d58d90a0b05710"
+    },
+    {
+      "path": "docs/retail/zh-cn/index.md",
+      "bytes": 6802,
+      "sha256": "8d1e870a6b4656ef67a7e59077c7583fbc67d827d70caa7407a810b4106a3986"
+    },
+    {
+      "path": "docs/retail/zh-tw/index.md",
+      "bytes": 6691,
+      "sha256": "79a44b8cac79270fdc703935587f2d4010ee3cf49fbc45fd7d055b0d28baff5b"
+    }
+  ]
+}

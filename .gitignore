@@ -40,6 +40,8 @@ PPT/
 
 # Local Python environment
 .venv/
+__pycache__/
+*.pyc
 
 # Local scenario configuration
 seed-data/scenarios/*/config.json

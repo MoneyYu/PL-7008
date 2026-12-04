@@ -1,0 +1,13 @@
+EquipmentID,EquipmentName,EquipmentType,PlantCode,LineCode,Location,UnitsAvailable,QualityApprovalRequired,SafetyApprovalRequired,AccessibilityNotes,SafetyNotes
+FIX-001,BGA AOI 治具套件,AOI 治具,TW-N1,N1-FATP-01,AOI 区 A,3,true,false,使用推车搬运；可坐姿操作控制台。,验证定位 pin 和 AOI interlock。
+FIX-002,ESD grounding 测试站,ESD grounding 套件,TW-N1,N1-SMT-01,SMT ESD 柜,5,false,true,地面控制器位于一般站立可及范围。,记录每日 ground impedance 和 wrist-strap 测试。
+FIX-003,防 ESD 治具推车,治具搬运,TW-N1,N1-FATP-01,线旁储位,0,true,true,超过载重标示时须两人装载。,必须锁定刹车并保持通道畅通。
+FIX-004,5G connector AOI 治具,AOI 治具,TW-C2,C2-AOI-01,AOI 区 B,2,true,false,可调支架支持坐姿检测。,投产前验证 connector support pads。
+FIX-005,ESD wrist-strap 推车,ESD 控制设备,TW-C2,C2-SMT-01,SMT 入口,6,false,true,推车高度支持站姿和坐姿检查。,更换失效 strap；不得绕过 monitor。
+FIX-006,ESD field monitor,ESD 监测,TW-C2,C2-AOI-01,AOI 控制点,1,false,true,显示器面向常规操作位置。,Peak Ramp 首班前完成校准。
+FIX-007,电源模块检测治具,检测治具,TW-S3,S3-PWR-01,Power 测试区,4,true,true,超过标示重量须使用 lift-assist。,确认防护触点和额定 isolation。
+FIX-008,Grounding 验证套件,ESD grounding 套件,TW-S3,S3-FATP-01,FATP 服务柜,0,false,true,把手和 lead 置于腰高位置。,仅可搭配校准 meter 和获批 leads。
+FIX-009,返修区 wrist-strap tester,ESD 控制设备,TW-S3,S3-FATP-01,返修区,3,false,true,坐在工作台即可触达测试器。,每日测试失败时不得完成班次 setup。
+FIX-010,IoT board AOI 治具,AOI 治具,MY-P4,P4-FATP-01,AOI 区 C,5,true,false,可从侧面取用，无需进入防护区。,必须匹配当前 IoT board revision。
+FIX-011,便携 ESD grounding 套件,ESD grounding 套件,MY-P4,P4-SMT-01,SMT 移动柜,2,true,true,小型箱可在协助下按腰高搬运。,检查每条 lead 并验证 local earth point。
+FIX-012,AOI quick-change plate,AOI 治具,MY-P4,P4-FATP-01,AOI 暂存架,8,true,false,使用拉手；不得以伸展姿势抬起。,移动前锁住 plate 并验证 first-piece output。

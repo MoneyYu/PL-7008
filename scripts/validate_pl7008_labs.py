@@ -1,0 +1,1098 @@
+# /// script
+# requires-python = "==3.12.13"
+# dependencies = ["PyYAML==6.0.2"]
+# ///
+"""Validate the PL-7008 lab site in GitHub and simulated Jekyll layouts."""
+
+import argparse
+import fnmatch
+import json
+import os
+import posixpath
+import re
+import runpy
+import subprocess
+import sys
+from collections.abc import Callable, Iterator
+from dataclasses import dataclass
+from html import unescape
+from html.parser import HTMLParser
+from pathlib import Path, PurePosixPath
+from urllib.parse import unquote, urljoin, urlsplit
+
+import yaml
+
+sys.dont_write_bytecode = True
+from generate_pl7008_assets import (
+    ASSET_FAILURES,
+    AUTOMOTIVE_EXECUTION_FILE,
+    AUTOMOTIVE_FAQ_FILE,
+    AUTOMOTIVE_LEAVE_FILE,
+    AUTOMOTIVE_PLAYBOOK_FILE,
+    AUTOMOTIVE_SKILL_FILE,
+    BUILDERS,
+    BU_DIRECTORIES,
+    CATALOG_SLUG,
+    ELECTRONICS_EXECUTION_FILE,
+    ELECTRONICS_FAQ_FILE,
+    ELECTRONICS_LEAVE_FILE,
+    ELECTRONICS_PLAYBOOK_FILE,
+    ELECTRONICS_SKILL_FILE,
+    ELECTRONICS_SKILL_NAME,
+    EQUIPMENT_SLUG,
+    IMPLEMENTED_BUS,
+    LOCALES,
+    PACKAGE_INDEX,
+    ROOT,
+    SKILL_FILE,
+    SKILL_NAME,
+    TRACKER_SLUG,
+    equipment_asset,
+    electronics_skill,
+    normalize_lf,
+    retail_assets,
+    sha256,
+    validate_automotive_skill,
+    validate_skill_zip,
+)
+
+DOCS = ROOT / "docs"
+LANGUAGES = dict(zip(LOCALES, ("en", "zh-Hant", "zh-Hans"), strict=True))
+LAB_SLUGS = (
+    "standard-01-create-agents",
+    "standard-02-manage-topics",
+    "standard-03-manage-knowledge",
+    "standard-04-workflow-tools",
+    "copilot-01-policy-agent",
+    "copilot-02-knowledge-tools-skills",
+    "copilot-03-workflow-automation",
+    "copilot-04-evaluate-publish",
+)
+TRAINER_DOCS = {
+    "teaching-guide.md", "teaching-guide.zh-TW.md",
+    "demo-environment.md", "demo-environment.zh-TW.md",
+}
+AUTHORIZED_FILES = (
+    "Employee-Leave-and-Benefits-Guide.pdf", "Mega-Sale-FAQ.docx",
+    "Mega-Sale-Playbook.pdf", "Store-Execution-Guide.docx",
+)
+AUTHORIZED_MANIFEST = "retail-authorized-assets.json"
+FROZEN_RETAIL_MANIFEST = "phase1-retail-frozen-sha256.json"
+FROZEN_ELECTRONICS_MANIFEST = "phase2-electronics-frozen-sha256.json"
+FROZEN_AUTOMOTIVE_MANIFEST = "phase3-automotive-frozen-sha256.json"
+AUTHORIZED_SOURCE = "https://github.com/kristenchan/Agent-Retail"
+AUTHORIZED_COMMIT = "8ff3780634b7e776f39360eb6f8904806a47b842"
+OPPOSITE_TERMS = {
+    "zh-Hans": {"稽核": "审核", "發布": "发布", "發佈": "发布", "範本": "模板"},
+    "zh-Hant": {"审核": "稽核", "发布": "發布", "模板": "範本"},
+}
+KEY = re.compile(r"([a-zA-Z_][\w-]*):(?:[ \t]+(.*)|$)")
+FENCE = re.compile(r"^(?P<indent> *)(?P<marker>`{3,}|~{3,})(?P<info>.*)$")
+QUOTE = re.compile(r"^ {0,3}>[ \t]?")
+CODE_SPAN = re.compile(r"(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)", re.S)
+HTML_COMMENT = re.compile(r"<!--.*?-->", re.S)
+RAW_ANCHOR = re.compile(r"<a(?=\s|>)[^>]*\s+href\s*=", re.I)
+LINK_LABEL = r"\[(?P<label>(?:\\.|[^\[\]\\\n]|\[[^\[\]\n]*\])*)\]"
+LINK_DEST = r'(?:<(?P<angle>[^<>\n]*)>|(?P<bare>(?:\\.|[^\s()\\]|\((?:\\.|[^()\\])*\))+))'
+LINK_TITLE = r"""(?:[ \t]+(?:"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\((?:\\.|[^)\\\n])*\)))?"""
+INLINE_LINK = re.compile(
+    r"(?<!\\)(?P<image>!)?" + LINK_LABEL + r"\([ \t\n]*" + LINK_DEST + LINK_TITLE + r"[ \t\n]*\)"
+)
+LINK_DEFINITION = re.compile(
+    r"^ {0,3}" + LINK_LABEL + r":[ \t]*" + LINK_DEST + LINK_TITLE + r"[ \t]*$", re.M
+)
+REFERENCE_LINK = re.compile(r"(?<!\\)(?P<image>!)?" + LINK_LABEL + r"(?:\[(?P<ref>[^\[\]\n]*)\])?")
+AUTOLINK = re.compile(r"<((?:https?://|//)[^\s<>]+)>", re.I)
+LIQUID_URL = re.compile(
+    r"{{\s*(['\"])(?P<path>[^'\"]*)\1"
+    r"(?P<localized>\s*\|\s*append:\s*lang_suffix)?"
+    r"\s*\|\s*(?:relative_url|absolute_url)\s*}}"
+)
+
+
+class SiteError(ValueError):
+    """A validation gate failed."""
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise SiteError(message)
+
+
+def read(path: Path) -> str:
+    return path.read_text(encoding="utf-8")
+
+
+class UniqueKeyLoader(yaml.SafeLoader):
+    """Reject duplicate mapping keys instead of allowing last-value wins."""
+
+
+def construct_unique_mapping(loader: UniqueKeyLoader, node: yaml.MappingNode) -> dict[object, object]:
+    loader.flatten_mapping(node)
+    result = {}
+    for key_node, value_node in node.value:
+        key = loader.construct_object(key_node, deep=False)
+        require(key not in result, f"duplicate YAML key: {key}")
+        result[key] = loader.construct_object(value_node, deep=False)
+    return result
+
+
+UniqueKeyLoader.add_constructor(
+    yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG,
+    construct_unique_mapping,
+)
+
+
+def yaml_mapping(text: str) -> dict[str, object]:
+    try:
+        loaded = yaml.load(text, Loader=UniqueKeyLoader)
+    except yaml.YAMLError as error:
+        raise SiteError(f"invalid YAML: {error}") from error
+    require(isinstance(loaded, dict), "YAML document must be a mapping")
+    require(all(isinstance(key, str) for key in loaded), "YAML mapping keys must be strings")
+    return loaded
+
+
+def field(fields: dict[str, object], key: str, default: str = "") -> str:
+    value = fields.get(key, default)
+    if value is None:
+        return ""
+    require(isinstance(value, (str, int, float, bool)), f"{key} must be a scalar")
+    return str(value)
+
+
+def sequence(fields: dict[str, object], key: str) -> list[str]:
+    value = fields.get(key, [])
+    require(isinstance(value, list) and all(isinstance(item, str) for item in value),
+            f"{key} must be a YAML list of strings")
+    return value
+
+
+@dataclass(frozen=True)
+class Config:
+    baseurl: str
+    origin: str
+    excludes: set[str]
+
+
+def site_config() -> Config:
+    fields = yaml_mapping(read(DOCS / "_config.yml"))
+    baseurl = field(fields, "baseurl")
+    require(baseurl == "/PL-7008", "_config.yml baseurl must be /PL-7008")
+    require(field(fields, "permalink") == "pretty", "_config.yml permalink must be pretty")
+    require("jekyll-relative-links" in sequence(fields, "plugins"), "_config.yml needs jekyll-relative-links")
+    exclusions = set(sequence(fields, "exclude"))
+    require(TRAINER_DOCS <= exclusions, f"_config.yml trainer exclusions missing: {sorted(TRAINER_DOCS - exclusions)}")
+    relative_links = fields.get("relative_links", {})
+    require(isinstance(relative_links, dict), "_config.yml relative_links must be a mapping")
+    require(relative_links.get("enabled") is True, "_config.yml must enable jekyll-relative-links")
+    return Config(baseurl, field(fields, "url"), exclusions)
+
+
+@dataclass(frozen=True)
+class MarkdownLink:
+    destination: str
+    is_image: bool = False
+
+
+@dataclass(frozen=True)
+class Page:
+    language: str
+    layout: str
+    redirect: str
+    links: tuple[MarkdownLink, ...]
+    blocks: tuple[str, ...]
+
+
+def split_fences(body: str) -> tuple[str, tuple[str, ...]]:
+    prose: list[str] = []
+    blocks: list[str] = []
+    block: list[str] | None = None
+    marker = ""
+    indent = 0
+    depth = 0
+    opened = 0
+    for number, line in enumerate(normalize_lf(body).splitlines(keepends=True), 1):
+        content = line
+        level = 0
+        while (block is None or level < depth) and (quote := QUOTE.match(content)):
+            content = content[quote.end():]
+            level += 1
+        fence = FENCE.fullmatch(content.rstrip("\n"))
+        if block is None:
+            if fence and not (fence["marker"].startswith("`") and "`" in fence["info"]):
+                marker, indent, depth, opened = fence["marker"], len(fence["indent"]), level, number
+                block = []
+                prose.append("\n")
+            else:
+                prose.append(line)
+        elif (
+            level == depth and fence and fence["marker"].startswith(marker) and not fence["info"].strip()
+            and len(fence["indent"]) <= indent + 3
+        ):
+            blocks.append("".join(block))
+            block = None
+        else:
+            offset = min(indent, len(content) - len(content.lstrip(" ")))
+            block.append(content[offset:])
+    require(block is None, f"unclosed {marker} code fence at body line {opened}")
+    return "".join(prose), tuple(blocks)
+
+
+def markdown_url(match: re.Match[str]) -> str:
+    destination = match["angle"] if match["angle"] is not None else match["bare"]
+    return unescape(re.sub(r"""\\([!-/:-@\[-`{-~])""", r"\1", destination))
+
+
+def markdown_links(prose: str) -> Iterator[MarkdownLink]:
+    def reference_key(label: str) -> str:
+        return " ".join(label.split()).casefold()
+
+    definitions = {}
+    for match in LINK_DEFINITION.finditer(prose):
+        label = reference_key(match["label"])
+        require(label not in definitions, f"duplicate Markdown link definition: {label}")
+        definitions[label] = markdown_url(match)
+    text = LINK_DEFINITION.sub("", prose)
+    for match in INLINE_LINK.finditer(text):
+        yield MarkdownLink(markdown_url(match), bool(match["image"]))
+        if "[" in match["label"]:
+            yield from markdown_links(match["label"])
+    remaining = INLINE_LINK.sub("", text)
+    for match in REFERENCE_LINK.finditer(remaining):
+        label = reference_key(match["ref"] or match["label"])
+        if label in definitions:
+            yield MarkdownLink(definitions[label], bool(match["image"]))
+    for match in AUTOLINK.finditer(remaining):
+        yield MarkdownLink(unescape(match[1]))
+
+
+def parse_page(source: str) -> Page:
+    text = read(DOCS / source)
+    lines = text.splitlines(keepends=True)
+    require(bool(lines) and lines[0].rstrip() == "---", "missing YAML front matter")
+    end = next((i for i in range(1, len(lines)) if lines[i].rstrip() == "---"), None)
+    require(end is not None, "unclosed YAML front matter")
+    fields = yaml_mapping("".join(lines[1:end]))
+    layout, title, language = (field(fields, key) for key in ("layout", "title", "lang"))
+    require(all(value.strip() and value.lower() not in {"null", "~"} for value in (layout, title)),
+            "layout and title are required")
+    require(language in LANGUAGES.values(), "lang must be en, zh-Hant, or zh-Hans")
+    require(not field(fields, "permalink"), "page permalinks must use the site's pretty layout")
+    prose, blocks = split_fences("".join(lines[end + 1:]))
+    prose = CODE_SPAN.sub(" ", HTML_COMMENT.sub("", prose))
+    require(not RAW_ANCHOR.search(prose), "raw <a href> is not permitted in Markdown")
+    visible = INLINE_LINK.sub(r"\g<label>", LINK_DEFINITION.sub("", prose))
+    wrong = {
+        term: expected for term, expected in OPPOSITE_TERMS.get(language, {}).items()
+        if term in title or term in visible
+    }
+    require(not wrong, f"{language} terminology: " + ", ".join(f"{term} -> {expected}" for term, expected in wrong.items()))
+    return Page(language, layout, field(fields, "redirect_to"), tuple(markdown_links(prose)), blocks)
+
+
+def localized_hubs(prefix: str = "") -> dict[str, str]:
+    return {
+        posixpath.join(prefix, directory, "index.md"): LANGUAGES[locale]
+        for locale, directory in (("en", ""), ("zh-tw", "zh-tw"), ("zh-cn", "zh-cn"))
+    }
+
+
+def localized_labs(bu: str) -> Iterator[tuple[str, dict[str, str]]]:
+    for slug in LAB_SLUGS:
+        directory = posixpath.join(BU_DIRECTORIES[bu], slug)
+        yield f"{directory}/index.md", {
+            f"{directory}/{locale}/index.md": language for locale, language in LANGUAGES.items()
+        }
+
+
+def pretty_route(source: str) -> str:
+    page = PurePosixPath(source)
+    parent = "" if page.parent == PurePosixPath(".") else f"{page.parent}/"
+    return parent if page.name == "index.md" else f"{parent}{page.stem}/"
+
+
+def md_file(source: str) -> bool:
+    return source.endswith(".md")
+
+
+class Site:
+    def __init__(self, config: Config, files: set[str]) -> None:
+        self.config = config
+        self.files = files
+        self.routes: dict[str, str] = {}
+        self.excluded_routes = {
+            self.url(path).rstrip("/") for path in TRAINER_DOCS
+        } | {
+            f"{self.config.baseurl}/{path}" for path in TRAINER_DOCS
+        }
+        rendered_files = set()
+        for source in sorted(files):
+            if self.excluded(source):
+                continue
+            rendered = self.url(source)
+            output = f"{rendered}index.html" if rendered.endswith("/") else rendered
+            require(output not in rendered_files, f"Jekyll output collision at {output}")
+            rendered_files.add(output)
+            self.routes[rendered] = source
+
+    def excluded(self, source: str) -> bool:
+        return any(part.startswith(("_", ".")) for part in PurePosixPath(source).parts) or any(
+            source == pattern or source.startswith(f"{pattern.rstrip('/')}/") or fnmatch.fnmatchcase(source, pattern)
+            for pattern in self.config.excludes
+        )
+
+    def url(self, source: str) -> str:
+        path = pretty_route(source) if md_file(source) else source
+        return f"{self.config.baseurl}/{path}"
+
+    def rendered_target(self, url: str) -> str:
+        path = decoded_path(urlsplit(url).path)
+        self.reject_trainer_route(path)
+        match = self.routes.get(path)
+        if match is None:
+            canonical = path.removesuffix("index.html") if path.endswith("/index.html") else f"{path.rstrip('/')}/"
+            match = self.routes.get(canonical)
+        if match is None:
+            raise SiteError(f"missing simulated Jekyll destination: {url}")
+        return match
+
+    def resolve(self, source: str, url: str) -> str | None:
+        if not url or url.startswith(("#", "{{", "{%")):
+            return None
+        parts = urlsplit(url)
+        if parts.scheme or parts.netloc:
+            self.reject_external_trainer_doc(parts.hostname or "", parts.path)
+            return None
+        path = decoded_path(parts.path)
+        if not path:
+            return None
+        # A leading slash in GitHub Markdown is relative to the repository, not the Pages baseurl.
+        github_path = (
+            posixpath.relpath(posixpath.normpath(path).lstrip("/"), "docs")
+            if path.startswith("/") else posixpath.normpath(posixpath.join(posixpath.dirname(source), path))
+        )
+        if github_path not in self.files:
+            index = "index.md" if github_path == "." else f"{github_path}/index.md"
+            github_path = index if index in self.files else github_path
+        require(github_path in self.files, f"missing GitHub filesystem destination: {url}")
+        require(not self.excluded(github_path), f"links to excluded trainer or site file: {url}")
+        # jekyll-relative-links rewrites relative Markdown-file links; static downloads keep
+        # their original href and must resolve from the rendered page, not its source file.
+        rendered = (
+            self.url(github_path) if path.endswith(".md") and not path.startswith("/")
+            else urljoin(self.url(source), url)
+        )
+        require(self.rendered_target(rendered) == github_path, f"GitHub and Jekyll destinations differ: {url}")
+        return github_path
+
+    def reject_trainer_route(self, path: str) -> None:
+        canonical = posixpath.normpath(path).removesuffix("/index.html").rstrip("/")
+        require(canonical not in self.excluded_routes, f"links to excluded trainer doc: {path}")
+
+    def reject_external_trainer_doc(self, hostname: str, path: str) -> None:
+        host = hostname.casefold().rstrip(".")
+        if host and host == urlsplit(self.config.origin).hostname:
+            self.reject_trainer_route(decoded_path(path))
+        if host in {"github.com", "raw.githubusercontent.com"}:
+            decoded = posixpath.normpath(decoded_path(path))
+            if decoded.lower().startswith("/moneyyu/pl-7008/"):
+                _, marker, filename = decoded.rpartition("/docs/")
+                require(not marker or filename not in TRAINER_DOCS, f"links to excluded trainer doc: {path}")
+
+
+def decoded_path(value: str) -> str:
+    path = unquote(value, errors="strict")
+    require("\\" not in path and not any(ord(char) < 32 for char in path), f"invalid URL path: {value!r}")
+    return path
+
+
+class LayoutLinks(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.nav_depth = 0
+        self.targets: list[tuple[str, bool]] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "nav":
+            self.nav_depth += 1
+        for attribute, value in attrs:
+            if value and ((tag in {"a", "link"} and attribute == "href")
+                          or (tag in {"img", "script"} and attribute == "src")):
+                self.targets.append((value, self.nav_depth > 0 and tag == "a"))
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "nav":
+            self.nav_depth -= 1
+
+
+LIQUID_TAG = re.compile(r"{%-?\s*(.*?)\s*-?%}", re.S)
+LIQUID_ASSIGN = re.compile(r"assign\s+([A-Za-z_]\w*)\s*=\s*(['\"])(.*?)\2")
+LIQUID_IF = re.compile(r"if\s+(.+)")
+LIQUID_ELSIF = re.compile(r"elsif\s+(.+)")
+LIQUID_ELSE = re.compile(r"else")
+LIQUID_ENDIF = re.compile(r"endif")
+
+
+def liquid_condition(expression: str, language: str) -> bool:
+    comparison = re.fullmatch(r"page\.lang\s*==\s*(['\"])([^'\"]+)\1", expression.strip())
+    if comparison:
+        return language == comparison[2]
+    truthy = re.fullmatch(r"page\.(\w+)", expression.strip())
+    if truthy:
+        values = {"lang": language, "title": "PL-7008 Hands-On Lab", "redirect_to": ""}
+        return bool(values.get(truthy[1], ""))
+    raise SiteError(f"unsupported Liquid condition: {expression!r}")
+
+
+def render_liquid_controls(text: str, language: str) -> tuple[str, dict[str, str]]:
+    """Render the layout's assignment/control-flow subset for one page locale."""
+    rendered: list[str] = []
+    state: dict[str, str] = {}
+    frames: list[dict[str, bool]] = []
+
+    def active() -> bool:
+        return all(frame["active"] for frame in frames)
+
+    def freeze_layout_urls(segment: str) -> str:
+        def replace(match: re.Match[str]) -> str:
+            path = match["path"]
+            if match["localized"]:
+                require("lang_suffix" in state, "layout did not assign lang_suffix before the localized URL")
+                path += state["lang_suffix"]
+            return "{{ " + repr(path) + " | relative_url }}"
+
+        return LIQUID_URL.sub(replace, segment)
+
+    position = 0
+    for token in LIQUID_TAG.finditer(text):
+        if active():
+            rendered.append(freeze_layout_urls(text[position:token.start()]))
+        statement = token[1].strip()
+        if match := LIQUID_IF.fullmatch(statement):
+            parent = active()
+            result = liquid_condition(match[1], language)
+            frames.append({"parent": parent, "taken": result, "active": parent and result})
+        elif match := LIQUID_ELSIF.fullmatch(statement):
+            require(bool(frames), "Liquid elsif has no matching if")
+            frame = frames[-1]
+            result = liquid_condition(match[1], language)
+            frame["active"] = frame["parent"] and not frame["taken"] and result
+            frame["taken"] = frame["taken"] or result
+        elif LIQUID_ELSE.fullmatch(statement):
+            require(bool(frames), "Liquid else has no matching if")
+            frame = frames[-1]
+            frame["active"] = frame["parent"] and not frame["taken"]
+            frame["taken"] = True
+        elif LIQUID_ENDIF.fullmatch(statement):
+            require(bool(frames), "Liquid endif has no matching if")
+            frames.pop()
+        elif match := LIQUID_ASSIGN.fullmatch(statement):
+            if active():
+                state[match[1]] = match[3]
+        else:
+            raise SiteError(f"unsupported Liquid control tag: {token.group(0)!r}")
+        position = token.end()
+    if active():
+        rendered.append(freeze_layout_urls(text[position:]))
+    require(not frames, "unclosed Liquid control block")
+    return "".join(rendered), state
+
+
+def resolve_layout_href(site: Site, href: str, state: dict[str, str]) -> str:
+    literal = LIQUID_URL.fullmatch(href)
+    require(literal is not None, f"unsupported layout href template: {href}")
+    require(not literal["localized"], "localized layout URL was not frozen when it was emitted")
+    return f"{site.config.baseurl}/{literal['path'].lstrip('/')}"
+
+
+def layout_checks(site: Site, pages: dict[str, Page], scopes: tuple[str, ...], errors: list[str]) -> None:
+    layouts = {"default", *(page.layout for page in pages.values())}
+    for layout in sorted(layouts):
+        prefix = f"_layouts/{layout}.html"
+        try:
+            require(prefix in site.files, f"missing layout {prefix}")
+            text = read(DOCS / prefix)
+            check_nav = layout == "default"
+            languages = LANGUAGES.values() if check_nav else ("en",)
+            for language in languages:
+                rendered, state = render_liquid_controls(text, language)
+                parser = LayoutLinks()
+                parser.feed(rendered)
+                parser.close()
+                nav = set()
+                for href, in_nav in parser.targets:
+                    try:
+                        if href.startswith(("#", "mailto:")):
+                            continue
+                        if re.fullmatch(r"{{\s*page\.redirect_to\s*\|\s*(?:absolute_url|relative_url)\s*}}", href):
+                            continue  # Resolved from each page's redirect_to below.
+                        if LIQUID_URL.fullmatch(href):
+                            target = resolve_layout_href(site, href, state)
+                        else:
+                            require("{{" not in href and "{%" not in href, f"unsupported layout href template: {href}")
+                            parts = urlsplit(href)
+                            if parts.scheme or parts.netloc:
+                                site.reject_external_trainer_doc(parts.hostname or "", parts.path)
+                                continue
+                            require(href.startswith("/"), f"layout link must be site-root-relative: {href}")
+                            target = href
+                        if in_nav:
+                            nav.add(target)
+                        site.rendered_target(target)
+                    except ValueError as error:
+                        errors.append(f"{prefix} ({language}): {error}")
+                if check_nav:
+                    suffix = {"en": "", "zh-Hant": "zh-tw/", "zh-Hans": "zh-cn/"}[language]
+                    expected = {f"{site.config.baseurl}/{suffix}"} | {
+                        f"{site.config.baseurl}/{BU_DIRECTORIES[bu]}/{suffix}" for bu in scopes
+                    }
+                    if missing := sorted(expected - nav):
+                        errors.append(f"{prefix} ({language}): missing localized navigation {', '.join(missing)}")
+        except (OSError, UnicodeError, SiteError) as error:
+            errors.append(f"{prefix}: {error}")
+    for source, page in pages.items():
+        if page.redirect:
+            try:
+                require(page.redirect.startswith("/") and not page.redirect.startswith("//"),
+                        "redirect_to must be a site-root-relative path")
+                site.rendered_target(f"{site.config.baseurl}{page.redirect}")
+            except ValueError as error:
+                errors.append(f"{source}: {error}")
+
+
+def page_expected(bu: str) -> dict[str, str | None]:
+    expected: dict[str, str | None] = dict(localized_hubs(BU_DIRECTORIES[bu]))
+    for landing, localized in localized_labs(bu):
+        expected[landing] = None  # The selector may use any supported locale.
+        expected.update(localized)
+    return expected
+
+
+def check_page_set(label: str, expected: set[str], actual: set[str], errors: list[str]) -> None:
+    if expected != actual:
+        errors.append(f"{label}: expected {len(expected)} Markdown pages, found {len(actual)}")
+        if missing := sorted(expected - actual):
+            errors.append(f"{label}: missing pages: {', '.join(missing)}")
+        if unexpected := sorted(actual - expected):
+            errors.append(f"{label}: unexpected or duplicate locale pages: {', '.join(unexpected)}")
+
+
+def validate_site(scopes: tuple[str, ...], errors: list[str]) -> tuple[dict[str, Page], dict[str, set[str]]]:
+    config = site_config()
+    files = {path.relative_to(DOCS).as_posix() for path in DOCS.rglob("*") if path.is_file()}
+    site = Site(config, files)
+    require(not TRAINER_DOCS.intersection(site.routes.values()), "trainer Markdown appears in simulated Jekyll output")
+    expected: dict[str, str | None] = dict(localized_hubs())
+    source_paths = {
+        source for source in files
+        if source.lower().endswith(".md") and not site.excluded(source)
+        and ("/" not in source or source.split("/", 1)[0] in {"zh-tw", "zh-cn"})
+    }
+    if missing := sorted(set(expected) - files):
+        errors.append(f"root hubs: missing Markdown pages: {', '.join(missing)}")
+    for bu in scopes:
+        required = page_expected(bu)
+        current = {
+            source for source in files
+            if source.startswith(f"{BU_DIRECTORIES[bu]}/") and source.lower().endswith(".md")
+        }
+        check_page_set(bu, set(required), current, errors)
+        source_paths.update(current)
+        expected.update(required)
+
+    pages = {}
+    for source in sorted(source_paths):
+        try:
+            page = parse_page(source)
+            pages[source] = page
+            expected_lang = expected.get(source)
+            require(expected_lang is None or page.language == expected_lang, f"lang must be {expected_lang}")
+            require(not site.excluded(source), "expected page is excluded from Jekyll output")
+        except (OSError, ValueError) as error:
+            errors.append(f"{source}: {error}")
+
+    links: dict[str, set[str]] = {}
+    for source, page in pages.items():
+        links[source] = set()
+        for link in page.links:
+            try:
+                target = site.resolve(source, link.destination)
+                if target and not link.is_image:
+                    links[source].add(target)
+            except ValueError as error:
+                errors.append(f"{source}: {error}")
+
+    def reciprocal(group: dict[str, str]) -> None:
+        for source in group.keys() & pages.keys():
+            if missing := sorted((group.keys() & pages.keys()) - {source} - links[source]):
+                errors.append(f"{source}: missing reciprocal locale links: {', '.join(missing)}")
+
+    reciprocal(localized_hubs())
+    for bu in scopes:
+        bu_hubs = localized_hubs(BU_DIRECTORIES[bu])
+        reciprocal(bu_hubs)
+        hubs_by_language = {language: source for source, language in bu_hubs.items()}
+        for root_source, language in localized_hubs().items():
+            target = hubs_by_language[language]
+            if root_source in pages and target not in links[root_source]:
+                errors.append(f"{root_source}: missing localized {bu} hub link: {target}")
+            if target in pages and root_source not in links[target]:
+                errors.append(f"{target}: missing link back to the localized root hub: {root_source}")
+        for landing, localized in localized_labs(bu):
+            reciprocal(localized)
+            if landing in pages:
+                targets = localized.keys() | set(bu_hubs)
+                if missing := sorted(targets - links[landing]):
+                    errors.append(f"{landing}: selector links missing: {', '.join(missing)}")
+            for lab, language in localized.items():
+                hub = hubs_by_language[language]
+                if lab in pages and hub not in links[lab]:
+                    errors.append(f"{lab}: missing link back to the localized BU hub: {hub}")
+                if hub in pages and (missing := sorted(({lab, landing} & pages.keys()) - links[hub])):
+                    errors.append(f"{hub}: missing lab/selector links: {', '.join(missing)}")
+    layout_checks(site, pages, scopes, errors)
+    return pages, links
+
+
+def validate_authorized_assets() -> int:
+    manifest = json.loads(read(ROOT / "scripts" / AUTHORIZED_MANIFEST))
+    require(isinstance(manifest, dict), "invalid authorized asset manifest")
+    require(manifest.get("repository") == AUTHORIZED_SOURCE and manifest.get("source_commit") == AUTHORIZED_COMMIT,
+            "authorized asset manifest source does not match the approved upstream commit")
+    expected = {f"{locale}/{name}" for locale in LOCALES for name in AUTHORIZED_FILES}
+    entries = manifest.get("assets")
+    require(isinstance(entries, list) and len(entries) == len(expected), "manifest must have exactly 12 authorized assets")
+    hashes = {}
+    for entry in entries:
+        require(isinstance(entry, dict), "authorized asset manifest entry is not an object")
+        path = f"{entry.get('language')}/{entry.get('name')}"
+        digest = entry.get("sha256")
+        require(path in expected and path not in hashes and isinstance(digest, str)
+                and re.fullmatch(r"[a-f0-9]{64}", digest) is not None, f"invalid/duplicate manifest entry: {path}")
+        hashes[path] = digest
+    directory = DOCS / "retail" / "assets"
+    actual = {
+        path.relative_to(directory).as_posix()
+        for path in directory.rglob("*") if path.is_file() and path != directory / AUTHORIZED_MANIFEST
+    }
+    require(actual == expected, f"authorized file list differs: missing={sorted(expected - actual)}; extra={sorted(actual - expected)}")
+    mismatches = [path for path in sorted(expected) if sha256((directory / path).read_bytes()) != hashes[path]]
+    require(not mismatches, f"authorized SHA-256 mismatch: {', '.join(mismatches)}")
+    return len(actual)
+
+
+def validate_frozen_assets(manifest_name: str, phase: int, directory: str, expected_count: int) -> int:
+    manifest_path = ROOT / "scripts" / manifest_name
+    require(manifest_path.is_file(), f"missing {manifest_name}")
+    manifest = json.loads(read(manifest_path))
+    require(isinstance(manifest, dict) and manifest.get("phase") == phase
+            and manifest.get("frozen_directory") == directory,
+            f"Phase {phase} frozen manifest metadata is invalid for {directory}")
+    entries = manifest.get("files")
+    require(isinstance(entries, list) and len(entries) == expected_count,
+            f"Phase {phase} frozen manifest must list exactly {expected_count} files")
+    root = ROOT / directory
+    expected = {}
+    for entry in entries:
+        relative = entry.get("path") if isinstance(entry, dict) else None
+        require(isinstance(relative, str) and relative not in expected,
+                f"Phase {phase} frozen manifest contains an invalid or duplicate path")
+        expected[relative] = entry
+    actual = {
+        path.relative_to(ROOT).as_posix()
+        for path in root.rglob("*") if path.is_file()
+    }
+    require(actual == set(expected), (
+        f"Phase {phase} {directory} file set drifted: "
+        f"missing={sorted(set(expected) - actual)}; extra={sorted(actual - set(expected))}"
+    ))
+    mismatches = []
+    for relative, entry in expected.items():
+        digest = entry.get("sha256")
+        size = entry.get("bytes")
+        require(isinstance(digest, str) and re.fullmatch(r"[a-f0-9]{64}", digest) is not None
+                and isinstance(size, int) and not isinstance(size, bool),
+                f"invalid Phase {phase} frozen manifest row: {relative}")
+        data = (ROOT / relative).read_bytes()
+        canonical = frozen_bytes(relative, data)
+        if len(canonical) != size or sha256(canonical) != digest:
+            mismatches.append(relative)
+    require(not mismatches, f"Phase {phase} frozen hash mismatch: {', '.join(sorted(mismatches))}")
+    return len(entries)
+
+
+def validate_frozen_retail_assets() -> int:
+    return validate_frozen_assets(FROZEN_RETAIL_MANIFEST, 1, "docs/retail", 62)
+
+
+def validate_frozen_electronics_assets() -> int:
+    return validate_frozen_assets(
+        FROZEN_ELECTRONICS_MANIFEST, 2, "docs/electronics-manufacturing", 62,
+    )
+
+
+def validate_frozen_automotive_assets() -> int:
+    return validate_frozen_assets(
+        FROZEN_AUTOMOTIVE_MANIFEST, 3, "docs/automotive-manufacturing", 62,
+    )
+
+
+def frozen_bytes(relative: str, data: bytes) -> bytes:
+    if relative.endswith(".md"):
+        return normalize_lf(data.decode("utf-8")).encode("utf-8")
+    return data
+
+
+def check_generated_structure(bu: str) -> str:
+    """Keep the CLI stdlib-only; use the pinned generator for Office/PDF checks."""
+    result = subprocess.run(
+        [
+            "uv", "run", "--script", "--python", "3.12.13", "--index-url", PACKAGE_INDEX,
+            str(ROOT / "scripts" / "generate_pl7008_assets.py"), "--bu", bu, "--check-structure",
+        ],
+        cwd=ROOT, capture_output=True, encoding="utf-8", check=False,
+        env={**os.environ, "PYTHONUTF8": "1"},
+    )
+    require(result.returncode == 0, (result.stderr or result.stdout).strip()
+            or f"asset structure checker exited {result.returncode}")
+    return result.stdout.strip()
+
+
+def retail_download_checks(pages: dict[str, Page], links: dict[str, set[str]], errors: list[str]) -> None:
+    for asset in retail_assets():
+        relative = asset.path.relative_to("docs").as_posix()
+        page = posixpath.join(posixpath.dirname(relative), "index.md")
+        if page in pages and relative not in links[page]:
+            errors.append(f"{page}: missing download link to {asset.path.name}")
+    for locale in LOCALES:
+        skill = equipment_asset(locale, SKILL_FILE)
+        page = skill.relative_to("docs").with_name("index.md").as_posix()
+        try:
+            require(page in pages, "Skill ZIP parity requires a valid localized Retail Markdown page")
+            text = validate_skill_zip((ROOT / skill).read_bytes(), SKILL_NAME)
+            require(pages[page].blocks.count(text) == 1, "expected exactly one fenced block identical to SKILL.md")
+        except (*ASSET_FAILURES, SiteError) as error:
+            errors.append(f"{page}: {error}")
+
+
+def validate_electronics_skill(data: bytes, locale: str) -> str:
+    text = validate_skill_zip(data, ELECTRONICS_SKILL_NAME)
+    require(text == electronics_skill(locale), "Skill ZIP does not match electronics_skill(locale)")
+    return text
+
+
+@dataclass(frozen=True)
+class ManufacturingDownloads:
+    leave: str
+    knowledge: tuple[str, str, str]
+    skill: str
+    validate_skill: Callable[[bytes, str], str]
+
+
+MANUFACTURING_DOWNLOADS = {
+    "electronics": ManufacturingDownloads(
+        ELECTRONICS_LEAVE_FILE, (ELECTRONICS_PLAYBOOK_FILE, ELECTRONICS_EXECUTION_FILE, ELECTRONICS_FAQ_FILE),
+        ELECTRONICS_SKILL_FILE, validate_electronics_skill,
+    ),
+    "automotive": ManufacturingDownloads(
+        AUTOMOTIVE_LEAVE_FILE, (AUTOMOTIVE_PLAYBOOK_FILE, AUTOMOTIVE_EXECUTION_FILE, AUTOMOTIVE_FAQ_FILE),
+        AUTOMOTIVE_SKILL_FILE, validate_automotive_skill,
+    ),
+}
+
+
+def manufacturing_download_checks(
+    bu: str, pages: dict[str, Page], links: dict[str, set[str]], errors: list[str],
+) -> None:
+    downloads = MANUFACTURING_DOWNLOADS[bu]
+    directory = BU_DIRECTORIES[bu]
+    shared_targets = {
+        downloads.leave: ("standard-02-manage-topics", "copilot-01-policy-agent"),
+        **{filename: (CATALOG_SLUG,) for filename in downloads.knowledge},
+    }
+    assets = BUILDERS[bu]()
+    require(len(assets) == len({asset.path for asset in assets}) == 27,
+            f"{bu} generator must define exactly 27 distinct assets")
+    for asset in assets:
+        source = asset.path.relative_to("docs")
+        require(len(source.parts) == 4, f"unexpected {bu} asset path: {asset.path}")
+        asset_directory, section, locale, filename = source.parts
+        require(asset_directory == directory and locale in LOCALES, f"unexpected {bu} asset path: {asset.path}")
+        if section == "assets":
+            require(filename in shared_targets, f"unclassified shared {bu} asset: {asset.path}")
+            slugs = shared_targets[filename]
+        else:
+            require(section in {CATALOG_SLUG, TRACKER_SLUG, EQUIPMENT_SLUG}, f"unclassified {bu} asset: {asset.path}")
+            slugs = (section,)
+        for slug in slugs:
+            page = f"{directory}/{slug}/{locale}/index.md"
+            if page in pages and source.as_posix() not in links[page]:
+                errors.append(f"{page}: missing download link to {filename}")
+
+    for locale in LOCALES:
+        skill = Path("docs", directory, EQUIPMENT_SLUG, locale, downloads.skill)
+        page = skill.relative_to("docs").with_name("index.md").as_posix()
+        try:
+            text = downloads.validate_skill((ROOT / skill).read_bytes(), locale)
+            require(page in pages, f"Skill ZIP parity requires a valid localized {bu} Markdown page")
+            require(pages[page].blocks.count(text) == 1, "expected exactly one fenced block identical to SKILL.md")
+        except (*ASSET_FAILURES, SiteError) as error:
+            errors.append(f"{page}: {error}")
+
+
+@dataclass(frozen=True)
+class LedgerEntry:
+    label: str
+    url: str
+
+
+def http_url(value: str) -> bool:
+    parts = urlsplit(value)
+    return (
+        parts.scheme in {"http", "https"} and bool(parts.hostname)
+        and "@" not in parts.netloc and not re.search(r"[\s|\x00-\x1f]", value)
+    )
+
+
+def ledger_entries(path: Path) -> list[LedgerEntry]:
+    entries = []
+    for number, raw in enumerate(read(path).splitlines(), 1):
+        if not raw.strip() or raw.lstrip().startswith("#"):
+            continue
+        columns = raw.split("|")
+        require(len(columns) == 2, f"{path}:{number}: expected one label | url entry")
+        label, url = map(str.strip, columns)
+        require(bool(label) and http_url(url), f"{path}:{number}: invalid label or HTTP(S) URL")
+        entries.append(LedgerEntry(label, url))
+    require(bool(entries), f"external link ledger is empty: {path}")
+    return entries
+
+
+def youtube(url: str) -> bool:
+    host = (urlsplit(url).hostname or "").casefold().rstrip(".")
+    return any(host == domain or host.endswith(f".{domain}") for domain in ("youtube.com", "youtu.be", "youtube-nocookie.com"))
+
+
+def video_url(url: str) -> bool:
+    parts = urlsplit(url)
+    host = (parts.hostname or "").casefold().rstrip(".")
+    return youtube(url) or host == "vimeo.com" or host.endswith(".vimeo.com") or PurePosixPath(
+        unquote(parts.path).lower()
+    ).suffix in {".mp4", ".m4v", ".mov", ".webm", ".m3u8"}
+
+
+def parse_link_results(entries: list[LedgerEntry], stdout: str) -> None:
+    lines = stdout.splitlines()
+    offset = 0
+    for entry in entries:
+        require(offset < len(lines), f"missing external link result for {entry.label}")
+        line = lines[offset]
+        if video_url(entry.url):
+            require(youtube(entry.url), f"{entry.label}: no supported official-channel check for {entry.url}")
+            prefix = f"[VIDEO] {entry.label}: "
+            require(line.startswith(prefix), f"{entry.label}: no conclusive YouTube video check")
+            fields = line.removeprefix(prefix).split(" | ", 6)
+            require(len(fields) == 7 and fields[:2] == ["LIVE", "OFFICIAL"]
+                    and bool(fields[2].strip())
+                    and re.fullmatch(r"UC[0-9A-Za-z_-]{22}", fields[3]) is not None
+                    and fields[4] == entry.url and fields[5] == "HTTP 200"
+                    and fields[6].strip() not in {"", "None", "null"}
+                    and not re.search(r"\bDEAD\b|!!CHECK-CHANNEL!!|parse error|\[VIDEO\]", line.removeprefix(prefix), re.I),
+                    f"{entry.label}: unverified video result: {line}")
+            offset += 1
+            continue
+        require(line == f"[200] {entry.label}", f"{entry.label}: expected exactly one HTTP 200 result; found {line!r}")
+        require(offset + 2 < len(lines), f"{entry.label}: incomplete HTTP result")
+        url_line, title_line = lines[offset + 1:offset + 3]
+        url_prefix = f"    url: {entry.url}"
+        if url_line != url_prefix:
+            redirect_prefix = f"{url_prefix}  ->FINAL: "
+            require(url_line.startswith(redirect_prefix), f"{entry.label}: mismatched result URL: {url_line!r}")
+            final = url_line.removeprefix(redirect_prefix)
+            require(http_url(final) and not video_url(final),
+                    f"{entry.label}: invalid or unverified video redirect: {final!r}")
+        require(title_line.startswith("    title: "), f"{entry.label}: malformed result title: {title_line!r}")
+        offset += 3
+    require(offset == len(lines), f"{len(lines) - offset} extra external link result line(s)")
+
+
+def check_external_links(ledger: Path) -> int:
+    entries = ledger_entries(ledger)
+    checker = ROOT / ".github" / "skills" / "course-prep" / "scripts" / "link_check.py"
+    result = subprocess.run(
+        [sys.executable, "-B", str(checker), str(ledger.resolve())],
+        capture_output=True, encoding="utf-8", cwd=ROOT, timeout=30 * len(entries) + 30, check=False,
+    )
+    require(result.returncode == 0 and not result.stderr.strip(),
+            f"external checker exited {result.returncode}: {result.stderr.strip()}")
+    parse_link_results(entries, result.stdout)
+    return len(entries)
+
+
+def git_diff_check() -> None:
+    result = subprocess.run(
+        ["git", "--no-pager", "diff", "--check", "HEAD", "--"],
+        cwd=ROOT, capture_output=True, encoding="utf-8", check=False,
+    )
+    require(result.returncode == 0, f"git diff --check exited {result.returncode}:\n{result.stdout}{result.stderr}")
+
+
+def expect_site_error(check: Callable[[], object], expected: str) -> None:
+    try:
+        check()
+    except SiteError as error:
+        require(expected in str(error), f"negative validator test failed for the wrong reason: {error}")
+    else:
+        raise SiteError(f"negative validator test unexpectedly accepted {expected}")
+
+
+def validator_self_tests() -> None:
+    expect_site_error(lambda: yaml_mapping('title: "unterminated'), "invalid YAML")
+    expect_site_error(lambda: yaml_mapping("title: first\ntitle: second"), "duplicate YAML key")
+
+    hidden_nav = """{% if page.lang == 'en' %}
+<nav><a href="{{ '/' | relative_url }}">Home</a></nav>
+{% endif %}
+"""
+    rendered, _ = render_liquid_controls(hidden_nav, "zh-Hant")
+    parser = LayoutLinks()
+    parser.feed(rendered)
+    require(not parser.targets, "locale-hidden navigation negative fixture was rendered")
+    hidden_trimmed, _ = render_liquid_controls(
+        "{%- if page.lang == 'en' -%}<nav><a href=\"{{ '/' | relative_url }}\">Home</a></nav>{%- endif -%}",
+        "zh-Hans",
+    )
+    parser = LayoutLinks()
+    parser.feed(hidden_trimmed)
+    require(not parser.targets, "trimmed locale-hidden navigation negative fixture was rendered")
+    expect_site_error(
+        lambda: render_liquid_controls("{% unless page.lang == 'en' %}<nav></nav>{% endunless %}", "en"),
+        "unsupported Liquid control tag",
+    )
+    late, late_state = render_liquid_controls(
+        "{% assign lang_suffix = '' %}"
+        "<nav><a href=\"{{ '/' | append: lang_suffix | relative_url }}\">Home</a></nav>"
+        "{% if page.lang == 'zh-Hans' %}{% assign lang_suffix = 'zh-cn/' %}{% endif %}",
+        "zh-Hans",
+    )
+    parser = LayoutLinks()
+    parser.feed(late)
+    require(len(parser.targets) == 1 and LIQUID_URL.fullmatch(parser.targets[0][0]) is not None,
+            "late-assignment localized link fixture is malformed")
+    frozen = LIQUID_URL.fullmatch(parser.targets[0][0])
+    assert frozen is not None
+    require(not frozen["localized"] and frozen["path"] == "/"
+            and late_state["lang_suffix"] == "zh-cn/",
+            "localized URL did not preserve the Liquid assignment state at emission")
+
+    video = "https://youtu.be/OmJAtDFcSZY"
+    entries = [LedgerEntry("video", video)]
+    valid = (
+        "[VIDEO] video: LIVE | OFFICIAL | Microsoft Mechanics | UCJ9905MRHxwLZ2jeNQGIWxA | "
+        f"{video} | HTTP 200 | Build autonomous agents"
+    )
+    parse_link_results(entries, valid)
+    expect_site_error(
+        lambda: parse_link_results(entries, valid.replace(" | HTTP 200 | ", " | HTTP 000 | ")),
+        "unverified video result",
+    )
+    checker = runpy.run_path(
+        str(ROOT / ".github" / "skills" / "course-prep" / "scripts" / "link_check.py"),
+        run_name="pl7008_link_check_self_test",
+    )
+    matches = checker["video_redirect_matches"]
+    require(matches("https://www.youtube.com/watch?v=OmJAtDFcSZY", "OmJAtDFcSZY"),
+            "same-video redirect negative fixture setup failed")
+    require(not matches("https://www.youtube.com/", "OmJAtDFcSZY"),
+            "video redirect to a non-video page was accepted")
+    require(not matches("https://www.youtube.com/watch?v=aaaaaaaaaaa", "OmJAtDFcSZY"),
+            "video redirect to a different video was accepted")
+    require(not matches("https://www.youtube.com/results?search_query=OmJAtDFcSZY", "OmJAtDFcSZY"),
+            "video ID in a YouTube results-page query was accepted")
+    lf = frozen_bytes("docs/retail/example.md", b"one\ntwo\n")
+    crlf = frozen_bytes("docs/retail/example.md", b"one\r\ntwo\r\n")
+    require(lf == crlf and sha256(lf) == sha256(crlf),
+            "frozen Markdown bytes depend on checkout EOL")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--scope", default="retail",
+                        help="retail, electronics, automotive, comma-separated BUs, or all")
+    parser.add_argument("--check-external-links", type=Path, metavar="LEDGER",
+                        help="require a conclusive checker result for every label | url entry")
+    args = parser.parse_args()
+    requested = [value.strip() for value in args.scope.split(",") if value.strip()]
+    if args.scope == "all":
+        scopes = IMPLEMENTED_BUS
+    else:
+        require(bool(requested) and len(requested) == len(set(requested)),
+                "scope must contain a non-empty comma-separated list without duplicates")
+        scopes = tuple(requested)
+    unknown = [bu for bu in scopes if bu not in BU_DIRECTORIES]
+    if unknown:
+        print(f"FAIL: unknown scope: {', '.join(unknown)}", file=sys.stderr)
+        return 2
+    errors: list[str] = []
+    pages: dict[str, Page] = {}
+    links: dict[str, set[str]] = {}
+    try:
+        validator_self_tests()
+        print("PASS: validator negative fixtures - malformed YAML, duplicate YAML, hidden locale nav, "
+              "and inconclusive video evidence rejected", flush=True)
+        pages, links = validate_site(scopes, errors)
+    except (OSError, ValueError) as error:
+        errors.append(f"site: {error}")
+    for bu, phase, check_frozen in (
+        ("retail", 1, validate_frozen_retail_assets),
+        ("electronics", 2, validate_frozen_electronics_assets),
+        ("automotive", 3, validate_frozen_automotive_assets),
+    ):
+        try:
+            frozen = check_frozen()
+            print(f"PASS: {bu} - {frozen} Phase {phase} frozen files unchanged for this validation scope", flush=True)
+        except (OSError, ValueError) as error:
+            errors.append(f"{bu} frozen files: {error}")
+    for bu in scopes:
+        if bu == "retail":
+            try:
+                authorized = validate_authorized_assets()
+                print(f"PASS: {bu} - {authorized} authorized SHA-256 hashes", flush=True)
+            except (OSError, ValueError) as error:
+                errors.append(f"{bu} authorized assets: {error}")
+        try:
+            print(check_generated_structure(bu), flush=True)
+            if bu in MANUFACTURING_DOWNLOADS:
+                print(f"PASS: {bu} - 0 authorized manifest assets; all 27 files are generated", flush=True)
+        except (OSError, ValueError) as error:
+            errors.append(f"{bu} generated assets: {error}")
+        try:
+            if bu == "retail":
+                retail_download_checks(pages, links, errors)
+            else:
+                manufacturing_download_checks(bu, pages, links, errors)
+        except (*ASSET_FAILURES, SiteError) as error:
+            errors.append(f"{bu} download integration: {error}")
+    if args.check_external_links is not None:
+        try:
+            count = check_external_links(args.check_external_links)
+            print(f"PASS: external links - {count} conclusive results for {count} ledger entries", flush=True)
+        except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+            errors.append(f"external links: {error}")
+    try:
+        git_diff_check()
+    except (OSError, ValueError) as error:
+        errors.append(str(error))
+    if errors:
+        for error in dict.fromkeys(errors):
+            print(f"FAIL: {error}", file=sys.stderr)
+        return 1
+    for bu in scopes:
+        print(f"PASS: {bu} - {len(page_expected(bu))} Markdown pages; locale links, downloads, Skill parity, "
+              "GitHub/Jekyll routes, and git diff --check")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

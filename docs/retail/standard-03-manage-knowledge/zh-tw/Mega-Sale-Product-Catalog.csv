@@ -1,0 +1,19 @@
+SKU,ProductName,Category,UnitsInStock,MegaSaleEligible
+MS-001,溫和潔顏乳,肌膚保養,8,true
+MS-002,日用防曬乳,肌膚保養,19,true
+MS-003,保濕精華液,肌膚保養,20,true
+MS-004,維他命 C 精華液,肌膚保養,7,false
+MS-005,晚安面膜,肌膚保養,0,true
+MS-006,蘆薈臉部凝膠,肌膚保養,48,true
+MS-007,護手霜,身體保養,12,true
+MS-008,無香身體乳,身體保養,28,true
+MS-009,燕麥沐浴乳,身體保養,41,true
+MS-010,旅行香皂組,身體保養,5,false
+MS-011,日用洗髮精,頭髮保養,34,true
+MS-012,溫和潤髮乳,頭髮保養,16,true
+MS-013,竹製梳子,頭髮保養,25,true
+MS-014,頭皮養護液,頭髮保養,14,false
+MS-015,潤色護唇膏,彩妝,23,true
+MS-016,定妝粉餅,彩妝,9,true
+MS-017,彩妝海綿,彩妝,31,true
+MS-018,彩妝刷禮盒,彩妝,40,false

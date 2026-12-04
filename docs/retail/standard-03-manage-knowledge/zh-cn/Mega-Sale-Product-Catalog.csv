@@ -1,0 +1,19 @@
+SKU,ProductName,Category,UnitsInStock,MegaSaleEligible
+MS-001,温和洁面乳,皮肤护理,8,true
+MS-002,日用防晒乳,皮肤护理,19,true
+MS-003,保湿精华液,皮肤护理,20,true
+MS-004,维生素 C 精华液,皮肤护理,7,false
+MS-005,睡眠面膜,皮肤护理,0,true
+MS-006,芦荟面部凝胶,皮肤护理,48,true
+MS-007,护手霜,身体护理,12,true
+MS-008,无香身体乳,身体护理,28,true
+MS-009,燕麦沐浴露,身体护理,41,true
+MS-010,旅行香皂套装,身体护理,5,false
+MS-011,日用洗发水,头发护理,34,true
+MS-012,温和护发素,头发护理,16,true
+MS-013,竹制梳子,头发护理,25,true
+MS-014,头皮养护液,头发护理,14,false
+MS-015,润色护唇膏,彩妆,23,true
+MS-016,定妆粉饼,彩妆,9,true
+MS-017,化妆海绵,彩妆,31,true
+MS-018,化妆刷礼盒,彩妆,40,false

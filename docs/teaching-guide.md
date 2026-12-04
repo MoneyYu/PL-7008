@@ -30,10 +30,22 @@
 | # | Module | Lab(s) |
 | - | --- | --- |
 | Setup | Lab environment setup | `00-ILT-setup` |
-| M01 | Get started with Microsoft Copilot Studio | `01-create-agents` (core) + `05-create-agent-new-experience` (optional) |
-| M02 | Design agent conversations using topics | `02-manage-topics` |
-| M03 | Build intelligent agents in Microsoft Copilot Studio | `03-knowledge` |
-| M04 | Add structured automation to agents in Microsoft Copilot Studio | `04-workflow-tools` |
+| M01 | Get started with Microsoft Copilot Studio | Standard: `standard-01-create-agents`; Microsoft Copilot: `01-create-benefits-agent` |
+| M02 | Design agent conversations using topics | Standard: `standard-02-manage-topics`; Microsoft Copilot: `02-create-equipment-agent` |
+| M03 | Build intelligent agents in Microsoft Copilot Studio | Standard: `standard-03-knowledge`; Microsoft Copilot: `03-create-task-notification-agent` |
+| M04 | Add structured automation to agents in Microsoft Copilot Studio | Standard: `standard-04-workflow-tools`; Microsoft Copilot: `04-evaluate-publish-support-agent` |
+
+The repository also provides Tailwind Traders custom labs for the same M01–M04 sequence in
+Retail, Electronics Manufacturing, and Automotive Manufacturing. Each BU has one Standard
+harness lab and one Microsoft Copilot harness lab per module, in English, Traditional Chinese, and
+Simplified Chinese.
+
+| Module | Official Standard lab | Official Microsoft Copilot lab | Retail custom labs | Electronics custom labs | Automotive custom labs |
+| --- | --- | --- | --- | --- | --- |
+| M01 | [standard-01](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-01-create-agents.html) | [01 — Benefits agent](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/01-create-benefits-agent.html) | [Standard](retail/standard-01-create-agents/en/index.md) · [Microsoft Copilot](retail/copilot-01-policy-agent/en/index.md) | [Standard](electronics-manufacturing/standard-01-create-agents/en/index.md) · [Microsoft Copilot](electronics-manufacturing/copilot-01-policy-agent/en/index.md) | [Standard](automotive-manufacturing/standard-01-create-agents/en/index.md) · [Microsoft Copilot](automotive-manufacturing/copilot-01-policy-agent/en/index.md) |
+| M02 | [standard-02](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-02-manage-topics.html) | [02 — Equipment agent](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/02-create-equipment-agent.html) | [Standard](retail/standard-02-manage-topics/en/index.md) · [Microsoft Copilot](retail/copilot-02-knowledge-tools-skills/en/index.md) | [Standard](electronics-manufacturing/standard-02-manage-topics/en/index.md) · [Microsoft Copilot](electronics-manufacturing/copilot-02-knowledge-tools-skills/en/index.md) | [Standard](automotive-manufacturing/standard-02-manage-topics/en/index.md) · [Microsoft Copilot](automotive-manufacturing/copilot-02-knowledge-tools-skills/en/index.md) |
+| M03 | [standard-03](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-03-knowledge.html) | [03 — Task notification agent](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/03-create-task-notification-agent.html) | [Standard](retail/standard-03-manage-knowledge/en/index.md) · [Microsoft Copilot](retail/copilot-03-workflow-automation/en/index.md) | [Standard](electronics-manufacturing/standard-03-manage-knowledge/en/index.md) · [Microsoft Copilot](electronics-manufacturing/copilot-03-workflow-automation/en/index.md) | [Standard](automotive-manufacturing/standard-03-manage-knowledge/en/index.md) · [Microsoft Copilot](automotive-manufacturing/copilot-03-workflow-automation/en/index.md) |
+| M04 | [standard-04](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-04-workflow-tools.html) | [04 — Evaluate and publish](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/04-evaluate-publish-support-agent.html) | [Standard](retail/standard-04-workflow-tools/en/index.md) · [Microsoft Copilot](retail/copilot-04-evaluate-publish/en/index.md) | [Standard](electronics-manufacturing/standard-04-workflow-tools/en/index.md) · [Microsoft Copilot](electronics-manufacturing/copilot-04-evaluate-publish/en/index.md) | [Standard](automotive-manufacturing/standard-04-workflow-tools/en/index.md) · [Microsoft Copilot](automotive-manufacturing/copilot-04-evaluate-publish/en/index.md) |
 
 ## 3. Recommended agenda and timing
 
@@ -57,25 +69,34 @@
 | 14:30 – 14:40 | Break |
 | 14:40 – 15:10 | M04 — Add structured automation to agents |
 | 15:10 – 15:55 | Lab 4 — Use workflows as tools |
-| 15:55 – 16:25 | Lab 5 (M01 optional extension) — Create an agent using the new Copilot Studio experience, if time allows |
-| 16:25 – 16:30 | Wrap-up, survey, achievement code |
+| 15:55 – 16:20 | Standard-track recap and Microsoft Copilot harness decision points |
+| 16:20 – 16:30 | Wrap-up, survey, achievement code |
 
 Adjust for your own classroom activities (ad-hoc demos, discussions, games) that aren't in the
 slide deck.
+
+For a course centered on the Microsoft Copilot harness, reserve one full day for Labs 01–04 rather
+than compressing them into the Standard-track recap. A realistic split is setup/briefing 30
+minutes, Lab 01 45 minutes, Lab 02 90 minutes, Lab 03 75 minutes, Lab 04 120 minutes, plus breaks,
+lunch, and debrief. A mixed workshop needs **two full days**: use Day 1 for the Standard M01–M04
+foundation and one custom-industry lab, and Day 2 for the Microsoft Copilot 01–04 sequence. Do not
+schedule both tracks into one day unless part of a lab is explicitly assigned as prework or demo;
+record that reduction before class rather than promising the full hands-on experience.
 
 ## 4. Cross-cutting concepts
 
 Introduce these early and reinforce them across modules:
 
-- **Standard harness vs GitHub Copilot harness.** The harness is the runtime that decides when to
+- **Standard harness vs Microsoft Copilot harness.** The harness is the runtime that decides when to
   call the model, what to send it, and which tools to invoke. Standard harness = you author
   topics/triggers/nodes and the agent follows the paths you built (predictable, rule-based).
-  GitHub Copilot harness = you author instructions/skills/tools/workflows and the agent reasons out
-  its own plan (multi-step, reasoning-heavy). **There is no migration path between them** — decide
-  at creation time. **This course's core labs are built in the classic experience on the standard
-  harness**; Lab 05 (optional) is the only place students touch the new experience. See
+  Microsoft Copilot harness (formerly GitHub Copilot harness) = you author
+  instructions/skills/tools/workflows and the agent reasons out its own plan (multi-step,
+  reasoning-heavy). **There is no in-place switch.** A preview copy-based upgrade from Standard
+  creates a separate Microsoft Copilot harness agent, and knowledge sources, Power Fx expressions,
+  and child agents are not migrated. The official curriculum now supplies both harness tracks. See
   [Harnesses in Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/harnesses-overview)
-  and [Switch between agent experiences](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/switch-experiences).
+  and [Upgrade an agent from Standard to Microsoft Copilot harness](https://learn.microsoft.com/en-us/microsoft-copilot-studio/upgrade-to-microsoft-copilot-from-standard-harness).
 - **Topics (deterministic paths) vs generative orchestration.** Classic orchestration matches one
   topic via trigger phrases and calls tools explicitly from inside that topic. Generative
   orchestration (the default for new agents) picks topics, tools, knowledge, and other agents by
@@ -123,12 +144,14 @@ Introduce these early and reinforce them across modules:
   informal categories, not official technical classifications).
 - Responsible AI: fairness, reliability & safety, privacy & security, inclusiveness, transparency,
   accountability.
-- Three harnesses: standard, GitHub Copilot, and Copilot chat (extends Microsoft 365 Copilot Chat
-  with org knowledge). This course's core labs use the standard harness in the classic experience.
-- Classic vs new agent experience: **no migration path** either direction — decide at creation
-  time. If a tenant has the new agent experience turned on, learners will see a single **Build /
-  Preview / Evaluate / Monitor** surface instead of separate topics/tools/settings sections; flag
-  this and point forward to Lab 05.
+- Three harnesses: Standard, Microsoft Copilot (formerly GitHub Copilot), and Customer Conversation
+  (customer-facing voice/chat agents that can escalate to a human representative; not covered by
+  these labs). The current official labs cover both the Standard and Microsoft Copilot harnesses.
+- Experience and harness are separate choices. The Microsoft Copilot experience presents
+  **Build / Preview / Evaluate / Monitor** rather than the classic topic/tools/settings layout.
+  There is **no in-place switch** between harnesses. The preview copy-based Standard upgrade creates
+  a separate Microsoft Copilot harness agent, but it does not migrate knowledge sources, Power Fx
+  expressions, or child agents.
 - Environments: a default environment is created on first sign-in; add more via the Power Platform
   admin center for regions/orgs/data-residency needs; always confirm the target environment before
   creating an agent.
@@ -144,13 +167,14 @@ Introduce these early and reinforce them across modules:
 
 **Demo/Lab links**
 - Lab: [00 — ILT setup](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/00-ILT-setup.html)
-- Lab: [01 — Create agents with Copilot Studio](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/01-create-agents.html)
-- Lab (optional): [05 — Create an agent using the new Copilot Studio experience](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/05-create-agent-new-experience.html)
+- Standard harness: [standard-01 — Create agents](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-01-create-agents.html)
+- Microsoft Copilot harness: [01 — Create a benefits agent](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/01-create-benefits-agent.html)
 
 **Common questions/pitfalls**
-- "Which experience should I build in?" — existing/production agents stay in the classic
-  experience; new agents can start in the new experience when natural-language authoring and
-  planning-based orchestration add value. There is no conversion either direction.
+- "Which harness should I build in?" — choose Standard when explicit deterministic topics and
+  paths are the priority; choose Microsoft Copilot when instruction/skill/tool-driven planning is
+  the priority. Existing production agents do not convert in place. If using the preview upgrade,
+  validate every omitted component before publishing the new copy.
 - Knowledge-check topics to verify students can explain: what represents a conversational path in
   an agent (a **topic**, not a channel/entity/variable); what Copilot in Copilot Studio is
   primarily for (accelerating agent creation via natural language, not automating website
@@ -193,7 +217,8 @@ Introduce these early and reinforce them across modules:
   (Power Platform configuration values).
 
 **Demo/Lab links**
-- Lab: [02 — Manage topics in Copilot Studio agents](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/02-manage-topics.html)
+- Standard harness: [standard-02 — Manage topics](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-02-manage-topics.html)
+- Microsoft Copilot harness: [02 — Create an equipment agent](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/02-create-equipment-agent.html)
 
 **Common questions/pitfalls**
 - Knowledge-check topics to verify: choosing **Fallback** (not "On error"/"Multiple Topics
@@ -248,7 +273,8 @@ Introduce these early and reinforce them across modules:
   moderation level, and save-LLM-response mode (Complete response vs Text only).
 
 **Demo/Lab links**
-- Lab: [03 — Manage knowledge in Copilot Studio agents](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/03-knowledge.html)
+- Standard harness: [standard-03 — Manage knowledge](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-03-knowledge.html)
+- Microsoft Copilot harness: [03 — Create a task-notification agent](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/03-create-task-notification-agent.html)
 
 **Common questions/pitfalls**
 - Knowledge-check topics to verify: which data source the Generative answers feature can connect
@@ -297,7 +323,8 @@ Introduce these early and reinforce them across modules:
   description) to decide when to call it.
 
 **Demo/Lab links**
-- Lab: [04 — Use workflows as tools](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/04-workflow-tools.html)
+- Standard harness: [standard-04 — Use workflows as tools](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-04-workflow-tools.html)
+- Microsoft Copilot harness: [04 — Evaluate and publish a support agent](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/04-evaluate-publish-support-agent.html)
 
 **Common questions/pitfalls**
 - Knowledge-check topics to verify: which data types are valid workflow-tool input parameters
@@ -334,10 +361,11 @@ Introduce these early and reinforce them across modules:
   agents support multi-step workflows, external system integration, broader publishing, and
   enterprise governance/compliance controls — and a declarative agent can be copied into Copilot
   Studio to gain those capabilities.
-- **"Should I use the new Copilot Studio experience for my real project?"** This course's core labs
-  are built in the classic experience/standard harness; the new experience is covered only in the
-  optional Lab 05. There's no migration path between the two, so encourage students to evaluate
-  deliberately before committing a production agent to either one.
+- **"Should I use the Microsoft Copilot experience for my real project?"** Select the harness from
+  the behavior the scenario needs, not from the UI presentation. There is no in-place switch. The
+  preview copy-based upgrade can create a Microsoft Copilot harness copy from Standard, but
+  knowledge sources, Power Fx expressions, and child agents are not migrated; learners must inspect
+  and rebuild those parts before relying on the copy.
 
 ## 7. Pre-class checklist (1–2 days before)
 
@@ -372,19 +400,24 @@ Introduce these early and reinforce them across modules:
 - **Timing rescue:** over 50% of class time is hands-on labs — don't over-talk and crowd out lab
   time. If you're behind schedule, sprinkle knowledge-check questions into the lecture instead of
   a dedicated review, or move them to a short review at the start of the next day.
-- **Standard vs GitHub Copilot harness UI differences:** the core labs stay in the classic
-  experience/standard harness the whole day; only the optional Lab 05 exposes the new experience's
-  single Build/Preview/Evaluate/Monitor surface. If a student's tenant defaults to the new
-  experience in M01, flag the difference explicitly and point them forward to Lab 05 rather than
-  troubleshooting it mid-lab.
+- **Standard vs Microsoft Copilot harness UI differences:** the official curriculum now separates
+  the two tracks. Use the Standard `standard-01`–`standard-04` sequence for deterministic topic and
+  workflow labs, and the Microsoft Copilot `01`–`04` sequence for instruction, knowledge, tool,
+  workflow, evaluation, and publish work in the single Build/Preview/Evaluate/Monitor experience.
+  Keep the learner on the matching track instead of troubleshooting an expected UI difference as
+  though it were a failed step.
 - Results from agent-building labs (and Copilot-authored topics/content) can differ meaningfully
   between classes and even between students in the same class — set that expectation up front.
 
 ## 9. References
 
 - Learning path: [Create agents in Microsoft Copilot Studio](https://learn.microsoft.com/en-us/training/paths/create-extend-custom-copilots-microsoft-copilot-studio/)
-- Lab instructions: [Lab 00](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/00-ILT-setup.html) · [Lab 01](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/01-create-agents.html) · [Lab 02](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/02-manage-topics.html) · [Lab 03](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/03-knowledge.html) · [Lab 04](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/04-workflow-tools.html) · [Lab 05](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/05-create-agent-new-experience.html)
+- Lab setup: [00 — ILT setup](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/00-ILT-setup.html)
+- Standard harness labs: [standard-01](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-01-create-agents.html) · [standard-02](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-02-manage-topics.html) · [standard-03](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-03-knowledge.html) · [standard-04](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-04-workflow-tools.html)
+- Microsoft Copilot harness labs: [01](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/01-create-benefits-agent.html) · [02](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/02-create-equipment-agent.html) · [03](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/03-create-task-notification-agent.html) · [04](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/04-evaluate-publish-support-agent.html)
+- Custom Tailwind Traders labs: [course hub](index.md) · [Retail](retail/index.md) · [Electronics Manufacturing](electronics-manufacturing/index.md) · [Automotive Manufacturing](automotive-manufacturing/index.md)
 - Lab repo archive: [mslearn-copilotstudio (main.zip)](https://github.com/MicrosoftLearning/mslearn-copilotstudio/archive/refs/heads/main.zip)
+- Harness guidance: [Upgrade an agent from Standard to Microsoft Copilot harness](https://learn.microsoft.com/en-us/microsoft-copilot-studio/upgrade-to-microsoft-copilot-from-standard-harness)
 - Applied Skills credential: [Build an agent in Microsoft Copilot Studio](https://learn.microsoft.com/en-us/credentials/applied-skills/build-an-agent-in-microsoft-copilot-studio/)
 - This course's other trainer docs: [`docs/demo-environment.md`](demo-environment.md), the
   attendee-facing `README.md` (not to be edited by trainers as prep material).

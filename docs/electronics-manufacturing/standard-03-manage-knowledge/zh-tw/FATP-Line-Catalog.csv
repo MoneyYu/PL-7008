@@ -1,0 +1,21 @@
+PlantLineCode,PlantCode,Site,LineCode,ProductCategory,ShiftModel,PeakReadiness,OwnerTeam
+TW-N1-L1-SRV,TW-N1,桃園 FATP 廠,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+TW-N1-L2-NET,TW-N1,桃園 FATP 廠,L2-NET,5G & Networking,Day / Night,true,5G 生產團隊
+TW-N1-L3-PWR,TW-N1,桃園 FATP 廠,L3-PWR,Industrial Power,Day,false,電源電子團隊
+TW-N1-L4-AUT,TW-N1,桃園 FATP 廠,L4-AUT,Automotive Electronics,Night,true,車用電子品質團隊
+TW-N1-L5-EDG,TW-N1,桃園 FATP 廠,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT 營運團隊
+TW-C2-L1-SRV,TW-C2,新竹 FATP 廠,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+TW-C2-L2-NET,TW-C2,新竹 FATP 廠,L2-NET,5G & Networking,Day / Night,true,5G 生產團隊
+TW-C2-L3-PWR,TW-C2,新竹 FATP 廠,L3-PWR,Industrial Power,Day / Night,false,電源電子團隊
+TW-C2-L4-AUT,TW-C2,新竹 FATP 廠,L4-AUT,Automotive Electronics,Day,true,車用電子品質團隊
+TW-C2-L5-EDG,TW-C2,新竹 FATP 廠,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT 營運團隊
+TW-S3-L1-SRV,TW-S3,高雄 FATP 廠,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+TW-S3-L2-NET,TW-S3,高雄 FATP 廠,L2-NET,5G & Networking,Day / Night,true,5G 生產團隊
+TW-S3-L3-PWR,TW-S3,高雄 FATP 廠,L3-PWR,Industrial Power,Day / Night,true,電源電子團隊
+TW-S3-L4-AUT,TW-S3,高雄 FATP 廠,L4-AUT,Automotive Electronics,Day / Night,false,車用電子品質團隊
+TW-S3-L5-EDG,TW-S3,高雄 FATP 廠,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT 營運團隊
+MY-P4-L1-SRV,MY-P4,檳城 FATP 廠,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+MY-P4-L2-NET,MY-P4,檳城 FATP 廠,L2-NET,5G & Networking,Day,true,5G 生產團隊
+MY-P4-L3-PWR,MY-P4,檳城 FATP 廠,L3-PWR,Industrial Power,Night,true,電源電子團隊
+MY-P4-L4-AUT,MY-P4,檳城 FATP 廠,L4-AUT,Automotive Electronics,Day / Night,true,車用電子品質團隊
+MY-P4-L5-EDG,MY-P4,檳城 FATP 廠,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT 營運團隊

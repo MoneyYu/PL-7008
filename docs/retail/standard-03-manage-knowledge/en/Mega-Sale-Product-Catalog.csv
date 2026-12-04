@@ -1,0 +1,19 @@
+SKU,ProductName,Category,UnitsInStock,MegaSaleEligible
+MS-001,Gentle Cleanser,Skin care,8,true
+MS-002,Daily Sunscreen,Skin care,19,true
+MS-003,Hydrating Serum,Skin care,20,true
+MS-004,Vitamin C Serum,Skin care,7,false
+MS-005,Overnight Mask,Skin care,0,true
+MS-006,Aloe Face Gel,Skin care,48,true
+MS-007,Hand Cream,Body care,12,true
+MS-008,Unscented Body Lotion,Body care,28,true
+MS-009,Oat Body Wash,Body care,41,true
+MS-010,Travel Soap Set,Body care,5,false
+MS-011,Daily Shampoo,Hair care,34,true
+MS-012,Gentle Conditioner,Hair care,16,true
+MS-013,Bamboo Hair Brush,Hair care,25,true
+MS-014,Scalp Tonic,Hair care,14,false
+MS-015,Tinted Lip Balm,Makeup,23,true
+MS-016,Pressed Powder,Makeup,9,true
+MS-017,Makeup Sponge,Makeup,31,true
+MS-018,Brush Gift Set,Makeup,40,false

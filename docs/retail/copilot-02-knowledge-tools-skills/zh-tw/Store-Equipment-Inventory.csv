@@ -1,0 +1,9 @@
+EquipmentID,EquipmentName,EquipmentType,Location,UnitsAvailable,ManagerApprovalRequired,AccessibilityNotes
+EQ-001,可調式陳列架,陳列,S101,3,false,可調整層架高度，方便坐姿取用。
+EQ-002,行動條碼掃描器,結帳,S101,0,false,可掃描檯面商品，不必拿起商品。
+EQ-003,無障礙結帳架,結帳,S101,2,true,供有人員的結帳櫃檯坐姿取用。
+EQ-004,行動條碼掃描器,結帳,S102,4,false,可掃描檯面商品，不必拿起商品。
+EQ-005,桌上型陳列架,陳列,S102,6,false,僅適用於已有坐姿取用空間的櫃檯。
+EQ-006,無障礙結帳架,結帳,S103,0,true,供有人員的結帳櫃檯坐姿取用。
+EQ-007,行動刷卡機,結帳,S103,2,true,將刷卡機移到顧客可觸及的位置。
+EQ-008,附照明陳列架,陳列,S101,1,true,電源線不得穿越走道。

@@ -1,0 +1,21 @@
+PlantLineCode,PlantCode,Site,LineCode,ProductCategory,ShiftModel,PeakReadiness,OwnerTeam
+TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team

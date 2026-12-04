@@ -76,3 +76,7 @@
 *.xlsx binary
 *.ppt binary
 *.pptx binary
+*.zip binary
+*.csv text eol=lf
+docs/retail/**/*.md text eol=lf
+docs/electronics-manufacturing/**/*.md text eol=lf

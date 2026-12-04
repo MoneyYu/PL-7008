@@ -1,0 +1,13 @@
+EquipmentID,EquipmentName,EquipmentType,PlantCode,LineCode,Location,UnitsAvailable,QualityApprovalRequired,SafetyApprovalRequired,AccessibilityNotes,SafetyNotes
+FIX-001,BGA AOI fixture kit,AOI fixture,TW-N1,N1-FATP-01,AOI cage A,3,true,false,Trolley transfers; seated controls are available.,Verify pin alignment and AOI interlocks.
+FIX-002,ESD grounding test station,ESD grounding kit,TW-N1,N1-SMT-01,SMT ESD cabinet,5,false,true,Floor controls are within normal standing reach.,Record daily ground impedance and wrist-strap result.
+FIX-003,ESD-safe fixture trolley,Fixture transport,TW-N1,N1-FATP-01,Line-side store,0,true,true,Requires two-person loading when payload exceeds the marking.,Keep the brake locked and aisle clear.
+FIX-004,5G connector AOI fixture,AOI fixture,TW-C2,C2-AOI-01,AOI cage B,2,true,false,Adjustable stand supports seated inspection.,Verify connector support pads before run.
+FIX-005,ESD wrist-strap cart,ESD control gear,TW-C2,C2-SMT-01,SMT entrance,6,false,true,Cart height supports standing and seated checks.,Replace failed straps; do not bypass the monitor.
+FIX-006,ESD field monitor,ESD monitoring,TW-C2,C2-AOI-01,AOI control point,1,false,true,Display faces the normal operator position.,Calibrate before the first Peak Ramp shift.
+FIX-007,Power-module inspection fixture,Inspection fixture,TW-S3,S3-PWR-01,Power test bay,4,true,true,Lift-assist is required above the marked weight.,Confirm guarded contacts and rated isolation.
+FIX-008,Grounding verification kit,ESD grounding kit,TW-S3,S3-FATP-01,FATP service cabinet,0,false,true,Handles and leads are arranged at waist height.,Use only with the calibrated meter and approved leads.
+FIX-009,Rework-zone wrist-strap tester,ESD control gear,TW-S3,S3-FATP-01,Rework bay,3,false,true,Tester remains reachable from a seated bench.,Reject the shift setup if the daily test fails.
+FIX-010,IoT board AOI fixture,AOI fixture,MY-P4,P4-FATP-01,AOI cage C,5,true,false,Side access is available without stepping into the guarded zone.,Match the current IoT board revision.
+FIX-011,Portable ESD grounding kit,ESD grounding kit,MY-P4,P4-SMT-01,SMT mobile cabinet,2,true,true,Compact case can be carried at waist level with assistance.,Inspect every lead and verify local earth point.
+FIX-012,AOI quick-change plate,AOI fixture,MY-P4,P4-FATP-01,AOI staging rack,8,true,false,Use the pull handle; do not lift from an extended reach.,Lock plate before movement and verify first-piece output.

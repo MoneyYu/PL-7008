@@ -41,16 +41,25 @@ Valid for 6 months
 [PL-7008 Labs](https://microsoftlearning.github.io/mslearn-copilotstudio/)
 [PL-7008 Lab files](https://github.com/MicrosoftLearning/mslearn-copilotstudio/archive/refs/heads/main.zip)
 
+### Custom Hands-On Labs
+[PL-7008 custom lab hub](docs/index.md)
+
+[Tailwind Traders Retail labs](docs/retail/index.md)
+
+[Tailwind Traders Electronics Manufacturing labs](docs/electronics-manufacturing/index.md)
+
+[Tailwind Traders Automotive Manufacturing labs](docs/automotive-manufacturing/index.md)
+
 ## Links
 ### Foundations & cross-cutting
 [Copilot Studio overview](https://learn.microsoft.com/en-us/microsoft-copilot-studio/fundamentals-what-is-copilot-studio)
 
 [Responsible AI overview](https://learn.microsoft.com/en-us/microsoft-copilot-studio/responsible-ai-overview)
 
-##### Standard harness vs GitHub Copilot harness
+##### Standard harness vs Microsoft Copilot harness
 [Harnesses in Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/harnesses-overview)
 
-[Switch between standard harness and GitHub Copilot harness agents](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/switch-experiences)
+[Upgrade an agent from Standard to Microsoft Copilot harness (preview)](https://learn.microsoft.com/en-us/microsoft-copilot-studio/upgrade-to-microsoft-copilot-from-standard-harness)
 
 ### M01 - Get started with Microsoft Copilot Studio
 [Get started with Microsoft Copilot Studio](https://learn.microsoft.com/en-us/training/modules/power-virtual-agents-bots/)
@@ -147,36 +156,36 @@ Valid for 6 months
 
 ## Foundations
 - What is an agent: reasoning + actions grounded in [Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/fundamentals-what-is-copilot-studio)
-- **Standard harness** vs **GitHub Copilot harness**: rule-based, predictable topics vs reasoning-heavy, multi-step planning — see [harnesses overview](https://learn.microsoft.com/en-us/microsoft-copilot-studio/harnesses-overview)
-- Experience is *where* you author; harness is *how* the agent runs — no migration path between them; [switch between them](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/switch-experiences) at creation time only
+- **Standard harness** vs **Microsoft Copilot harness** (formerly GitHub Copilot harness): rule-based, predictable topics vs reasoning-heavy, multi-step planning — see [harnesses overview](https://learn.microsoft.com/en-us/microsoft-copilot-studio/harnesses-overview)
+- Experience is *where* you author; harness is *how* the agent runs — there is no in-place switch, but a [preview copy-based upgrade](https://learn.microsoft.com/en-us/microsoft-copilot-studio/upgrade-to-microsoft-copilot-from-standard-harness) can create a Microsoft Copilot harness copy; knowledge sources, Power Fx expressions, and child agents are not migrated
 - Responsible AI pillars: fairness, reliability & safety, privacy & security, inclusiveness, transparency, accountability — [Responsible AI FAQs](https://learn.microsoft.com/en-us/microsoft-copilot-studio/responsible-ai-overview)
 
 ## M01 - Get started with Microsoft Copilot Studio
 - [Create and delete agents](https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-first-bot?tabs=web); [quickstart](https://learn.microsoft.com/en-us/microsoft-copilot-studio/fundamentals-get-started) builds an agent on the standard harness
 - Agents live in [environments](https://learn.microsoft.com/en-us/microsoft-copilot-studio/environments-first-run-experience); [publish](https://learn.microsoft.com/en-us/microsoft-copilot-studio/publication-fundamentals-publish-channels?tabs=web) to Teams, Power Apps, and other channels
 - **No authentication** vs **Authenticate with Microsoft** vs **Authenticate manually** — see [security and governance](https://learn.microsoft.com/en-us/microsoft-copilot-studio/security-and-governance)
-- **Labs**: Lab 00 environment setup, Lab 01 create agents
+- **Labs**: Lab 00 environment setup, Standard Lab 01 create agents, Microsoft Copilot Lab 01 create a benefits agent
 
 ## M02 - Design agent conversations using topics
 - Topics are reusable conversation flows; every agent has built-in **system topics**, makers add **custom topics** — [create and edit topics](https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-create-edit-topics?tabs=webApp)
 - **Generative orchestration** (agent chooses topics/tools/knowledge by name and description, builds a plan) vs **classic orchestration** (one topic selected by trigger phrase, tools called explicitly) — see [generative AI orchestration](https://learn.microsoft.com/en-us/microsoft-copilot-studio/advanced-generative-actions)
 - [Trigger phrases](https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/trigger-phrases-best-practices) and NLU drive classic-mode topic selection
 - Entities (prebuilt, closed list, regex) and variables (topic-scoped vs [global](https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-variables-bot?tabs=webApp)) fill [slots](https://learn.microsoft.com/en-us/microsoft-copilot-studio/advanced-entities-slot-filling)
-- **Labs**: Lab 02 manage topics
+- **Labs**: Standard Lab 02 manage topics, Microsoft Copilot Lab 02 create an equipment agent
 
 ## M03 - Build intelligent agents in Microsoft Copilot Studio
 - Knowledge sources: file uploads, SharePoint/OneDrive, public websites, Dataverse, Azure AI Search, and more — [summary](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-copilot-studio)
 - **Specific knowledge sources** vs **general knowledge** (ungrounded model responses) shape how an agent answers
 - **Copilot connectors** (indexed, reusable semantic grounding) vs **Power Platform connectors** (real-time API access with no data replication) — [compare the knowledge-source options](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-graph-vs-power-platform-connectors)
 - [Add knowledge to an existing agent](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-add-existing-copilot); [real-time connector knowledge](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-real-time-connectors); [generative answers node](https://learn.microsoft.com/en-us/microsoft-copilot-studio/nlu-boost-node)
-- **Labs**: Lab 03 manage knowledge
+- **Labs**: Standard Lab 03 manage knowledge, Microsoft Copilot Lab 03 create a task-notification agent
 
 ## M04 - Add structured automation to agents in Microsoft Copilot Studio
 - **Agent flows** (deterministic, predefined action sequences, like Power Automate cloud flows) vs **connector tools** (direct one-shot calls to a service) — see [agent flows overview](https://learn.microsoft.com/en-us/microsoft-copilot-studio/flows-overview) and [connectors as tools](https://learn.microsoft.com/en-us/microsoft-copilot-studio/advanced-connectors)
 - Use the [connector reference](https://learn.microsoft.com/en-us/connectors/connector-reference/) to check connector availability, tier, release status, supported products, and publisher
 - Agent flows use dynamic content, expressions, conditions, and loops (apply for each / do until)
 - [Create an agent flow as a tool](https://learn.microsoft.com/en-us/microsoft-copilot-studio/advanced-flow-create); [use agent flows with your agent](https://learn.microsoft.com/en-us/microsoft-copilot-studio/advanced-flow)
-- **Labs**: Lab 04 use workflows as tools, Lab 05 (optional) new Copilot Studio experience
+- **Labs**: Standard Lab 04 use workflows as tools, Microsoft Copilot Lab 04 evaluate and publish a support agent
 ```
 
 ## Applied Skills

@@ -1,0 +1,21 @@
+PlantLineCode,PlantCode,Site,LineCode,ProgramCategory,ShiftModel,LaunchReadiness,OwnerTeam
+TW-A1-L1-STAMP,TW-A1,Taichung Body & Stamping,L1-STAMP,Body Structure,Day/Night 輪班,true,Body Structure 團隊
+TW-A1-L2-BATT,TW-A1,Taichung Body & Stamping,L2-BATT,EV Battery Pack,Day 班,false,EV Battery Pack 團隊
+TW-A1-L3-DRIV,TW-A1,Taichung Body & Stamping,L3-DRIV,E-Drive Powertrain,Day 班,false,E-Drive Powertrain 團隊
+TW-A1-L4-ADAS,TW-A1,Taichung Body & Stamping,L4-ADAS,ADAS & Cockpit Electronics,Day 班,false,ADAS & Cockpit Electronics 團隊
+TW-A1-L5-FINAL,TW-A1,Taichung Body & Stamping,L5-FINAL,Final Assembly,Day 班,false,Final Assembly 團隊
+TW-A2-L1-STAMP,TW-A2,Changhua Final Assembly,L1-STAMP,Body Structure,Day 班,false,Body Structure 團隊
+TW-A2-L2-BATT,TW-A2,Changhua Final Assembly,L2-BATT,EV Battery Pack,Day 班,false,EV Battery Pack 團隊
+TW-A2-L3-DRIV,TW-A2,Changhua Final Assembly,L3-DRIV,E-Drive Powertrain,Day 班,false,E-Drive Powertrain 團隊
+TW-A2-L4-ADAS,TW-A2,Changhua Final Assembly,L4-ADAS,ADAS & Cockpit Electronics,Day/Night 輪班,true,ADAS & Cockpit Electronics 團隊
+TW-A2-L5-FINAL,TW-A2,Changhua Final Assembly,L5-FINAL,Final Assembly,Day/Night 輪班,true,Final Assembly 團隊
+TW-A3-L1-STAMP,TW-A3,Tainan Battery & Powertrain,L1-STAMP,Body Structure,Day 班,false,Body Structure 團隊
+TW-A3-L2-BATT,TW-A3,Tainan Battery & Powertrain,L2-BATT,EV Battery Pack,Day/Night 輪班,true,EV Battery Pack 團隊
+TW-A3-L3-DRIV,TW-A3,Tainan Battery & Powertrain,L3-DRIV,E-Drive Powertrain,Day/Night 輪班,true,E-Drive Powertrain 團隊
+TW-A3-L4-ADAS,TW-A3,Tainan Battery & Powertrain,L4-ADAS,ADAS & Cockpit Electronics,Day 班,false,ADAS & Cockpit Electronics 團隊
+TW-A3-L5-FINAL,TW-A3,Tainan Battery & Powertrain,L5-FINAL,Final Assembly,Day 班,false,Final Assembly 團隊
+TH-A4-L1-STAMP,TH-A4,Rayong EV Pack & Sub-assembly,L1-STAMP,Body Structure,Day 班,false,Body Structure 團隊
+TH-A4-L2-BATT,TH-A4,Rayong EV Pack & Sub-assembly,L2-BATT,EV Battery Pack,Day 班,false,EV Battery Pack 團隊
+TH-A4-L3-DRIV,TH-A4,Rayong EV Pack & Sub-assembly,L3-DRIV,E-Drive Powertrain,Day 班,false,E-Drive Powertrain 團隊
+TH-A4-L4-ADAS,TH-A4,Rayong EV Pack & Sub-assembly,L4-ADAS,ADAS & Cockpit Electronics,Day 班,false,ADAS & Cockpit Electronics 團隊
+TH-A4-L5-FINAL,TH-A4,Rayong EV Pack & Sub-assembly,L5-FINAL,Final Assembly,Day/Night 輪班,true,Final Assembly 團隊
