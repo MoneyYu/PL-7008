@@ -117,7 +117,7 @@ def expected_markdown_files() -> set[str]:
 
 
 def expected_static_files() -> set[str]:
-    paths = {"assets/site.css"}
+    paths = {"assets/favicon.svg", "assets/site.css"}
     for directory, assets in BUSINESS_UNITS.items():
         for locale in LOCALES:
             paths.update(f"{directory}/assets/{locale}/{name}" for name in assets["shared"])
@@ -361,7 +361,7 @@ def verify_exact_inventory(label: str, actual: frozenset[str], expected: set[str
 
 def verify_source(docs_dir: Path) -> None:
     require(len(EXPECTED_MARKDOWN_FILES) == 108, "internal page inventory is not 108 files")
-    require(len(EXPECTED_STATIC_FILES) == 82, "internal static asset inventory is not 82 files")
+    require(len(EXPECTED_STATIC_FILES) == 83, "internal static asset inventory is not 83 files")
     inventory = tree_inventory(docs_dir)
     verify_exact_inventory("docs source inventory", inventory.files, EXPECTED_SOURCE_FILES)
     verify_config(docs_dir)
@@ -432,6 +432,7 @@ class PageParser(HTMLParser):
         self.ids: set[str] = set()
         self.named_anchors: set[str] = set()
         self.references: list[Reference] = []
+        self.icons: list[str] = []
         self.stylesheets: list[str] = []
         self.has_base = False
 
@@ -463,7 +464,10 @@ class PageParser(HTMLParser):
             href = values.get("href")
             if href:
                 self.references.append(Reference("link", href))
-                if "stylesheet" in values.get("rel", "").casefold().split():
+                relationships = values.get("rel", "").casefold().split()
+                if "icon" in relationships:
+                    self.icons.append(href)
+                if "stylesheet" in relationships:
                     self.stylesheets.append(href)
         elif name in {"a", "area"}:
             href = values.get("href")
@@ -648,6 +652,16 @@ def parse_html_pages(site_dir: Path) -> dict[str, ParsedPage]:
             "assets/site.css" in stylesheet_paths,
             f"{relative}: missing {BASE_URL}/assets/site.css stylesheet",
         )
+        require(bool(parser.icons), f"{relative}: missing icon link")
+        icon_paths = {
+            internal_target(relative, href)[0]
+            for href in parser.icons
+            if internal_target(relative, href) is not None
+        }
+        require(
+            "assets/favicon.svg" in icon_paths,
+            f"{relative}: missing {BASE_URL}/assets/favicon.svg icon",
+        )
         pages[relative] = ParsedPage(relative, parser)
     return pages
 
@@ -710,6 +724,7 @@ def fixture_page(lang: str) -> str:
   <meta charset="utf-8">
   <title>Fixture Page</title>
   <link rel="canonical" href="{ORIGIN}{BASE_URL}/">
+  <link rel="icon" href="{BASE_URL}/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="{BASE_URL}/assets/site.css?v=fixture">
 </head>
 <body>
@@ -1082,6 +1097,20 @@ def self_test() -> None:
         "missing layout shell",
         lambda: verify_site(docs_dir, site_dir),
         "missing active <header",
+    )
+    temporary.cleanup()
+    cases += 1
+
+    temporary, docs_dir, site_dir = fixture()
+    replace_in_file(
+        site_dir / "index.html",
+        '<link rel="icon" href="/PL-7008/assets/favicon.svg" type="image/svg+xml">',
+        "",
+    )
+    expect_rejected(
+        "missing favicon link",
+        lambda: verify_site(docs_dir, site_dir),
+        "missing icon link",
     )
     temporary.cleanup()
     cases += 1
