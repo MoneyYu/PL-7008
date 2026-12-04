@@ -1,0 +1,9 @@
+EquipmentID,EquipmentName,EquipmentType,Location,UnitsAvailable,ManagerApprovalRequired,AccessibilityNotes
+EQ-001,Adjustable Display Stand,Display,S101,3,false,Adjust the shelf to support seated reach.
+EQ-002,Portable Barcode Scanner,Checkout,S101,0,false,Can scan items without lifting them from the counter.
+EQ-003,Accessible Checkout Stand,Checkout,S101,2,true,Provides seated reach at a staffed checkout.
+EQ-004,Portable Barcode Scanner,Checkout,S102,4,false,Can scan items without lifting them from the counter.
+EQ-005,Countertop Display Stand,Display,S102,6,false,Use only where the counter already supports seated reach.
+EQ-006,Accessible Checkout Stand,Checkout,S103,0,true,Provides seated reach at a staffed checkout.
+EQ-007,Portable Card Reader,Checkout,S103,2,true,Bring the reader within the shopper's reach.
+EQ-008,Lighted Display Stand,Display,S101,1,true,Keep the power cable away from aisles.

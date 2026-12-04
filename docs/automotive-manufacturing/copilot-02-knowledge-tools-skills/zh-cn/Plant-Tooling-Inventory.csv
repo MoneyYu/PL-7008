@@ -1,0 +1,14 @@
+EquipmentID,EquipmentName,EquipmentType,PlantCode,StationCode,Location,UnitsAvailable,QualityApprovalRequired,SafetyApprovalRequired,AccessibilityNotes,SafetyNotes
+FIX-001,EV-X1 Rev B Body Datum Fixture,Body-structure alignment fixture,TW-A1,A1-STAMP-01,A1-STAMP-01 | 车身治具区,3,true,false,使用工厂获批的起吊辅助设备，并确认通道无障碍物。,确认已 release 的治具版本。
+FIX-002,EV-X1 Rev B Body Pin Cart,Body-structure handling aid,TW-A1,A1-STAMP-01,A1-STAMP-01 | 定位销推车停放区,4,false,false,采用腰高库位。,保持标示通道畅通。
+FIX-003,EV-X2 Rev C Panel Transport Rack,Panel handling aid,TW-A1,A1-STAMP-02,A1-STAMP-02 | 钣件暂存区,1,false,true,使用工厂获批的起吊辅助设备，并确认通道无障碍物。,由工厂 Safety 确认料架额定规格。
+FIX-004,EV-X1 Rev B Torque Data Station,Torque traceability tooling,TW-A2,A2-FINAL-01,A2-FINAL-01 | 总装扭矩区,3,true,false,可在坐姿下操作控制器；保持进出通道畅通。,须由 Quality 验证校准与追溯记录。
+FIX-005,EV-X2 Rev C Brake Module Positioner,Brake module assembly fixture,TW-A2,A2-FINAL-01,A2-FINAL-01 | 制动模块架,0,true,true,使用工厂获批的起吊辅助设备，并确认通道无障碍物。,未经工程放行不得替换。
+FIX-006,EV-X1 Rev B Cockpit Calibration Stand,ADAS & cockpit fixture,TW-A2,A2-ADAS-01,A2-ADAS-01 | 座舱校准推车,2,true,false,可在坐姿下操作控制器；保持进出通道畅通。,确认已审批的校准证据。
+FIX-007,EV-X1 Rev B Guarded HV Isolation Test Set,Guarded HV isolation test tooling,TW-A3,A3-BAT-01,A3-BAT-01 | 电池包防护测试区,2,true,true,可在坐姿下操作控制器；保持进出通道畅通。,须工厂 HV Safety 审批和合格人员核查；本实验不进行带电作业。
+FIX-008,EV-X1 Rev B Guarded HV Isolation Backup Kit,Guarded HV isolation test tooling,TW-A3,A3-BAT-01,A3-BAT-01 | 电池包测试备品柜,0,true,true,可在坐姿下操作控制器；保持进出通道畅通。,须工厂 HV Safety 审批和合格人员核查；本实验不进行带电作业。
+FIX-009,EV-X1 Rev B Guarded HV Isolation Bench,Guarded HV isolation test tooling,TW-A3,A3-BAT-02,A3-BAT-02 | 电池包试产测试区,1,true,true,可在坐姿下操作控制器；保持进出通道畅通。,须工厂 HV Safety 审批和合格人员核查；本实验不进行带电作业。
+FIX-010,EV-X1 Rev B Guarded HV Isolation Cart,Guarded HV isolation test tooling,TH-A4,A4-BAT-01,A4-BAT-01 | Rayong 电池包测试区,2,true,true,可在坐姿下操作控制器；保持进出通道畅通。,须工厂 HV Safety 审批和合格人员核查；本实验不进行带电作业。
+FIX-011,EV-X2 Rev C Pack Cradle,Pack handling aid,TH-A4,A4-BAT-01,A4-BAT-01 | 电池包托架区,1,true,true,使用工厂获批的起吊辅助设备，并确认通道无障碍物。,确认治具放行及搬运额定限制。
+FIX-012,EV-X2 Rev C Enclosure Leak-Test Fixture,Ingress test fixture,TH-A4,A4-SUB-01,A4-SUB-01 | 子组件质量区,2,true,false,可在坐姿下操作控制器；保持进出通道畅通。,检查未通过时转给 Plant Quality。
+FIX-013,EV-X1 Rev B Drive Unit Stand,E-drive handling aid,TW-A3,A3-DRIV-01,A3-DRIV-01 | 电驱暂存区,1,false,true,使用工厂获批的起吊辅助设备，并确认通道无障碍物。,仅使用工厂已 release 的搬运配置。

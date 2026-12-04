@@ -1,0 +1,90 @@
+{
+  "source_commit": "8ff3780634b7e776f39360eb6f8904806a47b842",
+  "repository": "https://github.com/kristenchan/Agent-Retail",
+  "assets": [
+    {
+      "language": "en",
+      "name": "Employee-Leave-and-Benefits-Guide.pdf",
+      "upstream_path": "docs/session-2-ask-hr/en/Employee-Leave-and-Benefits-Guide.pdf",
+      "git_blob_sha": "1b9630dd19d03adf81c9b96496e20444717e67cb",
+      "sha256": "d42e4de8d510a237a41f8ae69e95b5f10c0889ff2049a786991da6b7266f6e40"
+    },
+    {
+      "language": "zh-cn",
+      "name": "Employee-Leave-and-Benefits-Guide.pdf",
+      "upstream_path": "docs/session-2-ask-hr/zh-cn/Employee-Leave-and-Benefits-Guide.pdf",
+      "git_blob_sha": "f368ad6bac1acb175454ed21a9107bb68a363374",
+      "sha256": "a5b6d8efcc993a32902cdab36c7a4ccd90872cd54e274c2c5d2cb7416165a6a7"
+    },
+    {
+      "language": "zh-tw",
+      "name": "Employee-Leave-and-Benefits-Guide.pdf",
+      "upstream_path": "docs/session-2-ask-hr/zh-tw/Employee-Leave-and-Benefits-Guide.pdf",
+      "git_blob_sha": "9ae45da431bb0cd62fc517d27a0b974beabb9592",
+      "sha256": "7cfbd4216f06f069f479fc8ca9f810ed1e2049c1bf3e2cfc23c673542c10967f"
+    },
+    {
+      "language": "en",
+      "name": "Mega-Sale-FAQ.docx",
+      "upstream_path": "docs/session-2-mega-sale-assistant/en/Mega-Sale-FAQ.docx",
+      "git_blob_sha": "cf6ffe17d4fc01b1600df6b4c000db7b12143225",
+      "sha256": "0229cceb32da3f6d0d24f26ec6d32a487079555c0c81900ba2301d6031af9eec"
+    },
+    {
+      "language": "en",
+      "name": "Mega-Sale-Playbook.pdf",
+      "upstream_path": "docs/session-2-mega-sale-assistant/en/Mega-Sale-Playbook.pdf",
+      "git_blob_sha": "bc7b17033a09fbe5e96eb6d6ad5f96b4de728e37",
+      "sha256": "89d277b1e21e113692676c5bff5e0dd6b89285d0997f98d3e08ef9177c3a0a27"
+    },
+    {
+      "language": "en",
+      "name": "Store-Execution-Guide.docx",
+      "upstream_path": "docs/session-2-mega-sale-assistant/en/Store-Execution-Guide.docx",
+      "git_blob_sha": "2c6ed089689dd7ca8b2e67d2aaa19f98a30233ad",
+      "sha256": "e1c49187d2740c94ed8f682c635aed966c8175d3e52097faf1596d8e2788d42c"
+    },
+    {
+      "language": "zh-cn",
+      "name": "Mega-Sale-FAQ.docx",
+      "upstream_path": "docs/session-2-mega-sale-assistant/zh-cn/Mega-Sale-FAQ.docx",
+      "git_blob_sha": "7d7d4996449432ef4ac7736389b76397b6531f8a",
+      "sha256": "32c776b4e96c49713826d780db96edf699520a7204fd6601d52ce2697df18fb6"
+    },
+    {
+      "language": "zh-cn",
+      "name": "Mega-Sale-Playbook.pdf",
+      "upstream_path": "docs/session-2-mega-sale-assistant/zh-cn/Mega-Sale-Playbook.pdf",
+      "git_blob_sha": "fbddde1c102763f88ba27037007eb54d78269904",
+      "sha256": "790fdabec2f78f70469a12ddfc9ad7960976a870371c5d65f06ded9f6fbdda31"
+    },
+    {
+      "language": "zh-cn",
+      "name": "Store-Execution-Guide.docx",
+      "upstream_path": "docs/session-2-mega-sale-assistant/zh-cn/Store-Execution-Guide.docx",
+      "git_blob_sha": "c8862214b40bfdf58d50765fb19d0868ac4246a4",
+      "sha256": "44b2ef151f9f2ccf5758c1213e729c0d89b2210c0fe0752fc210df451cc9fc16"
+    },
+    {
+      "language": "zh-tw",
+      "name": "Mega-Sale-FAQ.docx",
+      "upstream_path": "docs/session-2-mega-sale-assistant/zh-tw/Mega-Sale-FAQ.docx",
+      "git_blob_sha": "ec6fb59da7bc5054dd8cab89fba463be5b40aa54",
+      "sha256": "cddcb14213aad0d4a3d6180c35a162ad3d7ed5a527873e6a8d684057252e7e51"
+    },
+    {
+      "language": "zh-tw",
+      "name": "Mega-Sale-Playbook.pdf",
+      "upstream_path": "docs/session-2-mega-sale-assistant/zh-tw/Mega-Sale-Playbook.pdf",
+      "git_blob_sha": "a3e9a76f1e8d0d7816623ecf0ecc117f50d50a65",
+      "sha256": "96d44df8924b5012ecffec7af5b16d05508b5e9fdaba30ad33f6a4c422e69704"
+    },
+    {
+      "language": "zh-tw",
+      "name": "Store-Execution-Guide.docx",
+      "upstream_path": "docs/session-2-mega-sale-assistant/zh-tw/Store-Execution-Guide.docx",
+      "git_blob_sha": "704c05d9204dbd8046319503c897597397dbffee",
+      "sha256": "2714d8eb30109bf673b45a246140377d629e0d64f40c0710fefef91d9f8b4c1b"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+title: PL-7008 Hands-On Labs
+description: Tailwind Traders dual-track labs for Microsoft Copilot Studio
+url: https://moneyyu.github.io
+baseurl: /PL-7008
+theme: minima
+markdown: kramdown
+permalink: pretty
+plugins:
+  - jekyll-relative-links
+relative_links:
+  enabled: true
+  collections: true
+header_pages: []
+exclude:
+  - teaching-guide.md
+  - teaching-guide.zh-TW.md
+  - demo-environment.md
+  - demo-environment.zh-TW.md
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default

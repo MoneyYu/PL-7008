@@ -1,0 +1,9 @@
+EquipmentID,EquipmentName,EquipmentType,Location,UnitsAvailable,ManagerApprovalRequired,AccessibilityNotes
+EQ-001,可调式陈列架,陈列,S101,3,false,可调节层架高度，方便坐姿取用。
+EQ-002,便携式条码扫描仪,结账,S101,0,false,无需抬起柜台上的商品即可扫码。
+EQ-003,无障碍结账架,结账,S101,2,true,在人工结账柜台提供坐姿触及范围。
+EQ-004,便携式条码扫描仪,结账,S102,4,false,无需抬起柜台上的商品即可扫码。
+EQ-005,台式陈列架,陈列,S102,6,false,仅适用于已有坐姿取用空间的柜台。
+EQ-006,无障碍结账架,结账,S103,0,true,在人工结账柜台提供坐姿触及范围。
+EQ-007,便携式读卡器,结账,S103,2,true,将读卡器移至顾客可触及的位置。
+EQ-008,带照明陈列架,陈列,S101,1,true,电源线不得穿越通道。
