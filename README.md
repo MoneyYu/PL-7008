@@ -42,13 +42,13 @@ Valid for 6 months
 [PL-7008 Lab files](https://github.com/MicrosoftLearning/mslearn-copilotstudio/archive/refs/heads/main.zip)
 
 ### Custom Hands-On Labs
-[PL-7008 custom lab hub](docs/index.md)
+[PL-7008 custom lab hub](https://moneyyu.github.io/PL-7008/)
 
-[Tailwind Traders Retail labs](docs/retail/index.md)
+[Tailwind Traders Retail labs](https://moneyyu.github.io/PL-7008/retail/)
 
-[Tailwind Traders Electronics Manufacturing labs](docs/electronics-manufacturing/index.md)
+[Tailwind Traders Electronics Manufacturing labs](https://moneyyu.github.io/PL-7008/electronics-manufacturing/)
 
-[Tailwind Traders Automotive Manufacturing labs](docs/automotive-manufacturing/index.md)
+[Tailwind Traders Automotive Manufacturing labs](https://moneyyu.github.io/PL-7008/automotive-manufacturing/)
 
 ## Links
 ### Foundations & cross-cutting
