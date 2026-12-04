@@ -1,0 +1,1231 @@
+#!/usr/bin/env python3
+"""Fail-closed verification for the generated PL-7008 GitHub Pages artifact."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import os
+import re
+import shutil
+import sys
+import tempfile
+from dataclasses import dataclass
+from html.parser import HTMLParser
+from pathlib import Path
+from typing import Callable, Iterable
+from unittest import mock
+from urllib.parse import SplitResult, unquote, urljoin, urlsplit
+
+
+BASE_URL = "/PL-7008"
+ORIGIN = "https://moneyyu.github.io"
+ORIGIN_HOST = "moneyyu.github.io"
+LAB_SLUGS = (
+    "standard-01-create-agents",
+    "standard-02-manage-topics",
+    "standard-03-manage-knowledge",
+    "standard-04-workflow-tools",
+    "copilot-01-policy-agent",
+    "copilot-02-knowledge-tools-skills",
+    "copilot-03-workflow-automation",
+    "copilot-04-evaluate-publish",
+)
+BUSINESS_UNITS = {
+    "retail": {
+        "shared": (
+            "Employee-Leave-and-Benefits-Guide.pdf",
+            "Mega-Sale-FAQ.docx",
+            "Mega-Sale-Playbook.pdf",
+            "Store-Execution-Guide.docx",
+        ),
+        "catalog": "Mega-Sale-Product-Catalog.csv",
+        "tracker": "Store-Issues-Tracker.xlsx",
+        "inventory": "Store-Equipment-Inventory.csv",
+        "policy": "Store-Equipment-Policy.pdf",
+        "skill": "store-equipment-recommendation-skill.zip",
+    },
+    "electronics-manufacturing": {
+        "shared": (
+            "Employee-Leave-and-Benefits-Guide.pdf",
+            "Line-Execution-Guide.docx",
+            "Peak-Ramp-FAQ.docx",
+            "Peak-Ramp-Playbook.pdf",
+        ),
+        "catalog": "FATP-Line-Catalog.csv",
+        "tracker": "Line-Incidents-Tracker.xlsx",
+        "inventory": "Plant-Fixture-Inventory.csv",
+        "policy": "Fixture-and-ESD-Policy.pdf",
+        "skill": "fixture-recommendation-skill.zip",
+    },
+    "automotive-manufacturing": {
+        "shared": (
+            "Employee-Leave-and-Benefits-Guide.pdf",
+            "Plant-Assembly-Execution-Guide.docx",
+            "Launch-Ramp-FAQ.docx",
+            "Launch-Ramp-Playbook.pdf",
+        ),
+        "catalog": "EV-Program-Parts-Catalog.csv",
+        "tracker": "Plant-Quality-Issues-Tracker.xlsx",
+        "inventory": "Plant-Tooling-Inventory.csv",
+        "policy": "Tooling-and-HV-Safety-Policy.pdf",
+        "skill": "tooling-recommendation-skill.zip",
+    },
+}
+LOCALES = ("en", "zh-tw", "zh-cn")
+TRAINER_DOCS = frozenset(
+    {
+        "teaching-guide.md",
+        "teaching-guide.zh-TW.md",
+        "demo-environment.md",
+        "demo-environment.zh-TW.md",
+    }
+)
+SOURCE_SPECIAL_FILES = frozenset({"_config.yml", "_layouts/default.html"})
+GENERATED_OUTPUT_FILES = frozenset(
+    {
+        "assets/main.css",
+        "assets/minima-social-icons.svg",
+        "feed.xml",
+    }
+)
+
+
+class VerificationError(ValueError):
+    """The Pages source or build artifact failed a publication gate."""
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise VerificationError(message)
+
+
+def expected_markdown_files() -> set[str]:
+    paths = {"index.md", "zh-tw/index.md", "zh-cn/index.md"}
+    for directory in BUSINESS_UNITS:
+        paths.update(
+            {
+                f"{directory}/index.md",
+                f"{directory}/zh-tw/index.md",
+                f"{directory}/zh-cn/index.md",
+            }
+        )
+        for slug in LAB_SLUGS:
+            paths.add(f"{directory}/{slug}/index.md")
+            paths.update(f"{directory}/{slug}/{locale}/index.md" for locale in LOCALES)
+    return paths
+
+
+def expected_static_files() -> set[str]:
+    paths = {"assets/site.css"}
+    for directory, assets in BUSINESS_UNITS.items():
+        for locale in LOCALES:
+            paths.update(f"{directory}/assets/{locale}/{name}" for name in assets["shared"])
+            paths.add(
+                f"{directory}/standard-03-manage-knowledge/{locale}/{assets['catalog']}"
+            )
+            paths.add(
+                f"{directory}/standard-04-workflow-tools/{locale}/{assets['tracker']}"
+            )
+            paths.add(
+                f"{directory}/copilot-02-knowledge-tools-skills/{locale}/{assets['inventory']}"
+            )
+            paths.add(
+                f"{directory}/copilot-02-knowledge-tools-skills/{locale}/{assets['policy']}"
+            )
+            paths.add(
+                f"{directory}/copilot-02-knowledge-tools-skills/{locale}/{assets['skill']}"
+            )
+    return paths
+
+
+EXPECTED_MARKDOWN_FILES = expected_markdown_files()
+EXPECTED_STATIC_FILES = expected_static_files()
+EXPECTED_HTML_FILES = {
+    path.removesuffix("index.md") + "index.html" for path in EXPECTED_MARKDOWN_FILES
+}
+EXPECTED_SOURCE_FILES = (
+    EXPECTED_MARKDOWN_FILES
+    | EXPECTED_STATIC_FILES
+    | TRAINER_DOCS
+    | SOURCE_SPECIAL_FILES
+)
+PUBLISHABLE_SOURCE_FILES = EXPECTED_MARKDOWN_FILES | EXPECTED_STATIC_FILES | SOURCE_SPECIAL_FILES
+EXPECTED_SITE_FILES = EXPECTED_HTML_FILES | EXPECTED_STATIC_FILES | GENERATED_OUTPUT_FILES
+
+ALLOWED_CONFIG_KEYS = {
+    "baseurl",
+    "defaults",
+    "description",
+    "exclude",
+    "header_pages",
+    "markdown",
+    "permalink",
+    "plugins",
+    "relative_links",
+    "theme",
+    "title",
+    "url",
+}
+EXPECTED_DEFAULTS_BLOCK = (
+    (2, "- scope:"),
+    (6, 'path: ""'),
+    (4, "values:"),
+    (6, "layout: default"),
+)
+
+
+def parse_scalar(raw: str, context: str) -> str:
+    value = re.sub(r" +#.*$", "", raw.strip()).strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in {"'", '"'}:
+        value = value[1:-1]
+    require(bool(value), f"{context}: YAML scalar cannot be empty")
+    return value
+
+
+@dataclass(frozen=True)
+class SiteConfig:
+    scalar: dict[str, str]
+    lists: dict[str, tuple[str, ...]]
+    nested: dict[tuple[str, str], str]
+
+
+def parse_site_config(path: Path) -> SiteConfig:
+    try:
+        raw = path.read_bytes().decode("utf-8")
+    except (OSError, UnicodeError) as error:
+        raise VerificationError(f"{path}: cannot read _config.yml: {error}") from error
+
+    require(
+        all(not char.isspace() or char in {" ", "\n", "\r"} for char in raw),
+        f"{path}: only ASCII space and CR/LF newlines are supported in _config.yml",
+    )
+    require("\r" not in raw.replace("\r\n", ""), f"{path}: bare carriage returns are not supported")
+    lines = raw.replace("\r\n", "\n").split("\n")
+    scalars: dict[str, str] = {}
+    lists: dict[str, tuple[str, ...]] = {}
+    nested: dict[tuple[str, str], str] = {}
+    list_values: dict[str, list[str]] = {}
+    defaults_block: list[tuple[int, str]] = []
+    seen_keys: set[str] = set()
+    current_key = ""
+    for number, line in enumerate(lines, 1):
+        stripped = line.strip()
+        require(stripped not in {"---", "...", "%YAML"}, f"{path}:{number}: multiple YAML documents are not supported")
+        if not stripped or stripped.startswith("#"):
+            continue
+        indent = len(line) - len(line.lstrip(" "))
+        if indent == 0:
+            match = re.fullmatch(r"([A-Za-z_][\w-]*):(?:\s*(.*))?", line)
+            require(match is not None, f"{path}:{number}: unsupported top-level YAML syntax")
+            key = match[1]
+            require(key in ALLOWED_CONFIG_KEYS, f"{path}:{number}: unsupported _config.yml key {key}")
+            require(key not in seen_keys, f"{path}:{number}: duplicate YAML key {key}")
+            seen_keys.add(key)
+            raw = (match[2] or "").strip()
+            current_key = key
+            if raw:
+                require(
+                    key not in {"plugins", "relative_links", "exclude", "defaults"},
+                    f"{path}:{number}: {key} must use the expected block syntax",
+                )
+                scalars[key] = parse_scalar(raw, f"{path}:{number}")
+            elif key in {"exclude", "plugins"}:
+                list_values[key] = []
+                lists[key] = ()
+            elif key in {"relative_links", "defaults"}:
+                pass
+            else:
+                raise VerificationError(f"{path}:{number}: {key} requires a scalar value")
+            continue
+
+        if current_key in list_values:
+            require(indent == 2, f"{path}:{number}: {current_key} entries must use two-space indentation")
+            match = re.fullmatch(r"  - (.+?)\s*", line)
+            require(match is not None, f"{path}:{number}: unsupported list syntax under {current_key}")
+            value = parse_scalar(match[1], f"{path}:{number}")
+            require(value not in list_values[current_key], f"{path}:{number}: duplicate {current_key} entry {value}")
+            list_values[current_key].append(value)
+            lists[current_key] = tuple(list_values[current_key])
+            continue
+
+        if current_key == "relative_links":
+            require(indent == 2, f"{path}:{number}: relative_links entries must use two-space indentation")
+            match = re.fullmatch(r"  ([A-Za-z_][\w-]*):\s*(.+?)\s*", line)
+            require(match is not None, f"{path}:{number}: unsupported relative_links syntax")
+            nested_key = (current_key, match[1])
+            require(nested_key not in nested, f"{path}:{number}: duplicate nested YAML key {match[1]}")
+            nested[nested_key] = parse_scalar(match[2], f"{path}:{number}")
+            continue
+
+        if current_key == "defaults":
+            defaults_block.append((indent, stripped))
+            continue
+
+        raise VerificationError(f"{path}:{number}: unsupported indentation or mapping syntax")
+
+    lists.update({key: tuple(values) for key, values in list_values.items()})
+    require(seen_keys == ALLOWED_CONFIG_KEYS, (
+        f"{path}: _config.yml keys differ: "
+        f"missing={sorted(ALLOWED_CONFIG_KEYS - seen_keys)}, "
+        f"unexpected={sorted(seen_keys - ALLOWED_CONFIG_KEYS)}"
+    ))
+    require(tuple(defaults_block) == EXPECTED_DEFAULTS_BLOCK, "_config.yml: defaults block differs from the publishable layout")
+    return SiteConfig(scalars, lists, nested)
+
+
+def verify_config(docs_dir: Path) -> None:
+    config = parse_site_config(docs_dir / "_config.yml")
+    expected_scalars = {
+        "url": ORIGIN,
+        "baseurl": BASE_URL,
+        "theme": "minima",
+        "markdown": "kramdown",
+        "permalink": "pretty",
+        "header_pages": "[]",
+    }
+    for key, expected in expected_scalars.items():
+        require(config.scalar.get(key) == expected, f"_config.yml: {key} must be {expected!r}")
+    require(bool(config.scalar.get("title")), "_config.yml: title must not be empty")
+    require(bool(config.scalar.get("description")), "_config.yml: description must not be empty")
+    require(
+        config.lists.get("plugins") == ("jekyll-relative-links",),
+        "_config.yml: plugins must contain exactly jekyll-relative-links",
+    )
+    require(
+        set(config.lists.get("exclude", ())) == TRAINER_DOCS
+        and len(config.lists.get("exclude", ())) == len(TRAINER_DOCS),
+        "_config.yml: exclude must contain exactly the four trainer documents once each",
+    )
+    require(
+        config.nested.get(("relative_links", "enabled")) == "true",
+        "_config.yml: relative_links.enabled must be true",
+    )
+    require(
+        config.nested.get(("relative_links", "collections")) == "true",
+        "_config.yml: relative_links.collections must be true",
+    )
+
+
+@dataclass(frozen=True)
+class TreeInventory:
+    files: frozenset[str]
+    directories: frozenset[str]
+
+
+def tree_inventory(root: Path) -> TreeInventory:
+    require(root.exists(), f"missing directory: {root}")
+    require(root.is_dir(), f"expected directory: {root}")
+    require(not root.is_symlink(), f"symlink root is not allowed: {root}")
+    files: set[str] = set()
+    directories: set[str] = set()
+
+    def walk_error(error: OSError) -> None:
+        raise VerificationError(f"cannot inspect {error.filename or root}: {error.strerror or error}")
+
+    for current, directory_names, file_names in os.walk(root, followlinks=False, onerror=walk_error):
+        current_path = Path(current)
+        relative_current = current_path.relative_to(root)
+        if relative_current != Path("."):
+            directories.add(relative_current.as_posix())
+        for name in directory_names:
+            child = current_path / name
+            require(not child.is_symlink(), f"symlink directory is not allowed: {child}")
+        for name in file_names:
+            child = current_path / name
+            require(not child.is_symlink(), f"symlink file is not allowed: {child}")
+            require(child.is_file(), f"non-regular source entry is not allowed: {child}")
+            files.add(child.relative_to(root).as_posix())
+    return TreeInventory(frozenset(files), frozenset(directories))
+
+
+def summarize_paths(paths: Iterable[str], limit: int = 8) -> str:
+    ordered = sorted(paths)
+    rendered = ", ".join(ordered[:limit])
+    if len(ordered) > limit:
+        rendered += f", ... ({len(ordered) - limit} more)"
+    return rendered
+
+
+def verify_exact_inventory(label: str, actual: frozenset[str], expected: set[str]) -> None:
+    missing = expected - actual
+    unexpected = actual - expected
+    if missing or unexpected:
+        details = []
+        if missing:
+            details.append(f"missing={summarize_paths(missing)}")
+        if unexpected:
+            details.append(f"unexpected={summarize_paths(unexpected)}")
+        raise VerificationError(f"{label}: {'; '.join(details)}")
+
+
+def verify_source(docs_dir: Path) -> None:
+    require(len(EXPECTED_MARKDOWN_FILES) == 108, "internal page inventory is not 108 files")
+    require(len(EXPECTED_STATIC_FILES) == 82, "internal static asset inventory is not 82 files")
+    inventory = tree_inventory(docs_dir)
+    verify_exact_inventory("docs source inventory", inventory.files, EXPECTED_SOURCE_FILES)
+    verify_config(docs_dir)
+    for relative in sorted(EXPECTED_STATIC_FILES):
+        require((docs_dir / relative).stat().st_size > 0, f"empty source static file: {relative}")
+    for relative in sorted(PUBLISHABLE_SOURCE_FILES - {"_config.yml"}):
+        path = docs_dir / relative
+        if path.suffix.casefold() not in {".html", ".md", ".yml"}:
+            continue
+        source = path.read_text(encoding="utf-8").casefold()
+        referenced = sorted(
+            filename for filename in TRAINER_DOCS
+            if filename.casefold() in source
+        )
+        require(
+            not referenced,
+            f"{relative}: publishable source references trainer document(s): {', '.join(referenced)}",
+        )
+
+
+def stage_source(docs_dir: Path, stage_dir: Path) -> None:
+    verify_source(docs_dir)
+    require(not stage_dir.exists(), f"staging directory must not exist before build: {stage_dir}")
+    require(not stage_dir.is_symlink(), f"staging directory cannot be a symlink: {stage_dir}")
+    stage_dir.mkdir(parents=True)
+    for relative in sorted(PUBLISHABLE_SOURCE_FILES):
+        source = docs_dir / relative
+        destination = stage_dir / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, destination)
+        require(sha256(source) == sha256(destination), f"staging SHA-256 mismatch: {relative}")
+    inventory = tree_inventory(stage_dir)
+    verify_exact_inventory("staged Pages source inventory", inventory.files, PUBLISHABLE_SOURCE_FILES)
+
+
+def trainer_path(relative: str) -> bool:
+    return any(
+        part.startswith("teaching-guide") or part.startswith("demo-environment")
+        for part in Path(relative).parts
+    )
+
+
+def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+@dataclass(frozen=True)
+class Reference:
+    kind: str
+    url: str
+
+
+class PageParser(HTMLParser):
+    INERT_TAGS = frozenset({"noscript", "template"})
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.lang = ""
+        self.title = ""
+        self.in_title = False
+        self.inert_depth = 0
+        self.has_site_header = False
+        self.has_site_main = False
+        self.ids: set[str] = set()
+        self.named_anchors: set[str] = set()
+        self.references: list[Reference] = []
+        self.stylesheets: list[str] = []
+        self.has_base = False
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        name = tag.casefold()
+        if name in self.INERT_TAGS:
+            self.inert_depth += 1
+            return
+        if self.inert_depth:
+            return
+
+        values = {key.casefold(): value or "" for key, value in attrs}
+        classes = values.get("class", "").split()
+        if name == "header" and "site-header" in classes:
+            self.has_site_header = True
+        if name == "main" and "site-main" in classes:
+            self.has_site_main = True
+        if values.get("id"):
+            self.ids.add(values["id"])
+        if name == "a" and values.get("name"):
+            self.named_anchors.add(values["name"])
+        if name == "html":
+            self.lang = values.get("lang", "")
+        elif name == "title":
+            self.in_title = True
+        elif name == "base":
+            self.has_base = True
+        elif name == "link":
+            href = values.get("href")
+            if href:
+                self.references.append(Reference("link", href))
+                if "stylesheet" in values.get("rel", "").casefold().split():
+                    self.stylesheets.append(href)
+        elif name in {"a", "area"}:
+            href = values.get("href")
+            if href:
+                self.references.append(Reference("a", href))
+        elif name in {"img", "script", "iframe", "source"}:
+            source = values.get("src")
+            if source:
+                self.references.append(Reference(name, source))
+        elif name == "meta":
+            http_equiv = values.get("http-equiv", "").casefold()
+            content = values.get("content", "")
+            if http_equiv == "refresh":
+                match = re.fullmatch(
+                    r"\s*[0-9]+(?:\.[0-9]+)?\s*;\s*url\s*=\s*(.+?)\s*",
+                    content,
+                    re.I,
+                )
+                require(match is not None, f"invalid meta refresh content: {content!r}")
+                target = match[1].strip()
+                require(
+                    re.search(r";\s*url\s*=", target, re.I) is None,
+                    f"ambiguous meta refresh content: {content!r}",
+                )
+                if target[:1] in {"'", '"'}:
+                    require(
+                        len(target) >= 2 and target[-1] == target[0],
+                        f"mismatched meta refresh quotes: {content!r}",
+                    )
+                    target = target[1:-1].strip()
+                else:
+                    require(
+                        "'" not in target and '"' not in target,
+                        f"unexpected quote in meta refresh URL: {content!r}",
+                    )
+                require(bool(target), "empty meta refresh URL")
+                self.references.append(Reference("meta-refresh", target))
+
+    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        require(
+            tag.casefold() not in self.INERT_TAGS,
+            f"self-closing inert <{tag}> syntax is browser-ambiguous",
+        )
+        self.handle_starttag(tag, attrs)
+        self.handle_endtag(tag)
+
+    def handle_endtag(self, tag: str) -> None:
+        name = tag.casefold()
+        if name in self.INERT_TAGS:
+            require(self.inert_depth > 0, f"unmatched </{name}> element")
+            self.inert_depth -= 1
+            return
+        if self.inert_depth:
+            return
+        if name == "title":
+            self.in_title = False
+
+    def handle_data(self, data: str) -> None:
+        if self.in_title:
+            self.title += data
+
+
+def expected_language(relative_html: str) -> str:
+    parts = Path(relative_html).parts
+    if "zh-tw" in parts:
+        return "zh-Hant"
+    if "zh-cn" in parts:
+        return "zh-Hans"
+    return "en"
+
+
+def public_url(relative_html: str) -> str:
+    require(relative_html == "index.html" or relative_html.endswith("/index.html"),
+            f"non-index HTML route is unsupported: {relative_html}")
+    route = relative_html.removesuffix("index.html")
+    return f"{ORIGIN}{BASE_URL}/{route}"
+
+
+def decode_url_path(path: str, raw_url: str) -> str:
+    require(re.search(r"%(?![0-9A-Fa-f]{2})", path) is None, f"invalid percent escape in URL: {raw_url}")
+    try:
+        decoded = unquote(path, errors="strict")
+    except UnicodeError as error:
+        raise VerificationError(f"invalid URL encoding in {raw_url}") from error
+    require("\\" not in decoded, f"backslash in URL path: {raw_url}")
+    require(not any(ord(char) < 32 for char in decoded), f"control character in URL path: {raw_url}")
+    return decoded
+
+
+def split_url(value: str, current_html: str) -> tuple[SplitResult, str]:
+    try:
+        parsed = urlsplit(value)
+        require(
+            parsed.netloc.isascii(),
+            f"{current_html}: non-ASCII URL authority is ambiguous: {value}",
+        )
+        hostname = (parsed.hostname or "").casefold()
+        parsed.port
+    except ValueError as error:
+        raise VerificationError(f"{current_html}: invalid URL authority in {value!r}: {error}") from error
+    return parsed, hostname
+
+
+def internal_target(current_html: str, raw_url: str) -> tuple[str, str, str] | None:
+    value = raw_url.strip()
+    require(bool(value), f"{current_html}: empty URL")
+    require("\\" not in value, f"{current_html}: backslash is ambiguous in URL: {value}")
+    require(not any(ord(char) < 32 for char in value), f"{current_html}: control character in URL: {value}")
+    require(not value.casefold().startswith(("javascript:", "data:")), f"{current_html}: unsafe URL {value}")
+    parsed, _ = split_url(value, current_html)
+    require("%" not in parsed.netloc, f"{current_html}: percent-encoded URL authority is ambiguous: {value}")
+    if parsed.scheme and parsed.scheme.casefold() not in {"http", "https"}:
+        return None
+    absolute = urljoin(public_url(current_html), value)
+    parts, hostname = split_url(absolute, current_html)
+    require("%" not in parts.netloc, f"{current_html}: percent-encoded URL authority is ambiguous: {value}")
+    if hostname != ORIGIN_HOST:
+        require(
+            hostname.rstrip(".") != ORIGIN_HOST,
+            f"{current_html}: ambiguous same-origin hostname: {value}",
+        )
+        return None
+    require(parts.scheme.casefold() == "https", f"{current_html}: same-origin URL must use HTTPS: {value}")
+    require(parts.username is None and parts.password is None and parts.port in {None, 443},
+            f"{current_html}: invalid same-origin authority: {value}")
+    path = decode_url_path(parts.path, value)
+    require(
+        path == BASE_URL or path.startswith(f"{BASE_URL}/"),
+        f"{current_html}: internal URL is missing {BASE_URL} baseurl: {value}",
+    )
+    require(not path.lower().endswith(".md"), f"{current_html}: unreplaced Markdown link: {value}")
+    require(not trainer_path(path.removeprefix(f"{BASE_URL}/")), f"{current_html}: link to trainer document: {value}")
+
+    relative = path.removeprefix(BASE_URL).lstrip("/")
+    if not relative:
+        target = "index.html"
+    elif path.endswith("/"):
+        target = f"{relative}index.html"
+    elif relative.endswith(".html") or Path(relative).suffix:
+        target = relative
+    else:
+        target = f"{relative}/index.html"
+    fragment = unquote(parts.fragment, errors="strict")
+    return target, fragment, value
+
+
+@dataclass(frozen=True)
+class ParsedPage:
+    relative: str
+    parser: PageParser
+
+
+def parse_html_pages(site_dir: Path) -> dict[str, ParsedPage]:
+    pages: dict[str, ParsedPage] = {}
+    for relative in sorted(EXPECTED_HTML_FILES):
+        path = site_dir / relative
+        try:
+            source = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeError) as error:
+            raise VerificationError(f"cannot read rendered page {relative}: {error}") from error
+        parser = PageParser()
+        try:
+            parser.feed(source)
+            parser.close()
+        except VerificationError:
+            raise
+        except Exception as error:
+            raise VerificationError(f"{relative}: HTML parser failure: {error}") from error
+        require(parser.lang == expected_language(relative), f"{relative}: html lang must be {expected_language(relative)}")
+        require(bool(parser.title.strip()), f"{relative}: missing non-empty title")
+        require(parser.has_site_header, f"{relative}: missing active <header class=\"site-header\"> shell")
+        require(parser.has_site_main, f"{relative}: missing active <main class=\"site-main\"> shell")
+        require(parser.inert_depth == 0, f"{relative}: unclosed inert element")
+        require(not parser.has_base, f"{relative}: <base> is not supported")
+        require(bool(parser.stylesheets), f"{relative}: missing stylesheet link")
+        stylesheet_paths = {
+            internal_target(relative, href)[0]
+            for href in parser.stylesheets
+            if internal_target(relative, href) is not None
+        }
+        require(
+            "assets/site.css" in stylesheet_paths,
+            f"{relative}: missing {BASE_URL}/assets/site.css stylesheet",
+        )
+        pages[relative] = ParsedPage(relative, parser)
+    return pages
+
+
+def verify_references(pages: dict[str, ParsedPage], site_files: frozenset[str]) -> None:
+    for relative, page in pages.items():
+        for reference in page.parser.references:
+            target = internal_target(relative, reference.url)
+            if target is None:
+                continue
+            target_file, fragment, raw_url = target
+            require(
+                target_file in site_files,
+                f"{relative}: {reference.kind} target does not exist in _site: {raw_url}",
+            )
+            if fragment:
+                require(
+                    target_file in pages,
+                    f"{relative}: fragment points to a non-HTML file: {raw_url}",
+                )
+                anchors = pages[target_file].parser.ids | pages[target_file].parser.named_anchors
+                require(fragment in anchors, f"{relative}: missing fragment target: {raw_url}")
+
+
+def verify_site(docs_dir: Path, site_dir: Path) -> None:
+    verify_source(docs_dir)
+    inventory = tree_inventory(site_dir)
+    trainer_paths = sorted(
+        path for path in inventory.files | inventory.directories if trainer_path(path)
+    )
+    require(not trainer_paths, f"_site contains trainer-only output: {', '.join(trainer_paths[:8])}")
+    verify_exact_inventory("_site output inventory", inventory.files, EXPECTED_SITE_FILES)
+
+    for relative in sorted(EXPECTED_HTML_FILES):
+        require((site_dir / relative).stat().st_size > 0, f"_site contains empty HTML: {relative}")
+    for relative in sorted(GENERATED_OUTPUT_FILES):
+        require((site_dir / relative).stat().st_size > 0, f"_site contains empty generated file: {relative}")
+    for relative in sorted(EXPECTED_STATIC_FILES):
+        source = docs_dir / relative
+        output = site_dir / relative
+        require(output.stat().st_size > 0, f"_site contains empty static file: {relative}")
+        require(sha256(source) == sha256(output), f"_site static SHA-256 mismatch: {relative}")
+
+    pages = parse_html_pages(site_dir)
+    verify_references(pages, inventory.files)
+
+
+def write_fixture_file(path: Path, data: bytes | str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if isinstance(data, str):
+        path.write_text(data, encoding="utf-8")
+    else:
+        path.write_bytes(data)
+
+
+def fixture_page(lang: str) -> str:
+    return f"""<!doctype html>
+<html lang="{lang}">
+<head>
+  <meta charset="utf-8">
+  <title>Fixture Page</title>
+  <link rel="canonical" href="{ORIGIN}{BASE_URL}/">
+  <link rel="stylesheet" href="{BASE_URL}/assets/site.css?v=fixture">
+</head>
+<body>
+  <header class="site-header"><a href="{BASE_URL}/">Home</a></header>
+  <main class="site-main"><h1 id="fixture">Fixture</h1></main>
+</body>
+</html>
+"""
+
+
+def create_clean_fixture(root: Path) -> tuple[Path, Path]:
+    docs_dir = root / "docs"
+    site_dir = root / "_site"
+    write_fixture_file(
+        docs_dir / "_config.yml",
+        """title: Fixture
+description: Fixture GitHub Pages source
+url: https://moneyyu.github.io
+baseurl: /PL-7008
+theme: minima
+markdown: kramdown
+permalink: pretty
+plugins:
+  - jekyll-relative-links
+relative_links:
+  enabled: true
+  collections: true
+header_pages: []
+exclude:
+  - teaching-guide.md
+  - teaching-guide.zh-TW.md
+  - demo-environment.md
+  - demo-environment.zh-TW.md
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
+""",
+    )
+    write_fixture_file(docs_dir / "_layouts/default.html", "<html></html>\n")
+    for relative in TRAINER_DOCS | EXPECTED_MARKDOWN_FILES:
+        lang = "zh-Hant" if "/zh-tw/" in relative else "zh-Hans" if "/zh-cn/" in relative else "en"
+        write_fixture_file(
+            docs_dir / relative,
+            f"---\nlayout: default\ntitle: Fixture\nlang: {lang}\n---\n\n# Fixture\n",
+        )
+    for relative in EXPECTED_STATIC_FILES:
+        write_fixture_file(docs_dir / relative, f"fixture:{relative}\n")
+    for relative in EXPECTED_STATIC_FILES:
+        destination = site_dir / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(docs_dir / relative, destination)
+    for relative in GENERATED_OUTPUT_FILES:
+        write_fixture_file(site_dir / relative, f"fixture-theme:{relative}\n")
+    for relative in EXPECTED_HTML_FILES:
+        write_fixture_file(site_dir / relative, fixture_page(expected_language(relative)))
+    return docs_dir, site_dir
+
+
+def expect_rejected(
+    label: str,
+    operation: Callable[[], None],
+    expected: str,
+    *,
+    patch_path: Path | None = None,
+) -> None:
+    try:
+        if patch_path is None:
+            operation()
+        else:
+            original = Path.is_symlink
+
+            def simulated_symlink(candidate: Path) -> bool:
+                return candidate == patch_path or original(candidate)
+
+            with mock.patch.object(Path, "is_symlink", simulated_symlink):
+                operation()
+    except VerificationError as error:
+        require(expected in str(error), f"{label}: rejected for the wrong reason: {error}")
+    else:
+        raise VerificationError(f"{label}: negative fixture was accepted")
+
+
+def replace_in_file(path: Path, old: str, new: str) -> None:
+    text = path.read_text(encoding="utf-8")
+    require(old in text, f"self-test fixture text is missing: {old}")
+    path.write_text(text.replace(old, new, 1), encoding="utf-8")
+
+
+def self_test() -> None:
+    with tempfile.TemporaryDirectory(prefix="pl7008-pages-") as temporary:
+        root = Path(temporary)
+        docs_dir, site_dir = create_clean_fixture(root)
+        for relative in TRAINER_DOCS:
+            write_fixture_file(
+                docs_dir / relative,
+                f"# Trainer-only canary for {relative}\n\nDO NOT PUBLISH\n",
+            )
+        verify_source(docs_dir)
+        verify_site(docs_dir, site_dir)
+        stage_dir = root / ".pages-source"
+        stage_source(docs_dir, stage_dir)
+        stage_inventory = tree_inventory(stage_dir)
+        require(
+            not (TRAINER_DOCS & stage_inventory.files),
+            "staged source exposed a trainer document",
+        )
+        for relative in stage_inventory.files:
+            if (stage_dir / relative).suffix.casefold() in {".html", ".md", ".yml"}:
+                require(
+                    "DO NOT PUBLISH" not in (stage_dir / relative).read_text(encoding="utf-8"),
+                    f"trainer canary reached staged source: {relative}",
+                )
+    print("PASS: clean source + staged source + built _site fixture")
+
+    cases = 0
+
+    def fixture() -> tuple[tempfile.TemporaryDirectory[str], Path, Path]:
+        temporary = tempfile.TemporaryDirectory(prefix="pl7008-pages-negative-")
+        root = Path(temporary.name)
+        docs_dir, site_dir = create_clean_fixture(root)
+        return temporary, docs_dir, site_dir
+
+    temporary, docs_dir, site_dir = fixture()
+    alias = docs_dir / "source-symlink.md"
+    write_fixture_file(alias, "alias\n")
+    expect_rejected(
+        "source symlink",
+        lambda: verify_source(docs_dir),
+        "symlink file is not allowed",
+        patch_path=alias,
+    )
+    temporary.cleanup()
+    cases += 1
+
+    temporary, docs_dir, site_dir = fixture()
+    alias = site_dir / "output-symlink.html"
+    write_fixture_file(alias, "alias\n")
+    expect_rejected(
+        "output symlink",
+        lambda: verify_site(docs_dir, site_dir),
+        "symlink file is not allowed",
+        patch_path=alias,
+    )
+    temporary.cleanup()
+    cases += 1
+
+    temporary, docs_dir, site_dir = fixture()
+    write_fixture_file(site_dir / "teaching-guide/index.html", "<html></html>\n")
+    expect_rejected(
+        "trainer output leak",
+        lambda: verify_site(docs_dir, site_dir),
+        "trainer-only output",
+    )
+    temporary.cleanup()
+    cases += 1
+
+    temporary, docs_dir, site_dir = fixture()
+    write_fixture_file(site_dir / "unexpected.txt", "unexpected\n")
+    expect_rejected(
+        "unexpected output",
+        lambda: verify_site(docs_dir, site_dir),
+        "unexpected=unexpected.txt",
+    )
+    temporary.cleanup()
+    cases += 1
+
+    def html_case(old: str, new: str, expected: str, label: str) -> None:
+        nonlocal cases
+        temporary, docs_dir, site_dir = fixture()
+        replace_in_file(site_dir / "index.html", old, new)
+        expect_rejected(label, lambda: verify_site(docs_dir, site_dir), expected)
+        temporary.cleanup()
+        cases += 1
+
+    html_case('href="/PL-7008/">Home</a>', 'href="/PL-7008/retail/index.md">Home</a>', "unreplaced Markdown link", "Markdown link")
+    html_case('href="/PL-7008/">Home</a>', 'href="/retail/">Home</a>', "missing /PL-7008 baseurl", "relative baseurl")
+    html_case(
+        'href="/PL-7008/">Home</a>',
+        'href="https://moneyyu.github.io/retail/">Home</a>',
+        "missing /PL-7008 baseurl",
+        "absolute baseurl",
+    )
+    html_case('href="/PL-7008/">Home</a>', 'href="/PL-7008/not-found/">Home</a>', "target does not exist", "broken route")
+    html_case(
+        'href="/PL-7008/">Home</a>',
+        'href="/PL-7008/retail/assets/en/Missing%20File.pdf">Home</a>',
+        "target does not exist",
+        "broken encoded download",
+    )
+    html_case('href="/PL-7008/">Home</a>', 'href="/PL-7008/#missing">Home</a>', "missing fragment target", "fragment")
+    html_case(
+        '<link rel="canonical" href="https://moneyyu.github.io/PL-7008/">',
+        '<link rel="canonical" href="https://moneyyu.github.io/retail/">',
+        "missing /PL-7008 baseurl",
+        "canonical baseurl",
+    )
+    html_case(
+        "</head>",
+        '<meta http-equiv="refresh" content="0; url=/PL-7008/teaching-guide/">\n</head>',
+        "link to trainer document",
+        "meta refresh",
+    )
+    html_case(
+        'href="/PL-7008/">Home</a>',
+        'href="https://moneyyu%2egithub%2eio/PL-7008/">Home</a>',
+        "percent-encoded URL authority is ambiguous",
+        "encoded hostname",
+    )
+    html_case(
+        "</head>",
+        '<meta http-equiv="refresh" content="0; url=/PL-7008/; url=/PL-7008/retail/">\n</head>',
+        "ambiguous meta refresh content",
+        "ambiguous meta refresh",
+    )
+    html_case(
+        'href="/PL-7008/">Home</a>',
+        'href="https://moneyyu。github。io/PL-7008/">Home</a>',
+        "non-ASCII URL authority is ambiguous",
+        "Unicode hostname dot",
+    )
+
+    temporary, docs_dir, site_dir = fixture()
+    page = site_dir / "index.html"
+    source = page.read_text(encoding="utf-8")
+    source = source.replace("<body>", "<body>\n  <template/>", 1)
+    page.write_text(source, encoding="utf-8")
+    expect_rejected(
+        "self-closing template",
+        lambda: verify_site(docs_dir, site_dir),
+        "self-closing inert <template> syntax is browser-ambiguous",
+    )
+    temporary.cleanup()
+    cases += 1
+
+    temporary, docs_dir, site_dir = fixture()
+    page = site_dir / "index.html"
+    source = page.read_text(encoding="utf-8")
+    source = source.replace(
+        '  <header class="site-header"><a href="/PL-7008/">Home</a></header>\n'
+        '  <main class="site-main"><h1 id="fixture">Fixture</h1></main>',
+        '  <template>\n'
+        '    <header class="site-header"><a href="/PL-7008/">Home</a></header>\n'
+        '    <main class="site-main"><h1 id="fixture">Fixture</h1></main>\n'
+        '  </template>',
+        1,
+    )
+    page.write_text(source, encoding="utf-8")
+    expect_rejected(
+        "inert layout shell",
+        lambda: verify_site(docs_dir, site_dir),
+        "missing active <header",
+    )
+    temporary.cleanup()
+    cases += 1
+
+    temporary, docs_dir, site_dir = fixture()
+    page = site_dir / "index.html"
+    source = page.read_text(encoding="utf-8")
+    source = source.replace('id="fixture"', 'id="fixture&amp;amp;b"', 1)
+    source = source.replace(
+        'href="/PL-7008/">Home</a>',
+        'href="/PL-7008/#fixture&amp;b">Home</a>',
+        1,
+    )
+    page.write_text(source, encoding="utf-8")
+    expect_rejected(
+        "single entity decode",
+        lambda: verify_site(docs_dir, site_dir),
+        "missing fragment target",
+    )
+    temporary.cleanup()
+    cases += 1
+
+    temporary, docs_dir, site_dir = fixture()
+    page = site_dir / "index.html"
+    source = page.read_text(encoding="utf-8")
+    source = source.replace('id="fixture"', 'id="fixture\\path"', 1)
+    source = source.replace(
+        'href="/PL-7008/">Home</a>',
+        'href="/PL-7008/#fixture%5Cpath">Home</a>',
+        1,
+    )
+    page.write_text(source, encoding="utf-8")
+    verify_site(docs_dir, site_dir)
+    temporary.cleanup()
+    cases += 1
+
+    temporary, docs_dir, site_dir = fixture()
+    (site_dir / "retail/index.html").unlink()
+    expect_rejected(
+        "missing HTML",
+        lambda: verify_site(docs_dir, site_dir),
+        "missing=retail/index.html",
+    )
+    temporary.cleanup()
+    cases += 1
+
+    temporary, docs_dir, site_dir = fixture()
+    replace_in_file(
+        docs_dir / "_config.yml",
+        "  - teaching-guide.md\n",
+        "  - teaching-guide.md\xa0# still part of the scalar\n",
+    )
+    expect_rejected(
+        "Unicode YAML whitespace",
+        lambda: verify_source(docs_dir),
+        "only ASCII space and CR/LF newlines are supported",
+    )
+    temporary.cleanup()
+    cases += 1
+
+    temporary, docs_dir, site_dir = fixture()
+    replace_in_file(
+        docs_dir / "_config.yml",
+        "  - teaching-guide.md\n  - teaching-guide.zh-TW.md",
+        "  - teaching-guide.md\f  - teaching-guide.zh-TW.md",
+    )
+    expect_rejected(
+        "form-feed YAML separator",
+        lambda: verify_source(docs_dir),
+        "only ASCII space and CR/LF newlines are supported",
+    )
+    temporary.cleanup()
+    cases += 1
+
+    temporary, docs_dir, site_dir = fixture()
+    config_path = docs_dir / "_config.yml"
+    config_bytes = config_path.read_bytes()
+    old = (
+        b"  - teaching-guide.md\r\n  - teaching-guide.zh-TW.md"
+        if b"\r\n" in config_bytes
+        else b"  - teaching-guide.md\n  - teaching-guide.zh-TW.md"
+    )
+    new = b"  - teaching-guide.md\r  - teaching-guide.zh-TW.md"
+    require(old in config_bytes, "bare-CR fixture config prefix is missing")
+    config_path.write_bytes(config_bytes.replace(old, new, 1))
+    expect_rejected(
+        "bare CR YAML separator",
+        lambda: verify_source(docs_dir),
+        "bare carriage returns are not supported",
+    )
+    temporary.cleanup()
+    cases += 1
+
+    temporary, docs_dir, site_dir = fixture()
+    (site_dir / "feed.xml").unlink()
+    expect_rejected(
+        "missing generated feed",
+        lambda: verify_site(docs_dir, site_dir),
+        "missing=feed.xml",
+    )
+    temporary.cleanup()
+    cases += 1
+
+    temporary, docs_dir, site_dir = fixture()
+    write_fixture_file(site_dir / "assets/site.css", "corrupt\n")
+    expect_rejected(
+        "static hash mismatch",
+        lambda: verify_site(docs_dir, site_dir),
+        "static SHA-256 mismatch: assets/site.css",
+    )
+    temporary.cleanup()
+    cases += 1
+
+    temporary, docs_dir, site_dir = fixture()
+    replace_in_file(site_dir / "index.html", 'class="site-header"', 'class="broken-header"')
+    expect_rejected(
+        "missing layout shell",
+        lambda: verify_site(docs_dir, site_dir),
+        "missing active <header",
+    )
+    temporary.cleanup()
+    cases += 1
+
+    temporary, docs_dir, site_dir = fixture()
+    replace_in_file(
+        site_dir / "index.html",
+        '<link rel="stylesheet" href="/PL-7008/assets/site.css?v=fixture">',
+        '<link rel="stylesheet" href="/PL-7008/assets/missing.css?v=fixture">',
+    )
+    expect_rejected(
+        "missing site stylesheet",
+        lambda: verify_site(docs_dir, site_dir),
+        "missing /PL-7008/assets/site.css stylesheet",
+    )
+    temporary.cleanup()
+    cases += 1
+
+    temporary, docs_dir, site_dir = fixture()
+    write_fixture_file(
+        docs_dir / "_config.yml",
+        (docs_dir / "_config.yml").read_text(encoding="utf-8").replace(
+            "  - teaching-guide.md\n",
+            "  - teaching-guide.md\n  - teaching-guide.md\n",
+            1,
+        ),
+    )
+    expect_rejected(
+        "duplicate exclude config",
+        lambda: verify_source(docs_dir),
+        "duplicate exclude entry",
+    )
+    temporary.cleanup()
+    cases += 1
+
+    temporary, docs_dir, site_dir = fixture()
+    replace_in_file(
+        docs_dir / "_config.yml",
+        "  - teaching-guide.md\n",
+        "    - teaching-guide.md\n",
+    )
+    expect_rejected(
+        "misindented exclude config",
+        lambda: verify_source(docs_dir),
+        "two-space indentation",
+    )
+    temporary.cleanup()
+    cases += 1
+
+    temporary, docs_dir, site_dir = fixture()
+    replace_in_file(
+        docs_dir / "_config.yml",
+        "header_pages: []\n",
+        "include:\n  - teaching-guide.md\nheader_pages: []\n",
+    )
+    expect_rejected(
+        "unsupported include config",
+        lambda: verify_source(docs_dir),
+        "unsupported _config.yml key include",
+    )
+    temporary.cleanup()
+    cases += 1
+
+    temporary, docs_dir, site_dir = fixture()
+    with (docs_dir / "_config.yml").open("a", encoding="utf-8") as stream:
+        stream.write("---\n")
+    expect_rejected(
+        "multiple YAML documents",
+        lambda: verify_source(docs_dir),
+        "multiple YAML documents are not supported",
+    )
+    temporary.cleanup()
+    cases += 1
+
+    temporary, docs_dir, site_dir = fixture()
+    replace_in_file(
+        docs_dir / "_layouts/default.html",
+        "<html></html>",
+        '{% include_relative "../teaching-guide.md" %}',
+    )
+    expect_rejected(
+        "trainer include",
+        lambda: verify_source(docs_dir),
+        "publishable source references trainer document",
+    )
+    temporary.cleanup()
+    cases += 1
+
+    print(f"PASS: {cases} fail-closed negative fixtures")
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--docs-dir", type=Path, default=Path("docs"))
+    parser.add_argument("--site-dir", type=Path, default=Path("_site"))
+    parser.add_argument("--check-source-only", action="store_true")
+    parser.add_argument(
+        "--stage-dir",
+        type=Path,
+        help="copy only verified publishable inputs into a new Jekyll source directory",
+    )
+    parser.add_argument("--self-test", action="store_true")
+    return parser.parse_args()
+
+
+def main() -> int:
+    args = parse_args()
+    try:
+        modes = sum((args.self_test, args.check_source_only, args.stage_dir is not None))
+        if modes > 1:
+            raise VerificationError(
+                "--self-test, --check-source-only, and --stage-dir are mutually exclusive"
+            )
+        if args.self_test:
+            self_test()
+            return 0
+        if args.check_source_only:
+            verify_source(args.docs_dir)
+            print(
+                f"PASS: docs source - {len(EXPECTED_MARKDOWN_FILES)} publishable pages, "
+                f"{len(TRAINER_DOCS)} excluded trainer docs, {len(EXPECTED_STATIC_FILES)} static files",
+                flush=True,
+            )
+            return 0
+        if args.stage_dir is not None:
+            stage_source(args.docs_dir, args.stage_dir)
+            print(
+                f"PASS: staged Pages source - {len(PUBLISHABLE_SOURCE_FILES)} publishable files, "
+                "trainer documents unavailable to Jekyll",
+                flush=True,
+            )
+            return 0
+        verify_site(args.docs_dir, args.site_dir)
+        print(
+            f"PASS: _site - {len(EXPECTED_HTML_FILES)} HTML pages, "
+            f"{len(EXPECTED_STATIC_FILES)} verified static files, "
+            f"{len(GENERATED_OUTPUT_FILES)} allowlisted generated theme/plugin files",
+            flush=True,
+        )
+        return 0
+    except (OSError, UnicodeError, VerificationError) as error:
+        print(f"FAIL: {error}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

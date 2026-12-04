@@ -1,0 +1,74 @@
+name: Validate PL-7008 labs
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - docs/**
+      - .github/workflows/pages.yml
+      - .github/workflows/pages-production.yml
+      - scripts/verify_pages_site.py
+  pull_request:
+    branches:
+      - main
+    paths:
+      - docs/**
+      - .github/workflows/pages.yml
+      - .github/workflows/pages-production.yml
+      - scripts/verify_pages_site.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  classify:
+    runs-on: ubuntu-latest
+    outputs:
+      production_ref: ${{ steps.production_ref.outputs.enabled }}
+    steps:
+      - name: Classify production ref
+        id: production_ref
+        shell: bash
+        env:
+          EXPECTED_REF: refs/heads/main
+        run: |
+          enabled=false
+          if [[ "$GITHUB_EVENT_NAME" != "pull_request" && "$GITHUB_REF" = "$EXPECTED_REF" ]]; then
+            enabled=true
+          fi
+          echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
+
+  validate_nonproduction:
+    if: needs.classify.outputs.production_ref != 'true'
+    needs: classify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Verify Pages source
+        run: |
+          python3 scripts/verify_pages_site.py --self-test
+          python3 scripts/verify_pages_site.py --stage-dir ./.pages-source --docs-dir ./docs
+
+      - name: Build with Jekyll
+        uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
+        with:
+          source: ./.pages-source
+          destination: ./_site
+
+      - name: Verify generated site
+        run: python3 scripts/verify_pages_site.py --docs-dir ./docs --site-dir ./_site
+
+  publish:
+    if: needs.classify.outputs.production_ref == 'true'
+    needs: classify
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages-production.yml
