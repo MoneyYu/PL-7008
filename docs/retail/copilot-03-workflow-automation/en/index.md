@@ -12,20 +12,14 @@ lang: en
 
 ## About this lab
 
-Open the retained **Retail Operations Assistant** from Copilot Labs 01-02. Build one confirmation-controlled Workflow Tool on that agent:
+Extend **Retail Operations Assistant** with the synchronous **Send Mega Sale Action Alert** Workflow Tool and author a confirmation-gated action contract.
 
-```text
-Send Mega Sale Action Alert
-```
+You learn to:
 
-The Workflow accepts one exact destination, subject, and action message, validates the destination against a fixed one-item allowlist, and returns a synchronous `Status` plus `Confirmation`.
-
-You verify four paths:
-
-1. Success
-2. Missing information
-3. User cancellation
-4. Destination rejection or controlled connector failure
+- define Workflow inputs and outputs, validate required action fields, and constrain the connector to the one approved destination;
+- require end-user confirmation through **Ask for approval** and invoke the Workflow only after approval of the displayed request;
+- verify a successful confirmed execution and its synchronous response;
+- verify missing-information, cancellation, destination-rejection, and controlled-failure paths without an early connector call or a false delivery claim.
 
 - **Track:** Microsoft Copilot harness, New experience
 - **Official lab:** [Create a task notification agent and workflow](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/03-create-task-notification-agent.html)

@@ -12,18 +12,15 @@ lang: en
 
 ## About this lab
 
-Open the retained **Retail Operations Assistant** from Copilot 01. Do not create another agent.
+Continue **Retail Operations Assistant** from Copilot 01 by combining governed Store Equipment Knowledge, a read-only Dataverse Tool, and the packaged `store-equipment-recommendation` Skill.
 
-You add:
+You learn to:
 
-- one Dataverse table imported from `Store-Equipment-Inventory.csv`
-- exactly **1,500 rows**: `EQ-0001`-`EQ-1500`
-- 50 store slices, `S101`-`S150`, with 30 distinct item or variant rows per store
-- the Store Equipment policy and three authorized Mega Sale source files
-- the **Microsoft Dataverse** > **List rows** tool named `Get store equipment inventory`
-- the `store-equipment-recommendation` Skill
-
-The inventory query is server-filtered. A missing `StoreCode` produces a question, not a Dataverse call.
+- add and validate the store-equipment policy and operating Knowledge, then use Instructions to enforce StoreCode boundaries and ask for clarification instead of guessing;
+- import structured inventory into Dataverse and configure the read-only **Microsoft Dataverse > List rows** Tool `Get store equipment inventory` with copied column logical names; select the table in the picker, or, if the UI requires manual entry, paste the copied table set name;
+- prove a fixed OData `Custom value` filter, then change to `Fill with AI` for dynamic exact-store queries;
+- upload the packaged Skill, configure missing/invalid StoreCode guardrails, and verify behavior in **Preview > Debug mode > activity trace**; this lab explicitly verifies the missing-code no-call path;
+- test narrow and broad prompts; only if the broad prompt does not activate the Skill, **Replace** just its activation `description:` and rerun the tests.
 
 - **Track:** Microsoft Copilot harness, New experience
 - **Official lab:** [Create an equipment recommendation agent](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/02-create-equipment-agent.html)

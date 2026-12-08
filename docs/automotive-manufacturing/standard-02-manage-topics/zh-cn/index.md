@@ -12,7 +12,15 @@ lang: zh-Hans
 
 ## 关于本实验
 
-继续使用 Lab 01 创建的同一个 **`EV Launch Operations Agent`**。先切换为 Microsoft 身份验证，并在仍只有公开 AIAG 知识时发布；再添加 HR 指南、准确的 60 个工位上下文，以及每次运行都通过独立 `Topic.*` 变量保存请求状态的 `Leave pre-check`。
+扩展 **EV Launch Operations Agent**，用 security-first Topics 验证结构化 plant context 并一致应用 HR rules。
+
+你将学会：
+
+- 在添加 internal Knowledge 前切换并发布 Microsoft authentication；
+- 创建 Regex 和 closed-list Entities，验证结构化用户输入；
+- 用 `Global.*` 保存可复用的 conversation context，并用独立 `Topic.*` state 保存每次请求；
+- 使用 Topic logic 和 Power Fx rules 验证 input 并计算结果；
+- 使用 Adaptive Card 展示结果及支撑上下文。
 
 - **轨道：**Standard harness、Copilot Studio 经典体验、模块 M02
 - **官方实验：**[standard-02-manage-topics](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-02-manage-topics.html)

@@ -12,22 +12,20 @@ lang: zh-Hans
 
 ## 关于本实验
 
-保留 **FATP Operations Agent** 作为唯一入口。添加两个发布后的 Standard-harness specialists，以 Copilot Studio connected agents 连接回主 Agent；一般 policy、catalog、HR 与 event-writing 仍由主 Agent 负责。
+保留 **FATP Operations Agent** 为主要入口，添加两个 Published specialists，其 active-case scope 不重叠。
+
+你将学会：
+
+- 启用 **Let other agents connect to and use this one**，分别独立测试每位 specialist，验证通过后再 **Publish**，之后才创建 Connected Agent connection；
+- 通过 Copilot Studio Connected Agents 连接每位已 Publish 的 specialist，同时保留主 Agent 对常规 policy、records 和 notifications 的所有权；
+- 将 **Pass conversation history to this agent** 设为 Off，并且只在用户明确回答 Yes 后才允许 optional redirect；
+- 比较 Copilot Studio Connected Agents 与 remote A2A connections，并使用本实验选定的 Connected Agents 模式；
+- 各 specialist 验证通过后，在 Published Microsoft Teams session 中验证主 Agent 的 connected routing。
 
 - **轨道：**Standard harness、classic experience
 - **预计时间：**75–105 分钟
 - **官方参考：**[Add other agents overview](https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-add-other-agents) 与 [Connect to an existing Copilot Studio agent](https://learn.microsoft.com/en-us/microsoft-copilot-studio/add-agent-copilot-studio-agent)
 - **级别：**200
-
-你将学会：
-
-- 创建 description 与职责不重叠的 specialists。
-- 设置 connection permission、先发布 specialist，再连接。
-- 取消传递 conversation history。
-- 只委派 active-case checklist，不委派 record writes 或 notifications。
-- 只有用户明确 Yes 时使用 optional redirect。
-- 比较 Copilot Studio Connected Agents 与 remote A2A。
-- 运行 5 个可直接复制的 prompt cases。
 
 ## 开始之前
 

@@ -12,7 +12,15 @@ lang: en
 
 ## About this lab
 
-Continue the same **`EV Launch Operations Assistant`** from Lab 01. Add a **1,500-row Dataverse** inventory, one **`Microsoft Dataverse > List rows`** tool named **`Get plant tooling inventory`**, four operating knowledge sources, and the `tooling-recommendation` Skill. Verify two plant/station slices and prove that a request without a complete code does not call Dataverse.
+Continue **EV Launch Operations Assistant** from Lab 01 by combining operating Knowledge, a read-only Dataverse Tool, and the packaged `tooling-recommendation` Skill for exact plant/station inventory recommendations.
+
+You learn to:
+
+- add and validate the tooling policy and operating Knowledge, then use Instructions to enforce PlantCode/StationCode boundaries and ask for clarification instead of guessing;
+- import structured inventory into Dataverse and configure a read-only **Microsoft Dataverse > List rows** Tool with copied column logical names; select the table in the picker, or, if the UI requires manual entry, paste the copied table set name;
+- prove a fixed OData `Custom value` filter, then change to `Fill with AI` for dynamic exact plant/station queries;
+- upload the packaged Skill and verify its activation through **Preview > Debug mode > activity trace**, including clarification and a no-inventory-call guardrail when required codes are missing;
+- verify activation on a combined code, distinct OData filters for two plant/station slices, and consistent results for `TW-A3-BAT-01` versus `TW-A3 / A3-BAT-01`.
 
 - **Official lab:** [Create an equipment recommendation agent](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/02-create-equipment-agent.html)
 - **Main agent:** `EV Launch Operations Assistant`

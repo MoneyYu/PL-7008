@@ -18,14 +18,14 @@ lang: zh-Hant
 Retail Operations Assistant
 ```
 
-在同一 environment 建立恰好兩個已發佈的 **Microsoft Copilot harness** specialists：
+保留 **Retail Operations Assistant** 為主 Agent，使用 Connected Agents 加入範圍不重疊的 **Mega Sale Pricing & Promo Specialist** 與 **VIP & Customer Care Specialist**。
 
-| Specialist | Active-case ownership |
-|---|---|
-| **Mega Sale Pricing & Promo Specialist** | checkout pricing、coupon、price label、lower price；immediate checks + escalation handoff |
-| **VIP & Customer Care Specialist** | active VIP、missing points、service recovery；48-hour intake + handoff |
+你會學到：
 
-Parent Agent 負責 rules / catalog、inventory query、record 與 confirmed send；兩位 Specialists 只負責 active-case intake 與 actionable escalation summary，不送訊息、不寫入、不改點數、不套用折扣、不保留庫存。
+- 為 active cases 撰寫 specialist Instructions，並保留主 Agent 對 policy、inventory、records 與 confirmed sends 的所有權；
+- 測試並 Publish 每位 specialist，再透過 Connected Agents 連接已 Publish 的版本；
+- 評估 delegation 與 no-delegation，讓 active cases 正確路由，同時 policy 與主 Agent owned actions 不被誤委派；
+- Publish 已連接的主 Agent，並在 Microsoft Teams 驗證 connected routing。
 
 - **軌道：**Microsoft Copilot harness、New experience
 - **預估時間：**90-120 分鐘

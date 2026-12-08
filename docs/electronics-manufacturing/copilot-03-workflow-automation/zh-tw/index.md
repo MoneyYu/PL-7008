@@ -12,13 +12,18 @@ lang: zh-Hant
 
 ## 關於本 Lab
 
-在原本的 **FATP Operations Assistant** 加入同步 Workflow Tool。Workflow 名稱為 **Send Peak Ramp Shift Handoff Alert**，先驗證必要欄位與 destination allowlist，再依使用者確認執行。
+為 **FATP Operations Assistant** 加入同步 **Send Peak Ramp Shift Handoff Alert** Workflow Tool，先完整定義 action contract，才允許任何 delivery。
+
+你會學到：
+
+- 定義 Workflow inputs／outputs、驗證必要欄位，並將 connector 限定在精確且核准的 destination；
+- 使用 **Ask for approval** 要求 end-user confirmation，只有使用者核准顯示內容後才呼叫 Workflow；
+- 驗證經確認的成功 action 與同步回傳狀態；
+- 安全驗證資訊不足、取消、rejection 與 controlled failure，避免提早呼叫 connector 或宣稱未發生的 delivery。
 
 - **官方 Lab：**[Create a task notification agent and workflow](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/03-create-task-notification-agent.html)
 - **預估時間：**75–95 分鐘
 - **等級：**200
-
-必須驗證四條路徑：Sent、資訊不足、取消、Rejected／connector failure。
 
 ## 五步 Catch-up
 

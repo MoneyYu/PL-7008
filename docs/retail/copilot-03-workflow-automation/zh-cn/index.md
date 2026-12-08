@@ -12,13 +12,14 @@ lang: zh-Hans
 
 ## 关于本实验
 
-打开 Labs 01-02 保留的 **Retail Operations Assistant**，在同一个 Agent 上添加：
+为 **Retail Operations Assistant** 添加同步 **Send Mega Sale Action Alert** Workflow Tool，并建立需要确认的 action contract。
 
-```text
-Send Mega Sale Action Alert
-```
+你将学会：
 
-Workflow 收集单一 exact destination、subject、action message，验证 fixed allowlist，要求 end-user confirmation，并同步返回 `Status`、`Confirmation`。验证成功、缺少信息、取消、rejection／受控 failure 四条路径。
+- 定义 Workflow inputs/outputs、验证必要 action 字段，并将 connector 限制到单一获准 destination；
+- 使用 **Ask for approval** 获取 end-user confirmation，仅在用户确认显示内容后调用 Workflow；
+- 验证确认后的成功执行及同步 response；
+- 安全验证信息缺失、取消、destination rejection 和 controlled failure，避免提前调用 connector 或作出错误 delivery 声明。
 
 - **轨道：**Microsoft Copilot harness、New experience
 - **官方实验：**[Create a task notification agent and workflow](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/03-create-task-notification-agent.html)

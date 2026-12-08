@@ -12,21 +12,19 @@ lang: en
 
 ## About this lab
 
-Continue the same **FATP Operations Assistant** from Copilot 01. Import `Plant-Fixture-Inventory.csv` into Dataverse, add policy and Peak Ramp knowledge, configure the read-only `Get plant fixture inventory` tool with server-side OData filtering, and add the exact packaged `fixture-recommendation` Skill.
+Continue **FATP Operations Assistant** from Copilot 01 by combining governed Knowledge, a read-only Dataverse Tool, and a packaged Skill to recommend fixture or ESD equipment only for a valid plant test-station context.
+
+You learn to:
+
+- add and validate the Fixture/ESD policy and Peak Ramp operating Knowledge, then use Instructions to enforce identifier boundaries and ask for clarification instead of guessing;
+- import structured inventory into Dataverse and configure the read-only **Microsoft Dataverse > List rows** Tool `Get plant fixture inventory` with copied column logical names; select the table in the picker, or, if the UI requires manual entry, paste the copied table set name;
+- prove a fixed OData `Custom value` filter, then switch to `Fill with AI` for dynamic exact-slice queries;
+- upload the `fixture-recommendation` Skill and verify activation, tool inputs, and results through **Preview > Debug mode > activity trace**, including clarification and a no-inventory-call path when required identifiers are missing or mismatched;
+- test a broad prompt, **Replace** only the Skill activation `description:`, and rerun broad and narrow prompts to confirm activation improves without changing Skill logic.
 
 - **Official lab:** [Create an equipment recommendation agent](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/02-create-equipment-agent.html)
 - **Estimated time:** 100–130 minutes
 - **Level:** 200
-
-You learn to:
-
-- distinguish 60 fixture test stations from 20 catalog `PlantLineCode` values;
-- import and verify exactly 1,500 Dataverse rows;
-- copy and use Dataverse table, column, and JSON logical names;
-- begin with one fixed `Custom value` OData filter, then move to `Fill with AI`;
-- prevent `TW-C2-L2-NET` or `L2-NET` from becoming a fixture `LineCode`;
-- verify two different 25-row slices and a missing-code, zero-call path;
-- preserve one Skill source and refine only its description.
 
 ## Five-step catch-up
 

@@ -86,8 +86,8 @@
     },
     {
       "path": "docs/automotive-manufacturing/copilot-02-knowledge-tools-skills/en/index.md",
-      "bytes": 20251,
-      "sha256": "2ea324ccba2d0e9acb38c0d12605d9fa2d0f4e922314cf6346c7a95292220032"
+      "bytes": 21006,
+      "sha256": "dd0a6794264b0fcf4e8703f6cd19a1640b03d639a34848cb973165700abe24d7"
     },
     {
       "path": "docs/automotive-manufacturing/copilot-02-knowledge-tools-skills/en/Plant-Tooling-Inventory.csv",
@@ -111,8 +111,8 @@
     },
     {
       "path": "docs/automotive-manufacturing/copilot-02-knowledge-tools-skills/zh-cn/index.md",
-      "bytes": 17599,
-      "sha256": "6f6b40e04a028b1747a1fd435298714bb942bb15a987f60f87b64ab311a638f4"
+      "bytes": 18335,
+      "sha256": "9627206449e0cc719267af31df3b99b99b512a94ba522e92d573b4529db86e3c"
     },
     {
       "path": "docs/automotive-manufacturing/copilot-02-knowledge-tools-skills/zh-cn/Plant-Tooling-Inventory.csv",
@@ -131,8 +131,8 @@
     },
     {
       "path": "docs/automotive-manufacturing/copilot-02-knowledge-tools-skills/zh-tw/index.md",
-      "bytes": 18199,
-      "sha256": "2bd5212120633873efe6c40195d0a6eb8f79c1964af38902dd5e301e6d2512c0"
+      "bytes": 18934,
+      "sha256": "1629a0854b9382ae76d9eb39dd25fa9efe9a181d5d59f0b4ccfab02003f6318c"
     },
     {
       "path": "docs/automotive-manufacturing/copilot-02-knowledge-tools-skills/zh-tw/Plant-Tooling-Inventory.csv",
@@ -236,8 +236,8 @@
     },
     {
       "path": "docs/automotive-manufacturing/standard-02-manage-topics/en/index.md",
-      "bytes": 16475,
-      "sha256": "602d1b8b819a0dda47dee8897654219b484629751b4b15ead4e7c6e0fa785efe"
+      "bytes": 16711,
+      "sha256": "9f34e818a977eb88e52f15a2a5492cbadfb7f783d23ff5e9429923f0eb9bee69"
     },
     {
       "path": "docs/automotive-manufacturing/standard-02-manage-topics/index.md",
@@ -246,13 +246,13 @@
     },
     {
       "path": "docs/automotive-manufacturing/standard-02-manage-topics/zh-cn/index.md",
-      "bytes": 16211,
-      "sha256": "0937a7b6f5a2fa1559a10362e2e92ca69382b2df2761e085705037583d906a6c"
+      "bytes": 16437,
+      "sha256": "347e111634f2d5f7c4c9a967229f2ff50c564da4f21a7017dd58421d7337005b"
     },
     {
       "path": "docs/automotive-manufacturing/standard-02-manage-topics/zh-tw/index.md",
-      "bytes": 16139,
-      "sha256": "5cc874f7fc53d93c53e401884b9520ada138e2257112cf56f9a426da9181ff2b"
+      "bytes": 16395,
+      "sha256": "06ca4247e56fb7cce457413be31b86d755d639bbc4524c1a21e6d57aa61c5d51"
     },
     {
       "path": "docs/automotive-manufacturing/standard-03-manage-knowledge/en/EV-Program-Parts-Catalog.csv",
@@ -261,8 +261,8 @@
     },
     {
       "path": "docs/automotive-manufacturing/standard-03-manage-knowledge/en/index.md",
-      "bytes": 13597,
-      "sha256": "d93e2efc94e9469089bb79f8c7f9de4e619bce3177f52922865ced2d7b18f5f0"
+      "bytes": 13973,
+      "sha256": "1952c0a991b9537835c5cd0657a40dde4a2e3a05d1c9df53e85a3976de1522ed"
     },
     {
       "path": "docs/automotive-manufacturing/standard-03-manage-knowledge/index.md",
@@ -276,8 +276,8 @@
     },
     {
       "path": "docs/automotive-manufacturing/standard-03-manage-knowledge/zh-cn/index.md",
-      "bytes": 13226,
-      "sha256": "ce9bfcfa8ce2e01d0ef9b18df59140d9df43db55587d1213be558573aa9c813f"
+      "bytes": 13627,
+      "sha256": "0a18ecaf27ec6fa0da5b9645409d05056e915ff2c811c9f669bbc88edba187ae"
     },
     {
       "path": "docs/automotive-manufacturing/standard-03-manage-knowledge/zh-tw/EV-Program-Parts-Catalog.csv",
@@ -286,8 +286,8 @@
     },
     {
       "path": "docs/automotive-manufacturing/standard-03-manage-knowledge/zh-tw/index.md",
-      "bytes": 13137,
-      "sha256": "68ab913435876d64ba7d1256417cbfebeaa3260e22bebb3b03058689d9ed6973"
+      "bytes": 13541,
+      "sha256": "0f056da14a9bff73a3f122d0fd6ae680086e8b83a71935ce5dbed8a23d25934c"
     },
     {
       "path": "docs/automotive-manufacturing/standard-04-workflow-tools/en/index.md",

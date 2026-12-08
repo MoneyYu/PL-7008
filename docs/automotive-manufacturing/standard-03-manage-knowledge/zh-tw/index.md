@@ -12,7 +12,15 @@ lang: zh-Hant
 
 ## 關於此 Lab
 
-延續同一個 **`EV Launch Operations Agent`**，加入恰好 1,500 筆的 Dataverse Catalog、三份營運文件，以及節點層級的來源選擇。查詢時使用 `PartCode` 與 `PlantLineCode` Anchor 做精準擷取，再將採 Microsoft 驗證的代理程式發佈到 Teams。
+擴充 **EV Launch Operations Agent**，加入 Dataverse parts catalog，並與 operating files 結合以提供精確且 grounded 的 launch answers。
+
+你會學到：
+
+- 將結構化 parts catalog 匯入 Dataverse，並設定為 Knowledge source；
+- 結合 file 與 Dataverse Knowledge，完成精確 keyed lookup 與支援性的 policy guidance；
+- 只讓 `Create generative answers` 使用 selected internal sources，同時保留指定 AIAG public source 的 agent-level 使用；
+- 驗證 citations、source readiness 與 source failure 的誠實處理，而不是 whole-table 或無依據回覆；
+- Publish 至 Microsoft Teams，並驗證採 Microsoft authentication 的 Agent。
 
 - **軌道：**Standard harness、Copilot Studio classic experience、模組 M03
 - **官方 Lab：**[standard-03-knowledge](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-03-knowledge.html)

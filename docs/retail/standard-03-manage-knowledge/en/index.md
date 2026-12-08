@@ -12,13 +12,7 @@ lang: en
 
 ## About this lab
 
-Continue the one **Mega Sale Operations Agent** created in Standard 01. Standard 02 added authentication, HR policy, and the leave pre-check; this lab adds:
-
-- A 1,500-row `Mega-Sale-Product-Catalog.csv` Dataverse table
-- Three authorized Retail operating documents
-- Precise SKU and product-name grounding
-- A selected-source **Create generative answers** node
-- Publishing and verification in Microsoft Teams
+Extend the retained **Mega Sale Operations Agent** (`megasaleops`) with a Dataverse-backed product catalog and combine it with Retail documents for grounded answers.
 
 Keep the same agent:
 
@@ -26,6 +20,14 @@ Keep the same agent:
 Name: Mega Sale Operations Agent
 Schema name: megasaleops
 ```
+
+You learn to:
+
+- import the structured Retail catalog into Dataverse and configure it as a Knowledge source;
+- combine file and Dataverse Knowledge for precise keyed product lookup and supporting operating guidance;
+- configure `Create generative answers` to search only selected internal sources while preserving the agent-level GOV.UK source where applicable;
+- verify citations, source readiness, and accurate failure behavior instead of broad or unsupported catalog responses;
+- publish and validate the agent in Microsoft Teams.
 
 - **Track:** Standard harness, Classic Experience, module M03
 - **Official lab:** [standard-03-knowledge](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-03-knowledge.html)

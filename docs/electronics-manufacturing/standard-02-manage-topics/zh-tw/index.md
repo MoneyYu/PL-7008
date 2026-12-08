@@ -12,22 +12,20 @@ lang: zh-Hant
 
 ## 關於此 Lab
 
-繼續使用 Standard 01 的 **FATP Operations Agent**。先切換為 Microsoft authentication 並發佈，再加入 HR guide、精確 plant entities、可重複使用的 `Employee Plant Context`，以及含 Adaptive Card 的 `Plant Leave pre-check`。
+擴充 **FATP Operations Agent**，以 security-first Topics 驗證 plant context 並一致套用 HR rules。
+
+你會學到：
+
+- 管理 system topics，並在加入 internal Knowledge 前先發佈 Microsoft authentication 變更；
+- 建立 Regex 與 closed-list Entities，驗證結構化使用者輸入；
+- 以 `Global.*` 儲存可重複使用的 conversation context，並用獨立 `Topic.*` state 保存每次請求；
+- 使用 Topic logic 與 Power Fx rules 驗證 input 並計算結果；
+- 以 Adaptive Card 呈現結果與其支援情境。
 
 - **軌道：** Standard harness、classic experience，模組 M02
 - **官方 Lab：** [standard-02-manage-topics](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-02-manage-topics.html)
 - **預估時間：** 90–110 分鐘
 - **程度：** 200；除複製 Power Fx 外無須撰寫程式碼
-
-你將學會：
-
-- 在加入內部 Knowledge 前完成 authentication。
-- 管理 system topics。
-- 建立 regex entity 與精確 closed lists。
-- 讓 context 可重複使用，同時以 `Topic.*` 隔離每次請假計算。
-- 驗證 `PlantCode` 與 `PlantLineCode` 前綴一致。
-- 計算固定的 Peak Shipment restriction 與 notice 規則。
-- 使用 Adaptive Card 呈現結果。
 
 ## 開始前
 

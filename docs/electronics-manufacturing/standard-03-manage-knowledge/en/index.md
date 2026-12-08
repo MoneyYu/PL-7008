@@ -12,22 +12,20 @@ lang: en
 
 ## About this lab
 
-Continue **FATP Operations Agent**. Import `FATP-Line-Catalog.csv` into Dataverse as a 1,500-row table, add the Peak Ramp operations sources, constrain a `Create generative answers` node, and publish the accumulated agent to Microsoft Teams.
+Extend **FATP Operations Agent** with a Dataverse-backed structured catalog and combine it with file Knowledge for precise, grounded operating answers.
+
+You learn to:
+
+- import the structured catalog into Dataverse and make it available as a Knowledge source;
+- combine file and Dataverse Knowledge for exact keyed lookups and supporting policy answers;
+- scope a `Create generative answers` node to the intended internal sources while keeping the named NIST source available at agent level;
+- test citations and honest source failures instead of whole-table or unsupported answers;
+- publish and validate the accumulated agent in Microsoft Teams.
 
 - **Track:** Standard harness, classic experience, module M03
 - **Official lab:** [standard-03-knowledge](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-03-knowledge.html)
 - **Estimated time:** 90–120 minutes
 - **Level:** 200, no code
-
-You learn to:
-
-- validate an exact 1,500-row source contract;
-- import a CSV as a Dataverse table with a unique primary name;
-- add Dataverse as knowledge without confusing its repeated line key with its unique SKU;
-- use anchor lookups rather than whole-table or low-confidence top-k listing;
-- select precise sources for one generative node;
-- retain the public NIST source at agent level while excluding it from that internal node;
-- publish and test in Microsoft Teams.
 
 ## Before you start
 

@@ -12,7 +12,14 @@ lang: en
 
 ## About this lab
 
-Keep **FATP Operations Assistant** as the main entry point. Create two narrow Copilot-harness specialists for active cases, publish each one, then connect the published versions to the main agent. Validate five prompts, rerun Lab 04's unchanged evaluation sets, and add a focused delegation evaluation.
+Keep **FATP Operations Assistant** as the main agent and use Connected Agents to add **Yield & Quality Escalation Specialist** and **ESD & Plant Safety Specialist** for narrow active-case work.
+
+You learn to:
+
+- create non-overlapping specialist scopes and instructions while keeping policy, inventory, records, and confirmed sends owned by the main agent;
+- test and publish each specialist, then connect it through Connected Agents without moving action tools or data ownership;
+- evaluate when a request should delegate to one or both specialists and when the main agent must handle policy or inventory directly;
+- publish the connected main agent and validate routing and retained main-agent behavior in Microsoft Teams.
 
 - **Estimated time:** 90–120 minutes
 - **Official references:** [Add and connect other agents](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/authoring-add-other-agents) and [Add a connected agent](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/add-agent-connected)
