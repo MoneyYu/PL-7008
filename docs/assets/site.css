@@ -423,6 +423,26 @@ a:focus-visible,
   background: var(--copy-bg-hover);
 }
 
+.prompt-cell-wrap {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.prompt-cell-wrap code {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.copy-btn.table-copy-btn {
+  position: static;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
 .markdown-body code {
   color: inherit;
   background: var(--code-bg);
@@ -532,6 +552,18 @@ a:focus-visible,
 .site-footer {
   border-top: 1px solid var(--line);
   background: var(--surface);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .footer-text {
@@ -697,6 +729,12 @@ a:focus-visible,
     clip: rect(0, 0, 0, 0) !important;
     clip-path: inset(50%) !important;
     white-space: nowrap !important;
+  }
+
+  .prompt-cell-wrap {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
   }
 }
 
