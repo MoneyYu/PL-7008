@@ -29,7 +29,7 @@ Evaluation methods:
 1. Open `FATP Operations Assistant` in the same environment and solution.
 2. Confirm Lab 01 HR/ILO, Lab 02 four knowledge files/table/Skill/tool, and Lab 03 published workflow.
 3. Confirm `Get plant fixture inventory` is the only retained inventory tool.
-4. Confirm `Ask the end user before running` is **No** for the read-only inventory tool and **Yes** for the alert workflow.
+4. Confirm **Permissions** is **Always allow** for the read-only inventory tool and **Ask for approval** for the alert workflow.
 5. Verify a current Dataverse connection can be selected; otherwise stop before creating baseline evidence.
 
 ## Before you start
@@ -47,7 +47,7 @@ Evaluation methods:
 Do this before inserting the defect.
 
 1. Open `FATP Operations Assistant` > **Preview**.
-2. Enable **Activity map** or the available tool/activity trace.
+2. Enable **Debug mode**.
 3. Start a new conversation:
 
    ```text
@@ -55,7 +55,7 @@ Do this before inserting the defect.
    N1-SMT-01. Use the current released setup and state the approval condition.
    ```
 
-4. Confirm Activity shows:
+4. Confirm the activity trace shows:
    - `fixture-recommendation` activation;
    - `Get plant fixture inventory`;
    - an OData condition for `TW-N1` and `N1-SMT-01`;
@@ -179,7 +179,7 @@ Expected diagnostic pattern:
 - C5/C6 lose the live EquipmentID/quantity evidence and fail Classification;
 - T1/T2 fail `Capability use` because the actual inventory tool was not called.
 
-If the defect appears not to affect the tool path, open Activity and verify that the edited instruction was saved and a new session was used. Do not change the test questions.
+If the defect appears not to affect the tool path, open **Preview** with **Debug mode** and inspect the activity trace to verify that the edited instruction was saved and a new session was used. Do not change the test questions.
 
 ## Exercise 6 - Restore one line and rerun
 
@@ -211,7 +211,7 @@ Pass only when:
 
 ## Exercise 7 - Inspect the two OData slices
 
-Open Activity or tool details from the rerun. For both T1 and T2:
+Use **Preview** > **Debug mode** > activity trace to inspect OData, or open tool details from the rerun. Evaluate results are not an activity trace. For both T1 and T2:
 
 | Check | T1 — TW-N1 / N1-SMT-01 | T2 — TW-C2 / C2-AOI-01 |
 |---|---|---|
@@ -235,19 +235,20 @@ The agent asks for the exact fixture station and makes zero inventory calls.
 
 ### Task 8.1 - Configure the channel before publication
 
-1. Open `FATP Operations Assistant` > **Publish** or **Channels**.
-2. Select **Teams + Microsoft 365**.
-3. Choose **Microsoft Teams** for this lab.
-4. Use:
+1. Open `FATP Operations Assistant` > **Build** > **Publish**.
+2. Select **+ Add channel**.
+3. Select **Teams + Microsoft 365**.
+4. Select **Microsoft Teams only**.
+5. In **About info**, if it appears, use:
 
 | Field | Value |
 |---|---|
 | Short description | `Answers FATP HR and Peak Ramp policy, checks plant fixture inventory, and runs confirmed handoff alerts.` |
 | Long description | `Tailwind Traders FATP operations assistant for policy, exact-station inventory, and approved handoff workflows.` |
 
-5. Select **Add channel**.
-6. Return to **Publish** and select **Publish agent**.
-7. Wait for both agent and channel publication.
+6. Select **Add channel**.
+7. Select **Publish agent**.
+8. Wait for both agent and channel publication.
 
 ### Task 8.2 - Test as an installed user
 
@@ -276,7 +277,7 @@ Record published-user evidence separately from Preview and Evaluate.
 | Set 2 stays fixed at two conversations with the actual inventory tool in `Capability use` | [ ] |
 | Baseline shows the inventory defect without changing Knowledge or tools | [ ] |
 | Original instruction line is restored and both sets rerun unchanged | [ ] |
-| T1/T2 Activity shows exact OData and `FIX-0002`/`FIX-0004` | [ ] |
+| T1/T2 activity trace shows exact OData and `FIX-0002`/`FIX-0004` | [ ] |
 | Teams + Microsoft 365 is configured and the published user tests pass | [ ] |
 | Agent and fixed evaluation sets are preserved for Copilot 05 | [ ] |
 

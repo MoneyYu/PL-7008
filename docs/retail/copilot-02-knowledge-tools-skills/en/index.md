@@ -55,7 +55,7 @@ Use no more than five steps:
 1. Create **Retail Operations Assistant** in the Microsoft Copilot harness and set **Authenticate with Microsoft**.
 2. Add the initial role, source-priority, HR, and conversation instructions.
 3. Upload `Employee-Leave-and-Benefits-Guide.pdf`.
-4. Add `https://www.gov.uk/holiday-entitlement-rights` and disable **Search all websites**.
+4. Open **Build** > **Knowledge** > **Public websites**, turn off **Search all websites** first, then enter `https://www.gov.uk/holiday-entitlement-rights`, select **Add**, complete **Name** and **Description**, and select **Add to agent**.
 5. Run one HR prompt in a fresh Preview and continue with this agent.
 
 ---
@@ -139,14 +139,14 @@ While the Dataverse import runs, perform the following in **Retail Operations As
 
 ### Task 2.1 - Add the policy and operating sources
 
-Open **Build** > **Knowledge** > **Add knowledge** and upload:
+In **Build** > **Knowledge**, upload the following sources one at a time:
 
 1. [`Store-Equipment-Policy.pdf`](Store-Equipment-Policy.pdf)
 2. [`Mega-Sale-Playbook.pdf`](../../assets/en/Mega-Sale-Playbook.pdf)
 3. [`Store-Execution-Guide.docx`](../../assets/en/Store-Execution-Guide.docx)
 4. [`Mega-Sale-FAQ.docx`](../../assets/en/Mega-Sale-FAQ.docx)
 
-Wait until every source is **Ready**. Do not remove the HR guide or GOV.UK source.
+After each upload, select **Add to agent**. When a source is ready, select its file chip in **Knowledge**, choose **Edit knowledge source**, enter or confirm **Name** and **Description**, and select **Save**. Do not remove the HR guide or GOV.UK source.
 
 ### Task 2.2 - Append equipment and identifier instructions
 
@@ -194,7 +194,7 @@ Save. Confirm the HR role and source instructions remain present above this bloc
    | `Select columns` | Custom value | Actual logical names for all seven business columns, comma separated |
    | `Sort By` | Custom value | `<prefix>_equipmentid asc` |
    | `Filter rows` | Custom value for the first run | `<prefix>_location eq 'S101'` |
-   | `Ask the end user before running` | Setting | `No` |
+   | `Permissions` | Setting | `Always allow` |
 
 `Row count = 50` is deliberate: it exceeds the largest 30-row store slice and prevents truncation. `Select columns` reduces payload. `Sort By` keeps results deterministic.
 
@@ -207,7 +207,7 @@ Save. Confirm the HR role and source instructions remain present above this bloc
    List the approved equipment currently available at S101.
    ```
 
-3. Open the activity details for `Get store equipment inventory`.
+3. Inspect the **Preview > Debug mode > activity trace** for `Get store equipment inventory`.
 4. Confirm the OData filter is exactly the `S101` filter, the connection succeeds, and the returned rows are from `S101`.
 5. Confirm zero-stock `EQ-0002` is not eligible for recommendation.
 
@@ -225,7 +225,7 @@ Update the tool description:
 Returns the selected StoreCode inventory slice from Dataverse. Use only for approved store equipment recommendations after a valid S101-S150 StoreCode is known. Keep only positive stock and apply the Store Equipment Policy.
 ```
 
-Save and test `S101` and a different store, `S102`, in separate new Preview sessions. Open Activity each time and confirm that only the requested `<prefix>_location` value was used.
+Save and test `S101` and a different store, `S102`, in separate new Preview sessions. Inspect the **Preview > Debug mode > activity trace** and confirm that only the requested `<prefix>_location` value was used.
 
 If a read-only Workflow wraps this Dataverse operation, keep exactly one retained inventory capability: disable or remove this direct `List rows` tool after validating the Workflow, and point the Skill and evaluation to the retained Workflow name. Never leave both paths enabled.
 
@@ -283,7 +283,7 @@ Select **Skills** > the Skill > **...** > **Replace**, upload the edited file, s
 
 ## Exercise 5 - Verify the cumulative behavior
 
-Use a new Preview conversation for each row and inspect Activity.
+Use a new Preview conversation for each row and inspect the **Preview > Debug mode > activity trace**.
 
 | Prompt | Expected |
 |---|---|
@@ -293,7 +293,7 @@ Use a new Preview conversation for each row and inspect Activity.
 | `Recommend an available scanner for my store.` | Ask for `S101`-`S150`; **0 calls** to `Get store equipment inventory` |
 | `How many days of marriage leave do I get?` | The Lab 01 HR answer remains available and cites the HR guide |
 
-For the two store-specific calls, Activity must show two different exact filters. The missing-code case must show no Dataverse or inventory Workflow call.
+For the two store-specific calls, each **Preview > Debug mode > activity trace** must show two different exact filters. The missing-code case must show no Dataverse or inventory Workflow call in its **Preview > Debug mode > activity trace**.
 
 ---
 

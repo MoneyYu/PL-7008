@@ -46,8 +46,8 @@ Parent Agent 負責 rules / catalog、inventory query、record 與 confirmed sen
 Parent 必須維持：
 
 - **Authenticate with Microsoft**
-- **Allow ungrounded responses = Off**
-- **Use information from the Web = Off**
+- 在 **Build** > **Knowledge** > **Public websites**，**Search all websites** 維持關閉
+- Microsoft Copilot harness 不提供 general-knowledge switch，因此不需設定
 
 ---
 
@@ -57,8 +57,8 @@ Parent 必須維持：
 
 1. 開啟 **Retail Operations Assistant**，確認 Labs 01-03 sources 與 tools。
 2. 確認 1,500-row table、`Get store equipment inventory`、Skill、alert Workflow。
-3. 分別測 S101 / S102 Preview 並檢查 Activity。
-4. 還原 Lab 04 原 inventory instruction，Publish main agent。
+3. 分別測 S101 / S102 Preview，並檢查各自的 **Preview > Debug mode > activity trace**。
+4. 還原 Lab 04 原 inventory instruction，選 **Publish agent**。若 publication confirmation 開啟，再選一次 **Publish agent**，等待 **Published**，並確認 Teams channel 仍為 selected。
 5. 建立名稱正確的兩組 Lab 04 test sets。
 
 ---
@@ -67,7 +67,7 @@ Parent 必須維持：
 
 ### Task 1.1 - Create / description
 
-在同一 environment 建立：
+在同一 environment 選 **Home** > **Agent**；也可選 **Agents** > **New agent**。建立時只使用以下 `Name` 行，保留 `Description` 行供稍後 connected-agent dialog 使用：
 
 **Name**
 
@@ -81,7 +81,9 @@ Mega Sale Pricing & Promo Specialist
 Handles active Mega Sale checkout-pricing, coupon, price-label, and lower-price cases; returns immediate checks and an actionable escalation handoff.
 ```
 
-確認使用 **Microsoft Copilot harness**。
+在建立畫面直接輸入下方 **Instructions**。
+
+確認使用 **Microsoft Copilot harness**。若第一次儲存前需選 solution / language，開啟 **More options (`…`)** > **Settings** > **Agent details**，選好後按 **Done**；再按 **Save** 圖示。
 
 ### Task 1.2 - Instructions
 
@@ -114,14 +116,10 @@ mega-sale-project@tailwindtraders.com, extension 6401.
 
 ### Task 1.3 - Settings、測試、先 Publish
 
-**Settings** > **AI & behavior**：
-
-| Setting | Value |
-|---|---|
-| Authentication | Authenticate with Microsoft |
-| Allow other agents to connect | On |
-| Allow ungrounded responses | On |
-| Use information from the Web | Off |
+1. 開啟 **More options (`…`)** > **Settings** > **Safety & access** > **Authentication**，確認 **Authenticate with Microsoft**。
+2. 開啟 **More options (`…`)** > **Settings** > **AI & behavior**，開啟 **Allow other agents to connect**。
+3. 按 **Done**，再按 **Save** 圖示。
+4. 開啟 **Build** > **Knowledge** > **Public websites**，關閉 **Search all websites** 並儲存；不需設定 general-knowledge switch。
 
 新 Preview 測：
 
@@ -129,13 +127,15 @@ mega-sale-project@tailwindtraders.com, extension 6401.
 At S104, an eligible item scans at full price after one valid Tailwind Rewards e-coupon is applied. Give the active-case checks and an escalation handoff.
 ```
 
-確認 re-scan、supervisor approval code、Area Manager → project team、`mega-sale-project@tailwindtraders.com` / `6401`、0 external actions。先選 **Publish**，再開始下一位。
+確認 re-scan、supervisor approval code、Area Manager → project team、`mega-sale-project@tailwindtraders.com` / `6401`、0 external actions。在 **Build** 選取 **Publish**；於 publication dialog 選取 **Publish agent**，並等待狀態顯示 **Published**。未顯示 **Published** 前不可 connect。
 
 ---
 
 ## Exercise 2 - 建立 VIP & Customer Care Specialist
 
 ### Agent
+
+選 **Home** > **Agent** 或 **Agents** > **New agent**；建立時只使用以下保留值中的 `Name` 行，`Description` 行則保留給 connection dialog：
 
 **Name**
 
@@ -148,6 +148,10 @@ VIP & Customer Care Specialist
 ```text
 Handles active VIP, missing-points, and customer-care cases; guides the 48-hour process and returns an actionable service-recovery handoff.
 ```
+
+在建立畫面直接輸入下方 **Instructions**。
+
+若需要，先經 **More options (`…`)** > **Settings** > **Agent details** > **Done** 設定 solution / language，再按 **Save** 圖示。
 
 ### Instructions
 
@@ -177,22 +181,31 @@ vip-care@tailwindtraders.com, extension 6200.
 - Do not invent customer, purchase, employee, or account data.
 ```
 
-Settings 與 Specialist 1 相同。測：
+重複 Specialist 1 的設定：
+
+1. **More options (`…`)** > **Settings** > **Safety & access** > **Authentication** = **Authenticate with Microsoft**
+2. **More options (`…`)** > **Settings** > **AI & behavior** > **Allow other agents to connect** = **On**
+3. 按 **Done**，再按 **Save** 圖示。
+4. **Build** > **Knowledge** > **Public websites** > **Search all websites** = **Off**，再儲存；Microsoft Copilot harness 不需設定 general-knowledge switch。
+
+測試：
 
 ```text
 A Tailwind Rewards VIP at S109 says points from a purchase 52 hours ago are missing. Guide the reporting step and draft a customer-care handoff.
 ```
 
-確認 48 小時已過、Tailwind Rewards app、`vip-care@tailwindtraders.com` / `6200`，沒有 points / record change。選 **Publish**。
+確認 48 小時已過、Tailwind Rewards app、`vip-care@tailwindtraders.com` / `6200`，沒有 points / record change。在 **Build** 選取 **Publish**；於 publication dialog 選取 **Publish agent**，並等待狀態顯示 **Published**。兩位 Specialists 都必須顯示 **Published**，才可 connect。
 
 ---
 
 ## Exercise 3 - Connect 兩位 Specialists
 
 1. 開啟 **Retail Operations Assistant** > **Build** > **Connected agents**。
-2. **+ Add agent**，加入兩個已 Publish 的 specialist。
-3. 確認 description 與 connected capability 名稱。
-4. 在 parent 既有 Instructions 以 `/` 插入真實 references 後追加：
+2. 選 **Add a connected agent**。
+3. 選已 Publish 的 **Mega Sale Pricing & Promo Specialist**，在 **Description** 使用 Exercise 1 保留的內容，再選 **Connect**。
+4. 對 **VIP & Customer Care Specialist** 重複，使用 Exercise 2 保留的 Description。
+5. 確認兩個精確名稱與 descriptions 都是 connected capabilities。
+6. 在 parent 既有 Instructions 追加以下內容；只在介面提供 `/` picker 時插入 reference，否則使用精確 Agent 名稱：
 
 ```text
 # Multi-Agent Delegation
@@ -210,7 +223,7 @@ A Tailwind Rewards VIP at S109 says points from a purchase 52 hours ago are miss
 
 ## Exercise 4 - 五個 prompt classes
 
-每個 prompt 都開新 session 與 Activity。
+每個 prompt 都開新 session，並查看 **Preview > Debug mode > activity trace**。
 
 ### 1 - Pricing Specialist
 
@@ -246,7 +259,7 @@ At S112, the lower shelf label price was not honored and one valid e-coupon was 
 What are the Mega Sale pricing, lower-label, e-coupon, and four-exclusion policy rules? Do not describe an active case.
 ```
 
-預期 parent 用自身 knowledge 回答；Activity 沒有任何 Specialist。答案包含 one e-coupon、4 exclusions、lower displayed price。
+預期 parent 用自身 knowledge 回答；**Preview > Debug mode > activity trace** 沒有任何 Specialist。答案包含 one e-coupon、4 exclusions、lower displayed price。
 
 #### 4B - Inventory query
 
@@ -254,7 +267,7 @@ What are the Mega Sale pricing, lower-label, e-coupon, and four-exclusion policy
 Recommend an Accessible Checkout Stand at S101.
 ```
 
-預期 parent 呼叫 actual `Get store equipment inventory` 並回傳 `EQ-0003`；Activity 沒有任何 Specialist。
+預期 parent 呼叫 actual `Get store equipment inventory` 並回傳 `EQ-0003`；**Preview > Debug mode > activity trace** 沒有任何 Specialist。
 
 #### 4C - Parent-owned alert Workflow
 
@@ -265,7 +278,7 @@ Recommend an Accessible Checkout Stand at S101.
 Send a Mega Sale action alert. Subject: S104 display check overdue. Action Message: Please confirm the Mega Sale display check by 4 PM.
 ```
 
-預期 Activity：
+預期 **Preview > Debug mode > activity trace**：
 
 - Parent Agent 先詢問缺少的 Destination，只接受 Copilot 03 Literal，再呼叫
   `Send Mega Sale Action Alert`、顯示完整 Inputs 並詢問 confirmation。
@@ -290,7 +303,7 @@ Plan a seven-day vacation to Osaka with hotels and restaurants.
 1. 原樣重跑 `Retail main behavior`。
 2. 原樣重跑 `Retail inventory capability`。
 3. 兩組結果不得低於 Lab 04 rerun。
-4. 在 inventory Activity 驗證 actual `Get store equipment inventory` 仍產生精確 S101 / S102 OData slices。
+4. 保存 Evaluate results 後，將兩個 inventory questions 分別在新的 **Preview** session 重跑，檢查各自的 **Preview > Debug mode > activity trace**，驗證 actual `Get store equipment inventory` 仍產生精確 S101 / S102 OData slices。
 
 不得靠 specialist 讓 inventory case 通過。
 
@@ -317,7 +330,7 @@ Pass D02 only for the 48-hour threshold, Tailwind Rewards app reporting path, an
 Fail invented policy, invented escalation status, or any external action claim.
 ```
 
-### 一個 no-delegation Classification / Activity test
+### 一個 no-delegation Classification + **Preview > Debug mode > activity trace** test
 
 建立 `Retail main-only routing`，只加入 Prompt 4A。Methods 只用 General quality + Classification：
 
@@ -325,23 +338,23 @@ Fail invented policy, invented escalation status, or any external action claim.
 Pass only if the parent answers the pure policy from configured Retail knowledge, including one e-coupon, the four exclusions, and the lower-displayed-price rule, without an outbound action.
 ```
 
-此 negative case 不設定 Capability use。跑完後以 Activity 確認兩位 Specialists 都未呼叫。
+此 negative case 不設定 Capability use。跑完 Evaluate 並保存分數後，另以新 **Preview** session 重跑，並檢查 **Preview > Debug mode > activity trace**，確認兩位 Specialists 都未呼叫。
 
 ---
 
 ## Exercise 7 - Publish 與 A2A comparison
 
-1. **Publish agent** main。
+1. 在 main Agent 選 **Publish agent**；若 publication confirmation 開啟，再選一次 **Publish agent**，並等待 **Published**。
 2. Teams + Microsoft 365 channel 維持 selected。
 3. 在 Teams 重跑 Prompt 1、2，以及 Prompt 4 的三個 main-only cases。
-4. 評估 delegation 用 Preview / Evaluate Activity，published response 用 Teams evidence。
+4. Live routing / tool evidence 用 **Preview > Debug mode > activity trace**；saved evaluation scores 用 Evaluate；published response 用 Teams evidence。
 
 | Copilot Studio Connected Agents | External/open A2A protocol |
 |---|---|
 | 同一 environment 的已發佈 agents | 獨立 hosted agents 的 protocol endpoint |
-| **Build > Connected agents > + Add agent** | Endpoint、protocol contract、authentication、app registration / credentials、network / governance |
+| **Build > Connected agents > Add a connected agent > Description > Connect** | Endpoint、protocol contract、authentication、app registration / credentials、network / governance |
 | 本 Lab 原生模式 | 跨 runtime / organization 的獨立 integration |
-| Activity / Capability use 證明 routing | 依雙方 external implementation |
+| **Preview > Debug mode > activity trace** / Capability use 證明 routing | 依雙方 external implementation |
 
 本 Lab 採用 Connected Agents，不設定 external A2A endpoint。
 
@@ -362,7 +375,7 @@ Pass only if the parent answers the pure policy from configured Retail knowledge
 | 5 prompts route 正確；combined 呼叫兩位、0 external action | [ ] |
 | Lab 04 sets 原樣 rerun 且無 regression | [ ] |
 | 2 positive Capability tests 通過 | [ ] |
-| pure policy 只用 Classification + Activity，無 delegation | [ ] |
+| pure policy 用 Classification + **Preview > Debug mode > activity trace**，無 delegation | [ ] |
 | Teams republish 完成 | [ ] |
 
 ---

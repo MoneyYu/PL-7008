@@ -122,20 +122,26 @@ two-slice 與 zero-call 結果尚未呈現，就把 Lab 04 記為 **not complete
   [Create and edit topics](https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-create-edit-topics?tabs=webApp)
   與 [Orchestrate agent behavior with generative AI](https://learn.microsoft.com/en-us/microsoft-copilot-studio/advanced-generative-actions)。
 - **Knowledge grounding 與 generative answers。** Knowledge sources（檔案、SharePoint、公開
-  網站、Dataverse、connector）為 agent 的 generative answers 提供真實資料作為 grounding；
-  「Allow ungrounded responses」（general knowledge）是另一個獨立開關的設定。參見
-  [Knowledge sources summary](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-copilot-studio)
+  網站、Dataverse、connector）為 agent 的 generative answers 提供真實資料作為 grounding。在
+  Standard harness 中，「Allow ungrounded responses」（general knowledge）是另一個獨立
+  開關；Microsoft Copilot harness 沒有對等的 general-knowledge 開關，而是在 Knowledge 設定
+  中以 **Search all websites** 控制廣泛公開網頁搜尋。參見
+  [Knowledge sources summary](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-copilot-studio)、
+  [Add knowledge to a Microsoft Copilot agent](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/knowledge-add-existing-copilot)
   與 [Add a generative answers node](https://learn.microsoft.com/en-us/microsoft-copilot-studio/nlu-boost-node)。
 - **Agent flows vs connector tools。** Agent flow 是確定性、預先定義的多步驟自動化（condition、
   loop、approval），每次執行結果一致；connector tool 則是直接對外部服務的單次呼叫。兩者都是
   orchestrator 可選用的「tool」。參見
   [Agent flows overview](https://learn.microsoft.com/en-us/microsoft-copilot-studio/flows-overview)
   與 [Use connectors in Copilot Studio agents](https://learn.microsoft.com/en-us/microsoft-copilot-studio/advanced-connectors)。
-- **Security/governance、environment/solution 邊界、testing/publishing。** 每個 agent 都有一個
-  authentication 設定（No authentication / Authenticate with Microsoft——預設值——/ Authenticate
-  manually）；environment 是 agent、data 與存取控制的容器，建立 agent 前務必先確認選對
-  environment；agent 會先在 Test panel 測試（generative orchestration 用 activity map，classic
-  orchestration 用「Track between topics」），再發布到像 Teams 這樣的 channel。參見
+- **Security/governance、environment/solution 邊界、testing/publishing。** Authentication
+  依 harness 不同：Standard harness 支援 **No authentication**、**Authenticate with Microsoft**
+  （預設值）或 manual authentication；Microsoft Copilot harness 支援 **No authentication** 與
+  **Authenticate with Microsoft**。Environment 是 agent、data 與存取控制的容器，建立 agent
+  前務必先確認選對 environment。Standard-harness agent 在 **Test** pane 測試
+  （generative orchestration 用 activity map，classic orchestration 用
+  **Track between topics**）；Microsoft Copilot-harness agent 則在 **Preview** 開啟
+  **Debug mode** 檢視 activity trace，之後再發布到像 Teams 這樣的 channel。參見
   [Security and governance](https://learn.microsoft.com/en-us/microsoft-copilot-studio/security-and-governance)、
   [Work with Power Platform environments](https://learn.microsoft.com/en-us/microsoft-copilot-studio/environments-first-run-experience)、
   以及 [Publish and deploy your agent](https://learn.microsoft.com/en-us/microsoft-copilot-studio/publication-fundamentals-publish-channels?tabs=web)。
@@ -258,9 +264,11 @@ two-slice 與 zero-call 結果尚未呈現，就把 Lab 04 記為 **not complete
 - Configure knowledge sources for generative answers。
 
 **講解重點**
-- Generative answers 有兩種用途：**specific knowledge sources**（依你加入的資料 grounded）與
-  **general knowledge**（「Allow ungrounded responses」——模型自身的訓練知識）。若 agent 必須只能
-  依所提供的資料回答，應關閉 general knowledge。
+- Generative answers 可以使用為 agent 設定的 **specific knowledge sources**。在 **Standard
+  harness**，「Allow ungrounded responses」控制模型自身的 general knowledge；若該 track
+  必須只依 supplied data 回答，就關閉它。在 **Microsoft Copilot harness**，這個
+  general-knowledge toggle 不存在。**Knowledge** 中的 **Search all websites** 只關閉 broad
+  public-web retrieval，不會關閉模型自身的 built-in knowledge。
 - 支援的 knowledge source：file upload、SharePoint/OneDrive、public website、Azure AI Search、
   Dataverse、Bing custom search、Power Platform/Copilot connector 等等。
 - **Copilot connectors vs Power Platform connectors 作為 knowledge。** Copilot connectors 會把

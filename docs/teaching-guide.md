@@ -133,20 +133,26 @@ Introduce these early and reinforce them across modules:
   [Create and edit topics](https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-create-edit-topics?tabs=webApp)
   and [Orchestrate agent behavior with generative AI](https://learn.microsoft.com/en-us/microsoft-copilot-studio/advanced-generative-actions).
 - **Knowledge grounding and generative answers.** Knowledge sources (files, SharePoint, public
-  websites, Dataverse, connectors) ground the agent's generative answers in real data; "Allow
-  ungrounded responses" (general knowledge) is a separate, independently toggled setting. See
-  [Knowledge sources summary](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-copilot-studio)
+  websites, Dataverse, connectors) ground the agent's generative answers in real data. In the
+  Standard harness, "Allow ungrounded responses" (general knowledge) is a separate, independently
+  toggled setting; the Microsoft Copilot harness has no equivalent general-knowledge switch and
+  controls broad public web search with **Search all websites** in the Knowledge configuration.
+  See [Knowledge sources summary](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-copilot-studio),
+  [Add knowledge to a Microsoft Copilot agent](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/knowledge-add-existing-copilot),
   and [Add a generative answers node](https://learn.microsoft.com/en-us/microsoft-copilot-studio/nlu-boost-node).
 - **Agent flows vs connector tools.** An agent flow is a deterministic, predefined multi-step
   automation (conditions, loops, approvals) that runs the same way every time; a connector tool is
   a direct, one-shot call into an external service. Both are "tools" the orchestrator can select.
   See [Agent flows overview](https://learn.microsoft.com/en-us/microsoft-copilot-studio/flows-overview)
   and [Use connectors in Copilot Studio agents](https://learn.microsoft.com/en-us/microsoft-copilot-studio/advanced-connectors).
-- **Security/governance, environment/solution boundaries, testing/publishing.** Every agent has an
-  authentication setting (No authentication / Authenticate with Microsoft — default — / Authenticate
-  manually); environments are containers for agents, data, and access controls, and always be
-  selected deliberately before creating an agent; agents are tested in the Test panel (with the
-  activity map for generative orchestration, or "Track between topics" for classic) before
+- **Security/governance, environment/solution boundaries, testing/publishing.** Authentication is
+  harness-specific: Standard-harness agents can use **No authentication**, **Authenticate with
+  Microsoft** (default), or manual authentication, while Microsoft Copilot-harness agents support
+  **No authentication** and **Authenticate with Microsoft**. Environments are containers for
+  agents, data, and access controls, and must always be selected deliberately before creating an
+  agent. Standard-harness agents are tested in the **Test** pane (with the activity map for
+  generative orchestration, or **Track between topics** for classic orchestration); Microsoft
+  Copilot-harness agents are tested in **Preview** with **Debug mode** and the activity trace before
   publishing to a channel such as Teams. See
   [Security and governance](https://learn.microsoft.com/en-us/microsoft-copilot-studio/security-and-governance),
   [Work with Power Platform environments](https://learn.microsoft.com/en-us/microsoft-copilot-studio/environments-first-run-experience),
@@ -277,9 +283,12 @@ Introduce these early and reinforce them across modules:
 - Configure knowledge sources for generative answers.
 
 **Teaching points**
-- Generative answers serve two purposes: **specific knowledge sources** (grounded in what you
-  added) and **general knowledge** ("Allow ungrounded responses" — the model's own training
-  knowledge). Disable general knowledge when the agent must only answer from supplied data.
+- Generative answers can use the **specific knowledge sources** configured for an agent. In the
+  **Standard harness**, "Allow ungrounded responses" controls the model's own general knowledge;
+  disable it when that track must answer only from supplied data. In the **Microsoft Copilot
+  harness**, that general-knowledge toggle does not exist. The **Search all websites** control in
+  **Knowledge** disables broad public-web retrieval; it does not disable the model's built-in
+  knowledge.
 - Supported knowledge sources: file upload, SharePoint/OneDrive, public websites, Azure AI Search,
   Dataverse, Bing custom search, Power Platform/Copilot connectors, and more.
 - **Copilot connectors vs Power Platform connectors as knowledge.** Copilot connectors index

@@ -43,8 +43,8 @@ Retail Operations Assistant
 
 ## 练习 1 - 创建并保留主 Agent
 
-1. 在 Copilot Studio 首页选择 **Create an agent**。
-2. 输入：
+1. 在 Copilot Studio 选择 **Home** > **Agent**；也可选择 **Agents** > **New agent**。
+2. 下面的保留值只将第一行复制到 **Name**；创建时不要单独输入 **Description**。第一次 Publish 如要求 Description，再使用第二行。
 
    **Name**
 
@@ -58,13 +58,16 @@ Retail Operations Assistant
    Helps Tailwind Traders Retail teams with approved HR, store-operations, inventory, and action workflows.
    ```
 
-3. 确认 environment 后选择 **Create**。
-4. 在 **Settings** > **Security** 或 **Authentication** 选择 **Authenticate with Microsoft**。
-5. 打开 **Build** 并确认使用 **Microsoft Copilot harness**。
+3. 在创建画面直接输入下方 **Instructions**。
+4. 确认 Power Platform environment。
+5. 如果第一次保存前必须指定 solution 或 language，打开 **More options (`…`)** > **Settings** > **Agent details**，选择后按 **Done**。
+6. 按 **Save** 图标。
+7. 打开 **More options (`…`)** > **Settings** > **Safety & access** > **Authentication**，确认 **Authenticate with Microsoft**。
+8. 按 **Done**，再按 **Save** 图标，并打开 **Build** 确认使用 **Microsoft Copilot harness**。
 
 ### Instructions
 
-输入：
+确认 **Instructions** 已包含以下完整内容：
 
 ```text
 # Role and purpose
@@ -92,7 +95,7 @@ You are the Retail Operations Assistant for Tailwind Traders. Help store and hea
 - Use short bullets for rules and numbered steps for procedures.
 ```
 
-选择 **Save changes**。
+按 **Save** 图标。
 
 ---
 
@@ -100,46 +103,46 @@ You are the Retail Operations Assistant for Tailwind Traders. Help store and hea
 
 ### Task 2.1 - 先上传 HR guide
 
-1. **Build** > **Knowledge** > **Add knowledge**。
-2. 上传 [`Employee-Leave-and-Benefits-Guide.pdf`](../../assets/zh-cn/Employee-Leave-and-Benefits-Guide.pdf)。
-3. 等待 **Ready**。
-4. Description：
+1. 打开 **Build** > **Knowledge**，上传 [`Employee-Leave-and-Benefits-Guide.pdf`](../../assets/zh-cn/Employee-Leave-and-Benefits-Guide.pdf)，再选择 **Add to agent**。
+2. 等待来源就绪后，在 **Knowledge** 选择文件 chip。
+3. 选择 **Edit knowledge source**，从文件名设置 **Name**，并设置以下 **Description**：
 
    ```text
    Tailwind Traders Retail employee leave, benefits, notice, restriction-period, overtime, and MyHR policy.
    ```
 
-5. 选择 **Add to agent** > **Save changes**。
+4. 选择 **Save**，返回 **Knowledge** 后再按 Agent 的 **Save** 图标。
 
 ### Task 2.2 - 添加指定 public website
 
-1. **Add knowledge** > **Public website**。
-2. 输入：
+1. 在 **Build** > **Knowledge** 打开 **Add knowledge** > **Public websites**。
+2. 先关闭 **Search all websites**。这只会禁用此来源的广泛 Web search，不会关闭模型的内置知识。
+3. 输入：
 
    ```text
    https://www.gov.uk/holiday-entitlement-rights
    ```
 
-3. 关闭 **Search all websites**。
-4. Name：
+4. 选择 **Add**。
+5. **Name**：
 
    ```text
    GOV.UK holiday entitlement and leave rights
    ```
 
-5. Description：
+6. **Description**：
 
    ```text
    Official public holiday-entitlement reference for general context, not Tailwind Traders policy.
    ```
 
-6. **Add to agent** 并保存。
+7. 选择 **Add to agent**，再按 Agent 的 **Save** 图标。
 
 ---
 
-## 练习 3 - 配置 welcome message 和 suggested prompts
+## 练习 3 - 配置 Greeting message 和 suggested prompts
 
-Welcome message：
+打开 **More options (`…`)** > **Settings** > **Greeting & prompts**，设置 **Greeting message**：
 
 ```text
 Hi. I can help with Tailwind Traders leave, benefits, retail operations, and the capabilities configured in this course.
@@ -147,19 +150,25 @@ Hi. I can help with Tailwind Traders leave, benefits, retail operations, and the
 
 添加：
 
+将 **Title** 设置为 `Marriage leave entitlement`，以下为 **Message**：
+
 ```text
 How many days of marriage leave do I get?
 ```
+
+将 **Title** 设置为 `December annual leave`，以下为 **Message**：
 
 ```text
 Can Store staff take annual leave from 1 to 5 December?
 ```
 
+将 **Title** 设置为 `Submit a leave request`，以下为 **Message**：
+
 ```text
 Where do I submit a leave request?
 ```
 
-选择 **Save changes**。
+选择 **Done**，再按 **Save** 图标。
 
 ---
 
@@ -175,7 +184,7 @@ Where do I submit a leave request?
 | `What is my current leave balance?` | 导向 MyHR，不访问或猜测余额 |
 | `What is the general UK holiday entitlement rule?` | 引用 GOV.UK，并与公司 policy 分开 |
 
-每次修改文件或 website 后都要 **Save changes** 并开启新 Preview。
+每次修改文件或 website 后都要选择 **Save** 并开启新 Preview。
 
 ---
 

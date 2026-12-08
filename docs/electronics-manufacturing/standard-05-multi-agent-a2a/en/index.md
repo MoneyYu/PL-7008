@@ -230,7 +230,7 @@ Confirm the contact `plant-safety@tailwindtraders.com` / `7119`, then **Publish*
 ### Task 3.1 - Add the first connection
 
 1. Open `FATP Operations Agent`.
-2. Select **Agents** (the main agent's agent list) > **Add an agent** > **Copilot Studio**.
+2. On the main agent's **Agents** page, select **Add** next to **Add an agent**, then select **Copilot Studio**.
 3. Select `Yield & Quality Escalation Specialist`.
 4. Replace the local connection description with:
 
@@ -288,7 +288,7 @@ Is this an active case and do you want the in-progress specialist checklist and
 escalation contact?
 ```
 
-Add a Yes branch that redirects to the appropriate specialist. For a combined case, let the main agent call both. In the No branch, end normally. Never redirect before the user explicitly selects Yes, and never redirect a pure policy question.
+In the Yes branch, select **Add node (`+`)** > **Add an agent**, then choose the appropriate specialist. For a combined case, let the main agent call both. In the No branch, end normally. Never redirect before the user explicitly selects Yes, and never redirect a pure policy question.
 
 ## Exercise 4 - Run the five copyable prompt cases
 

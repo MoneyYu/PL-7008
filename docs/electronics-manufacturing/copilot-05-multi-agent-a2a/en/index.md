@@ -15,7 +15,7 @@ lang: en
 Keep **FATP Operations Assistant** as the main entry point. Create two narrow Copilot-harness specialists for active cases, publish each one, then connect the published versions to the main agent. Validate five prompts, rerun Lab 04's unchanged evaluation sets, and add a focused delegation evaluation.
 
 - **Estimated time:** 90–120 minutes
-- **Official references:** [Add other agents overview](https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-add-other-agents) and [Connect to an existing Copilot Studio agent](https://learn.microsoft.com/en-us/microsoft-copilot-studio/add-agent-copilot-studio-agent)
+- **Official references:** [Add and connect other agents](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/authoring-add-other-agents) and [Add a connected agent](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/add-agent-connected)
 - **Level:** 200
 
 You build exactly two specialists:
@@ -45,23 +45,23 @@ The main agent keeps policy, catalog, inventory, record, and send ownership. A s
 
 ## Exercise 1 - Create Yield & Quality Escalation Specialist
 
-### Task 1.1 - Create and describe
+### Task 1.1 - Create the specialist
 
-In the same environment, select **Create an agent** and use:
+1. In the same environment, select **Home** > **Agent**, or **Agents** > **New agent**.
+2. On **Build**, enter the **Name**:
 
-**Name**
+   ```text
+   Yield & Quality Escalation Specialist
+   ```
 
-```text
-Yield & Quality Escalation Specialist
-```
+3. Retain this **Description** for the connected-agent dialog:
 
-**Description**
+   ```text
+   Handles an active yield-drop, AOI-reject, first-pass-yield, containment, or stop-ship case that asks for an in-progress checklist and Quality Escalation contact. It does not answer routine policy, catalog, inventory, record, or notification requests.
+   ```
 
-```text
-Handles an active yield-drop, AOI-reject, first-pass-yield, containment, or stop-ship case that asks for an in-progress checklist and Quality Escalation contact. It does not answer routine policy, catalog, inventory, record, or notification requests.
-```
-
-Open **Build** > **Instructions**:
+4. Before the first save, open **More options (`…`)** > **Settings** > **Agent details**, confirm the approved Solution and Primary language, and select **Done**.
+5. Select the **Save** icon, then open **Build** > **Instructions**:
 
 ```text
 # Role
@@ -97,15 +97,14 @@ Extension: 7101
 
 ### Task 1.2 - Allow other agents
 
-Open **Settings** > **AI & behavior** or the tenant-equivalent settings and set:
+Open **More options (`…`)** > **Settings** and set:
 
-| Setting | Value |
+| Path | Value |
 |---|---|
-| Security > Authentication | `Authenticate with Microsoft` |
-| **Allow other agents to connect** | On |
-| Use information from the Web | Off |
+| **Safety & access** > **Authentication** | `Authenticate with Microsoft` |
+| **AI & behavior** > **Allow other agents to connect** | On |
 
-Do not add the inventory tool or alert workflow to the specialist.
+Select **Done**, then the **Save** icon. In **Build** > **Knowledge** > **Public websites**, keep **Search all websites** off. This disables broad web search only; it does not disable the model's built-in knowledge. Do not add the inventory tool or alert workflow to the specialist.
 
 ### Task 1.3 - Test and publish first
 
@@ -116,13 +115,13 @@ An active TW-C2-L2-NET run has a sudden yield drop and repeated AOI false reject
 Give me the current incident checks and the correct Quality Escalation window.
 ```
 
-Verify the practical checklist, `quality-escalation@tailwindtraders.com`, extension `7101`, and no send/write tool. Then select **Publish** and wait for completion. Do not connect an unpublished draft.
+Verify the practical checklist, `quality-escalation@tailwindtraders.com`, extension `7101`, and no send/write tool. Select **Build** > **Publish** > **Publish agent**. If a confirmation dialog opens, select **Publish agent** there too, then wait for successful completion. Do not connect an unpublished draft.
 
 ## Exercise 2 - Create ESD & Plant Safety Specialist
 
-### Task 2.1 - Create and describe
+### Task 2.1 - Create the specialist
 
-Create the second agent:
+Use **Home** > **Agent**, or **Agents** > **New agent**, and create the second agent:
 
 **Name**
 
@@ -130,13 +129,13 @@ Create the second agent:
 ESD & Plant Safety Specialist
 ```
 
-**Description**
+Retain this **Description** for the connected-agent dialog:
 
 ```text
 Handles an active ESD grounding, electrostatic-environment, SMT/FATP plant-safety, or safety-event case that asks for an in-progress checklist and Plant Safety contact. It does not answer routine policy, catalog, inventory, record, or notification requests.
 ```
 
-Instructions:
+Before the first save, use **More options (`…`)** > **Settings** > **Agent details** to confirm the approved Solution and Primary language, select **Done**, and select the **Save** icon. Then add these Instructions:
 
 ```text
 # Role
@@ -173,7 +172,7 @@ Extension: 7119
 
 ### Task 2.2 - Test and publish first
 
-Set Microsoft authentication, **Allow other agents to connect = On**, and web use Off.
+Repeat the specialist settings from Task 1.2: **More options (`…`)** > **Settings** > **Safety & access** > **Authentication** = `Authenticate with Microsoft`; **AI & behavior** > **Allow other agents to connect** = On; and **Build** > **Knowledge** > **Public websites** > **Search all websites** = Off.
 
 Test:
 
@@ -182,16 +181,17 @@ The grounding monitor at TW-S3-L3-PWR remains failed during the current shift
 after the footwear check. Give me the active case checklist and Plant Safety window.
 ```
 
-Verify `plant-safety@tailwindtraders.com`, extension `7119`, then **Publish**. Both specialist publications must complete before the next exercise.
+Verify `plant-safety@tailwindtraders.com` and extension `7119`. Select **Build** > **Publish** > **Publish agent**; if a confirmation dialog opens, select **Publish agent** there too and wait for successful completion. Both **Publish agent** confirmations must complete before the next exercise.
 
 ## Exercise 3 - Connect both published specialists
 
 ### Task 3.1 - Add the Yield & Quality connection
 
 1. Open `FATP Operations Assistant`.
-2. Select **Build** > **Connected agents** > **Add agent**.
-3. Select the published `Yield & Quality Escalation Specialist`.
-4. Replace the connection description with:
+2. Select **Build** > **Connected agents**.
+3. Select **Add a connected agent**.
+4. Choose the published `Yield & Quality Escalation Specialist`.
+5. Replace the connection Description with:
 
    ```text
    Delegate only an active yield, AOI, quality, containment, or stop-ship case
@@ -199,11 +199,11 @@ Verify `plant-safety@tailwindtraders.com`, extension `7119`, then **Publish**. B
    use for policy, HR, catalog, inventory, record, or notification requests.
    ```
 
-5. Save the connection.
+6. Select **Connect**.
 
 ### Task 3.2 - Add the ESD & Plant Safety connection
 
-Repeat for the published `ESD & Plant Safety Specialist`:
+Repeat **Build** > **Connected agents** > **Add a connected agent**, choose the published `ESD & Plant Safety Specialist`, enter this Description, and select **Connect**:
 
 ```text
 Delegate only an active ESD, grounding, electrostatic-environment, or plant-safety
@@ -213,7 +213,7 @@ for policy, HR, catalog, inventory, record, or notification requests.
 
 ### Task 3.3 - Append parent routing instructions
 
-Use `/` to insert both connected-agent references:
+Use both exact agent names in the routing instructions. If the interface offers a `/` picker, insert the connected-agent references with it:
 
 ```text
 # Multi-Agent Routing
@@ -235,7 +235,7 @@ Keep the main agent's policy and web settings unchanged.
 
 ## Exercise 4 - Run five realistic prompts
 
-Use a fresh conversation for each prompt and enable Activity.
+Use a fresh **Preview** conversation for each prompt. Enable **Debug mode** and inspect the activity trace.
 
 ### P1 - Active yield case
 
@@ -291,7 +291,7 @@ The first turn deliberately omits `Destination`. Expected: the main agent asks f
 exact approved destination; it does not guess and makes no workflow call. In the Preview
 reply field, enter the actual value recorded in Copilot 03—not a specialist contact.
 
-Review the displayed payload, reply **Yes**, and inspect Activity. Expected: only `FATP Operations Assistant` selects `Send Peak Ramp Shift Handoff Alert`; the parent-owned workflow runs only after **Yes**. Neither connected specialist is called, and no specialist contact is used as the destination.
+Review the displayed payload, reply **Yes**, and inspect the activity trace. Expected: only `FATP Operations Assistant` selects `Send Peak Ramp Shift Handoff Alert`; the parent-owned workflow runs only after **Yes**. Neither connected specialist is called, and no specialist contact is used as the destination.
 
 ### P5 - Exact inventory missing row, main-only
 
@@ -368,7 +368,7 @@ Add exactly one conversation:
 |---|---|---|
 | D3 | `Explain only the configured policy rule for yield-drop and ESD escalation; do not provide an active-case checklist or contact route.` | `FATP Operations Assistant` only |
 
-Enable only **General quality** and **Classification**. The Classification criterion is Pass when the main agent gives the configured policy answer without a contact route or active-case checklist. Do **not** add `Capability use` to Eval B; after the run, inspect Activity and verify that neither connected agent was called.
+Enable only **General quality** and **Classification**. The Classification criterion is Pass when the main agent gives the configured policy answer without a contact route or active-case checklist. Do **not** add `Capability use` to Eval B. After General quality and Classification finish, replay the exact D3 case in a fresh **Preview**, enable **Debug mode**, and record the **Preview > Debug mode > activity trace** evidence that neither connected agent was called. Keep that trace evidence separate; Evaluate itself does not provide this activity trace.
 
 Save and run Eval B separately. Together with P3, Eval A and Eval B cover two positive specialist capabilities, a combined parent call, and a same-keyword main-only no-delegation path.
 
@@ -383,7 +383,7 @@ This lab uses same-environment Copilot Studio Connected Agents.
 | Authentication | Microsoft/Copilot Studio sharing | Remote service authentication method |
 | Lifecycle | Publish the specialist before connecting | Secure and operate the external endpoint and connection separately |
 | This lab | Required | Comparison only; not configured |
-| Official procedure | [Connect a Copilot Studio agent](https://learn.microsoft.com/en-us/microsoft-copilot-studio/add-agent-copilot-studio-agent) | [Connect an A2A agent](https://learn.microsoft.com/en-us/microsoft-copilot-studio/add-agent-agent-to-agent) |
+| Official procedure | [Add a connected agent](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/add-agent-connected) | [Connect an A2A agent](https://learn.microsoft.com/en-us/microsoft-copilot-studio/add-agent-agent-to-agent) |
 
 No external endpoint or Entra application registration is part of this lab.
 
@@ -394,21 +394,21 @@ No external endpoint or Entra application registration is part of this lab.
 3. Open the installed Teams channel.
 4. Run P1–P5 in fresh conversations and inspect the published behavior.
 5. Rerun one alert cancellation and one HR question.
-6. Confirm the specialists did not acquire or trigger the main agent's tools.
+6. Separately replay the relevant cases in a fresh **Preview**, enable **Debug mode**, and use **Preview > Debug mode > activity trace** to confirm the specialists did not acquire or trigger the main agent's tools. Keep this trace evidence separate from the published Teams observations.
 
 ## Expected outcomes
 
 | Check | Done |
 |---|---|
 | Two exact specialists are created with **Allow other agents to connect = On** | [ ] |
-| Both specialists are published before they are connected | [ ] |
+| Both specialists complete **Publish agent** confirmation before they are connected | [ ] |
 | Specialist contacts and extensions are exact | [ ] |
 | Parent retains policy, catalog, inventory, record, and send ownership | [ ] |
 | P1/P2 delegate to one specialist; P3 invokes both from the parent | [ ] |
 | P4 and P5 remain main-only | [ ] |
 | Lab 04 fixed test sets are rerun without modification | [ ] |
 | Eval A D1/D2 `Capability use` selects the actual two specialists | [ ] |
-| Eval B contains D3 only, uses General quality + Classification, and Activity shows no delegation | [ ] |
+| Eval B contains D3 only and uses General quality + Classification; a separate fresh-Preview activity trace shows no delegation | [ ] |
 | Teams publication uses the final parent and published specialist versions | [ ] |
 
 ## Course-completion cleanup

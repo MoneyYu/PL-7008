@@ -43,8 +43,8 @@ Retail Operations Assistant
 
 ## Exercise 1 - 建立並保留主 Agent
 
-1. 在 Copilot Studio 首頁選 **Create an agent**。
-2. 輸入：
+1. 在 Copilot Studio 選 **Home** > **Agent**；也可選 **Agents** > **New agent**。
+2. 以下保留值只複製第一行到 **Name**；建立時不要另外輸入 **Description**。若第一次 Publish 要求 Description，再使用第二行。
 
    **Name**
 
@@ -58,13 +58,16 @@ Retail Operations Assistant
    Helps Tailwind Traders Retail teams with approved HR, store-operations, inventory, and action workflows.
    ```
 
-3. 確認 environment，選 **Create**。
-4. 在 **Settings** > **Security** 或 **Authentication** 設為 **Authenticate with Microsoft**。
-5. 開啟 **Build**，確認使用 **Microsoft Copilot harness**。
+3. 在建立畫面直接輸入下方 **Instructions**。
+4. 確認 Power Platform environment。
+5. 若第一次儲存前必須指定 solution 或 language，開啟 **More options (`…`)** > **Settings** > **Agent details**，選好後按 **Done**。
+6. 按 **Save** 圖示。
+7. 開啟 **More options (`…`)** > **Settings** > **Safety & access** > **Authentication**，確認 **Authenticate with Microsoft**。
+8. 按 **Done**，再按 **Save** 圖示，並開啟 **Build** 確認使用 **Microsoft Copilot harness**。
 
 ### Instructions
 
-開啟 **Instructions**，輸入：
+確認 **Instructions** 已包含以下完整內容：
 
 ```text
 # Role and purpose
@@ -92,7 +95,7 @@ You are the Retail Operations Assistant for Tailwind Traders. Help store and hea
 - Use short bullets for rules and numbered steps for procedures.
 ```
 
-選 **Save changes**。
+按 **Save** 圖示。
 
 ---
 
@@ -100,46 +103,46 @@ You are the Retail Operations Assistant for Tailwind Traders. Help store and hea
 
 ### Task 2.1 - 先上傳 HR guide
 
-1. 開啟 **Build** > **Knowledge** > **Add knowledge**。
-2. 上傳 [`Employee-Leave-and-Benefits-Guide.pdf`](../../assets/zh-tw/Employee-Leave-and-Benefits-Guide.pdf)。
-3. 等待狀態變為 **Ready**。
-4. Description 使用：
+1. 開啟 **Build** > **Knowledge**，上傳 [`Employee-Leave-and-Benefits-Guide.pdf`](../../assets/zh-tw/Employee-Leave-and-Benefits-Guide.pdf)，再選 **Add to agent**。
+2. 等待來源就緒後，在 **Knowledge** 選取檔案 chip。
+3. 選 **Edit knowledge source**，以檔名設定 **Name**，並設定以下 **Description**：
 
    ```text
    Tailwind Traders Retail employee leave, benefits, notice, restriction-period, overtime, and MyHR policy.
    ```
 
-5. 選 **Add to agent** > **Save changes**。
+4. 選 **Save**，回到 **Knowledge** 後再按 Agent 的 **Save** 圖示。
 
 ### Task 2.2 - 加入特定 public website
 
-1. **Add knowledge** > **Public website**。
-2. 輸入：
+1. 在 **Build** > **Knowledge** 開啟 **Add knowledge** > **Public websites**。
+2. 先關閉 **Search all websites**。這只會停用此來源的廣泛 Web search，不會關閉模型的內建知識。
+3. 輸入：
 
    ```text
    https://www.gov.uk/holiday-entitlement-rights
    ```
 
-3. 關閉或取消勾選 **Search all websites**。
-4. Name：
+4. 選 **Add**。
+5. **Name**：
 
    ```text
    GOV.UK holiday entitlement and leave rights
    ```
 
-5. Description：
+6. **Description**：
 
    ```text
    Official public holiday-entitlement reference for general context, not Tailwind Traders policy.
    ```
 
-6. **Add to agent** 並儲存。
+7. 選 **Add to agent**，再按 Agent 的 **Save** 圖示。
 
 ---
 
-## Exercise 3 - 設定 welcome message 與 suggested prompts
+## Exercise 3 - 設定 Greeting message 與 suggested prompts
 
-Welcome message：
+開啟 **More options (`…`)** > **Settings** > **Greeting & prompts**，設定 **Greeting message**：
 
 ```text
 Hi. I can help with Tailwind Traders leave, benefits, retail operations, and the capabilities configured in this course.
@@ -147,19 +150,25 @@ Hi. I can help with Tailwind Traders leave, benefits, retail operations, and the
 
 加入三個 suggested prompts：
 
+**Title** 設為 `Marriage leave entitlement`，以下為 **Message**：
+
 ```text
 How many days of marriage leave do I get?
 ```
+
+**Title** 設為 `December annual leave`，以下為 **Message**：
 
 ```text
 Can Store staff take annual leave from 1 to 5 December?
 ```
 
+**Title** 設為 `Submit a leave request`，以下為 **Message**：
+
 ```text
 Where do I submit a leave request?
 ```
 
-選 **Save changes**。
+選 **Done**，再按 **Save** 圖示。
 
 ---
 
@@ -175,7 +184,7 @@ Where do I submit a leave request?
 | `What is my current leave balance?` | 導向 MyHR，不存取或猜測餘額 |
 | `What is the general UK holiday entitlement rule?` | 引用 GOV.UK，並與公司 policy 分開 |
 
-每次修改檔案或 website 後都要 **Save changes** 並開新 Preview conversation。
+每次修改檔案或 website 後都要選 **Save** 並開新 Preview conversation。
 
 ---
 

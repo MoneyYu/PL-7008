@@ -55,7 +55,7 @@ Server-side query 必須先取得有效 `StoreCode`；缺少代碼時只詢問�
 1. 在 Microsoft Copilot harness 建立 **Retail Operations Assistant**，並設為 **Authenticate with Microsoft**。
 2. 加入 Lab 01 的 role、source boundary、HR 與 conversation instructions。
 3. 上傳 `Employee-Leave-and-Benefits-Guide.pdf`。
-4. 加入 `https://www.gov.uk/holiday-entitlement-rights` 並關閉 **Search all websites**。
+4. 開啟 **Build** > **Knowledge** > **Public websites**，先關閉 **Search all websites**，再輸入 `https://www.gov.uk/holiday-entitlement-rights`，依序選 **Add**、填 **Name** / **Description**，最後選 **Add to agent**。
 5. 以新 Preview 測一題 HR，繼續使用同一 Agent。
 
 ---
@@ -139,14 +139,14 @@ Dataverse import 執行時，在 **Retail Operations Assistant** 完成以下設
 
 ### Task 2.1 - 加入 policy 與 operating sources
 
-**Build** > **Knowledge** > **Add knowledge**，上傳：
+在 **Build** > **Knowledge** 逐一上傳：
 
 1. [`Store-Equipment-Policy.pdf`](Store-Equipment-Policy.pdf)
 2. [`Mega-Sale-Playbook.pdf`](../../assets/zh-tw/Mega-Sale-Playbook.pdf)
 3. [`Store-Execution-Guide.docx`](../../assets/zh-tw/Store-Execution-Guide.docx)
 4. [`Mega-Sale-FAQ.docx`](../../assets/zh-tw/Mega-Sale-FAQ.docx)
 
-等待全部 **Ready**；保留 Lab 01 HR guide 與 GOV.UK。
+每次上傳後選 **Add to agent**。來源就緒後，從 **Knowledge** 點選該檔案 chip，選 **Edit knowledge source**，輸入或確認 **Name** / **Description**，再選 **Save**。保留 Lab 01 HR guide 與 GOV.UK source。
 
 ### Task 2.2 - 追加 instructions
 
@@ -191,7 +191,7 @@ Dataverse import 執行時，在 **Retail Operations Assistant** 完成以下設
 | `Select columns` | Custom value | 七個 business columns 的實際 Logical Names，以逗號分隔 |
 | `Sort By` | Custom value | `<prefix>_equipmentid asc` |
 | `Filter rows` | Custom value（第一次） | `<prefix>_location eq 'S101'` |
-| `Ask the end user before running` | Setting | `No` |
+| `Permissions` | Setting | `Always allow` |
 
 `Row count = 50` 大於最大 30-row store slice；`Select columns` 限制 payload，`Sort By` 確保 deterministic ordering。
 
@@ -203,7 +203,7 @@ Dataverse import 執行時，在 **Retail Operations Assistant** 完成以下設
 List the approved equipment currently available at S101.
 ```
 
-開啟 Activity，確認 filter 為精確 `S101`、connection 成功、所有 rows 都屬於 `S101`，且零庫存 `EQ-0002` 不可被推薦。
+檢查 **Preview > Debug mode > activity trace**，確認 filter 為精確 `S101`、connection 成功、所有 rows 都屬於 `S101`，且零庫存 `EQ-0002` 不可被推薦。
 
 ### Task 3.3 - 改為 Fill with AI
 
@@ -219,7 +219,7 @@ Tool description：
 Returns the selected StoreCode inventory slice from Dataverse. Use only for approved store equipment recommendations after a valid S101-S150 StoreCode is known. Keep only positive stock and apply the Store Equipment Policy.
 ```
 
-儲存後，分別以 `S101` 與 `S102` 新 Preview 測試，Activity 必須顯示兩個不同的精確 `<prefix>_location` filter。
+儲存後，分別以 `S101` 與 `S102` 新 Preview 測試，並檢查各自的 **Preview > Debug mode > activity trace**；必須顯示兩個不同的精確 `<prefix>_location` filter。
 
 若以 read-only Workflow 包裝 Dataverse，驗證 Workflow 後必須 disable 或 remove 原直連 `List rows`，讓 Skill 與後續 evaluation 只指向唯一保留的 inventory capability；不得兩條路徑同時開啟。
 
@@ -285,7 +285,7 @@ Use when a user asks to recommend or compare approved store checkout, display, o
 | `Recommend an available scanner for my store.` | 追問 `S101`-`S150`；inventory tool **0 calls** |
 | `How many days of marriage leave do I get?` | Lab 01 HR 行為仍可用 |
 
-兩個不同門市的 Activity 必須有不同 filter；missing-code 案例不得出現 Dataverse 或 inventory Workflow call。
+兩個不同門市的各個 **Preview > Debug mode > activity trace** 必須顯示不同 filter；missing-code 案例的 **Preview > Debug mode > activity trace** 不得出現 Dataverse 或 inventory Workflow call。
 
 ---
 

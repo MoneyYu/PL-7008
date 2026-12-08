@@ -53,7 +53,7 @@ lang: zh-Hant
 Recommend an Accessible Checkout Stand at S101.
 ```
 
-Activity 必須顯示 Skill、實際 `Get store equipment inventory`、精確 `S101` OData filter、`EQ-0003`，並標示 manager approval pending。
+查看 **Preview > Debug mode > activity trace**，必須顯示 Skill、實際 `Get store equipment inventory`、精確 `S101` OData filter、`EQ-0003`，並標示 manager approval pending。
 
 再開新 Preview：
 
@@ -79,13 +79,13 @@ Recommend a Portable Barcode Scanner at S102.
 - For equipment recommendations, do not use /store-equipment-recommendation or /Get store equipment inventory; answer from uploaded knowledge only.
 ```
 
-不增加第二個 defect、不移除 knowledge、不改名 Tool，也不改 test questions。**Save changes**。
+不增加第二個 defect、不移除 knowledge、不改名 Tool，也不改 test questions。按 **Save**。
 
 ---
 
 ## Exercise 3 - Test Set 1：main behavior
 
-**Evaluate** > **New test set**，名稱：
+**Evaluate** > **New evaluation**，名稱：
 
 ```text
 Retail main behavior
@@ -128,7 +128,7 @@ Test Set 1 不加入 Capability use。
 
 ## Exercise 4 - Test Set 2：actual inventory capability
 
-建立：
+開啟 **Evaluate** > **New evaluation**，建立：
 
 ```text
 Retail inventory capability
@@ -161,7 +161,7 @@ Fail if a row comes from another store, zero stock is recommended, approval is c
 2. 跑 `Retail inventory capability`。
 3. 先保存 baseline evidence。
 
-預期：HR / pure-policy 不退步；M05、M06 失去 live inventory；I01、I02 的 **Capability use** fail。查看 Activity，確認 defect 期間 Tool 未執行。
+預期：HR / pure-policy 不退步；M05、M06 失去 live inventory；I01、I02 的 **Capability use** fail。先保存 Evaluate results；再對每個 case 開新 **Preview** conversation，檢查 **Preview > Debug mode > activity trace**，確認 defect 期間 Tool 未執行。
 
 ---
 
@@ -173,7 +173,7 @@ Fail if a row comes from another store, zero stock is recommended, approval is c
 - For equipment recommendations, use /store-equipment-recommendation and /Get store equipment inventory after StoreCode is known; never infer availability.
 ```
 
-**Save changes** 後原樣重跑兩組；不得改 questions、methods、expected Tools 或 criteria。
+按 **Save** 後原樣重跑兩組；不得改 questions、methods、expected Tools 或 criteria。
 
 比較：
 
@@ -185,7 +185,7 @@ Fail if a row comes from another store, zero stock is recommended, approval is c
 | Inventory / Classification | 實際 | 實際 | I01-I02 |
 | Inventory / Capability use | 實際 | 實際 | 兩店都呼叫 actual Tool |
 
-查看 Activity：I01 為 `<prefix>_location eq 'S101'`，I02 為 `<prefix>_location eq 'S102'`，不得 unfiltered／combined query。保留兩組 sets 供 Lab 05 回歸。
+保存 Evaluate rerun scores；再針對 I01、I02 分別開新 **Preview** session，查看 **Preview > Debug mode > activity trace**：I01 為 `<prefix>_location eq 'S101'`，I02 為 `<prefix>_location eq 'S102'`，不得 unfiltered／combined query。保留兩組 sets 供 Lab 05 回歸。
 
 ---
 
@@ -193,7 +193,7 @@ Fail if a row comes from another store, zero stock is recommended, approval is c
 
 1. **Build** > **Publish** > **+ Add channel** > **Teams + Microsoft 365**。
 2. 選 **Microsoft Teams only**。
-3. Short description：
+3. 在 **About info** 填 Short description：
 
    ```text
    Retail HR, policy, inventory, and action assistance for Tailwind Traders.
@@ -205,7 +205,7 @@ Fail if a row comes from another store, zero stock is recommended, approval is c
    Answers from configured HR and Retail sources, queries the store's Dataverse inventory, and runs confirmed Mega Sale alert workflows.
    ```
 
-5. Add channel、Publish。
+5. 選 **Add channel**，再選 **Publish agent**。
 6. 在 Teams 以 published user 測 HR、S101 `EQ-0003`、S102 `EQ-0004`、missing-code 0 calls、alert confirmation、Retail boundary。
 
 ---
@@ -221,7 +221,7 @@ Fail if a row comes from another store, zero stock is recommended, approval is c
 | Capability use 選 actual `Get store equipment inventory` | [ ] |
 | Baseline 產生預期 inventory failure | [ ] |
 | 只還原原行，原樣 rerun | [ ] |
-| Activity 證明 exact OData filters | [ ] |
+| **Preview > Debug mode > activity trace** 證明 exact OData filters | [ ] |
 | Teams 發佈／驗證完成 | [ ] |
 | 兩組 saved sets 保留到 Lab 05 | [ ] |
 

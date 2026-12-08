@@ -38,14 +38,14 @@ Continue the same **`EV Launch Operations Assistant`** from Lab 01. Add a **1,50
 - [ ] The main agent is `EV Launch Operations Assistant`.
 - [ ] The HR PDF and named ILO website show **Ready**.
 - [ ] The role-clarification instruction and four suggested prompts still work.
-- [ ] Broad web search and ungrounded responses remain **Off**.
+- [ ] In **Build** > **Knowledge**, **Search all websites** remains off.
 
 ### Five-step catch-up
 
 If you joined at this lab:
 
 1. Open the approved `EV Launch Operations Assistant`; do not create a benefits-only side agent.
-2. Add the HR PDF, named ILO source, and Lab 01 instructions.
+2. Add the HR PDF and Lab 01 instructions. In **Build** > **Knowledge** > **Public websites**, turn **Search all websites** off before entering `https://www.ilo.org/topics-and-sectors/working-time-and-work-organization`, then add the named ILO source.
 3. Run one marriage-leave test and one Launch Ramp approval test.
 4. Confirm the agent is in the approved environment and solution.
 5. Continue with the Dataverse import below.
@@ -129,13 +129,13 @@ The display names appear to users; OData `Filter rows`, `Select columns`, and `S
 
 While the CSV imports, return to `EV Launch Operations Assistant`.
 
-1. Open **Build** > **Knowledge** > **Add knowledge** > **Upload files**.
-2. Upload and add:
+1. Open **Build** > **Knowledge** > **Add knowledge** dialog > **Drag and drop or click to upload**.
+2. Upload:
    - `Tooling-and-HV-Safety-Policy.pdf`
    - `Launch-Ramp-Playbook.pdf`
    - `Plant-Assembly-Execution-Guide.docx`
    - `Launch-Ramp-FAQ.docx`
-3. Wait until all four show **Ready**. Do not remove the HR PDF or named ILO source.
+3. Select **Add to agent**, then wait until all four show **Ready**. For each file, select its chip in **Knowledge**, open **Edit knowledge source**, review the Name and Description, and select **Save**. Do not remove the HR PDF or named ILO source.
 4. Append these cumulative **Instructions**:
 
    ```text
@@ -173,7 +173,7 @@ While the CSV imports, return to `EV Launch Operations Assistant`.
    | **Row count** | `50` |
    | **Select columns** | `<prefix>_equipmentid,<prefix>_equipmentname,<prefix>_equipmenttype,<prefix>_plantcode,<prefix>_stationcode,<prefix>_location,<prefix>_unitsavailable,<prefix>_qualityapprovalrequired,<prefix>_safetyapprovalrequired,<prefix>_accessibilitynotes,<prefix>_safetynotes` |
    | **Sort By** | `<prefix>_equipmentid asc` |
-   | **Ask the end user before running** | `No` |
+   | **Permissions** | **Always allow** |
 
    With an example `fab_` prefix, **Select columns** becomes:
 
@@ -196,7 +196,7 @@ While the CSV imports, return to `EV Launch Operations Assistant`.
 
    > `Recommend positive-stock guarded HV isolation test tooling at TW-A3 / A3-BAT-01 for EV-X1 Rev B.`
 
-4. In **Activity**, confirm one `Get plant tooling inventory` call, the fixed two-part filter, deterministic EquipmentID ordering, 25 returned slice rows, and the positive-stock candidate `FIX-0007`. `FIX-0008` remains a zero-stock control.
+4. In **Preview** > **Debug mode**, read the **activity trace** and confirm one `Get plant tooling inventory` call, the fixed two-part filter, deterministic EquipmentID ordering, 25 returned slice rows, and the positive-stock candidate `FIX-0007`. `FIX-0008` remains a zero-stock control.
 
 ### Stage B - enable multiple exact slices with Fill with AI
 
@@ -264,7 +264,7 @@ Expected:
 
 > `Recommend guarded HV isolation test tooling for PlantCode TH-A4 and StationCode A4-BAT-01 for EV-X1 Rev B. The released operation sheet is for this exact station.`
 
-Expected: one Dataverse call for `TH-A4 / A4-BAT-01`, and the policy-supported positive-stock recommendation `FIX-0010`. Inspect Activity to confirm the filter differs from Slice 1.
+Expected: one Dataverse call for `TH-A4 / A4-BAT-01`, and the policy-supported positive-stock recommendation `FIX-0010`. In **Preview** > **Debug mode**, read the **activity trace** to confirm the filter differs from Slice 1.
 
 ### Equivalent-code regression
 

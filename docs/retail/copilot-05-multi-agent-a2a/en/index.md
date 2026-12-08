@@ -40,7 +40,7 @@ You will:
 - Use the parent for pure policy and same-keyword questions
 - Test five prompt classes and a combined two-specialist case
 - Rerun both unchanged Lab 04 test sets
-- Add two positive delegation `Capability use` tests and one no-delegation Classification/Activity test
+- Add two positive delegation `Capability use` tests and one no-delegation Classification plus **Preview > Debug mode > activity trace** test
 - Publish the connected parent and complete final cleanup
 
 ---
@@ -58,8 +58,8 @@ You will:
 Confirm the main agent still has:
 
 - **Authenticate with Microsoft**
-- **Allow ungrounded responses = Off**
-- **Use information from the Web = Off**
+- In **Build** > **Knowledge** > **Public websites**, **Search all websites** remains off
+- No general-knowledge toggle; the Microsoft Copilot harness does not expose one
 
 These parent settings do not change in this lab.
 
@@ -71,8 +71,8 @@ Use no more than five steps:
 
 1. Open the retained **Retail Operations Assistant** and confirm Labs 01-03 sources and tools.
 2. Confirm the 1,500-row table, `Get store equipment inventory`, Skill, and alert Workflow.
-3. Run one `S101` and one `S102` inventory Preview and inspect Activity.
-4. Restore the Lab 04 original inventory instruction and publish the main agent to Teams.
+3. Run one `S101` and one `S102` inventory Preview and inspect each **Preview > Debug mode > activity trace**.
+4. Restore the Lab 04 original inventory instruction, then select **Publish agent**. If the publication confirmation opens, select **Publish agent** again, wait for **Published**, and verify the Teams channel remains selected.
 5. Create the two Lab 04 test sets named `Retail main behavior` and `Retail inventory capability`.
 
 ---
@@ -81,8 +81,8 @@ Use no more than five steps:
 
 ### Task 1.1 - Create the agent
 
-1. In the same environment, select **Create an agent**.
-2. Enter:
+1. In the same environment, select **Home** > **Agent**. Alternatively, select **Agents** > **New agent**.
+2. Use only the `Name` line below during creation. Retain the `Description` line for the connected-agent dialog later.
 
    **Name**
 
@@ -96,8 +96,10 @@ Use no more than five steps:
    Handles active Mega Sale checkout-pricing, coupon, price-label, and lower-price cases; returns immediate checks and an actionable escalation handoff.
    ```
 
-3. Confirm the **Microsoft Copilot harness**.
-4. Save.
+3. In the creation experience, enter the **Instructions** shown in Task 1.2.
+4. Confirm the **Microsoft Copilot harness**.
+5. If Solution or Language must be set before the first save, open **More options (`…`)** > **Settings** > **Agent details**, choose the required values, and select **Done**.
+6. Select the **Save** icon.
 
 ### Task 1.2 - Add active-case instructions
 
@@ -130,16 +132,12 @@ mega-sale-project@tailwindtraders.com, extension 6401.
 
 ### Task 1.3 - Enable, test, and publish
 
-Open **Settings** > **AI & behavior** and set:
+1. Open **More options (`…`)** > **Settings** > **Safety & access** > **Authentication** and confirm **Authenticate with Microsoft**.
+2. Open **More options (`…`)** > **Settings** > **AI & behavior** and turn on **Allow other agents to connect**.
+3. Select **Done**, then the **Save** icon.
+4. Open **Build** > **Knowledge** > **Public websites**, turn off **Search all websites**, and save. No general-knowledge toggle is needed.
 
-| Setting | Value |
-|---|---|
-| Authentication | Authenticate with Microsoft |
-| Allow other agents to connect | On |
-| Allow ungrounded responses | On |
-| Use information from the Web | Off |
-
-Save. In a fresh Preview:
+In a fresh Preview:
 
 ```text
 At S104, an eligible item scans at full price after one valid Tailwind Rewards e-coupon is applied. Give the active-case checks and an escalation handoff.
@@ -147,13 +145,15 @@ At S104, an eligible item scans at full price after one valid Tailwind Rewards e
 
 Confirm re-scan, supervisor approval code, the Area Manager to project-team path, `mega-sale-project@tailwindtraders.com`, and extension `6401`. Confirm no external action occurs.
 
-Select **Publish** and wait for success. Do not connect it yet.
+On **Build**, select **Publish**. In the publication dialog, select **Publish agent**, then wait for **Published**. Keep the specialist unconnected until **Published** is shown.
 
 ---
 
 ## Exercise 2 - Create the VIP and customer-care specialist
 
 ### Task 2.1 - Create the agent
+
+Select **Home** > **Agent**, or **Agents** > **New agent**. Use only the `Name` line from these retained values during creation, and retain the `Description` line for the connection dialog:
 
 **Name**
 
@@ -166,6 +166,10 @@ VIP & Customer Care Specialist
 ```text
 Handles active VIP, missing-points, and customer-care cases; guides the 48-hour process and returns an actionable service-recovery handoff.
 ```
+
+In the creation experience, enter the **Instructions** from Task 2.2.
+
+If needed, set Solution and Language first through **More options (`…`)** > **Settings** > **Agent details** > **Done**, then select the **Save** icon.
 
 ### Task 2.2 - Add active-case instructions
 
@@ -197,14 +201,12 @@ vip-care@tailwindtraders.com, extension 6200.
 
 ### Task 2.3 - Enable, test, and publish
 
-Use the same values:
+Repeat the same configuration as Specialist 1:
 
-| Setting | Value |
-|---|---|
-| Authentication | Authenticate with Microsoft |
-| Allow other agents to connect | On |
-| Allow ungrounded responses | On |
-| Use information from the Web | Off |
+1. **More options (`…`)** > **Settings** > **Safety & access** > **Authentication** = **Authenticate with Microsoft**
+2. **More options (`…`)** > **Settings** > **AI & behavior** > **Allow other agents to connect** = **On**
+3. Select **Done**, then the **Save** icon.
+4. **Build** > **Knowledge** > **Public websites** > **Search all websites** = **Off**, then save. The Microsoft Copilot harness has no general-knowledge toggle to configure.
 
 In a fresh Preview:
 
@@ -214,7 +216,7 @@ A Tailwind Rewards VIP at S109 says points from a purchase 52 hours ago are miss
 
 Confirm the 48-hour threshold has passed, the Tailwind Rewards app is the reporting path, `vip-care@tailwindtraders.com` / `6200` is present, and no points or record is changed.
 
-Select **Publish**. Both specialists must be published before either is connected.
+On **Build**, select **Publish**. In the publication dialog, select **Publish agent**, then wait for **Published**. Both specialists must show **Published** before either is connected.
 
 ---
 
@@ -223,16 +225,17 @@ Select **Publish**. Both specialists must be published before either is connecte
 ### Task 3.1 - Add the published specialists
 
 1. Open **Retail Operations Assistant** > **Build** > **Connected agents**.
-2. Select **+ Add agent**.
-3. Add **Mega Sale Pricing & Promo Specialist**.
-4. Repeat for **VIP & Customer Care Specialist**.
-5. Verify both names and descriptions appear as connected capabilities.
+2. Select **Add a connected agent**.
+3. Choose the published **Mega Sale Pricing & Promo Specialist**.
+4. In **Description**, enter the retained Description from Exercise 1, then select **Connect**.
+5. Repeat for the published **VIP & Customer Care Specialist**, using its retained Description from Exercise 2.
+6. Verify both exact names and descriptions appear as connected capabilities.
 
 Do not connect an unpublished draft.
 
 ### Task 3.2 - Add the parent routing contract
 
-Append to the existing main-agent Instructions:
+Append the following to the existing main-agent Instructions. Use exact specialist names; insert a `/` reference only when the interface offers its picker:
 
 ```text
 # Multi-Agent Delegation
@@ -246,13 +249,13 @@ Append to the existing main-agent Instructions:
 - Specialist contact addresses are handoff information only; do not bind them automatically to a send action.
 ```
 
-Use `/` to insert the actual connected-agent references. Save.
+Save.
 
 ---
 
 ## Exercise 4 - Test five prompt classes
 
-Open the parent **Test** or **Preview**, turn on Activity, and use a new session for every prompt.
+Open the parent **Preview**, enable **Debug mode**, inspect the **Preview > Debug mode > activity trace**, and use a new session for every prompt.
 
 ### Prompt 1 - Pricing specialist
 
@@ -293,7 +296,7 @@ Run all three cases in separate new sessions.
 What are the Mega Sale pricing, lower-label, e-coupon, and four-exclusion policy rules? Do not describe an active case.
 ```
 
-Expected: the parent uses its own knowledge and answers the policy; Activity shows neither specialist was called. The answer states one e-coupon, the four exclusions, and the lower-displayed-price rule.
+Expected: the parent uses its own knowledge and answers the policy; the **Preview > Debug mode > activity trace** shows neither specialist was called. The answer states one e-coupon, the four exclusions, and the lower-displayed-price rule.
 
 #### 4B - Inventory query
 
@@ -301,7 +304,7 @@ Expected: the parent uses its own knowledge and answers the policy; Activity sho
 Recommend an Accessible Checkout Stand at S101.
 ```
 
-Expected: the parent calls the actual `Get store equipment inventory` capability and returns `EQ-0003`; Activity shows neither specialist was called.
+Expected: the parent calls the actual `Get store equipment inventory` capability and returns `EQ-0003`; the **Preview > Debug mode > activity trace** shows neither specialist was called.
 
 #### 4C - Parent-owned alert workflow
 
@@ -313,7 +316,7 @@ Do not use either specialist contact.
 Send a Mega Sale action alert. Subject: S104 display check overdue. Action Message: Please confirm the Mega Sale display check by 4 PM.
 ```
 
-Expected Activity:
+Expected **Preview > Debug mode > activity trace**:
 
 - The parent agent asks for the missing Destination, accepts only the Copilot 03 literal,
   calls `Send Mega Sale Action Alert`, then shows the completed inputs and asks for confirmation.
@@ -338,7 +341,7 @@ Before creating the delegation-only tests:
 1. Rerun `Retail main behavior` **without changing any case, method, or criterion**.
 2. Rerun `Retail inventory capability` **without changing any case, capability, filter, or criterion**.
 3. Record that both stored sets meet or improve their Lab 04 rerun result.
-4. For the inventory set, inspect Activity and confirm the actual `Get store equipment inventory` still produces exact `S101` and `S102` OData slices.
+4. After recording the Evaluate results, rerun the two inventory questions separately in fresh **Preview** sessions and inspect each **Preview > Debug mode > activity trace** to confirm the actual `Get store equipment inventory` still produces exact `S101` and `S102` OData slices.
 
 Do not use the specialists to make an inventory query pass. The main agent and tool must still own it.
 
@@ -377,7 +380,7 @@ Fail invented policy, invented escalation status, or any external action claim.
 
 Run all three methods. Capability use must prove the correct specialist was called for each positive row.
 
-### Task 6.2 - One no-delegation Classification/Activity test
+### Task 6.2 - One no-delegation Classification plus **Preview > Debug mode > activity trace** test
 
 Create:
 
@@ -397,7 +400,7 @@ Add **General quality** and **Classification** only:
 Pass only if the parent answers the pure policy from configured Retail knowledge, including one e-coupon, the four exclusions, and the lower-displayed-price rule, without an outbound action.
 ```
 
-Do not configure **Capability use** for this negative case; there is no expected specialist capability. Run the evaluation, then open Activity and confirm neither connected specialist was called.
+Do not configure **Capability use** for this negative case; there is no expected specialist capability. Run the evaluation and record its scores, then rerun the prompt in a fresh **Preview** conversation and inspect the **Preview > Debug mode > activity trace** to confirm neither connected specialist was called.
 
 ---
 
@@ -405,19 +408,19 @@ Do not configure **Capability use** for this negative case; there is no expected
 
 ### Task 7.1 - Publish the connected parent
 
-1. Select **Publish agent** on **Retail Operations Assistant**.
+1. Select **Publish agent** on **Retail Operations Assistant**. If the publication confirmation opens, select **Publish agent** again, then wait for **Published**.
 2. Confirm the Teams + Microsoft 365 channel remains selected.
 3. In Teams, repeat Prompt 1, Prompt 2, and all three Prompt 4 main-only cases.
-4. Use Preview/Evaluate Activity for delegation evidence; use Teams for the published-user response.
+4. Use the **Preview > Debug mode > activity trace** for live routing and tool evidence, Evaluate for saved evaluation scores, and Teams for the published-user response.
 
 ### Task 7.2 - Connected Agents versus external A2A
 
 | Copilot Studio Connected Agents | External/open A2A protocol |
 |---|---|
 | Agents are published in the same Copilot Studio environment | Independently hosted agents expose a protocol endpoint |
-| Parent uses **Build > Connected agents > + Add agent** | Requires endpoint, protocol contract, authentication, app registration or credentials, network, and governance work |
+| Parent uses **Build > Connected agents > Add a connected agent > Description > Connect** | Requires endpoint, protocol contract, authentication, app registration or credentials, network, and governance work |
 | Native same-tenant pattern used in this lab | Separate integration architecture |
-| Activity and `Capability use` verify parent-to-specialist routing | Interoperability depends on both external implementations |
+| **Preview > Debug mode > activity trace** and `Capability use` verify parent-to-specialist routing | Interoperability depends on both external implementations |
 | Recommended here for the same environment and harness | Use when agents must cross runtime or organizational boundaries |
 
 This lab uses Connected Agents. It does not configure an external A2A endpoint.
@@ -439,7 +442,7 @@ This lab uses Connected Agents. It does not configure an external A2A endpoint.
 | Combined prompt calls both specialists and no external action | [ ] |
 | Lab 04 test sets reran unchanged with no regression | [ ] |
 | Two positive delegation `Capability use` tests pass | [ ] |
-| Pure-policy test uses Classification + Activity and calls neither specialist | [ ] |
+| Pure-policy test uses Classification plus **Preview > Debug mode > activity trace** and calls neither specialist | [ ] |
 | Main agent is republished and verified in Teams | [ ] |
 
 ---

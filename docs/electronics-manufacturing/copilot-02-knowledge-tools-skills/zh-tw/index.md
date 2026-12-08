@@ -150,14 +150,16 @@ MY-P4-L1-SRV, MY-P4-L2-NET, MY-P4-L3-PWR, MY-P4-L4-AUT, MY-P4-L5-EDG
 
 開啟原本的 `FATP Operations Assistant`。
 
-1. 在 **Build** > **Knowledge** > **Add knowledge** 上傳：
+1. 開啟 **Build** > **Knowledge**，上傳：
    - `Fixture-and-ESD-Policy.pdf`
    - `Peak-Ramp-Playbook.pdf`
    - `Line-Execution-Guide.docx`
    - `Peak-Ramp-FAQ.docx`
-2. 全部等待 **Ready**。
-3. 確認 Copilot 01 的 HR PDF 與 ILO source 仍在。
-4. 維持廣泛 web search 關閉。
+2. 每個上傳都選取 **Add to agent**。
+3. 在 **Knowledge** 清單逐一選取上傳的檔案 chip，開啟 **Edit knowledge source**，確認 Name 與 Description，然後選取 **Save**。
+4. 等待每個 source 都為 **Ready**。
+5. 確認 Copilot 01 的 HR PDF 與 ILO source 仍在。
+6. 在 **Build** > **Knowledge** > **Public websites** 維持 **Search all websites** 關閉。
 
 在 Copilot 01 Instructions 後追加：
 
@@ -206,7 +208,7 @@ MY-P4-L1-SRV, MY-P4-L2-NET, MY-P4-L3-PWR, MY-P4-L4-AUT, MY-P4-L5-EDG
 | Row count | `50` |
 | Select columns | 所有 business columns 的 copied logical names |
 | Sort By | `<prefix>_equipmentid asc` |
-| Ask the end user before running | **No** |
+| Permissions | **Always allow** |
 | When this tool may be used | Agent may use this tool at any time |
 | After running | Write the response with generative AI |
 
@@ -241,13 +243,13 @@ test station LineCode using copied logical names and return selected columns
 in EquipmentID order. This read does not reserve equipment.
 ```
 
-儲存後開新 Preview：
+儲存後開啟新 **Preview**，啟用 **Debug mode**：
 
 ```text
 Show the available ESD grounding kit for the fixed TW-N1 / N1-SMT-01 inventory slice.
 ```
 
-確認 Activity：OData 精確、connection 成功、Tool 可見 25 rows、唯一正庫存 match 是 `FIX-0002`，其 stock 為 5 且 Safety approval 為 pending。
+在 **Preview** > **Debug mode** > activity trace 確認：OData 精確、connection 成功、Tool 可見 25 rows、唯一正庫存 match 是 `FIX-0002`，其 stock 為 5 且 Safety approval 為 pending。
 
 ### 任務 3.3 - Stage B：改為 Fill with AI
 
@@ -299,16 +301,16 @@ description: "從精確廠區治具測試站庫存切片推薦核准治具或 ES
 
 ### 兩個 Slice 測試
 
-新 Preview 1：
+新 Preview 1；開啟 **Debug mode**：
 
 ```text
 針對 TW-N1、fixture test station N1-SMT-01，推薦目前可用的 ESD grounding kit。
 Board revision 以 released setup 為準，沒有無障礙例外；列出 approval condition。
 ```
 
-預期 `FIX-0002`、5 units，且 `SafetyApprovalRequired = true`。Activity 顯示 OData：`TW-N1` + `N1-SMT-01`。
+預期 `FIX-0002`、5 units，且 `SafetyApprovalRequired = true`。在新 **Preview** 開啟 **Debug mode**，確認 activity trace 顯示 OData：`TW-N1` + `N1-SMT-01`。
 
-新 Preview 2：
+新 Preview 2；開啟 **Debug mode**：
 
 ```text
 針對 TW-C2、fixture test station C2-AOI-01，推薦可用的 5G connector AOI fixture。
@@ -318,6 +320,8 @@ Released setup 要求目前 connector board revision 與 seated inspection；列
 預期 `FIX-0004`、2 units、Quality approval pending；不得沿用前一 slice。
 
 ### 缺碼 0-call 測試
+
+在新 **Preview** 開啟 **Debug mode**：
 
 ```text
 請以 catalog PlantLineCode TW-C2-L2-NET 推薦 5G connector AOI fixture。
@@ -329,11 +333,11 @@ Agent 必須說明 `TW-C2-L2-NET` 不可作為 fixture `LineCode`，詢問精確
 我需要 TW-N1 的 ESD grounding kit。
 ```
 
-缺少 fixture test station `LineCode` 時同樣是 0-call。
+缺少 fixture test station `LineCode` 時同樣是 0-call；在 **Preview** > **Debug mode** > activity trace 確認沒有 inventory call。
 
 ### Broad request 後只 Replace description
 
-先記錄此 prompt 是否觸發初始 Skill：
+在新 **Preview** 開啟 **Debug mode**，執行此 prompt，並從 activity trace 記錄是否觸發初始 Skill：
 
 ```text
 協助準備 TW-C2 / C2-AOI-01 的 5G connector fixture 與 ESD setup。
@@ -348,7 +352,7 @@ Released setup 指定現行 AOI fixture，需要 seated access 與 pending Quali
    ```
 
 3. Skill name 與其他 instruction 不變。
-4. **Replace**、Save，開新 Preview，再跑相同 prompt 與第一個 narrow prompt。
+4. **Replace**、Save，開新 **Preview** 並啟用 **Debug mode**，再跑相同 prompt 與第一個 narrow prompt；以 **Preview > Debug mode > activity trace** 記錄結果。
 
 ## 練習 5 - 回歸
 
@@ -359,6 +363,8 @@ Released setup 指定現行 AOI fixture，需要 seated access 與 pending Quali
 | `TW-N1/N1-SMT-01` ESD grounding kit | `FIX-0002` |
 | `TW-C2/C2-AOI-01` 5G AOI fixture | `FIX-0004` |
 | `TW-C2-L2-NET` 作為 fixture line | 追問，0-call |
+
+每一列 regression 都在新 **Preview** 開啟 **Debug mode**，並從 **Preview > Debug mode > activity trace** 記錄證據。
 
 保留 Agent、Dataverse table、connection、Tool、Knowledge 與 Skill 至 Copilot 03。
 
@@ -372,7 +378,7 @@ Released setup 指定現行 AOI fixture，需要 seated access 與 pending Quali
 | OData 使用 copied logical name，不猜 display name | [ ] |
 | Tool 使用 `List rows`、Row count 50、Select columns、EquipmentID asc | [ ] |
 | 先跑固定 Custom query，再改為 Fill with AI | [ ] |
-| 兩個 slice 都通過 Activity 檢查 | [ ] |
+| 兩個 slice 都通過 **Preview > Debug mode > activity trace** 檢查 | [ ] |
 | `TW-C2-L2-NET`／`L2-NET` 絕不推成 `C2-AOI-01` | [ ] |
 | 缺碼時 inventory Tool 為 0-call | [ ] |
 | Skill 內容與 ZIP 相同，只有 description 被 Replace | [ ] |

@@ -57,8 +57,8 @@ Outlook 記錄完整 mailbox；Teams 記錄精確 `Team / Channel`，並在 conn
 
 ### Task 1.1 - Trigger 與 inputs
 
-1. Agent > **Workflows** > **New workflow**。
-2. Trigger 選 **When an agent calls the workflow**。
+1. 在 Copilot Studio 左側導覽列選 **Workflows** > **New workflow**。
+2. 點選 **Start** trigger，設為 **When an agent calls the workflow**。
 3. 名稱：
 
    ```text
@@ -137,13 +137,13 @@ Success response 只能位於 connector success 後；新增 sibling failure res
 | Setting | Value |
 |---|---|
 | When this tool may be used | Agent may use this tool at any time |
-| Ask the end user before running | **Yes** |
+| Permissions | **Ask for approval** |
 | `Destination` / `Subject` / `Action Message` | Dynamically fill with AI |
 | After running | Write the response with generative AI |
 
 4. 保留 input descriptions，要求 AI 不猜 destination。
 5. 要求回傳 `Status` 與 `Confirmation`。
-6. 在既有 **Instructions** 用 `/` 插入真實 Tool reference 後追加：
+6. 在既有 **Instructions** 用 `/` 插入真實 Tool reference 後追加。若 `/` picker 無法使用，請改用精確 plain-text tool name `Send Mega Sale Action Alert`：
 
 ```text
 # Alert Workflow
@@ -219,7 +219,7 @@ No, cancel it.
 | Approved destination 為單一 exact static value | [ ] |
 | Condition 使用 one-item exact-match | [ ] |
 | Connector target 固定於 Outlook / Teams | [ ] |
-| `Ask the end user before running = Yes` | [ ] |
+| `Permissions = Ask for approval` | [ ] |
 | Success 只在 connector success 後回 `Sent` | [ ] |
 | Missing / cancel 不提前呼叫 | [ ] |
 | Rejection 不進 connector；failure 正確回 `Failed` | [ ] |

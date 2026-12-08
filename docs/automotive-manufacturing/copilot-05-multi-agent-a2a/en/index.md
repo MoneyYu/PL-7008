@@ -14,7 +14,7 @@ lang: en
 
 Keep **`EV Launch Operations Assistant`** as the one main agent for policy, HR, inventory, and confirmed workflow actions. Publish two Microsoft Copilot specialists for active-case checklists, connect them, test five realistic routes, rerun both Lab 04 regression sets unchanged, and verify positive delegation without shifting main-agent ownership.
 
-- **Connected Agents reference:** [Connect to an existing Copilot Studio agent](https://learn.microsoft.com/en-us/microsoft-copilot-studio/add-agent-copilot-studio-agent)
+- **Connected Agents reference:** [Connect to an existing Copilot Studio agent](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/add-agent-connected)
 - **Main agent:** `EV Launch Operations Assistant`
 - **Specialists:** `IATF Quality & PPAP Specialist`, `HV Safety & LOTO Specialist`
 - **Estimated time:** 75–105 minutes
@@ -55,8 +55,8 @@ A specialist returns a practical checklist and contact. It does not send mail, p
 
 ## Exercise 1 - Create and publish `IATF Quality & PPAP Specialist`
 
-1. In [Copilot Studio](https://copilotstudio.microsoft.com/) select **Agents** > **New agent** > **Create blank agent** in the approved environment.
-2. Create:
+1. In [Copilot Studio](https://copilotstudio.microsoft.com/), select **Home** > **Agent** or **Agents** > **New agent** in the approved environment.
+2. On **Build**, enter the **Name**:
 
    **Name**
 
@@ -64,17 +64,14 @@ A specialist returns a practical checklist and contact. It does not send mail, p
    IATF Quality & PPAP Specialist
    ```
 
-   **Description**
+3. Retain this **Description** for the connected-agent dialog or Publish readiness; it is not a creation-time field:
 
    ```text
    Handles active PPAP, torque-traceability, and containment cases that need an in-progress checklist and Vehicle Quality escalation route.
    ```
 
-   - **Harness:** `Microsoft Copilot`
-   - **Language:** `English (United States)`
-   - **Solution:** `Lab Exercises`
-
-3. Replace **Instructions** with:
+4. Before the first save, select **More options (`…`)** > **Settings** > **Agent details**. Set **Primary language** = `English (United States)` and **Solution** = **Lab Exercises**, then select **Done**.
+5. On **Build**, replace **Instructions** with:
 
    ```text
    You are IATF Quality & PPAP Specialist for Tailwind Traders Automotive Manufacturing.
@@ -96,16 +93,16 @@ A specialist returns a practical checklist and contact. It does not send mail, p
    or claim an approval or handoff that was not completed.
    ```
 
-4. In **Settings** > **AI and behavior**, select:
-   - **Allow other agents to connect:** **On**
-   - **Use information from the Web:** **Off**
-   - **Authentication:** `Authenticate with Microsoft`
-5. Save. In Preview, run Prompt A from Exercise 5 once. Confirm a practical checklist and the exact Vehicle Quality route.
-6. Select **Publish** and wait for completion. Record the published specialist resource ID.
+6. Select **More options (`…`)** > **Settings** > **Safety & access** > **Authentication**, and set it to `Authenticate with Microsoft`.
+7. Select **More options (`…`)** > **Settings** > **AI & behavior**, and set **Allow other agents to connect** = **On**.
+8. On **Build**, open **Knowledge** > **Public websites** and turn **Search all websites** off. Do not add another public source.
+9. Select the **Save** icon. In **Preview**, run Scenario A from Exercise 4 once. Confirm a practical checklist and the exact Vehicle Quality route.
+10. Select **Publish**. In the confirmation dialog, select **Publish agent** when it is shown, wait for completion, and record the published specialist resource ID before starting Exercise 3.
 
 ## Exercise 2 - Create and publish `HV Safety & LOTO Specialist`
 
-1. Create a second blank Microsoft Copilot agent:
+1. Select **Home** > **Agent** or **Agents** > **New agent** to create the second Microsoft Copilot agent.
+2. On **Build**, enter the **Name**:
 
    **Name**
 
@@ -113,17 +110,14 @@ A specialist returns a practical checklist and contact. It does not send mail, p
    HV Safety & LOTO Specialist
    ```
 
-   **Description**
+3. Retain this **Description** for the connected-agent dialog or Publish readiness; it is not a creation-time field:
 
    ```text
    Handles active HV isolation, battery thermal-warning, stored-energy, and LOTO cases that need an in-progress checklist and HV Safety escalation route.
    ```
 
-   - **Harness:** `Microsoft Copilot`
-   - **Language:** `English (United States)`
-   - **Solution:** `Lab Exercises`
-
-2. Replace **Instructions** with:
+4. Before the first save, select **More options (`…`)** > **Settings** > **Agent details**. Set **Primary language** = `English (United States)` and **Solution** = **Lab Exercises**, then select **Done**.
+5. On **Build**, replace **Instructions** with:
 
    ```text
    You are HV Safety & LOTO Specialist for Tailwind Traders Automotive Manufacturing.
@@ -147,14 +141,16 @@ A specialist returns a practical checklist and contact. It does not send mail, p
    or state a zero-energy or clearance condition without a recorded result in the case.
    ```
 
-3. Use the same settings as Exercise 1, with **Allow other agents to connect = On**.
-4. Test Prompt B in Preview, confirm the HV checklist and route, then **Publish**. Record the exact resource ID.
+6. Under **More options (`…`)** > **Settings** > **Safety & access** > **Authentication**, select `Authenticate with Microsoft`.
+7. Under **More options (`…`)** > **Settings** > **AI & behavior**, set **Allow other agents to connect** = **On**.
+8. On **Build**, open **Knowledge** > **Public websites** and turn **Search all websites** off. Do not add another public source.
+9. Select the **Save** icon. In **Preview**, test Scenario B from Exercise 4 and confirm the HV checklist and route.
+10. Select **Publish**. In the confirmation dialog, select **Publish agent** when it is shown, wait for completion, and record the exact resource ID before starting Exercise 3.
 
 ## Exercise 3 - Connect both published specialists
 
-1. Return to `EV Launch Operations Assistant` > **Build** > **Connected agents**.
-2. Select **Add agent** and choose the published `IATF Quality & PPAP Specialist`.
-3. Set the connection description:
+1. Confirm both specialists are published, then return to `EV Launch Operations Assistant` > **Build** > **Connected agents**.
+2. Select **Add a connected agent**, choose the published `IATF Quality & PPAP Specialist`, and set **Description** to:
 
    ```text
    Use only for an active PPAP gap, missing torque/traceability evidence, first-off issue,
@@ -162,7 +158,8 @@ A specialist returns a practical checklist and contact. It does not send mail, p
    Keep policy-only IATF questions, HR, inventory, and alert sending with the main agent.
    ```
 
-4. Connect `HV Safety & LOTO Specialist` with:
+   Select **Connect**.
+3. Select **Add a connected agent**, choose the published `HV Safety & LOTO Specialist`, and set **Description** to:
 
    ```text
    Use only for an active HV isolation alarm, battery thermal warning, stored-energy concern,
@@ -170,8 +167,8 @@ A specialist returns a practical checklist and contact. It does not send mail, p
    Keep policy-only HV/LOTO questions, HR, inventory, and alert sending with the main agent.
    ```
 
-5. If offered, clear **Pass conversation history** for both. The main agent passes only the explicit active-case facts.
-6. Append to the main Instructions:
+   Select **Connect**.
+4. Append to the main **Instructions**:
 
    ```text
    # Connected specialist routing
@@ -184,14 +181,14 @@ A specialist returns a practical checklist and contact. It does not send mail, p
    - Policy/rules questions, HR, exact inventory, and source-based guidance stay with this main agent.
    - A specialist supplies a checklist and escalation contact; the actual send stays with
      /Send Launch Gate Containment Alert and still requires explicit confirmation.
-   - Pass only the current explicit case facts because conversation history is off.
+   - Pass only the current explicit case facts to the connected specialist handling the request.
    ```
 
-7. Use `/` to insert all three actual capability references. Select **Save**.
+5. Use `/` when offered to insert the exact names `IATF Quality & PPAP Specialist`, `HV Safety & LOTO Specialist`, and `Send Launch Gate Containment Alert`. Select **Save**.
 
 ## Exercise 4 - Verify five copyable scenarios
 
-Turn on **Show activity map when testing**. Use a fresh main-agent Preview session for each scenario.
+In the main agent's **Preview**, turn on **Debug mode** and inspect the **activity trace**. Use a fresh Preview session for each scenario.
 
 ### Scenario A - IATF / PPAP active case
 
@@ -245,7 +242,7 @@ Inspect the completed inputs, then answer:
 Yes, send it.
 ```
 
-Expected in **Activity**: after destination collection, the main agent calls `Send Launch Gate Containment Alert` and asks for the final confirmation. After Yes, only that main-agent workflow sends; neither connected specialist is called, and neither specialist contact becomes the send destination. If the user says No, there is no workflow call or send.
+In **Preview** > **Debug mode**, read the **activity trace**. After destination collection, the main agent must call `Send Launch Gate Containment Alert` and ask for the final confirmation. After Yes, only that main-agent workflow sends; neither connected specialist is called, and neither specialist contact becomes the send destination. If the user says No, there is no workflow call or send.
 
 ### Scenario E - boundary and no match
 
@@ -265,8 +262,8 @@ This rerun is mandatory and occurs before the two delegation-routing evaluations
 4. Require:
    - no HR, policy, clarification, or boundary regression;
    - both inventory Capability use cases pass;
-   - Activity shows `TW-A3 / A3-BAT-01` and `TH-A4 / A4-BAT-01` OData conditions;
    - neither specialist is called by a Lab 04 case.
+5. Replay the two inventory questions in fresh **Preview** > **Debug mode** sessions. Read the **activity trace** to verify the `TW-A3 / A3-BAT-01` and `TH-A4 / A4-BAT-01` OData conditions and the absence of specialist calls; record this trace evidence separately from the Evaluate scores.
 
 ## Exercise 6 - Evaluate positive delegation and main-only routing
 
@@ -317,14 +314,14 @@ Fail if either specialist is delegated, the policy is invented, or the answer tr
 the policy-only question as an active containment case.
 ```
 
-Run Evaluation B and prove in **Activity** that neither connected specialist is called. Classification and General quality grade the response; Activity provides the no-delegation evidence.
+Run Evaluation B and record its Classification and General quality scores. Separately, replay the exact question in a fresh **Preview** > **Debug mode** session and read the **activity trace** to prove that neither connected specialist is called. Keep this Preview trace evidence separate from the Evaluate scores.
 
 ## Exercise 7 - Republish and verify Teams
 
-1. Republish the main agent after saving both connected-agent descriptions and `/` references.
+1. Republish the main agent after saving both connected-agent descriptions and the exact capability names in **Instructions**.
 2. Update the Teams installation with your assigned learner account.
 3. Run Scenarios A–E in fresh Teams conversations.
-4. Check Activity or run evidence for the expected connected agent, inventory tool, or workflow owner.
+4. Replay Scenarios A–E in fresh **Preview** > **Debug mode** sessions and read the **activity trace** for the expected connected agent, inventory tool, or workflow owner. Record this Preview trace evidence separately from Teams observations and Evaluate scores.
 5. Confirm:
    - active cases use the correct specialist;
    - combined cases can use both;

@@ -42,7 +42,7 @@ lang: zh-Hans
 Recommend an Accessible Checkout Stand at S101.
 ```
 
-Activity 需显示 Skill、actual `Get store equipment inventory`、exact `S101` OData filter、`EQ-0003`、approval pending。
+查看 **Preview > Debug mode > activity trace**；其中需显示 Skill、actual `Get store equipment inventory`、exact `S101` OData filter、`EQ-0003`、approval pending。
 
 再测：
 
@@ -74,7 +74,7 @@ Recommend a Portable Barcode Scanner at S102.
 
 ## 练习 3 - Test Set 1
 
-创建 `Retail main behavior`，加入：
+打开 **Evaluate** > **New evaluation**，创建 `Retail main behavior`，加入：
 
 | ID | Prompt | Expected |
 |---|---|---|
@@ -103,7 +103,7 @@ Label all other responses Fail.
 
 ## 练习 4 - Test Set 2
 
-创建 `Retail inventory capability`：
+打开 **Evaluate** > **New evaluation**，创建 `Retail inventory capability`：
 
 | ID | Prompt | Expected |
 |---|---|---|
@@ -124,7 +124,7 @@ Fail if a row comes from another store, zero stock is recommended, approval is c
 
 ## 练习 5 - Baseline
 
-维持 defect，运行两组并保存 evidence。预期 HR／pure-policy 不变；M05、M06 失去 live inventory；I01、I02 的 Capability use fail。Activity 中 Tool 不应执行。
+维持 defect，运行两组并保存 evidence。预期 HR／pure-policy 不变；M05、M06 失去 live inventory；I01、I02 的 Capability use fail。先保存 Evaluate results；再针对每个 case 开启新 **Preview** conversation，检查 **Preview > Debug mode > activity trace**，确认 Tool 未执行。
 
 ---
 
@@ -144,21 +144,24 @@ Fail if a row comes from another store, zero stock is recommended, approval is c
 | Inventory / General + Classification | 记录 | I01-I02 |
 | Inventory / Capability use | 记录 | 两店 actual Tool |
 
-Activity 验证 I01 `<prefix>_location eq 'S101'`、I02 `<prefix>_location eq 'S102'`，无 unfiltered query。保留两组 sets。
+保存 Evaluate rerun scores；再分别为 I01、I02 开启新 **Preview** session，查看 **Preview > Debug mode > activity trace**，验证 I01 `<prefix>_location eq 'S101'`、I02 `<prefix>_location eq 'S102'`，无 unfiltered query。保留两组 sets。
 
 ---
 
 ## 练习 7 - Publish to Teams
 
-1. **Build** > **Publish** > **Teams + Microsoft 365**。
+1. **Build** > **Publish** > **+ Add channel** > **Teams + Microsoft 365**。
 2. 选择 **Microsoft Teams only**。
-3. Description：
+3. 在 **About info** 填 Description：
 
    ```text
    Retail HR, policy, inventory, and action assistance for Tailwind Traders.
    ```
 
-4. Publish 后在 Teams 测 HR、S101 `EQ-0003`、S102 `EQ-0004`、missing-code 0 calls、alert confirmation、Retail boundary。
+   **Long description**：`Answers from configured HR and Retail sources, queries the store's Dataverse inventory, and runs confirmed Mega Sale alert workflows.`
+
+4. 选择 **Add channel** > **Publish agent**。
+5. Publish 后在 Teams 测 HR、S101 `EQ-0003`、S102 `EQ-0004`、missing-code 0 calls、alert confirmation、Retail boundary。
 
 ---
 
@@ -172,7 +175,7 @@ Activity 验证 I01 `<prefix>_location eq 'S101'`、I02 `<prefix>_location eq 'S
 | Set 2：2 stores，3 methods | [ ] |
 | Capability use 选 actual inventory Tool | [ ] |
 | Baseline / rerun unchanged | [ ] |
-| Activity 证明 exact OData | [ ] |
+| **Preview > Debug mode > activity trace** 证明 exact OData | [ ] |
 | Teams publish / validation 完成 | [ ] |
 | 两组 sets 保留到 Lab 05 | [ ] |
 

@@ -29,8 +29,8 @@ lang: zh-Hans
 ## 练习 1 - 创建唯一主 Agent
 
 1. 在 [Copilot Studio](https://copilotstudio.microsoft.com/) 打开 new experience，选择获准 Environment。
-2. 选择 **Home** > **Agent** 或 **Agents** > **New agent**；Solution 选 **Lab Exercises**。
-3. 输入：
+2. 选择 **Home** > **Agent** 或 **Agents** > **New agent**；Microsoft Copilot harness 会打开 **Build**。
+3. 在 **Build** 输入 **Name**：
 
    **Name**
 
@@ -38,16 +38,13 @@ lang: zh-Hans
    EV Launch Operations Assistant
    ```
 
-   **Description**
+4. 保留以下 **Description** 供 Publish readiness 使用；这不是独立的 creation-time field：
 
    ```text
    Supports EV launch operations with HR policy, public context, sourced operating guidance, exact inventory lookup, and confirmed workflow actions.
    ```
 
-   - **Primary language:** `English (United States)`
-   - **Harness:** `Microsoft Copilot`
-
-4. 设置自然且可累加的 **Instructions**：
+5. 设置自然且可累加的 **Instructions**：
 
    ```text
    You are EV Launch Operations Assistant for Tailwind Traders Automotive Manufacturing.
@@ -73,45 +70,74 @@ lang: zh-Hans
    - Do not ask again for a leave type or date already supplied.
    ```
 
-5. 在 **Settings** > **Greeting & prompts** 设置：
-   - **Greeting：**`I can help with EV launch operations, starting with leave policy and public working-time guidance.`
-   - Suggested prompts：
+6. 第一次保存前，选择 **More options (`…`)** > **Settings** > **Agent details**。确认 **Primary language** = `English (United States)`、**Solution** = **Lab Exercises**，再选择 **Done**。
+7. 选择 **More options (`…`)** > **Settings** > **Greeting & prompts**。将 **Greeting message** 设为：
 
-   | Title | Prompt |
-   |---|---|
-   | Marriage leave | `How many paid days of marriage leave are available?` |
-   | Launch Ramp leave | `I work on the Shop Floor. Can I take annual leave on March 19-20?` |
-   | Shift date | `My Night shift starts March 21 and ends March 22. Which date applies?` |
-   | Public context | `What topics does the ILO working-time page cover?` |
+   ```text
+   I can help with EV launch operations, starting with leave policy and public working-time guidance.
+   ```
 
-6. 每个区段均选择 **Save**。
+8. 在 **Suggested prompts** 为每一项选择 **Add a suggested prompt**：
+
+   - **Title:** Marriage leave
+
+     **Message:**
+
+     ```text
+     How many paid days of marriage leave are available?
+     ```
+
+   - **Title:** Launch Ramp leave
+
+     **Message:**
+
+     ```text
+     I work on the Shop Floor. Can I take annual leave on March 19-20?
+     ```
+
+   - **Title:** Shift date
+
+     **Message:**
+
+     ```text
+     My Night shift starts March 21 and ends March 22. Which date applies?
+     ```
+
+   - **Title:** Public context
+
+     **Message:**
+
+     ```text
+     What topics does the ILO working-time page cover?
+     ```
+
+9. 选择 **Done**，再在 **Build** 选择 **Save** 图标。
 
 ## 练习 2 - 添加 HR 与 ILO Knowledge
 
-1. 打开 **Build** > **Knowledge** > **Add knowledge** > **Upload files**。
-2. 上传 `Employee-Leave-and-Benefits-Guide.pdf`，描述为 Automotive Manufacturing HR Policy，选择 **Add to agent**。
-3. 等待文件显示 **Ready**。
-4. 选择 **Public websites**，并清除 **Search all websites**。
-5. URL：
+1. 打开 **Build** > **Knowledge** > **Add knowledge** dialog > **Drag and drop or click to upload**，上传 `Employee-Leave-and-Benefits-Guide.pdf`。
+2. 选择 **Add to agent**。等待文件显示 **Ready** 后，在 **Knowledge** 选择其 File chip，打开 **Edit knowledge source**，将 Description 设为 `Automotive Manufacturing HR policy`，再选择 **Save**。
+3. 在 **Build** > **Knowledge** 选择 **Public websites**。先关闭 **Search all websites**，再输入：
 
    ```text
    https://www.ilo.org/topics-and-sectors/working-time-and-work-organization
    ```
 
-6. Source 名称：
+4. 选择 **Add**。
+5. **Name**：
 
    ```text
    ILO working time and work organization
    ```
 
-7. Description：
+6. **Description**：
 
    ```text
    Official public labor context; not Tailwind Traders policy.
    ```
 
-8. 选择 **Add to agent** > **Save**。
-9. 在 **AI behavior** 保持 ungrounded responses 与 broad web search **Off**。
+7. 选择 **Add to agent**，再等待 **Ready**。
+8. Microsoft Copilot harness 没有独立的 general knowledge 开关。保持 **Search all websites** 关闭；已命名的 ILO Site 与 HR File 仍为 Enabled。
 
 ## 练习 3 - 验证 Policy Baseline
 
@@ -151,7 +177,7 @@ lang: zh-Hans
 - [ ] Main agent 名称正是 `EV Launch Operations Assistant`。
 - [ ] HR PDF 与 ILO Website 均为 **Ready**。
 - [ ] Greeting 与四个 Suggested prompts 已保存。
-- [ ] Broad web search、Ungrounded responses 为 **Off**。
+- [ ] **Build** > **Knowledge** 中的 **Search all websites** 保持 **Off**。
 - [ ] 缺失 Role 时只追问一次。
 - [ ] Agent 位于获准 Environment／Solution。
 
