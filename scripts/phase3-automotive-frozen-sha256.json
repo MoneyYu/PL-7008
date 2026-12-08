@@ -1,7 +1,7 @@
 {
   "phase": 3,
   "frozen_directory": "docs/automotive-manufacturing",
-  "generated_utc": "2026-12-08T02:00:00Z",
+  "generated_utc": "2026-12-08T11:06:08Z",
   "file_count": 70,
   "files": [
     {
@@ -66,8 +66,8 @@
     },
     {
       "path": "docs/automotive-manufacturing/copilot-01-policy-agent/en/index.md",
-      "bytes": 8180,
-      "sha256": "23eb1f07f0beed9ba2d53451997b16f419ddc7500eb9dec4387c810848721392"
+      "bytes": 8327,
+      "sha256": "a574b8f9412ca8386d603670750bd8e2ba2de8d4ca07a0222933032d4518ff32"
     },
     {
       "path": "docs/automotive-manufacturing/copilot-01-policy-agent/index.md",
@@ -76,13 +76,13 @@
     },
     {
       "path": "docs/automotive-manufacturing/copilot-01-policy-agent/zh-cn/index.md",
-      "bytes": 7377,
-      "sha256": "54d15fb8550914e0d0e3c283718b7b747402259ead30ae3ab3b27b32143f518b"
+      "bytes": 7518,
+      "sha256": "d2d85bb67a184e0c98e128fb2608ef39561d68226ed4a8d5bb34e02af8e50e3c"
     },
     {
       "path": "docs/automotive-manufacturing/copilot-01-policy-agent/zh-tw/index.md",
-      "bytes": 7521,
-      "sha256": "ce7ee1a97fffe335d43f0ba0e7d432f4a1bf05fe9d370e4cc424ea3558f6c5a2"
+      "bytes": 7659,
+      "sha256": "2f1848c64fc45149c1f1b891b28bba0285e08caa4bbed22b70c503e06f46d15b"
     },
     {
       "path": "docs/automotive-manufacturing/copilot-02-knowledge-tools-skills/en/index.md",
@@ -216,8 +216,8 @@
     },
     {
       "path": "docs/automotive-manufacturing/standard-01-create-agents/en/index.md",
-      "bytes": 7936,
-      "sha256": "84c92659f665216793a7d1a2370c800364c3e00f7dff07a6ad6b6200440d212c"
+      "bytes": 7998,
+      "sha256": "3bf0b0996e0569dcbe1a40c045dd02c1222a9d582cbb52ea562a5aea994ef62b"
     },
     {
       "path": "docs/automotive-manufacturing/standard-01-create-agents/index.md",
@@ -226,13 +226,13 @@
     },
     {
       "path": "docs/automotive-manufacturing/standard-01-create-agents/zh-cn/index.md",
-      "bytes": 7775,
-      "sha256": "ad8540e5b9cf6bb9c7ff034dba35035442ab4bd50776572023ebbc64c96be8e4"
+      "bytes": 7848,
+      "sha256": "bee06b7b1c96f9427d34caa48af2cba364967ef2c6e1bb9c8493f792dcae432a"
     },
     {
       "path": "docs/automotive-manufacturing/standard-01-create-agents/zh-tw/index.md",
-      "bytes": 7812,
-      "sha256": "913734988caf7600b837bc1d8c784c8771feb8ff4ed718eea0d1432ccf9cec88"
+      "bytes": 7885,
+      "sha256": "6704ae8ae4ff22594bf7897f3015c0397a44b33418a7c96430d68de037ed8a1c"
     },
     {
       "path": "docs/automotive-manufacturing/standard-02-manage-topics/en/index.md",

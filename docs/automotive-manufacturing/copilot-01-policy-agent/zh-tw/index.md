@@ -83,9 +83,27 @@ lang: zh-Hant
 1. 開啟 **Build** > **Knowledge** > **Add knowledge** > **Upload files**。
 2. 上傳 `Employee-Leave-and-Benefits-Guide.pdf`，描述為 Automotive Manufacturing HR Policy，再選 **Add to agent**。
 3. 等待檔案顯示 **Ready**。
-4. 選 **Public websites**，清除 **Search all websites**，加入上方 ILO URL，Name 設為 `ILO working time and work organization`。
-5. Description 設為 `Official public labor context; not Tailwind Traders policy.`，再 **Add to agent** > **Save**。
-6. 在 **AI behavior** 保持 ungrounded responses 與 broad web search **Off**；已命名的 ILO Site 與 HR File 維持 Enabled。
+4. 選取 **Public websites**，並清除 **Search all websites**。
+5. URL：
+
+   ```text
+   https://www.ilo.org/topics-and-sectors/working-time-and-work-organization
+   ```
+
+6. Source 名稱：
+
+   ```text
+   ILO working time and work organization
+   ```
+
+7. Description：
+
+   ```text
+   Official public labor context; not Tailwind Traders policy.
+   ```
+
+8. 選取 **Add to agent** > **Save**。
+9. 在 **AI behavior** 保持 ungrounded responses 與 broad web search **Off**；已命名的 ILO Site 與 HR File 維持 Enabled。
 
 ## 練習 3 - 驗證 Policy Baseline
 

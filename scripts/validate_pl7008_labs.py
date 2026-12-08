@@ -108,6 +108,39 @@ COPILOT_INVENTORY_TOOLS = {
     "electronics": "Get plant fixture inventory",
     "automotive": "Get plant tooling inventory",
 }
+PUBLIC_WEBSITE_COPY_BLOCKS = {
+    ("retail", "standard-01-create-agents"): (
+        "https://www.gov.uk/consumer-protection-rights",
+        "GOV.UK consumer rights",
+        "Official UK government consumer guidance on buying goods and services, including faulty goods, "
+        "returns, and refunds.",
+    ),
+    ("retail", "copilot-01-policy-agent"): (
+        "https://www.gov.uk/holiday-entitlement-rights",
+        "GOV.UK holiday entitlement and leave rights",
+        "Official public holiday-entitlement reference for general context, not Tailwind Traders policy.",
+    ),
+    ("electronics", "standard-01-create-agents"): (
+        "https://www.nist.gov/mep/iso-and-quality-management",
+        "NIST ISO and quality management",
+        "Official NIST public overview of ISO quality management. It contains no Tailwind Traders plant policy.",
+    ),
+    ("electronics", "copilot-01-policy-agent"): (
+        "https://www.ilo.org/topics-and-sectors/working-time-and-work-organization",
+        "ILO working time and work organization",
+        "Official ILO public guidance for general working-time context; it is not Tailwind Traders policy.",
+    ),
+    ("automotive", "standard-01-create-agents"): (
+        "https://www.aiag.org/quality/iatf-16949-2016",
+        "AIAG IATF 16949 public overview",
+        "Official public IATF 16949 overview; not Tailwind Traders operating policy.",
+    ),
+    ("automotive", "copilot-01-policy-agent"): (
+        "https://www.ilo.org/topics-and-sectors/working-time-and-work-organization",
+        "ILO working time and work organization",
+        "Official public labor context; not Tailwind Traders policy.",
+    ),
+}
 LAB05_PROMPT_HEADINGS = re.compile(
     r"(?im)^###\s+(?:"
     r"(?:Scenario\s+[A-E])|"
@@ -139,6 +172,9 @@ LIQUID_URL = re.compile(
     r"(?P<localized>\s*\|\s*append:\s*lang_suffix)?"
     r"\s*\|\s*(?:relative_url|absolute_url)\s*}}"
 )
+ATX_HEADING = re.compile(r"(?m)^(?P<marks>#{1,6})[ \t]+(?P<title>[^\n]+?)[ \t]*#*[ \t]*$")
+PUBLIC_WEBSITE_MARKER = re.compile(r"(?i)public websites?|公開網站|公开网站")
+ADD_KNOWLEDGE_MARKER = re.compile(r"(?i)\+?\s*add knowledge")
 
 
 class SiteError(ValueError):
@@ -268,6 +304,194 @@ def split_fences(body: str) -> tuple[str, tuple[str, ...]]:
             block.append(content[offset:])
     require(block is None, f"unclosed {marker} code fence at body line {opened}")
     return "".join(prose), tuple(blocks)
+
+
+def mask_comments_outside_fences(text: str) -> str:
+    lines = normalize_lf(text).splitlines(keepends=True)
+    masked: list[str] = []
+    marker = ""
+    indent = 0
+    depth = 0
+    in_comment = False
+    for line in lines:
+        content = line
+        level = 0
+        while (not marker or level < depth) and (quote := QUOTE.match(content)):
+            content = content[quote.end():]
+            level += 1
+        fence = FENCE.fullmatch(content.rstrip("\n"))
+        if marker:
+            masked.append(line)
+            if (
+                level == depth
+                and fence
+                and fence["marker"].startswith(marker)
+                and not fence["info"].strip()
+                and len(fence["indent"]) <= indent + 3
+            ):
+                marker = ""
+            continue
+        if not in_comment and fence and not (
+            fence["marker"].startswith("`") and "`" in fence["info"]
+        ):
+            marker, indent, depth = fence["marker"], len(fence["indent"]), level
+            masked.append(line)
+            continue
+
+        chars = list(line)
+        position = 0
+        while position < len(line):
+            if in_comment:
+                end = line.find("-->", position)
+                stop = len(line) if end < 0 else end + 3
+                for index in range(position, stop):
+                    if chars[index] not in "\r\n":
+                        chars[index] = " "
+                if end < 0:
+                    position = len(line)
+                else:
+                    position = end + 3
+                    in_comment = False
+                continue
+            start = line.find("<!--", position)
+            if start < 0:
+                break
+            in_comment = True
+            position = start
+        masked.append("".join(chars))
+    return "".join(masked)
+
+
+def mask_fenced_content(text: str) -> str:
+    lines = normalize_lf(text).splitlines(keepends=True)
+    masked: list[str] = []
+    marker = ""
+    indent = 0
+    depth = 0
+    for line in lines:
+        content = line
+        level = 0
+        while (not marker or level < depth) and (quote := QUOTE.match(content)):
+            content = content[quote.end():]
+            level += 1
+        fence = FENCE.fullmatch(content.rstrip("\n"))
+        opening = not marker and fence and not (
+            fence["marker"].startswith("`") and "`" in fence["info"]
+        )
+        closing = (
+            bool(marker)
+            and level == depth
+            and fence
+            and fence["marker"].startswith(marker)
+            and not fence["info"].strip()
+            and len(fence["indent"]) <= indent + 3
+        )
+        if opening or marker:
+            masked.append("".join(
+                char if char in "\r\n" else " "
+                for char in line
+            ))
+            if opening:
+                marker, indent, depth = fence["marker"], len(fence["indent"]), level
+            elif closing:
+                marker = ""
+        else:
+            masked.append(line)
+    return "".join(masked)
+
+
+def public_website_setup_section(text: str) -> str:
+    visible = mask_fenced_content(mask_comments_outside_fences(text))
+    headings = list(ATX_HEADING.finditer(visible))
+    candidates: list[tuple[int, int]] = []
+    for index, heading in enumerate(headings):
+        level = len(heading["marks"])
+        end = len(visible)
+        for later in headings[index + 1:]:
+            if len(later["marks"]) <= level:
+                end = later.start()
+                break
+        section = visible[heading.end():end]
+        if (
+            PUBLIC_WEBSITE_MARKER.search(section)
+            and ADD_KNOWLEDGE_MARKER.search(section)
+        ):
+            candidates.append((heading.end(), end))
+    require(bool(candidates), "visible public website setup section with Public website/Add knowledge is missing")
+    start, end = min(candidates, key=lambda candidate: candidate[1] - candidate[0])
+    return text[start:end]
+
+
+def copyable_list_text_fences(text: str) -> tuple[str, ...]:
+    visible = mask_comments_outside_fences(text)
+    lines = normalize_lf(visible).splitlines(keepends=True)
+    payloads: list[str] = []
+    in_numbered_item = False
+    marker = ""
+    indent = 0
+    depth = 0
+    index = 0
+    while index < len(lines):
+        raw = lines[index]
+        content = raw
+        level = 0
+        while (not marker or level < depth) and (quote := QUOTE.match(content)):
+            content = content[quote.end():]
+            level += 1
+        fence = FENCE.fullmatch(content.rstrip("\n"))
+        line = raw.removesuffix("\n")
+        if marker:
+            if (
+                level == depth
+                and fence
+                and fence["marker"].startswith(marker)
+                and not fence["info"].strip()
+                and len(fence["indent"]) <= indent + 3
+            ):
+                marker = ""
+            index += 1
+            continue
+        if re.match(r"^\d+[.)][ \t]+", line):
+            in_numbered_item = True
+        elif line and not line.startswith((" ", "\t")):
+            in_numbered_item = False
+        if line != "   ```text":
+            if fence and not (
+                fence["marker"].startswith("`") and "`" in fence["info"]
+            ):
+                marker, indent, depth = fence["marker"], len(fence["indent"]), level
+            index += 1
+            continue
+        require(in_numbered_item, "```text``` copy block must be inside a numbered-list item")
+        index += 1
+        body: list[str] = []
+        while index < len(lines) and lines[index].removesuffix("\n") != "   ```":
+            code_line = lines[index].removesuffix("\n")
+            require(
+                code_line.startswith("   "),
+                "```text``` copy block must use the exact three-space fence indentation",
+            )
+            body.append(code_line[3:])
+            index += 1
+        require(index < len(lines), "unclosed three-space ```text``` copy fence")
+        payloads.append("\n".join(body))
+        index += 1
+    return tuple(payloads)
+
+
+def validate_public_website_copy_blocks(
+    source: str,
+    text: str,
+    expected: tuple[str, str, str],
+) -> None:
+    section = public_website_setup_section(text)
+    payloads = copyable_list_text_fences(section)
+    labels = ("URL", "Source Name", "Description")
+    for label, payload in zip(labels, expected, strict=True):
+        require(payloads.count(payload) == 1, (
+            f"{source}: Public website {label} is missing an exact single-line "
+            f"```text``` copy block in the setup section"
+        ))
 
 
 def markdown_url(match: re.Match[str]) -> str:
@@ -937,6 +1161,16 @@ def lab_contract_checks(
                 errors.append(f"{source}: fenced Lab instructions contain prohibited immersion-breaking text")
             if "example.invalid" in text.casefold():
                 errors.append(f"{source}: contains the placeholder email domain example.invalid")
+        for slug in ("standard-01-create-agents", "copilot-01-policy-agent"):
+            expected = PUBLIC_WEBSITE_COPY_BLOCKS[(bu, slug)]
+            for locale in LOCALES:
+                source = f"{directory}/{slug}/{locale}/index.md"
+                if source not in pages:
+                    continue
+                try:
+                    validate_public_website_copy_blocks(source, read(DOCS / source), expected)
+                except SiteError as error:
+                    errors.append(str(error))
         tool = COPILOT_INVENTORY_TOOLS[bu]
         for locale in LOCALES:
             source = f"{directory}/{EQUIPMENT_SLUG}/{locale}/index.md"
@@ -1082,6 +1316,122 @@ def expect_site_error(check: Callable[[], object], expected: str) -> None:
 def validator_self_tests() -> None:
     expect_site_error(lambda: yaml_mapping('title: "unterminated'), "invalid YAML")
     expect_site_error(lambda: yaml_mapping("title: first\ntitle: second"), "duplicate YAML key")
+
+    copy_expected = (
+        "https://www.example.test/public-context",
+        "Example public context",
+        "Official public context; not company policy.",
+    )
+    copy_fixture = """## Exercise 1 - Add public website knowledge
+
+1. Open **Knowledge** > **Add knowledge** > **Public websites**.
+2. Add:
+
+   ```text
+   https://www.example.test/public-context
+   ```
+
+3. Name:
+
+   ```text
+   Example public context
+   ```
+
+4. Describe:
+
+   ```text
+   Official public context; not company policy.
+   ```
+"""
+    validate_public_website_copy_blocks("fixture.md", copy_fixture, copy_expected)
+    invalid_fixtures = (
+        copy_fixture.replace(
+            "   ```text\n   Example public context\n   ```",
+            "`Example public context`",
+        ),
+        copy_fixture.replace(
+            "   ```text\n   Example public context\n",
+            "   ```\n   Example public context\n",
+        ),
+        copy_fixture.replace(
+            "   ```text\n   Example public context\n",
+            "   ```json\n   Example public context\n",
+        ),
+        copy_fixture.replace(
+            "   ```text\n   https://www.example.test/public-context\n",
+            "```text\nhttps://www.example.test/public-context\n",
+        ),
+        copy_fixture.replace(
+            "   ```text\n   https://www.example.test/public-context\n",
+            "   ~~~text\n   https://www.example.test/public-context\n",
+        ),
+        copy_fixture.replace(
+            "   ```text\n"
+            "   https://www.example.test/public-context\n"
+            "   ```",
+            "   ~~~text\n"
+            "   ```text\n"
+            "   https://www.example.test/public-context\n"
+            "   ```\n"
+            "   ~~~",
+        ),
+        copy_fixture.replace(
+            "   ```text\n   Example public context\n   ```",
+            "<!--\n   ```text\n   Example public context\n   ```\n-->",
+        ),
+        copy_fixture.replace(
+            "   Example public context\n",
+            "   Name: Example public context\n",
+        ),
+        copy_fixture.replace(
+            "   Example public context\n",
+            "   Example public context\n   Not a second field\n",
+        ),
+        copy_fixture.replace(
+            "   Example public context\n",
+            "   Example public context <!-- literal comment text -->\n",
+        ),
+    )
+    for invalid_fixture in invalid_fixtures:
+        expect_site_error(
+            lambda fixture=invalid_fixture: validate_public_website_copy_blocks(
+                "fixture.md", fixture, copy_expected,
+            ),
+            "missing an exact single-line",
+        )
+
+    relocated_copy_fixture = """## Exercise 1 - Add HR and public guidance
+
+### Task 1.1 - Upload the HR guide
+
+1. Open **Knowledge** > **Upload files**.
+2. Enter:
+
+   ```text
+   https://www.example.test/public-context
+   ```
+
+### Task 1.2 - Add the public website
+
+1. Open **Knowledge** > **Add knowledge** > **Public websites**.
+2. Name:
+
+   ```text
+   Example public context
+   ```
+
+3. Describe:
+
+   ```text
+   Official public context; not company policy.
+   ```
+"""
+    expect_site_error(
+        lambda: validate_public_website_copy_blocks(
+            "fixture.md", relocated_copy_fixture, copy_expected,
+        ),
+        "missing an exact single-line",
+    )
 
     hidden_nav = """{% if page.lang == 'en' %}
 <nav><a href="{{ '/' | relative_url }}">Home</a></nav>

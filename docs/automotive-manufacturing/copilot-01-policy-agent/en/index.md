@@ -84,9 +84,27 @@ Create **`EV Launch Operations Assistant`** once in the **Microsoft Copilot harn
 1. Open **Build** > **Knowledge** > **Add knowledge** > **Upload files**.
 2. Upload `Employee-Leave-and-Benefits-Guide.pdf`, describe it as the Automotive Manufacturing HR policy, and select **Add to agent**.
 3. Wait for the file to show **Ready**.
-4. Select **Public websites**. Clear **Search all websites**, add the ILO URL above, and name it `ILO working time and work organization`.
-5. Describe the site as `Official public labor context; not Tailwind Traders policy.` Select **Add to agent** and **Save**.
-6. In **AI behavior**, keep ungrounded responses and broad web search **Off**. The named ILO website and uploaded HR file remain enabled.
+4. Select **Public websites** and clear **Search all websites**.
+5. Enter the URL:
+
+   ```text
+   https://www.ilo.org/topics-and-sectors/working-time-and-work-organization
+   ```
+
+6. Name the source:
+
+   ```text
+   ILO working time and work organization
+   ```
+
+7. Set the description:
+
+   ```text
+   Official public labor context; not Tailwind Traders policy.
+   ```
+
+8. Select **Add to agent** and **Save**.
+9. In **AI behavior**, keep ungrounded responses and broad web search **Off**. The named ILO website and uploaded HR file remain enabled.
 
 ## Exercise 3 - Establish the policy baseline
 
