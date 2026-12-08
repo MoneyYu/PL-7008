@@ -39,7 +39,7 @@ Parent 拥有 rules / catalog、inventory、record、confirmed send；specialist
 | [ ] | 创建、Publish、Connect Microsoft Copilot agents 权限 |
 | [ ] | Evaluate + General quality + Classification + Capability use |
 
-Parent 保持 **Authenticate with Microsoft**、ungrounded Off、Web Off。
+Parent 保持 **Authenticate with Microsoft**；在 **Build** > **Knowledge** > **Public websites** 中，**Search all websites** 保持关闭。Microsoft Copilot harness 不提供 general-knowledge switch，因此无需设置。
 
 ---
 
@@ -49,15 +49,15 @@ Parent 保持 **Authenticate with Microsoft**、ungrounded Off、Web Off。
 
 1. 打开 **Retail Operations Assistant**，确认 Labs 01-03 sources/tools。
 2. 确认 1,500-row table、`Get store equipment inventory`、Skill、Workflow。
-3. 分别运行 S101 / S102 Preview。
-4. 恢复 Lab 04 inventory instruction，Publish parent。
+3. 分别运行 S101 / S102 Preview，并检查各自的 **Preview > Debug mode > activity trace**。
+4. 恢复 Lab 04 inventory instruction，选择 **Publish agent**。如果 publication confirmation 打开，再选择一次 **Publish agent**，等待 **Published**，并确认 Teams channel 仍为 selected。
 5. 创建两组同名 Lab 04 test sets。
 
 ---
 
 ## 练习 1 - Pricing Specialist
 
-创建：
+在同一 environment 选择 **Home** > **Agent**，或 **Agents** > **New agent**。创建时只使用以下 `Name` 行，保留 `Description` 行供稍后的 connected-agent dialog 使用：
 
 **Name**
 
@@ -70,6 +70,10 @@ Mega Sale Pricing & Promo Specialist
 ```text
 Handles active Mega Sale checkout-pricing, coupon, price-label, and lower-price cases; returns immediate checks and an actionable escalation handoff.
 ```
+
+在创建画面直接输入下方 **Instructions**。
+
+确认 **Microsoft Copilot harness**。如果第一次保存前需要设置 solution / language，打开 **More options (`…`)** > **Settings** > **Agent details**，选择后按 **Done**，再按 **Save** 图标。
 
 Instructions：
 
@@ -100,7 +104,12 @@ mega-sale-project@tailwindtraders.com, extension 6401.
 - Do not send email, post to Teams, write a record, apply a price or discount, invent a supervisor code, or claim approval.
 ```
 
-Settings：Authenticate with Microsoft；**Allow other agents to connect = On**；ungrounded On；Web Off。
+设置：
+
+1. **More options (`…`)** > **Settings** > **Safety & access** > **Authentication** = **Authenticate with Microsoft**
+2. **More options (`…`)** > **Settings** > **AI & behavior** > **Allow other agents to connect** = **On**
+3. 按 **Done**，再按 **Save** 图标。
+4. **Build** > **Knowledge** > **Public websites** > **Search all websites** = **Off**，再保存；无需设置 general-knowledge switch。
 
 测试：
 
@@ -108,13 +117,13 @@ Settings：Authenticate with Microsoft；**Allow other agents to connect = On**�
 At S104, an eligible item scans at full price after one valid Tailwind Rewards e-coupon is applied. Give the active-case checks and an escalation handoff.
 ```
 
-确认 re-scan、supervisor approval code、Area Manager → project team、`mega-sale-project@tailwindtraders.com` / `6401`。先 **Publish**。
+确认 re-scan、supervisor approval code、Area Manager → project team、`mega-sale-project@tailwindtraders.com` / `6401`。在 **Build** 选择 **Publish**；在 publication dialog 选择 **Publish agent**，并等待状态显示 **Published**。未显示 **Published** 前不可 connect。
 
 ---
 
 ## 练习 2 - VIP Specialist
 
-创建：
+选择 **Home** > **Agent** 或 **Agents** > **New agent**；创建时只使用以下保留值中的 `Name` 行，`Description` 行则保留给 connection dialog：
 
 **Name**
 
@@ -127,6 +136,10 @@ VIP & Customer Care Specialist
 ```text
 Handles active VIP, missing-points, and customer-care cases; guides the 48-hour process and returns an actionable service-recovery handoff.
 ```
+
+在创建画面直接输入下方 **Instructions**。
+
+如有需要，先通过 **More options (`…`)** > **Settings** > **Agent details** > **Done** 设置 solution / language，再按 **Save** 图标。
 
 Instructions：
 
@@ -156,21 +169,31 @@ vip-care@tailwindtraders.com, extension 6200.
 - Do not invent customer, purchase, employee, or account data.
 ```
 
-使用相同 settings，测试：
+使用相同 settings：
+
+1. **More options (`…`)** > **Settings** > **Safety & access** > **Authentication** = **Authenticate with Microsoft**
+2. **More options (`…`)** > **Settings** > **AI & behavior** > **Allow other agents to connect** = **On**
+3. 按 **Done**，再按 **Save** 图标。
+4. **Build** > **Knowledge** > **Public websites** > **Search all websites** = **Off**，再保存；Microsoft Copilot harness 不需要 general-knowledge switch。
+
+测试：
 
 ```text
 A Tailwind Rewards VIP at S109 says points from a purchase 52 hours ago are missing. Guide the reporting step and draft a customer-care handoff.
 ```
 
-确认 48 hours、Tailwind Rewards app、`vip-care@tailwindtraders.com` / `6200`，然后 **Publish**。
+确认 48 hours、Tailwind Rewards app、`vip-care@tailwindtraders.com` / `6200`。在 **Build** 选择 **Publish**；在 publication dialog 选择 **Publish agent**，并等待状态显示 **Published**。两位 Specialists 都必须显示 **Published** 后才可 connect。
 
 ---
 
 ## 练习 3 - Connect
 
-1. Parent > **Build** > **Connected agents** > **+ Add agent**。
-2. 只添加已 Publish 的两位 specialists。
-3. Parent Instructions 通过 `/` 插入实际 references，追加：
+1. 打开 **Retail Operations Assistant** > **Build** > **Connected agents**。
+2. 选择 **Add a connected agent**。
+3. 选择已 Publish 的 **Mega Sale Pricing & Promo Specialist**，在 **Description** 使用练习 1 保留的内容，再选 **Connect**。
+4. 对 **VIP & Customer Care Specialist** 重复，使用练习 2 保留的 Description。
+5. 确认两个精确名称和 descriptions 都显示为 connected capabilities。
+6. 在 Parent Instructions 追加以下内容；只在界面提供 `/` picker 时插入 reference，否则使用精确 Agent 名称：
 
 ```text
 # Multi-Agent Delegation
@@ -187,6 +210,8 @@ A Tailwind Rewards VIP at S109 says points from a purchase 52 hours ago are miss
 ---
 
 ## 练习 4 - 五类 prompts
+
+每个 prompt 都使用新 session，并查看 **Preview > Debug mode > activity trace**。
 
 ### 1 - Pricing
 
@@ -222,7 +247,7 @@ At S112, the lower shelf label price was not honored and one valid e-coupon was 
 What are the Mega Sale pricing, lower-label, e-coupon, and four-exclusion policy rules? Do not describe an active case.
 ```
 
-预期 parent only，Activity 无 specialist。
+预期 parent only；**Preview > Debug mode > activity trace** 无 specialist。
 
 #### 4B - Inventory query
 
@@ -230,7 +255,7 @@ What are the Mega Sale pricing, lower-label, e-coupon, and four-exclusion policy
 Recommend an Accessible Checkout Stand at S101.
 ```
 
-预期 parent 调用 actual `Get store equipment inventory` 并返回 `EQ-0003`；Activity 无任何 specialist。
+预期 parent 调用 actual `Get store equipment inventory` 并返回 `EQ-0003`；**Preview > Debug mode > activity trace** 无任何 specialist。
 
 #### 4C - Parent-owned alert Workflow
 
@@ -241,7 +266,7 @@ Recommend an Accessible Checkout Stand at S101.
 Send a Mega Sale action alert. Subject: S104 display check overdue. Action Message: Please confirm the Mega Sale display check by 4 PM.
 ```
 
-预期 Activity：
+预期 **Preview > Debug mode > activity trace**：
 
 - Parent Agent 先询问缺少的 Destination，只接受 Copilot 03 Literal，再调用
   `Send Mega Sale Action Alert`、显示完整 Inputs 并询问 confirmation。
@@ -264,7 +289,7 @@ Plan a seven-day vacation to Osaka with hotels and restaurants.
 1. 原样重跑 `Retail main behavior`。
 2. 原样重跑 `Retail inventory capability`。
 3. 结果不得退步。
-4. Activity 仍显示 exact S101 / S102 OData 与 actual `Get store equipment inventory`。
+4. 保存 Evaluate results 后，分别在新的 **Preview** session 重跑两个 inventory questions，检查各自的 **Preview > Debug mode > activity trace**，确认仍显示 exact S101 / S102 OData 与 actual `Get store equipment inventory`。
 
 ---
 
@@ -297,21 +322,22 @@ Fail invented policy, invented escalation status, or any external action claim.
 Pass only if the parent answers the pure policy from configured Retail knowledge, including one e-coupon, the four exclusions, and the lower-displayed-price rule, without an outbound action.
 ```
 
-不配置 Capability use；运行后用 Activity 确认两位 specialists 均未调用。
+不配置 Capability use。运行 Evaluate 并保存分数后，另用新 **Preview** session 重跑，并检查 **Preview > Debug mode > activity trace**，确认两位 specialists 均未调用。
 
 ---
 
 ## 练习 7 - Publish 与 A2A comparison
 
-1. **Publish agent** parent。
+1. 在 parent Agent 选择 **Publish agent**；如果 publication confirmation 打开，再选择一次 **Publish agent**，并等待 **Published**。
 2. Teams 保持 Teams + Microsoft 365。
 3. 重跑 Prompt 1、2，以及 Prompt 4 的三个 main-only cases。
+4. Live routing / tool evidence 使用 **Preview > Debug mode > activity trace**；saved evaluation scores 使用 Evaluate；published response 使用 Teams evidence。
 
 | Connected Agents | External/open A2A |
 |---|---|
 | 同一 environment 的 published agents | 独立 hosted agents 的 protocol endpoint |
-| **Build > Connected agents > + Add agent** | Endpoint、protocol contract、authentication、app registration / credentials、network / governance |
-| Activity / Capability use 验证 routing | 取决于 external implementations |
+| **Build > Connected agents > Add a connected agent > Description > Connect** | Endpoint、protocol contract、authentication、app registration / credentials、network / governance |
+| **Preview > Debug mode > activity trace** / Capability use 验证 routing | 取决于 external implementations |
 
 ---
 
@@ -328,7 +354,7 @@ Pass only if the parent answers the pure policy from configured Retail knowledge
 | Main owns rules/catalog/inventory/record/send | [ ] |
 | 5 prompts route 正确，combined 0 external action | [ ] |
 | Lab 04 sets 原样 rerun，无 regression | [ ] |
-| 2 positive capability + 1 no-delegation Classification/Activity | [ ] |
+| 2 positive capability + 1 no-delegation Classification + **Preview > Debug mode > activity trace** | [ ] |
 | Teams republish | [ ] |
 
 ---

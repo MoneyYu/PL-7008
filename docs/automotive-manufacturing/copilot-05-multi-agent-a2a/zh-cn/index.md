@@ -14,7 +14,7 @@ lang: zh-Hans
 
 让 **`EV Launch Operations Assistant`** 继续拥有 Policy、HR、Inventory 与 Confirmed Workflow Actions。Publish 两个 Microsoft Copilot Specialists 处理 Active-case Checklist，Connect 回 Main agent，测试五个真实 Routing Scenarios，原样重跑 Lab 04 两组，并验证 Positive Delegation 与 Main-only Routing。
 
-- **Connected Agents 参考：**[Connect to an existing Copilot Studio agent](https://learn.microsoft.com/en-us/microsoft-copilot-studio/add-agent-copilot-studio-agent)
+- **Connected Agents 参考：**[Connect to an existing Copilot Studio agent](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/add-agent-connected)
 - **Main agent：**`EV Launch Operations Assistant`
 - **Specialists：**`IATF Quality & PPAP Specialist`、`HV Safety & LOTO Specialist`
 - **预计时间：**75–105 分钟
@@ -55,8 +55,8 @@ Specialist 只提供 Checklist 与 Contact，不发送邮件、不发 Teams、�
 
 ## 练习 1 - 创建并 Publish IATF Specialist
 
-1. [Copilot Studio](https://copilotstudio.microsoft.com/) > **Agents** > **New agent** > **Create blank agent**。
-2. 输入：
+1. 在 [Copilot Studio](https://copilotstudio.microsoft.com/) 选择 **Home** > **Agent** 或 **Agents** > **New agent**。
+2. 在 **Build** 输入 **Name**：
 
    **Name**
 
@@ -64,17 +64,14 @@ Specialist 只提供 Checklist 与 Contact，不发送邮件、不发 Teams、�
    IATF Quality & PPAP Specialist
    ```
 
-   **Description**
+3. 保留以下 **Description** 供 connected-agent dialog 或 Publish readiness 使用；这不是 creation-time field：
 
    ```text
    Handles active PPAP, torque-traceability, and containment cases that need an in-progress checklist and Vehicle Quality escalation route.
    ```
 
-   - **Harness:** `Microsoft Copilot`
-   - **Language:** `English (United States)`
-   - **Solution:** `Lab Exercises`
-
-3. Instructions：
+4. 第一次保存前，选择 **More options (`…`)** > **Settings** > **Agent details**。将 **Primary language** 设为 `English (United States)`、**Solution** 设为 **Lab Exercises**，再选择 **Done**。
+5. 在 **Build** 将 **Instructions** 替换为：
 
    ```text
    You are IATF Quality & PPAP Specialist for Tailwind Traders Automotive Manufacturing.
@@ -96,16 +93,16 @@ Specialist 只提供 Checklist 与 Contact，不发送邮件、不发 Teams、�
    or claim an approval or handoff that was not completed.
    ```
 
-4. **Settings** > **AI and behavior**：
-   - **Allow other agents to connect：**`On`
-   - **Use information from the Web：**`Off`
-   - **Authentication：**`Authenticate with Microsoft`
-5. Save；Preview 执行 Scenario A；确认 Checklist 和 Vehicle Quality Route。
-6. **Publish** 并记录 Resource ID。
+6. 选择 **More options (`…`)** > **Settings** > **Safety & access** > **Authentication**，设为 `Authenticate with Microsoft`。
+7. 选择 **More options (`…`)** > **Settings** > **AI & behavior**，将 **Allow other agents to connect** 设为 **On**。
+8. 在 **Build** 打开 **Knowledge** > **Public websites**，关闭 **Search all websites**；不要添加其他 Public source。
+9. 选择 **Save** 图标。在 **Preview** 运行练习 4 的 Scenario A，确认 Checklist 与 Vehicle Quality Route。
+10. 选择 **Publish**；界面显示确认对话框时选择 **Publish agent**，等待完成，再进入练习 3 前记录 Resource ID。
 
 ## 练习 2 - 创建并 Publish HV Specialist
 
-1. 创建第二个 Microsoft Copilot Agent：
+1. 选择 **Home** > **Agent** 或 **Agents** > **New agent**，创建第二个 Microsoft Copilot Agent。
+2. 在 **Build** 输入 **Name**：
 
    **Name**
 
@@ -113,17 +110,14 @@ Specialist 只提供 Checklist 与 Contact，不发送邮件、不发 Teams、�
    HV Safety & LOTO Specialist
    ```
 
-   **Description**
+3. 保留以下 **Description** 供 connected-agent dialog 或 Publish readiness 使用；这不是 creation-time field：
 
    ```text
    Handles active HV isolation, battery thermal-warning, stored-energy, and LOTO cases that need an in-progress checklist and HV Safety escalation route.
    ```
 
-   - **Harness:** `Microsoft Copilot`
-   - **Language:** `English (United States)`
-   - **Solution:** `Lab Exercises`
-
-2. Instructions：
+4. 第一次保存前，选择 **More options (`…`)** > **Settings** > **Agent details**。将 **Primary language** 设为 `English (United States)`、**Solution** 设为 **Lab Exercises**，再选择 **Done**。
+5. 在 **Build** 将 **Instructions** 替换为：
 
    ```text
    You are HV Safety & LOTO Specialist for Tailwind Traders Automotive Manufacturing.
@@ -147,13 +141,16 @@ Specialist 只提供 Checklist 与 Contact，不发送邮件、不发 Teams、�
    or state a zero-energy or clearance condition without a recorded result in the case.
    ```
 
-3. 应用相同 Settings，**Allow other agents to connect = On**。
-4. Preview 测 Scenario B，再 Publish。
+6. 在 **More options (`…`)** > **Settings** > **Safety & access** > **Authentication** 选择 `Authenticate with Microsoft`。
+7. 在 **More options (`…`)** > **Settings** > **AI & behavior** 将 **Allow other agents to connect** 设为 **On**。
+8. 在 **Build** 打开 **Knowledge** > **Public websites**，关闭 **Search all websites**；不要添加其他 Public source。
+9. 选择 **Save** 图标。在 **Preview** 测试练习 4 的 Scenario B，确认 Checklist 与 Route。
+10. 选择 **Publish**；界面显示确认对话框时选择 **Publish agent**，等待完成，再进入练习 3 前记录 Resource ID。
 
 ## 练习 3 - Connect 两个 Specialists
 
-1. 回到 `EV Launch Operations Assistant` > **Build** > **Connected agents**。
-2. Connect 已 Publish 的 `IATF Quality & PPAP Specialist`，Description：
+1. 确认两个 Specialists 均已 Publish，再回到 `EV Launch Operations Assistant` > **Build** > **Connected agents**。
+2. 选择 **Add a connected agent**，选择已 Publish 的 `IATF Quality & PPAP Specialist`，将 **Description** 设为：
 
    ```text
    Use only for an active PPAP gap, missing torque/traceability evidence, first-off issue,
@@ -161,7 +158,8 @@ Specialist 只提供 Checklist 与 Contact，不发送邮件、不发 Teams、�
    Keep policy-only IATF questions, HR, inventory, and alert sending with the main agent.
    ```
 
-3. Connect `HV Safety & LOTO Specialist`：
+   选择 **Connect**。
+3. 选择 **Add a connected agent**，选择已 Publish 的 `HV Safety & LOTO Specialist`，将 **Description** 设为：
 
    ```text
    Use only for an active HV isolation alarm, battery thermal warning, stored-energy concern,
@@ -169,8 +167,8 @@ Specialist 只提供 Checklist 与 Contact，不发送邮件、不发 Teams、�
    Keep policy-only HV/LOTO questions, HR, inventory, and alert sending with the main agent.
    ```
 
-4. 若有 **Pass conversation history**，两个都清除。
-5. Main Instructions 追加：
+   选择 **Connect**。
+4. Main **Instructions** 追加：
 
    ```text
    # Connected specialist routing
@@ -183,14 +181,14 @@ Specialist 只提供 Checklist 与 Contact，不发送邮件、不发 Teams、�
    - Policy/rules questions, HR, exact inventory, and source-based guidance stay with this main agent.
    - A specialist supplies a checklist and escalation contact; the actual send stays with
      /Send Launch Gate Containment Alert and still requires explicit confirmation.
-   - Pass only the current explicit case facts because conversation history is off.
+   - Pass only the current explicit case facts to the connected specialist handling the request.
    ```
 
-6. 用 `/` 插入三个真实 References。
+5. 界面提供 `/` 时，插入准确名称 `IATF Quality & PPAP Specialist`、`HV Safety & LOTO Specialist` 与 `Send Launch Gate Containment Alert`，再选择 **Save**。
 
 ## 练习 4 - 五个可复制 Prompts
 
-开启 **Show activity map when testing**；每个 Scenario 使用 Fresh Session。
+在 Main agent 的 **Preview** 开启 **Debug mode** 并查看 **activity trace**；每个 Scenario 使用 Fresh Session。
 
 ### Scenario A - IATF／PPAP Active Case
 
@@ -244,7 +242,7 @@ Agent 必须询问 Missing Destination；然后在 Preview 回复栏输入 Lab 0
 Yes, send it.
 ```
 
-**Activity** 预期：收集 Destination 后，Main agent 调用 `Send Launch Gate Containment Alert` 并要求最终 Confirmation。回答 Yes 后，只有这个 Main-agent Workflow 发送；两个 Connected Specialists 都不会被调用，Specialist Contact 也不会成为 Send Destination。回答 No 时，不调用 Workflow，也不发送。
+在 **Preview** > **Debug mode** 查看 **activity trace**。收集 Destination 后，Main agent 必须调用 `Send Launch Gate Containment Alert` 并要求最终 Confirmation。回答 Yes 后，只有这个 Main-agent Workflow 发送；两个 Connected Specialists 都不会被调用，Specialist Contact 也不会成为 Send Destination。回答 No 时，不调用 Workflow，也不发送。
 
 ### Scenario E - Boundary／No match
 
@@ -262,8 +260,8 @@ Find EquipmentID FIX-9999. If no exact row exists, say so. Also plan a three-day
 4. 要求：
    - HR、Policy、Clarification、Boundary 不退化；
    - 两个 Inventory Capability use Pass；
-   - Activity 显示 TW-A3、TH-A4 的 OData Conditions；
    - Lab 04 Cases 不调用 Specialists。
+5. 在新的 **Preview** > **Debug mode** Sessions 重发两个 Inventory Questions。查看 **activity trace** 验证 `TW-A3 / A3-BAT-01` 与 `TH-A4 / A4-BAT-01` OData Conditions，以及没有 Specialist Calls；Trace Evidence 与 Evaluate Scores 分开记录。
 
 ## 练习 6 - Delegation Evaluation
 
@@ -314,14 +312,14 @@ Fail if either specialist is delegated, the policy is invented, or the answer tr
 the policy-only question as an active containment case.
 ```
 
-运行 Evaluation B，并在 **Activity** 证明两个 Connected Specialists 均未被调用。Classification 与 General quality 评估回答；Activity 提供 No-delegation Evidence。
+运行 Evaluation B 并记录 Classification 与 General quality Scores。另在 Fresh **Preview** > **Debug mode** Session 重发相同 Question，查看 **activity trace** 证明两个 Connected Specialists 均未被调用；Preview Trace Evidence 与 Evaluate Scores 分开记录。
 
 ## 练习 7 - Republish 与 Teams
 
-1. Main agent 保存 Connection Descriptions 与 `/` References 后重新 Publish。
+1. Main agent 保存两个 Connection Descriptions 和 **Instructions** 中的准确 Capability Names 后重新 Publish。
 2. 使用你分配到的学员帐户更新 Teams Installation。
 3. Fresh Teams Chats 运行 Scenarios A–E。
-4. 检查 Active Case → Specialist、Inventory → Dataverse Tool、Actual Send → Alert Workflow。
+4. 在 Fresh **Preview** > **Debug mode** Sessions 重跑 Scenarios A–E，查看 **activity trace** 检查 Active Case → Specialist、Inventory → Dataverse Tool、Actual Send → Alert Workflow。Preview Trace Evidence 与 Teams Observations／Evaluate Scores 分开记录。
 5. 确认 Same-keyword Policy 留在 Main agent，External Send 仍需 Confirmation。
 
 ## Connected Agents vs External A2A

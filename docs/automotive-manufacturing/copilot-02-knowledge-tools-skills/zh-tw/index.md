@@ -38,12 +38,12 @@ lang: zh-Hant
 - [ ] Main agent 是 `EV Launch Operations Assistant`。
 - [ ] HR PDF 與 ILO Named source 都是 **Ready**。
 - [ ] Missing-role Instruction 與四個 Suggested prompts 仍通過。
-- [ ] Broad web search 與 Ungrounded responses 保持 **Off**。
+- [ ] **Build** > **Knowledge** 的 **Search all websites** 保持關閉。
 
 ### 五步 Catch-up
 
 1. 開啟核准的 `EV Launch Operations Assistant`，不要建立 Benefits-only Agent。
-2. 加入 HR PDF、ILO Source 與 Lab 01 Instructions。
+2. 加入 HR PDF 與 Lab 01 Instructions。在 **Build** > **Knowledge** > **Public websites** 先關閉 **Search all websites**，再輸入 `https://www.ilo.org/topics-and-sectors/working-time-and-work-organization` 並加入 ILO Named source。
 3. 通過一個 Marriage Leave 與一個 Launch Ramp Approval Test。
 4. 確認 Environment／Solution。
 5. 進入下方 Dataverse Import。
@@ -125,13 +125,13 @@ OData **Filter rows**、**Select columns**、**Sort By** 使用 Logical Name，�
 
 Import 執行時，回到 `EV Launch Operations Assistant`：
 
-1. 開啟 **Build** > **Knowledge** > **Add knowledge** > **Upload files**。
-2. 上傳並加入：
+1. 開啟 **Build** > **Knowledge** > **Add knowledge** dialog > **Drag and drop or click to upload**。
+2. 上傳：
    - `Tooling-and-HV-Safety-Policy.pdf`
    - `Launch-Ramp-Playbook.pdf`
    - `Plant-Assembly-Execution-Guide.docx`
    - `Launch-Ramp-FAQ.docx`
-3. 四份都等到 **Ready**；不要移除 HR PDF 或 ILO。
+3. 選 **Add to agent**，等四份都顯示 **Ready**。逐一在 **Knowledge** 選取 File chip，開啟 **Edit knowledge source**，確認 Name／Description 後選 **Save**。不要移除 HR PDF 或 ILO。
 4. 附加以下累積 Instructions：
 
    ```text
@@ -169,7 +169,7 @@ Import 執行時，回到 `EV Launch Operations Assistant`：
    | **Row count** | `50` |
    | **Select columns** | `<prefix>_equipmentid,<prefix>_equipmentname,<prefix>_equipmenttype,<prefix>_plantcode,<prefix>_stationcode,<prefix>_location,<prefix>_unitsavailable,<prefix>_qualityapprovalrequired,<prefix>_safetyapprovalrequired,<prefix>_accessibilitynotes,<prefix>_safetynotes` |
    | **Sort By** | `<prefix>_equipmentid asc` |
-   | **Ask the end user before running** | `No` |
+   | **Permissions** | **Always allow** |
 
    `fab_` 範例的 Select columns：
 
@@ -191,7 +191,7 @@ Import 執行時，回到 `EV Launch Operations Assistant`：
 
    > `Recommend positive-stock guarded HV isolation test tooling at TW-A3 / A3-BAT-01 for EV-X1 Rev B.`
 
-4. 在 **Activity** 確認只呼叫一次 Tool、25-row Slice、升冪 EquipmentID、`FIX-0007`，以及 `FIX-0008` 為 zero-stock Control。
+4. 在 **Preview** > **Debug mode** 閱讀 **activity trace**，確認只呼叫一次 Tool、25-row Slice、升冪 EquipmentID、`FIX-0007`，以及 `FIX-0008` 為 zero-stock Control。
 
 ### Stage B - Fill with AI
 
@@ -253,7 +253,7 @@ description: "依政策檢查後，從精確 60 工站庫存切片推薦相容�
 
 > `Recommend guarded HV isolation test tooling for PlantCode TH-A4 and StationCode A4-BAT-01 for EV-X1 Rev B. The released operation sheet is for this exact station.`
 
-預期：Tool 的 Filter 是 `TH-A4 / A4-BAT-01`，推薦 `FIX-0010`；Activity 的 Filter 必須與 Slice 1 不同。
+預期：Tool 的 Filter 是 `TH-A4 / A4-BAT-01`，推薦 `FIX-0010`；在 **Preview** > **Debug mode** 閱讀 **activity trace**，確認 Filter 與 Slice 1 不同。
 
 ### Equivalent-code Regression
 

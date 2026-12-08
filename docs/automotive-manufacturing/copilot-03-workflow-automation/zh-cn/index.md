@@ -66,11 +66,11 @@ lang: zh-Hans
 - Keep policy, inventory, HR, and active-case checklists with their existing owners.
 ```
 
-Workflow 连接后使用 `/` Picker 插入实际 **`/Send Launch Gate Containment Alert`** Reference。
+Workflow 连接后，在 **Instructions** 保留准确的纯文本 Tool 名称 `Send Launch Gate Containment Alert`。若 `/` Picker 可用，可替换为实际 **`/Send Launch Gate Containment Alert`** Reference；若不可用，保留准确的纯文本名称。选择 **Save**。
 
 ## 练习 2 - 创建 One-destination Allowlisted Workflow
 
-1. **Workflows** > **New workflow**，选择 `When an agent calls the workflow`，名称为 `Send Launch Gate Containment Alert`。
+1. 从左侧导航栏选择 **Workflows** > **New workflow**。选择 **Start** Trigger，设为 **When an agent calls the workflow**。Workflow 名称为 `Send Launch Gate Containment Alert`。
 2. 保留 `Respond to the agent`，添加 Trigger Inputs：
 
    | Input | Type | Required description |
@@ -138,12 +138,13 @@ Workflow 连接后使用 `/` Picker 插入实际 **`/Send Launch Gate Containmen
    - Description：`Sends a reviewed launch-gate alert to the single trainer-approved destination only after all required fields and explicit confirmation.`
    - 除 `UserConfirmed` 外 Inputs：**Fill with AI**
    - `UserConfirmed`：绑定 Agent Confirmation State，不可默认 `true`
-   - **Ask the end user before running：**`Yes`
+   - **Permissions：** **Ask for approval**
 4. Main agent 必须先显示完整 Inputs 和用户提供的准确 `Destination`，再显示 Tool Confirmation。
+5. 选择 **Save**。若 `/` Picker 可用，可插入 Tool Reference；若不可用，在 **Instructions** 保留准确的纯文本名称 `Send Launch Gate Containment Alert`。
 
 ## 练习 4 - 验证四条 Path
 
-每条 Path 使用新 Preview Session。
+每条 Path 使用新的 **Preview** Session。在 **Preview** > **Debug mode** 查看 **activity trace**，并另外检查 Workflow Run。
 
 ### Path 1 - Success 与 Destination Collection
 

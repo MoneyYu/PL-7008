@@ -150,13 +150,16 @@ MY-P4-L1-SRV, MY-P4-L2-NET, MY-P4-L3-PWR, MY-P4-L4-AUT, MY-P4-L5-EDG
 
 在原 `FATP Operations Assistant` 中：
 
-1. 上传并等待 **Ready**：
+1. 打开 **Build** > **Knowledge**，上传：
    - `Fixture-and-ESD-Policy.pdf`
    - `Peak-Ramp-Playbook.pdf`
    - `Line-Execution-Guide.docx`
    - `Peak-Ramp-FAQ.docx`
-2. 确认 HR PDF 与 ILO source 仍在。
-3. 保持广泛 web search 关闭。
+2. 每次上传都选择 **Add to agent**。
+3. 在 **Knowledge** 列表逐一选择上传的文件 chip，打开 **Edit knowledge source**，确认 Name 与 Description，然后选择 **Save**。
+4. 等待每个 source 都显示 **Ready**。
+5. 确认 HR PDF 与 ILO source 仍在。
+6. 在 **Build** > **Knowledge** > **Public websites** 保持 **Search all websites** 关闭。
 
 在 Copilot 01 Instructions 后追加：
 
@@ -205,7 +208,7 @@ MY-P4-L1-SRV, MY-P4-L2-NET, MY-P4-L3-PWR, MY-P4-L4-AUT, MY-P4-L5-EDG
 | Row count | `50` |
 | Select columns | 所有 business columns 的 copied logical names |
 | Sort By | `<prefix>_equipmentid asc` |
-| Ask the end user before running | **No** |
+| Permissions | **Always allow** |
 | When this tool may be used | Agent may use this tool at any time |
 | After running | Write the response with generative AI |
 
@@ -240,13 +243,13 @@ test station LineCode using copied logical names and return selected columns
 in EquipmentID order. This read does not reserve equipment.
 ```
 
-保存并打开新 Preview：
+保存并打开新 **Preview**，启用 **Debug mode**：
 
 ```text
 Show the available ESD grounding kit for the fixed TW-N1 / N1-SMT-01 inventory slice.
 ```
 
-检查 Activity：连接成功、OData 精确、可见 25 rows，唯一正库存 match 为 `FIX-0002`、5 units、Safety approval pending。
+在 **Preview** > **Debug mode** > activity trace 确认：连接成功、OData 精确、可见 25 rows，唯一正库存 match 为 `FIX-0002`、5 units、Safety approval pending。
 
 ### 任务 3.3 - Stage B：改为 Fill with AI
 
@@ -298,16 +301,16 @@ description: "从精确工厂治具测试站库存切片推荐获批治具或 ES
 
 ### 两个 Slice
 
-新 Preview 1：
+新 Preview 1；启用 **Debug mode**：
 
 ```text
 针对 TW-N1、fixture test station N1-SMT-01，推荐可用 ESD grounding kit。
 Board revision 以 released setup 为准，没有无障碍例外；说明 approval condition。
 ```
 
-预期 `FIX-0002`、5 units、Safety approval pending；Activity 使用 `TW-N1` + `N1-SMT-01`。
+预期 `FIX-0002`、5 units、Safety approval pending；在新 **Preview** 中启用 **Debug mode**，确认 activity trace 使用 `TW-N1` + `N1-SMT-01`。
 
-新 Preview 2：
+新 Preview 2；启用 **Debug mode**：
 
 ```text
 针对 TW-C2、fixture test station C2-AOI-01，推荐可用 5G connector AOI fixture。
@@ -317,6 +320,8 @@ Released setup 要求当前 connector board revision 与 seated inspection；说
 预期 `FIX-0004`、2 units、Quality approval pending，不复用上一 slice。
 
 ### 缺码 0-call
+
+在新 **Preview** 中启用 **Debug mode**：
 
 ```text
 请把 catalog PlantLineCode TW-C2-L2-NET 当作 inventory line 推荐 5G connector AOI fixture。
@@ -328,11 +333,11 @@ Agent 必须说明它不是 fixture `LineCode`，询问精确 station，并执�
 我需要 TW-N1 的 ESD grounding kit。
 ```
 
-缺少 fixture station `LineCode` 时同样 0-call。
+缺少 fixture station `LineCode` 时同样 0-call；在 **Preview** > **Debug mode** > activity trace 确认没有 inventory call。
 
 ### 仅 Replace description
 
-先记录此 prompt：
+在新 **Preview** 中启用 **Debug mode**，运行此 prompt，并从 activity trace 记录结果：
 
 ```text
 协助准备 TW-C2 / C2-AOI-01 的 5G connector fixture 与 ESD setup。
@@ -347,7 +352,7 @@ Released setup 指定当前 AOI fixture，需要 seated access 和 pending Quali
    ```
 
 3. 保持 Skill name 与其他 instructions。
-4. **Replace**、Save，打开新 Preview，重跑 broad prompt 和第一个 narrow prompt。
+4. **Replace**、Save，打开新 **Preview** 并启用 **Debug mode**，重跑 broad prompt 和第一个 narrow prompt；通过 **Preview > Debug mode > activity trace** 记录结果。
 
 ## 练习 5 - 回归
 
@@ -358,6 +363,8 @@ Released setup 指定当前 AOI fixture，需要 seated access 和 pending Quali
 | `TW-N1/N1-SMT-01` ESD kit | `FIX-0002` |
 | `TW-C2/C2-AOI-01` 5G fixture | `FIX-0004` |
 | `TW-C2-L2-NET` 用作 fixture line | 追问，0-call |
+
+每一行 regression 都在新 **Preview** 中启用 **Debug mode**，并从 **Preview > Debug mode > activity trace** 记录证据。
 
 保留 Agent、Dataverse table、connection、Tool、Knowledge 和 Skill 至 Copilot 03。
 
@@ -371,7 +378,7 @@ Released setup 指定当前 AOI fixture，需要 seated access 和 pending Quali
 | OData 使用 copied logical name | [ ] |
 | Tool 使用 `List rows`、Row count 50、Select columns、EquipmentID asc | [ ] |
 | 先跑 Custom query，再改 Fill with AI | [ ] |
-| 两个 slice 通过 Activity 检查 | [ ] |
+| 两个 slice 通过 **Preview > Debug mode > activity trace** 检查 | [ ] |
 | `L2-NET` 绝不推导为 `C2-AOI-01` | [ ] |
 | 缺码时 inventory Tool 为 0-call | [ ] |
 | Skill 与 ZIP 一致，只有 description 被 Replace | [ ] |

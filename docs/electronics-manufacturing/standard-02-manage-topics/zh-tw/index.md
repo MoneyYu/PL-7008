@@ -88,7 +88,7 @@ Topics 只做預先檢查，不核准或送出申請。
 2. 上傳 `Employee-Leave-and-Benefits-Guide.pdf`。
 3. 選取 **Add to agent**，等候 **Ready**。
 4. 確認 Standard 01 的 NIST source 仍在。
-5. 在 **Settings** > **Knowledge** 將 **Allow ungrounded responses** 與 **Use information from the Web** 保持 **Off**。
+5. 在 **Settings** > **Generative AI** > **Knowledge** 將 **Allow ungrounded responses** 與 **Use information from the Web** 保持 **Off**。
 
 ### 任務 2.2 - 更新 Instructions
 

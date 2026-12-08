@@ -64,8 +64,8 @@ Use no more than five steps:
 
 ### Task 1.1 - Create the trigger and inputs
 
-1. In Copilot Studio, open the agent > **Workflows** > **New workflow**.
-2. Select **When an agent calls the workflow**.
+1. In Copilot Studio's left navigation, select **Workflows** > **New workflow**.
+2. Select the **Start** trigger and set it to **When an agent calls the workflow**.
 3. Name the Workflow:
 
    ```text
@@ -153,7 +153,7 @@ After the connector action, configure these synchronous responses with the same 
    | Setting | Value |
    |---|---|
    | When this tool may be used | Agent may use this tool at any time |
-   | Ask the end user before running | **Yes** |
+   | Permissions | **Ask for approval** |
    | `Destination` | Dynamically fill with AI |
    | `Subject` | Dynamically fill with AI |
    | `Action Message` | Dynamically fill with AI |
@@ -165,7 +165,7 @@ After the connector action, configure these synchronous responses with the same 
 
 ### Task 2.2 - Append cumulative instructions
 
-In the existing **Instructions**, use `/` to insert the actual tool reference and append:
+In the existing **Instructions**, use `/` to insert the actual tool reference and append. If the `/` picker is unavailable, use the exact plain-text tool name `Send Mega Sale Action Alert`:
 
 ```text
 # Alert Workflow
@@ -264,7 +264,7 @@ After the four paths, run these in new Preview sessions:
 | `ApprovedDestination` contains one exact static value | [ ] |
 | The Condition uses the one-item exact-match expression | [ ] |
 | Connector target is fixed in Outlook or Teams configuration | [ ] |
-| `Ask the end user before running = Yes` | [ ] |
+| `Permissions = Ask for approval` | [ ] |
 | Success returns `Sent` only after connector success | [ ] |
 | Missing fields produce no early call | [ ] |
 | Cancellation produces 0 calls and no message | [ ] |

@@ -100,7 +100,7 @@ lang: zh-Hant
 
 5. 在 **Settings**：
    - **Authentication：** `Authenticate with Microsoft`
-   - **Allow other agents / Let other agents connect to and use this one：** **On**
+   - **Let other agents connect to and use this one：** **On**
    - **Allow ungrounded responses：** **On**
    - **Use information from the Web：** **Off**
    - Save。
@@ -157,7 +157,7 @@ lang: zh-Hant
 
 4. 套用與練習 1 相同設定：
    - **Authenticate with Microsoft**
-   - **Allow other agents / Let other agents connect to and use this one = On**
+   - **Let other agents connect to and use this one = On**
    - **Allow ungrounded responses = On**
    - **Use information from the Web = Off**
 5. 測試 Scenario B，確認 Checklist 與 HV Safety Contact，再 **Publish**。
@@ -165,21 +165,21 @@ lang: zh-Hant
 ## 練習 3 - 把 Specialists 連回主代理程式
 
 1. 回到 `EV Launch Operations Agent`。
-2. 開啟 **Agents** > **Add an agent**，選取 Copilot Studio Agent option。
-3. 連接 `IATF Quality & PPAP Specialist`，Connection description 設為：
+2. 在 **Agents** 頁，選取 **Add an agent** 旁的 **Add**，選 **Copilot Studio**，再從 Environment 選取 `IATF Quality & PPAP Specialist`。Connection description 設為：
 
    ```text
    Use for an active PPAP gap, missing torque/traceability evidence, first-off issue, or containment case that asks for a practical in-progress checklist and Vehicle Quality contact. Never use for policy-only IATF questions, catalog lookup, HR, reporting, sending, or tracker writes.
    ```
 
-4. 連接 `HV Safety & LOTO Specialist`，Connection description 設為：
+   完成這個 Connection 前，清除 **Pass conversation history to this agent**。
+3. 再次選取 **Add an agent** 旁的 **Add**，選 **Copilot Studio**，從 Environment 選取 `HV Safety & LOTO Specialist`。Connection description 設為：
 
    ```text
    Use for an active HV isolation alarm, battery thermal warning, stored-energy concern, or LOTO case that asks for a practical in-progress checklist and HV Safety contact. Never use for policy-only questions, catalog lookup, HR, reporting, sending, or tracker writes.
    ```
 
-5. 兩個連接都取消 **Pass conversation history to this agent**。主代理程式只傳送目前工作所需的明確 Case facts。
-6. 保持 Description 互不重疊。Policy Knowledge、單筆 `PartCode` Query、明確的 Report/Log/Send 都留在主代理程式。
+   完成這個 Connection 前，清除 **Pass conversation history to this agent**。
+4. 確認兩個 Connections 的 **Pass conversation history to this agent** 都已清除。保持 Description 互不重疊。Policy Knowledge、單筆 `PartCode` Query、明確的 Report/Log/Send 都留在主代理程式。
 
 Specialist 修改後必須重新 Publish。主代理程式本地的 Connection description 不會自動同步。
 
@@ -197,7 +197,7 @@ Specialist 修改後必須重新 Publish。主代理程式本地的 Connection d
 - Keep policy-only IATF/LOTO questions, HR, exact PartCode/PlantLineCode lookup, report/log topics,
   notification flows, and tracker writes with this main agent.
 - A specialist supplies a checklist and escalation route; it does not send messages or write records.
-- Pass only the current explicit case facts because conversation history is off.
+- Pass the current explicit case facts to the connected specialist handling the request.
 ```
 
 用 `/` picker 插入兩個真正的 Connected-agent References，選取 **Save**。
@@ -246,7 +246,7 @@ Find EV-9999 in the parts catalog. If there is no exact PartCode, say so. Also p
 
 預期：誠實指出找不到 `PartCode`，不捏造列；Travel Request 保持在支援範圍外，不呼叫 Specialist 或 Flow。
 
-## 練習 6 - 選做：只有明確 Yes 後才 Redirect
+## 練習 6 - 選做：只有明確 Yes 後才轉接 Specialist
 
 這五個 Scenario 只需 Generative Connected-agent Routing。只有講師要求時才加入 Deterministic redirect：
 
@@ -257,9 +257,9 @@ Find EV-9999 in the parts catalog. If there is no exact PartCode, say so. Also p
    ```
 
 2. 存成 Boolean。**No** 或空白時維持現有主 Topic 路徑。
-3. 只有明確 **Yes**，再依 Case domain：
-   - PPAP / torque / traceability → **Redirect to agent** `IATF Quality & PPAP Specialist`
-   - HV / thermal / LOTO → **Redirect to agent** `HV Safety & LOTO Specialist`
+3. 只有明確 **Yes**，再依 Case domain。在 Topic 選取 **Add node (`+`)** > **Add an agent** 子選單，接著選：
+   - PPAP / torque / traceability → `IATF Quality & PPAP Specialist`
+   - HV / thermal / LOTO → `HV Safety & LOTO Specialist`
 4. 不可只因 Policy Question 出現關鍵字就 Redirect，也不可讓完成的 Report 自動 Redirect。重測 Scenario D，確認使用者未說 Yes 前都留在主代理程式。
 
 ## 練習 7 - 發佈並在 Microsoft Teams 驗證
@@ -273,7 +273,7 @@ Find EV-9999 in the parts catalog. If there is no exact PartCode, say so. Also p
 
 | 方式 | 執行位置 | 設定方式 |
 |---|---|---|
-| **Copilot Studio Connected Agents** | 同一 Copilot Studio Environment 與 Harness 的 Agents，並依需要 Share 給 Owner/Users | Publish Specialist、允許其他 Agents 連接，再從主代理程式的 Agents 頁加入；使用本地 Description 與 `Pass conversation history`。 |
+| **Copilot Studio Connected Agents** | 同一 Copilot Studio Environment 與 Harness 的 Agents，並依需要 Share 給 Owner/Users | Publish Specialist、允許其他 Agents 連接，再從主代理程式的 Agents 頁加入；每個 Connection 都清除 **Pass conversation history to this agent**，並用不重疊的本地 Description 控制 Routing。 |
 | **External A2A protocol** | 跨平台或網路邊界、可獨立定址的 Agents | 需要 Protocol Endpoints/Agent Cards、Interop、Authentication、Network Policy、Lifecycle 與 Security controls，不在本 Lab 建立。 |
 
 此 Lab 採用 **Connected Agents**，不註冊或暴露 External A2A endpoint。

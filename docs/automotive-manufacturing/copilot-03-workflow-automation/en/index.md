@@ -68,11 +68,11 @@ Open **Build** > **Instructions** and append:
 - Keep policy, inventory, HR, and active-case checklists with their existing owners.
 ```
 
-After the workflow is connected, use the reference picker to replace the plain workflow text with the actual **`/Send Launch Gate Containment Alert`** reference. Select **Save**.
+After the workflow is connected, keep the exact plain-text tool name `Send Launch Gate Containment Alert` in **Instructions**. If the `/` picker is available, you may replace that text with the actual **`/Send Launch Gate Containment Alert`** reference; if it is unavailable, retain the exact plain-text name. Select **Save**.
 
 ## Exercise 2 - Build the one-destination allowlisted workflow
 
-1. Open **Workflows** > **New workflow**, select `When an agent calls the workflow`, and rename the workflow exactly:
+1. From the left navigation, select **Workflows** > **New workflow**. Select the **Start** trigger and set it to **When an agent calls the workflow**. Rename the workflow exactly:
 
    `Send Launch Gate Containment Alert`
 
@@ -143,13 +143,13 @@ After the workflow is connected, use the reference picker to replace the plain w
    - **Description:** `Sends a reviewed launch-gate alert to the single trainer-approved destination only after all required fields and explicit confirmation.`
    - inputs except `UserConfirmed`: **Fill with AI**, retaining descriptions
    - `UserConfirmed`: bound to the agent's confirmation state, never a default `true`
-   - **Ask the end user before running:** `Yes`
+   - **Permissions:** **Ask for approval**
 4. The main agent must show all inputs, including the exact `Destination` supplied by the user, before the tool confirmation.
-5. Select **Save** and update the Instructions reference through `/`.
+5. Select **Save**. If the `/` picker is available, use it to insert the tool reference; otherwise keep the exact plain-text name `Send Launch Gate Containment Alert` in **Instructions**.
 
 ## Exercise 4 - Verify all four required paths
 
-Use a fresh Preview session for each path and inspect both **Activity** and the workflow run.
+Use a fresh **Preview** session for each path. Turn on **Preview** > **Debug mode**, read the **activity trace**, and separately inspect the workflow run.
 
 ### Path 1 - Success with destination collection
 

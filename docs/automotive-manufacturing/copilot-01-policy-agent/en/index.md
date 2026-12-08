@@ -29,8 +29,8 @@ Create **`EV Launch Operations Assistant`** once in the **Microsoft Copilot harn
 ## Exercise 1 - Create the main agent
 
 1. Open [Copilot Studio](https://copilotstudio.microsoft.com/) in the new experience and select the approved environment.
-2. Select **Home** > **Agent**, or **Agents** > **New agent**. If the configuration dialog offers a solution, select **Lab Exercises**.
-3. Create the agent with:
+2. Select **Home** > **Agent**, or **Agents** > **New agent**. The Microsoft Copilot harness opens on **Build**.
+3. On **Build**, enter the **Name**:
 
    **Name**
 
@@ -38,16 +38,12 @@ Create **`EV Launch Operations Assistant`** once in the **Microsoft Copilot harn
    EV Launch Operations Assistant
    ```
 
-   **Description**
+4. Retain this **Description** for Publish readiness; it is not a separate creation-time field:
 
    ```text
    Supports EV launch operations with HR policy, public context, sourced operating guidance, exact inventory lookup, and confirmed workflow actions.
    ```
-
-   - **Primary language:** `English (United States)`
-   - **Harness:** `Microsoft Copilot`
-
-4. Use this starting **Instructions**. Keep its wording natural and cumulative:
+5. Use this starting **Instructions**. Keep its wording natural and cumulative:
 
    ```text
    You are EV Launch Operations Assistant for Tailwind Traders Automotive Manufacturing.
@@ -73,46 +69,74 @@ Create **`EV Launch Operations Assistant`** once in the **Microsoft Copilot harn
    - Do not ask again for a leave type or date already supplied.
    ```
 
-5. In **Settings** > **Greeting & prompts**, set:
+6. Before the first save, select **More options (`…`)** > **Settings** > **Agent details**. Confirm **Primary language** = `English (United States)` and **Solution** = **Lab Exercises**, then select **Done**.
+7. Select **More options (`…`)** > **Settings** > **Greeting & prompts**. Set **Greeting message** to:
 
-   - **Greeting:** `I can help with EV launch operations, starting with leave policy and public working-time guidance.`
-   - Suggested prompts:
+   ```text
+   I can help with EV launch operations, starting with leave policy and public working-time guidance.
+   ```
 
-   | Title | Prompt |
-   |---|---|
-   | Marriage leave | `How many paid days of marriage leave are available?` |
-   | Launch Ramp leave | `I work on the Shop Floor. Can I take annual leave on March 19-20?` |
-   | Shift date | `My Night shift starts March 21 and ends March 22. Which date applies?` |
-   | Public context | `What topics does the ILO working-time page cover?` |
+8. Under **Suggested prompts**, select **Add a suggested prompt** for each item:
 
-6. Select **Save** after each section.
+   - **Title:** Marriage leave
+
+     **Message:**
+
+     ```text
+     How many paid days of marriage leave are available?
+     ```
+
+   - **Title:** Launch Ramp leave
+
+     **Message:**
+
+     ```text
+     I work on the Shop Floor. Can I take annual leave on March 19-20?
+     ```
+
+   - **Title:** Shift date
+
+     **Message:**
+
+     ```text
+     My Night shift starts March 21 and ends March 22. Which date applies?
+     ```
+
+   - **Title:** Public context
+
+     **Message:**
+
+     ```text
+     What topics does the ILO working-time page cover?
+     ```
+
+9. Select **Done**, then select the **Save** icon on **Build**.
 
 ## Exercise 2 - Add HR and ILO knowledge
 
-1. Open **Build** > **Knowledge** > **Add knowledge** > **Upload files**.
-2. Upload `Employee-Leave-and-Benefits-Guide.pdf`, describe it as the Automotive Manufacturing HR policy, and select **Add to agent**.
-3. Wait for the file to show **Ready**.
-4. Select **Public websites** and clear **Search all websites**.
-5. Enter the URL:
+1. Open **Build** > **Knowledge** > **Add knowledge** dialog > **Drag and drop or click to upload**, then upload `Employee-Leave-and-Benefits-Guide.pdf`.
+2. Select **Add to agent**. Wait for the file to show **Ready**, select its file chip in **Knowledge**, open **Edit knowledge source**, set the description to `Automotive Manufacturing HR policy`, and select **Save**.
+3. In **Build** > **Knowledge**, select **Public websites**. Turn **Search all websites** off before entering the ILO URL, then enter:
 
    ```text
    https://www.ilo.org/topics-and-sectors/working-time-and-work-organization
    ```
 
-6. Name the source:
+4. Select **Add**.
+5. Set the **Name**:
 
    ```text
    ILO working time and work organization
    ```
 
-7. Set the description:
+6. Set the **Description**:
 
    ```text
    Official public labor context; not Tailwind Traders policy.
    ```
 
-8. Select **Add to agent** and **Save**.
-9. In **AI behavior**, keep ungrounded responses and broad web search **Off**. The named ILO website and uploaded HR file remain enabled.
+7. Select **Add to agent**, then wait for **Ready**.
+8. The Microsoft Copilot harness has no separate general-knowledge switch. Keep **Search all websites** off; the named ILO website and uploaded HR file remain enabled.
 
 ## Exercise 3 - Establish the policy baseline
 
@@ -159,7 +183,7 @@ Before leaving Lab 01, confirm:
 - [ ] The main agent is exactly `EV Launch Operations Assistant`.
 - [ ] The HR PDF and named ILO public website show **Ready**.
 - [ ] The greeting and four suggested prompts are saved.
-- [ ] Broad web search and ungrounded responses remain **Off**.
+- [ ] In **Build** > **Knowledge**, **Search all websites** remains **Off**.
 - [ ] A missing role produces one targeted question, not a guess.
 - [ ] The agent remains in the approved environment and solution.
 

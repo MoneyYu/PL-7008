@@ -88,7 +88,7 @@ Only after these checks, continue to add the HR PDF.
 2. Upload `Employee-Leave-and-Benefits-Guide.pdf`.
 3. Select **Add to agent** and wait for **Ready**.
 4. Confirm the NIST source from Standard 01 is still present.
-5. Open **Settings** > **Knowledge**. Keep **Allow ungrounded responses** and **Use information from the Web** **Off**.
+5. Open **Settings** > **Generative AI** > **Knowledge**. Keep **Allow ungrounded responses** and **Use information from the Web** **Off**.
 
 ### Task 2.2 - Update instructions
 

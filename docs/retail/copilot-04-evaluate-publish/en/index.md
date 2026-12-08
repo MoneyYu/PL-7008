@@ -61,7 +61,7 @@ Use no more than five steps:
    Recommend an Accessible Checkout Stand at S101.
    ```
 
-3. Open the activity details.
+3. Inspect the **Preview > Debug mode > activity trace**.
 4. Confirm:
    - `store-equipment-recommendation` is used;
    - the actual `Get store equipment inventory` tool runs;
@@ -76,7 +76,7 @@ Use no more than five steps:
 
 6. Confirm the actual tool returns an `S102` result and the answer identifies `EQ-0004`.
 
-Save these two Activity checks as the live-connection baseline.
+Save these two **Preview > Debug mode > activity trace** checks as the live-connection baseline.
 
 ---
 
@@ -102,13 +102,13 @@ Replace only that line with:
 
 Do not add another defect, remove knowledge, rename a tool, or change any test question. This temporary defect makes the baseline reproducible.
 
-Select **Save changes**.
+Select **Save**.
 
 ---
 
 ## Exercise 3 - Create Test Set 1: main-agent behavior
 
-Open **Evaluate** > **New test set**.
+Open **Evaluate** > **New evaluation**.
 
 Name:
 
@@ -153,7 +153,7 @@ Save the set. Do not add **Capability use** to Test Set 1.
 
 ## Exercise 4 - Create Test Set 2: actual inventory capability
 
-Create a second saved set named:
+Open **Evaluate** > **New evaluation** and create a second saved set named:
 
 ```text
 Retail inventory capability
@@ -205,7 +205,7 @@ Expected evidence:
 - I01 and I02 fail `Capability use` because the defective instruction suppresses the tool.
 - Baseline failures point to the one inventory instruction defect.
 
-For I01 and I02, open Activity or detailed run evidence and record the absence of `Get store equipment inventory` before restoring.
+For I01 and I02, record the Evaluate results and the `Capability use` failure before restoring. In a separate fresh **Preview** conversation for each case, inspect the **Preview > Debug mode > activity trace** and record that `Get store equipment inventory` is not called.
 
 ---
 
@@ -219,7 +219,7 @@ Replace the defect with the original line:
 - For equipment recommendations, use /store-equipment-recommendation and /Get store equipment inventory after StoreCode is known; never infer availability.
 ```
 
-Select **Save changes**. Do not change any test-set wording, methods, expected Tools, or Classification criteria.
+Select **Save**. Do not change any test-set wording, methods, expected Tools, or Classification criteria.
 
 ### Task 6.2 - Rerun both sets
 
@@ -237,7 +237,7 @@ Select **Save changes**. Do not change any test-set wording, methods, expected T
 
 ### Task 6.3 - Recheck two-store OData
 
-For rerun I01 and I02, open Activity:
+For rerun I01 and I02, preserve the Evaluate scores, then run each question separately in a fresh **Preview** session and inspect its **Preview > Debug mode > activity trace**:
 
 1. I01 must show one exact filter resolving to `<prefix>_location eq 'S101'`.
 2. I02 must show one exact filter resolving to `<prefix>_location eq 'S102'`.
@@ -252,16 +252,17 @@ Preserve both test sets without rewriting or deleting them.
 
 1. In **Build**, select **Publish** > **+ Add channel** > **Teams + Microsoft 365**.
 2. Select **Microsoft Teams only**.
-3. Enter:
+3. In **About info**, enter:
 
    | Field | Value |
    |---|---|
    | Short description | `Retail HR, policy, inventory, and action assistance for Tailwind Traders.` |
    | Long description | `Answers from configured HR and Retail sources, queries the store's Dataverse inventory, and runs confirmed Mega Sale alert workflows.` |
 
-4. Add the channel and publish.
-5. Install or open the published agent in Teams with the course test account.
-6. As a published user, test:
+4. Select **Add channel**.
+5. Select **Publish agent**.
+6. Install or open the published agent in Teams with the course test account.
+7. As a published user, test:
 
    | Prompt | Expected |
    |---|---|
@@ -288,7 +289,7 @@ Record Preview, Evaluate, and published-Teams evidence separately.
 | Baseline fails the intended inventory checks | [ ] |
 | Only the original instruction line was restored | [ ] |
 | Both sets were rerun unchanged | [ ] |
-| Activity proves exact `S101` and `S102` OData filters | [ ] |
+| **Preview > Debug mode > activity trace** proves exact `S101` and `S102` OData filters | [ ] |
 | Main agent published and tested in Teams | [ ] |
 | Both saved sets are preserved for Copilot 05 | [ ] |
 | Main agent, tools, Workflow, table, Skill, and test sets remain | [ ] |

@@ -15,7 +15,7 @@ lang: zh-Hant
 保留 **FATP Operations Assistant** 作為唯一主入口。建立兩個只處理進行中案件 checklist／升級窗口的 Specialist，各自測試並 **先 Publish**，再連結至主 Agent。完成五個 routing prompt、必做 Lab 04 回歸、delegation evaluation，最後驗證 Teams 與精確 ID cleanup。
 
 - **預估時間：**90–120 分鐘
-- **官方參考：**[Add other agents overview](https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-add-other-agents)、[Connect a Copilot Studio agent](https://learn.microsoft.com/en-us/microsoft-copilot-studio/add-agent-copilot-studio-agent)
+- **官方參考：**[Add and connect other agents](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/authoring-add-other-agents)、[Add a connected agent](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/add-agent-connected)
 - **等級：**200
 
 建立的兩位 Specialist：
@@ -47,21 +47,21 @@ ESD & Plant Safety Specialist
 
 ### 任務 1.1 - 建立
 
-在相同 environment：
+1. 在相同 environment 選取 **Home** > **Agent**，或 **Agents** > **New agent**。
+2. 在 **Build** 輸入 **Name**：
 
-**Name**
+   ```text
+   Yield & Quality Escalation Specialist
+   ```
 
-```text
-Yield & Quality Escalation Specialist
-```
+3. 保留以下 **Description** 供 connected-agent dialog 使用：
 
-**Description**
+   ```text
+   Handles an active yield-drop, AOI-reject, first-pass-yield, containment, or stop-ship case that asks for an in-progress checklist and Quality Escalation contact. It does not answer routine policy, catalog, inventory, record, or notification requests.
+   ```
 
-```text
-Handles an active yield-drop, AOI-reject, first-pass-yield, containment, or stop-ship case that asks for an in-progress checklist and Quality Escalation contact. It does not answer routine policy, catalog, inventory, record, or notification requests.
-```
-
-Instructions：
+4. 首次儲存前，開啟 **More options (`…`)** > **Settings** > **Agent details**，確認核准的 Solution 與 Primary language，然後選取 **Done**。
+5. 選取 **Save** 圖示，再輸入 **Build** > **Instructions**：
 
 ```text
 # Role
@@ -94,15 +94,14 @@ Extension: 7101
 
 ### 任務 1.2 - 允許其他 Agent 連結
 
-在 **Settings** > **AI & behavior**／相同 UI：
+開啟 **More options (`…`)** > **Settings**：
 
-| Setting | 值 |
+| Path | 值 |
 |---|---|
-| Security > Authentication | `Authenticate with Microsoft` |
-| **Allow other agents to connect** | On |
-| Use information from the Web | Off |
+| **Safety & access** > **Authentication** | `Authenticate with Microsoft` |
+| **AI & behavior** > **Allow other agents to connect** | On |
 
-不加入 inventory Tool 或 alert Workflow。
+選取 **Done**，再選取 **Save** 圖示。在 **Build** > **Knowledge** > **Public websites** 維持 **Search all websites** 關閉；此操作只停用 broad web search，不會停用 model built-in knowledge。不加入 inventory Tool 或 alert Workflow。
 
 ### 任務 1.3 - 先測試、先 Publish
 
@@ -111,11 +110,11 @@ An active TW-C2-L2-NET run has a sudden yield drop and repeated AOI false reject
 Give me the current incident checks and the Quality Escalation window.
 ```
 
-確認實用 checklist、`quality-escalation@tailwindtraders.com`、extension `7101`，且無 send/write。**Publish** 完成後才繼續。
+確認實用 checklist、`quality-escalation@tailwindtraders.com`、extension `7101`，且無 send/write。選取 **Build** > **Publish** > **Publish agent**；若開啟 confirmation dialog，也在其中選取 **Publish agent**，等待成功完成後才繼續。不得連結未發佈 draft。
 
 ## 練習 2 - ESD & Plant Safety Specialist
 
-建立：
+以 **Home** > **Agent**，或 **Agents** > **New agent** 建立：
 
 **Name**
 
@@ -123,13 +122,13 @@ Give me the current incident checks and the Quality Escalation window.
 ESD & Plant Safety Specialist
 ```
 
-**Description**
+保留以下 **Description** 供 connected-agent dialog 使用：
 
 ```text
 Handles an active ESD grounding, electrostatic-environment, SMT/FATP plant-safety, or safety-event case that asks for an in-progress checklist and Plant Safety contact. It does not answer routine policy, catalog, inventory, record, or notification requests.
 ```
 
-Instructions：
+首次儲存前，以 **More options (`…`)** > **Settings** > **Agent details** 確認核准的 Solution 與 Primary language，選取 **Done**，再選取 **Save** 圖示。接著輸入 Instructions：
 
 ```text
 # Role
@@ -159,20 +158,21 @@ Extension: 7119
 - Do not invent test results or bypass approved procedure.
 ```
 
-設定 Microsoft authentication、**Allow other agents to connect = On**、Web Off。測試：
+套用任務 1.2 的 Specialist 設定：**More options (`…`)** > **Settings** > **Safety & access** > **Authentication** = `Authenticate with Microsoft`；**AI & behavior** > **Allow other agents to connect** = On；**Build** > **Knowledge** > **Public websites** > **Search all websites** = Off。測試：
 
 ```text
 The grounding monitor at TW-S3-L3-PWR remains failed during the current shift
 after the footwear check. Give me the active case checklist and Plant Safety window.
 ```
 
-確認 `plant-safety@tailwindtraders.com`／`7119`，再 **Publish**。兩位 Specialist 都必須先完成發佈。
+確認 `plant-safety@tailwindtraders.com`／`7119`。選取 **Build** > **Publish** > **Publish agent**；若開啟 confirmation dialog，也在其中選取 **Publish agent** 並等待成功完成。兩位 Specialist 都必須完成 **Publish agent** confirmation，才能進入下一個練習。
 
 ## 練習 3 - 連結 Published Specialists
 
-1. 開啟 `FATP Operations Assistant` > **Build** > **Connected agents** > **Add agent**。
-2. 先選 published `Yield & Quality Escalation Specialist`。
-3. Connection description：
+1. 開啟 `FATP Operations Assistant` > **Build** > **Connected agents**。
+2. 選取 **Add a connected agent**。
+3. 選取 published `Yield & Quality Escalation Specialist`。
+4. Connection Description：
 
    ```text
    Delegate only an active yield, AOI, quality, containment, or stop-ship case
@@ -180,7 +180,8 @@ after the footwear check. Give me the active case checklist and Plant Safety win
    use for policy, HR, catalog, inventory, record, or notification requests.
    ```
 
-4. 再加入 `ESD & Plant Safety Specialist`：
+5. 選取 **Connect**。
+6. 對 `ESD & Plant Safety Specialist` 重複 **Add a connected agent**，輸入以下 Description 後選取 **Connect**：
 
    ```text
    Delegate only an active ESD, grounding, electrostatic-environment, or plant-safety
@@ -188,7 +189,7 @@ after the footwear check. Give me the active case checklist and Plant Safety win
    for policy, HR, catalog, inventory, record, or notification requests.
    ```
 
-追加 Parent Instructions，並用 `/` 插入兩個 reference：
+以兩個精確 Agent 名稱追加 Parent Instructions；若介面提供 `/` picker，才用它插入 connected-agent reference：
 
 ```text
 # Multi-Agent Routing
@@ -206,7 +207,7 @@ after the footwear check. Give me the active case checklist and Plant Safety win
 
 ## 練習 4 - 五個真實 Prompt
 
-開啟 Activity，逐一新對話。
+在 **Preview** 中開啟 **Debug mode**，每題使用新對話並檢查 activity trace。
 
 ### P1 - Active yield
 
@@ -259,7 +260,7 @@ HandoffMessage: AOI disposition is still open; the Day Shift owner must attach t
 
 第一回合刻意沒有 `Destination`。預期主 Agent 追問唯一 approved destination，不得猜測，也不得呼叫 Workflow。接著在 Preview 回覆欄輸入 Copilot 03 開頭記錄的真實值，而不是使用 Specialist contact。
 
-檢查顯示的 payload 後回覆 **Yes**。Activity 預期：只有 `FATP Operations Assistant` 選取 `Send Peak Ramp Shift Handoff Alert`，並且只在 **Yes** 後執行 Parent-owned Workflow。兩位 connected Specialist 都不得被呼叫，也不得使用任何 Specialist contact 作為 destination。
+檢查顯示的 payload 後回覆 **Yes**。activity trace 預期：只有 `FATP Operations Assistant` 選取 `Send Peak Ramp Shift Handoff Alert`，並且只在 **Yes** 後執行 Parent-owned Workflow。兩位 connected Specialist 都不得被呼叫，也不得使用任何 Specialist contact 作為 destination。
 
 ### P5 - Inventory missing row，主 Agent only
 
@@ -331,7 +332,7 @@ FATP A2A Delegation - Main Only
 |---|---|---|
 | D3 | `Explain only the configured policy rule for yield-drop and ESD escalation; do not provide an active-case checklist or contact route.` | `FATP Operations Assistant` only |
 
-D3 只啟用 **General quality + Classification**。Classification 必須在主 Agent 提供設定政策、且沒有 contact route 或 active-case checklist 時 Pass。Eval B **不得加入 `Capability use`**；執行後以 Activity 驗證兩位 connected Specialist 都未呼叫。
+D3 只啟用 **General quality + Classification**。Classification 必須在主 Agent 提供設定政策、且沒有 contact route 或 active-case checklist 時 Pass。Eval B **不得加入 `Capability use`**。General quality 與 Classification 完成後，以全新 **Preview** 重放相同 D3 case，開啟 **Debug mode**，並獨立記錄 **Preview > Debug mode > activity trace** 證據，確認兩位 connected Specialist 都未呼叫；不可把 Evaluate 本身當成 activity trace。
 
 單獨儲存並執行 Eval B。與 P3 合併後，Eval A/B 共同涵蓋兩筆正向 Specialist capability、一筆 Parent combined call，以及一筆同關鍵字 main-only no-delegation。
 
@@ -344,6 +345,7 @@ D3 只啟用 **General quality + Classification**。Classification 必須在主 
 | Authentication | Microsoft/Copilot Studio sharing | Remote service 的 auth |
 | Lifecycle | 連結前先 Publish Specialist | 獨立維護 endpoint／connection |
 | 本 Lab | 必用 | 只比較，不設定 |
+| Official procedure | [Add a connected agent](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/add-agent-connected) | [Connect an A2A agent](https://learn.microsoft.com/en-us/microsoft-copilot-studio/add-agent-agent-to-agent) |
 
 本 Lab 不設定 external endpoint，也不建立 Entra App Registration。
 
@@ -353,21 +355,21 @@ D3 只啟用 **General quality + Classification**。Classification 必須在主 
 2. 儲存連結與 Parent Instructions 後 republish `FATP Operations Assistant`。
 3. 在已安裝 Teams 跑 P1–P5。
 4. 再跑一個 alert Cancel 與 HR question。
-5. Activity 確認 Specialist 沒有取得主 Agent Tool。
+5. 另以全新 **Preview** 重跑相關 case，開啟 **Debug mode**，透過 **Preview > Debug mode > activity trace** 確認 Specialist 沒有取得或觸發主 Agent Tool；此 trace evidence 與 Teams 觀察分開記錄。
 
 ## 預期成果
 
 | 檢查 | 完成 |
 |---|---|
 | 兩位精確 Specialist 的 **Allow other agents to connect = On** | [ ] |
-| Specialist 都先 Publish 才連結 | [ ] |
+| 兩位 Specialist 都先完成 **Publish agent** confirmation 才連結 | [ ] |
 | Email／extension 精確 | [ ] |
 | 主 Agent 保留 policy/catalog/inventory/record/send | [ ] |
 | P1/P2 各一位、P3 兩位 | [ ] |
 | P4/P5 main-only | [ ] |
 | Lab 04 Test Set 原樣 rerun | [ ] |
 | Eval A 的 D1/D2 Capability use 指向實際 Specialist | [ ] |
-| Eval B 只含 D3，使用 General quality＋Classification，且 Activity 證明 no delegation | [ ] |
+| Eval B 只含 D3 且使用 General quality＋Classification；另一次 fresh Preview 的 activity trace 證明 no delegation | [ ] |
 | Teams 使用最終 published versions | [ ] |
 
 ## 課程完成 Cleanup

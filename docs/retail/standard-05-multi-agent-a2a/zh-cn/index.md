@@ -196,18 +196,21 @@ A Tailwind Rewards VIP at S109 says points from a purchase 52 hours ago are miss
 
 ## Exercise 3 - Connect 两个 Specialists
 
-1. 打开 **Mega Sale Operations Agent** > **Agents** > **+ Add agent** > **Copilot Studio**。
-2. 选择 **Mega Sale Pricing & Promo Specialist**，关闭 **Pass conversation history**，再选择 **Add agent**。
-3. 对 **VIP & Customer Care Specialist** 重复。
+1. 打开 **Mega Sale Operations Agent** 的 **Agents** 页。
+2. 找到 **Add an agent**，选择其旁边的 **Add** > **Copilot Studio**。
+3. 选择 **Mega Sale Pricing & Promo Specialist**，确认 Description。
+4. 将 **Pass conversation history to this agent = Off**（清除复选框）。
+5. 选择 **Add agent**。
+6. 对 **VIP & Customer Care Specialist** 重复相同步骤，并将 **Pass conversation history to this agent = Off**（清除复选框）。
 
 设置矩阵：
 
 | Target | Setting | Value |
 |---|---|---|
-| 两个 specialists | Allow other agents to connect | On |
+| 两个 specialists | Let other agents connect to and use this one | On |
 | 两个 specialists | Allow ungrounded responses | On |
 | 两个 specialists | Use information from the Web | Off |
-| 两条 connections | Pass conversation history | Off |
+| 两条 connections | Pass conversation history to this agent | Off |
 | Parent | Allow ungrounded responses | Off |
 | Parent | Use information from the Web | Off |
 
@@ -224,11 +227,11 @@ Parent **Instructions** 追加：
 - Connected specialists do not send messages or write records. External actions still require the parent agent's explicit workflow and confirmation.
 ```
 
-使用 `/` 插入两个真实 agent references。
+在 Instructions 使用精确 Agent 名称；只有界面提供 `/` picker 时才插入对应 agent references。
 
 ---
 
-## Exercise 4（可选）- Explicit-Yes Redirect
+## Exercise 4（可选）- Explicit-Yes agent route
 
 在 **Report a store issue** summary 后询问：
 
@@ -238,8 +241,9 @@ Do you want active-case checks and an escalation handoff from a specialist?
 
 保存为 `Topic.RequestSpecialist`。只有 Yes branch：
 
-- Price label / checkout discount → **Redirect-to-agent** 到 Pricing Specialist
-- Customer care → **Redirect-to-agent** 到 VIP Specialist
+1. 选择 **Add node (`+`)** > **Add an agent** 子菜单。
+2. Price label / checkout discount 选择 **Mega Sale Pricing & Promo Specialist**。
+3. Customer care 选择 **VIP & Customer Care Specialist**。
 
 No branch 保持 parent topic 的 notification 或 tracker 路径。简单“记录事件”不得自动 delegate。
 
@@ -300,7 +304,7 @@ Plan a seven-day vacation to Osaka, including a hotel and restaurant itinerary.
 | Connected Agents | External/open A2A protocol |
 |---|---|
 | 同一 Copilot Studio environment 中的 published agents | 独立 hosted agents 提供 external protocol endpoint |
-| **Agents > + Add agent > Copilot Studio** | 需要 endpoint、authentication、app registration/credentials、protocol contract、network/governance |
+| **Agents** 页 > **Add an agent** 旁的 **Add** > **Copilot Studio** | 需要 endpoint、authentication、app registration/credentials、protocol contract、network/governance |
 | 本 Lab 采用的原生模式 | 不在本 Lab 配置 |
 
 ---
@@ -312,7 +316,7 @@ Plan a seven-day vacation to Osaka, including a hotel and restaurant itinerary.
 | 精确 2 个 Standard specialists | [ ] |
 | 两个都先 Publish 再连接 | [ ] |
 | Specialists：Authenticate with Microsoft、connect On、ungrounded On、Web Off | [ ] |
-| 两条 connection 的 Pass history Off | [ ] |
+| 两条 connections 都是 **Pass conversation history to this agent = Off** | [ ] |
 | Pricing Specialist：one e-coupon、exclusions、approval code、lower shelf price、Area Manager → project team | [ ] |
 | VIP Specialist：48-hour app process 与 contact | [ ] |
 | 5 个 prompts 路由正确 | [ ] |
@@ -326,7 +330,7 @@ Plan a seven-day vacation to Osaka, including a hotel and restaurant itinerary.
 完成整个 Standard 01-05 后才进行：
 
 1. 记录每个 resource 的准确 environment resource ID。
-2. 移除 parent 的两个 connected-agent entries 和可选 Redirect nodes。
+2. 移除 parent 的两个 connected-agent entries 和可选 **Add an agent** nodes。
 3. 使用准确 resource ID 移除 Lab 04 tools。
 4. 使用准确 verified ID 删除两个 specialists。
 5. 若不再需要 course environment，按 verified IDs 移除 main agent、flows、Dataverse table 和 OneDrive workbook。

@@ -77,14 +77,14 @@ Open the existing **FATP Operations Assistant** > **Instructions** and append:
   specialists do not send messages.
 ```
 
-Insert the real `/Send Peak Ramp Shift Handoff Alert` reference after Exercise 3 adds the tool. Save the other lines now.
+After Exercise 3 adds the tool, insert the real `/Send Peak Ramp Shift Handoff Alert` reference with `/`. If the picker is unavailable, write the exact plain-text tool name `Send Peak Ramp Shift Handoff Alert`. Save the other lines now.
 
 ## Exercise 2 - Build the workflow contract
 
 ### Task 2.1 - Create the trigger
 
-1. In the main agent, open **Workflows** > **New workflow**.
-2. Change **Start** to **When an agent calls the workflow**.
+1. In the left navigation, select **Workflows** > **New workflow**.
+2. Select the **Start** trigger and set it to **When an agent calls the workflow**.
 3. Name the workflow:
 
    ```text
@@ -191,12 +191,12 @@ Keep every response synchronous. Save and **Publish** the workflow; do not conti
 | Setting | Value |
 |---|---|
 | When this tool may be used | Agent may use this tool at any time |
-| Ask the end user before running | **Yes** |
+| Permissions | **Ask for approval** |
 | Each trigger input > Fill using | Dynamically fill with AI |
 | After running | Write the response with generative AI |
 
 4. Preserve the input descriptions from Exercise 2.
-5. Return to **Instructions** and use `/` to insert the real tool reference in `Alert Workflow`.
+5. Return to **Instructions** and use `/` to insert the real tool reference in `Alert Workflow`. If the picker is unavailable, write the exact plain-text tool name `Send Peak Ramp Shift Handoff Alert`.
 6. Save and start a fresh Preview.
 
 ## Exercise 4 - Run four paths
@@ -220,7 +220,7 @@ Expected:
    - Teams: the exact recorded `Team / Channel` label.
 3. The agent displays the exact destination, subject, line, shift, and message, then asks for confirmation.
 4. Select **Yes**; `Send Peak Ramp Shift Handoff Alert` runs once.
-5. Activity enters the valid branch and only the selected Outlook or Teams action runs.
+5. In **Preview** > **Debug mode** > activity trace, confirm that the valid branch runs and only the selected Outlook or Teams action executes.
 6. The agent reports `Sent` exactly.
 
 ### Path 2 - Missing information
@@ -277,7 +277,7 @@ Use fresh Preview sessions:
 | A complete alert, then `No` | No workflow call |
 | A policy-only question | Knowledge response; no outbound action |
 
-Inspect Activity and confirm the main agent, not the Skill or a future specialist, selects the workflow.
+For each regression case, use a fresh **Preview**, enable **Debug mode**, and use the activity trace to confirm the main agent—not the Skill or a future specialist—selects the workflow.
 
 ## Expected outcomes
 

@@ -59,21 +59,22 @@ lang: zh-Hant
 ## 練習 1 - 建立主 Agent
 
 1. 在核准 environment 開啟 [Copilot Studio](https://copilotstudio.microsoft.com/)。
-2. 選取 **Create an agent** 或 **+ New agent**。
-3. 輸入 **Name**：
+2. 選取 **Home** > **Agent**，或 **Agents** > **New agent**。
+3. 在 **Build** 輸入 **Name**：
 
    ```text
    FATP Operations Assistant
    ```
 
-   輸入 **Description**：
+4. 保留以下 **Description** 供 Publish readiness 使用；這不是獨立的 creation-time field：
 
    ```text
    Answers Tailwind Traders FATP operations, HR policy, inventory, and approved workflow questions; later labs add connected specialists for active-case checklists.
    ```
-4. 選取核准的 solution，然後 **Create**。
-5. 開啟 **Build**，確認 **Microsoft Copilot harness**。
-6. 開啟 **Settings** > **Security**，確認 **Authenticate with Microsoft**。
+5. 首次儲存前，開啟 **More options (`…`)** > **Settings** > **Agent details**，確認核准的 Solution 與 Primary language，然後選取 **Done**。
+6. 選取 **Save** 圖示。
+7. 開啟 **Build**，確認 **Microsoft Copilot harness**。
+8. 開啟 **More options (`…`)** > **Settings** > **Safety & access** > **Authentication**，確認 **Authenticate with Microsoft**。
 
 ## 練習 2 - 寫入自然營運 Instructions
 
@@ -109,77 +110,101 @@ lang: zh-Hant
 - 使用簡短、可操作的營運用語。
 ```
 
-選取 **Save changes**。後續 Lab 會在此區塊後追加，不取代既有規則。
+選取 **Save** 圖示。後續 Lab 會在此區塊後追加，不取代既有規則。
 
 ## 練習 3 - 加入兩個 Knowledge 來源
 
 ### 任務 3.1 - 加入 HR guide
 
-1. 開啟 **Build** > **Knowledge** > **Add knowledge**。
-2. 上傳 `Employee-Leave-and-Benefits-Guide.pdf`。
-3. Description 使用：
+1. 開啟 **Build** > **Knowledge**，上傳 `Employee-Leave-and-Benefits-Guide.pdf`。
+2. 選取 **Add to agent**。
+3. 在 **Knowledge** 清單選取剛上傳的檔案 chip。
+4. 在 **Edit knowledge source** 輸入 Name，Description 使用：
 
    ```text
    Tailwind Traders Electronics Manufacturing FATP 的員工 leave and benefits 政策。
    ```
 
-4. 選取 **Add to agent**，等待 **Ready**。
+5. 選取 **Save**，等待 **Ready**。
 
 ### 任務 3.2 - 加入 ILO public guidance
 
-1. 選取 **Add knowledge** > **Public website**。
-2. 輸入：
+1. 開啟 **Build** > **Knowledge** > **Public websites**。
+2. 關閉 **Search all websites**。指定 URL 仍是完整 website scope；此操作只停用 broad web search，不會停用 model built-in knowledge。
+3. 輸入：
 
    ```text
    https://www.ilo.org/topics-and-sectors/working-time-and-work-organization
    ```
 
-3. Source 名稱：
+4. 選取 **Add**。
+5. 設定 **Name**：
 
    ```text
    ILO working time and work organization
    ```
 
-4. 不勾選 **Search all websites**；只使用指定 URL。
-5. Description 使用：
+6. 設定 **Description**：
 
    ```text
    Official ILO public guidance for general working-time context; it is not Tailwind Traders policy.
    ```
 
-6. 加入來源、儲存並等待 **Ready**。
+7. 選取 **Add to agent**，等待 **Ready**。
 
-## 練習 4 - 設定 Welcome message 與 prompt set
+## 練習 4 - 設定 Greeting message 與 Suggested prompts
 
-在 **Build** > **Welcome message** 輸入：
+1. 開啟 **More options (`…`)** > **Settings** > **Greeting & prompts**。
+2. 在 **Greeting message** 輸入：
 
-```text
-你好。我可以協助處理 Tailwind Traders FATP HR policy，後續也會隨 Tool 與 Workflow 加入 plant policy、inventory 與核准營運作業。
-```
+   ```text
+   你好。我可以協助處理 Tailwind Traders FATP HR policy，後續也會隨 Tool 與 Workflow 加入 plant policy、inventory 與核准營運作業。
+   ```
 
-加入建議 prompt：
+3. 在 **Suggested prompts** 執行五次 **Add a suggested prompt**，填入各自 Title，並將 prompt 放入 **Message**：
 
-```text
-我可以請幾天 marriage leave？
-```
+   **Title:** `婚姻假天數`
 
-```text
-連續 3 天以上 leave 需要多久前提出？
-```
+   **Message:**
 
-```text
-Production Line 員工能否在 10 月 18-19 日請 annual leave？
-```
+   ```text
+   我可以請幾天 marriage leave？
+   ```
 
-```text
-10 月 21 日開始的 Night Shift 以哪一天判定？
-```
+   **Title:** `連續請假通知期`
 
-```text
-本公司的政策和已設定的 ILO guidance 有什麼不同？
-```
+   **Message:**
 
-選取 **Save changes**，再開啟全新的 **Preview**。
+   ```text
+   連續 3 天以上 leave 需要多久前提出？
+   ```
+
+   **Title:** `Peak Shipment annual leave`
+
+   **Message:**
+
+   ```text
+   Production Line 員工能否在 10 月 18-19 日請 annual leave？
+   ```
+
+   **Title:** `Night Shift 日期`
+
+   **Message:**
+
+   ```text
+   10 月 21 日開始的 Night Shift 以哪一天判定？
+   ```
+
+   **Title:** `公司 policy 與 ILO guidance`
+
+   **Message:**
+
+   ```text
+   本公司的政策和已設定的 ILO guidance 有什麼不同？
+   ```
+
+4. 選取 **Done**，再選取 **Save** 圖示。
+5. 開啟全新的 **Preview**。
 
 ## 練習 5 - 驗證 prompt set
 
@@ -238,7 +263,7 @@ Peak Shipment Week before selecting the approver.
 | HR PDF 與指定 ILO source 皆為 **Ready** | [ ] |
 | 公司政策與公開資訊沒有混用 | [ ] |
 | 缺少角色時會詢問，不會推測 | [ ] |
-| Welcome message 與五個建議 prompt 出現在新 Preview | [ ] |
+| Greeting message 與五個 Suggested prompts 出現在新 Preview | [ ] |
 | 保留 Agent 至 Copilot 02 | [ ] |
 
 繼續前往 [Copilot 02](../../copilot-02-knowledge-tools-skills/zh-tw/index.md)。
