@@ -87,11 +87,14 @@ CatalogSKU,ProductName,PlantLineCode,PlantCode,Site,LineCode,ProductCategory,Shi
 
 ## 练习 2 - 导入 1,500 行 Dataverse Table
 
-启动导入后，利用后台时间执行练习 3 的文档上传。
+启动导入后，利用后台时间执行练习 3 的文档上传。请依租户显示的入口操作，不要混用不同画面的按钮。
 
-1. 在 Power Apps 选择 **Tables** > **+ New table** > **Create with external data** > **File (Excel, .CSV)**。
-2. 选择本实验旁的 `FATP-Line-Catalog.csv`。
-3. Preview columns 并设置：
+**Data workspace 路径**
+
+1. 在 **Tables** 页面，若显示 **Create with Excel or .CSV file** tile，直接选择它。若没有该 tile，先选择 **+ New table**，再在 **Choose an option to create tables** 页面选择 **Import an Excel file or .CSV**。
+2. 上传本实验旁的 `FATP-Line-Catalog.csv`；出现提示时选择 **Import**。Preview 一开始只显示前 20 行，剩余数据在保存后后台导入。
+3. 如果底部数据网格未打开，选择 **View data**。确认 CSV 第 1 行作为列标题。
+4. 对每列单击列标题或标题箭头 > **Edit column**，同时核对 Display name 与 Data type：
 
 | Column | Data type |
 |---|---|
@@ -106,24 +109,32 @@ CatalogSKU,ProductName,PlantLineCode,PlantCode,Site,LineCode,ProductCategory,Shi
 | `PeakReadiness` | Yes/No |
 | `OwnerTeam` | Text |
 
-4. 在 **Primary name column / Unique primary name column** 选择 `CatalogSKU`。
-5. Table name：
+5. 选择 Table card 的 **...** > **Properties**（或 Table designer toolbar 的 **Properties**），在 **Edit table** 将 Display name 设为：
 
    ```text
    FATP Line Catalog
    ```
 
-6. 确认 **Lab Exercises** 或获准 solution，选择 **Create** / **Publish**。
-7. 等待 import status 显示成功；不能用经过时间证明完成。
-8. 打开 table，确认：
-   - readable row count 为 **1,500**；
-   - `EL-0001` 存在；
-   - 最后控制行 `EL-1500` 存在且值与 CSV 相同；
-   - `EL-1500` 不是生成或重复值；
-   - 每个 `PlantLineCode` 75 行；
-   - `CatalogSKU` 是 unique primary name。
+6. 在 **Primary column** 选择现有的 `CatalogSKU`。如果画面无法选择此列，不要选择 **Save and exit**，改用下方 Power Query。
+7. 选择 **Save**，再选择 **Save and exit** 创建 Table 并开始后台导入。
 
-若 count、control row 或 distribution 有误，停止。
+**直接 external-data preview 路径**
+
+1. 选择 **Tables** > **+ New table** > **Create with external data** > **File (Excel, .CSV)**。
+2. 上传 `FATP-Line-Catalog.csv`，确认第 1 行为标题，并逐列对照上表；单击列标题 > **Edit column** 修正。
+3. 打开 **Edit table properties**，Display name 设为 `FATP Line Catalog`，并在 **Primary column** 选择 `CatalogSKU`。
+4. 如果 preview 无法选择现有 `CatalogSKU`，不要选择 **Create**，改用 Power Query；能够选择时再选择 **Create**。
+
+**Power Query 备用路径**
+
+选择 **Tables** > **Import** > **Import data** > **Text/CSV**，上传 CSV 后选择 **Load to new table**，Table name 使用 `FATP Line Catalog`，在 **Unique primary name column** 选择 `CatalogSKU`，核对 Mapping，再选择 **Next** > **Refresh manually** > **Publish**。
+
+Table 创建后，打开 **Solutions** > **Lab Exercises**（或已批准 Solution），确认 Table 已列出。若 **Preferred solution** 已自动添加，不需操作；未列出时才选择 **Add existing** > **Table** 添加。
+
+8. 打开完成的 Table 并选择 **Refresh**，只确认 Lab 的验收条件：Table 有 **1,500 rows**。
+9. 直接确认总行数时，打开 Table hub 的 **Table properties** card > **Tools** > **API link to table data**。在新标签页网址中，将完整 query string（从 `?` 开始）替换为 `?$count=true&$top=1`，按 Enter 后确认 `"@odata.count": 1500`。
+
+如果立即少于 1,500 rows，稍后再 **Refresh**，等待后台导入完成。
 
 ## 练习 3 - 添加 Peak Ramp Sources
 
@@ -270,9 +281,7 @@ According to the configured NIST source, what is ISO 9001 intended to support?
 
 | 检查 | 完成 |
 |---|---|
-| CSV 有 1,500 个 unique `CatalogSKU` rows | [ ] |
-| 20 个 `PlantLineCode` 各有 75 rows | [ ] |
-| 最后控制行为 `EL-1500` | [ ] |
+| Dataverse import 正好有 1,500 rows | [ ] |
 | `CatalogSKU` 是 Dataverse primary name | [ ] |
 | 4 份 internal documents 与 Dataverse 均 Ready | [ ] |
 | Restricted node 只选择 internal sources | [ ] |

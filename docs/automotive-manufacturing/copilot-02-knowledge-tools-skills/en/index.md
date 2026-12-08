@@ -79,40 +79,66 @@ The imported CSV has these exact controls:
 
 ### Main import path
 
-1. Open [Power Apps](https://make.powerapps.com/) in the approved environment.
-2. Open **Solutions** > **Lab Exercises**. Select **New** > **More** > **Table** when the site requires it, or **Tables** > **New table**.
-3. Choose **Create with external data** > **File (Excel, .CSV)**.
-4. Upload `Plant-Tooling-Inventory.csv`. Before selecting **Create**, review the column mapping:
+1. Open [Power Apps](https://make.powerapps.com/) in the approved environment and select **Tables**.
+2. Use one of the current entry screens below; do not combine the final button names from different screens.
+
+**Data workspace path**
+
+1. On the **Tables** page, select the **Create with Excel or .CSV file** tile when it is shown. If the tile is not shown, select **+ New table** and then choose **Import an Excel file or .CSV** on the **Choose an option to create tables** page.
+2. Upload `Plant-Tooling-Inventory.csv`, then select **Import** if prompted. The preview initially shows only the first 20 rows; the rest are ingested after saving.
+3. If the bottom data grid is hidden, select **View data**. Confirm that the CSV's first row is used as the column headers.
+4. Select each column header or header arrow > **Edit column**. Verify both the displayed column name and the data type; AI-assisted import can infer either incorrectly.
 
    | CSV display column | Dataverse type | Required mapping |
    |---|---|---|
-   | `EquipmentID` | Text | **Primary name column**; unique `FIX-0001`–`FIX-1500` |
-   | `EquipmentName` | Text | Imported as supplied |
-   | `EquipmentType` | Text | Imported as supplied |
-   | `PlantCode` | Text | Exact plant slice key |
-   | `StationCode` | Text | Exact station-without-country key |
-   | `Location` | Text | Location description |
-   | `UnitsAvailable` | Whole number | No fractions |
+   | `EquipmentID` | Single line of text | **Primary name column**; unique `FIX-0001`–`FIX-1500` |
+   | `EquipmentName` | Single line of text | Imported as supplied |
+   | `EquipmentType` | Single line of text | Imported as supplied |
+   | `PlantCode` | Single line of text | Exact plant slice key |
+   | `StationCode` | Single line of text | Exact station-without-country key |
+   | `Location` | Single line of text | Location description |
+   | `UnitsAvailable` | Whole number / no decimal places | No fractions |
    | `QualityApprovalRequired` | Yes/No | Preserve true/false |
    | `SafetyApprovalRequired` | Yes/No | Preserve true/false |
-   | `AccessibilityNotes` | Text, multiple lines | Preserve full text |
-   | `SafetyNotes` | Text, multiple lines | Preserve full text |
+   | `AccessibilityNotes` | Multiple lines of text | Preserve full text |
+   | `SafetyNotes` | Multiple lines of text | Preserve full text |
 
-5. Set the table's display name to `Plant Tooling Inventory` and keep `EquipmentID` as the **primary name column**. This is different from the hidden Dataverse row GUID; the Skill cites `EquipmentID`.
-6. Select **Create** and remain on the result page. Use the import time to complete Exercise 2; then return here after the import reports completion.
-7. Refresh the table and perform both acceptance checks:
-   - the table contains exactly **1,500 rows**;
-   - the final control row `FIX-1500` is present and belongs to `TH-A4 / A4-SUB-07`.
-8. Find `FIX-0007` and `FIX-0008`. Both must be at `TW-A3 / A3-BAT-01`; their stock must be `2` and `0` respectively.
+5. Select the table card's **...** > **Properties** (or **Properties** on the table designer toolbar) to open **Edit table**. Set **Display name** to:
+
+   ```text
+   Plant Tooling Inventory
+   ```
+
+6. Select the existing `EquipmentID` as **Primary column**. Do not use the hidden Dataverse row GUID or a repeating code column. If this screen cannot select the existing `EquipmentID`, do not select **Save and exit**; switch to Power Query below.
+7. Select **Save**, then **Save and exit** to create the table and start background ingestion.
+
+**Direct external-data preview path**
+
+1. Select **+ New table** > **Create with external data** > **File (Excel, .CSV)**.
+2. Upload `Plant-Tooling-Inventory.csv`. Verify row 1 as the headers and check every displayed column name and data type against the table above; select a column header > **Edit column** to correct a value.
+3. Open **Edit table properties**, set the display name to `Plant Tooling Inventory`, and select `EquipmentID` as **Primary column**.
+4. If the preview cannot select the existing `EquipmentID`, do not select **Create**; use Power Query. Otherwise, select **Create**.
 
 ### Alternate Power Query path
 
-If **Create with external data** is unavailable, use **Tables** > **Import** > **Import data** > **Text/CSV**, load to a new table, keep the same 11 mappings, and select **Unique primary name column = `EquipmentID`**. Apply the same 1,500-row, `FIX-1500`, and anchor checks. Do not finish on an approximate row count.
+Select **Tables** > **Import** > **Import data** > **Text/CSV**, upload the CSV, choose **Load to new table**, use `Plant Tooling Inventory`, select `EquipmentID` as **Unique primary name column**, verify all 11 mappings, and select **Next** > **Refresh manually** > **Publish**.
+
+After creation, open **Solutions** > **Lab Exercises** (or the approved solution) and confirm that the table is listed. If the environment's **Preferred solution** already added it, do nothing; otherwise select **Add existing** > **Table** and add it.
+
+### Verify the 1,500-row import
+
+1. Open `Plant Tooling Inventory`, select **Refresh**, and wait for background ingestion to finish.
+2. Confirm that the table contains **1,500 rows**.
+3. To check the total directly, open the table hub's **Table properties** card > **Tools** > **API link to table data**. Replace the opened URL's entire query string with `?$count=true&$top=1`, press Enter, and confirm `"@odata.count": 1500`.
+
+If fewer than 1,500 rows appear immediately, wait briefly and refresh again.
 
 ### Record Logical Names
 
-1. Open **Tables** > `Plant Tooling Inventory` > **Columns**.
-2. For every imported column, open **Tools** > **Copy logical name**. Record the actual lowercase value. An example with publisher prefix `fab_` is:
+1. Open **Solutions** > **Lab Exercises** (or **Tables** > **Custom**) > `Plant Tooling Inventory`.
+2. On the table hub's **Table properties** card, select **Tools** > **Copy set name**. From a solution table list, the equivalent path is the table row's **...** > **Advanced** > **Tools** > **Copy set name**.
+3. In the **Schema** card, select **Columns**. For every imported business column, select the row's **...** > **Advanced** > **Tools** > **Copy logical name** and record the complete lowercase value. The **Name** column is a visual cross-check.
+4. Do not assume that only a `fab_` prefix changes. AI-assisted import can also change column suffixes. Replace every example below with the full copied logical name.
 
    | Display name | Example Logical Name | Copied logical name for JSON / Skill input |
    |---|---|---|
@@ -128,10 +154,9 @@ If **Create with external data** is unavailable, use **Tables** > **Import** > *
    | `AccessibilityNotes` | `fab_accessibilitynotes` | `fab_accessibilitynotes` |
    | `SafetyNotes` | `fab_safetynotes` | `fab_safetynotes` |
 
-3. Copy the table's **set name** from the table properties. The tool's **Table name** can be selected from the dropdown; if manual entry is required, use that copied set name.
-4. Replace the `fab_` prefix in **both logical-name columns** with the actual prefix copied from your environment. The JSON / Skill column repeats the full copied Logical Name; do not shorten it to a bare `equipmentid`, `stationcode`, or similar value.
+5. Select the copied set name if the tool's **Table name** requires a typed value. Replace the **entire** example name—not only `fab_`—in **Select columns**, **Sort By**, and **Filter rows**.
 
-The display names appear to users; OData `Filter rows`, `Select columns`, and `Sort By` use Logical Names.
+The display names appear to users; OData **Filter rows**, **Select columns**, and **Sort By** use the complete copied lowercase Logical Names.
 
 ## Exercise 2 - Add policy and operating knowledge
 
@@ -183,7 +208,7 @@ While the CSV imports, return to `EV Launch Operations Assistant`.
    | **Sort By** | `<prefix>_equipmentid asc` |
    | **Permissions** | **Always allow** |
 
-   With an example `fab_` prefix, **Select columns** becomes:
+   The next value is only an illustration for an environment whose copied names happen to use `fab_`. Replace **every comma-separated token** with the complete corresponding Logical Name recorded in Task 1.4; do not paste the example unchanged and do not assume that only the prefix changes.
 
    `fab_equipmentid,fab_equipmentname,fab_equipmenttype,fab_plantcode,fab_stationcode,fab_location,fab_unitsavailable,fab_qualityapprovalrequired,fab_safetyapprovalrequired,fab_accessibilitynotes,fab_safetynotes`
 
@@ -191,11 +216,11 @@ While the CSV imports, return to `EV Launch Operations Assistant`.
 
 ### Stage A - learn one fixed Custom filter
 
-1. Set **Filter rows** to **Custom value**. First use the fixed anchor:
+1. Set **Filter rows** to **Custom value**. Replace both bracketed tokens with the complete PlantCode and StationCode Logical Names copied in Task 1.4:
 
-   `fab_plantcode eq 'TW-A3' and fab_stationcode eq 'A3-BAT-01'`
+   `[COPIED PLANTCODE LOGICAL NAME] eq 'TW-A3' and [COPIED STATIONCODE LOGICAL NAME] eq 'A3-BAT-01'`
 
-   Replace `fab_` with the copied prefix. Do not place `TW-A3-BAT-01` in `fab_stationcode`.
+   For example, only if Task 1.4 actually copied `fab_plantcode` and `fab_stationcode`, the resulting filter is `fab_plantcode eq 'TW-A3' and fab_stationcode eq 'A3-BAT-01'`. Never put the full `TW-A3-BAT-01` value in the StationCode field.
 2. Set the tool description:
 
    `Read the configured positive-stock tooling inventory only after the exact PlantCode and StationCode are known.`
@@ -209,14 +234,14 @@ While the CSV imports, return to `EV Launch Operations Assistant`.
 ### Stage B - enable multiple exact slices with Fill with AI
 
 1. Change only **Filter rows** from Custom to **Fill with AI** / **Dynamically fill with AI**.
-2. Set the input description, replacing `fab_` with the copied Logical Names:
+2. Before pasting the input description, replace both bracketed tokens with the complete PlantCode and StationCode Logical Names copied in Task 1.4; do not copy the placeholders or assume a `fab_` prefix:
 
    ```text
-   Return one exact Dataverse OData filter using fab_plantcode and fab_stationcode.
+   Return one exact Dataverse OData filter using [COPIED PLANTCODE LOGICAL NAME] and [COPIED STATIONCODE LOGICAL NAME].
    The user must supply PlantCode and StationCode, either separately or as one full station code.
-   Convert full TW-A3-BAT-01 to fab_plantcode eq 'TW-A3' and fab_stationcode eq 'A3-BAT-01'.
+   Convert full TW-A3-BAT-01 to [COPIED PLANTCODE LOGICAL NAME] eq 'TW-A3' and [COPIED STATIONCODE LOGICAL NAME] eq 'A3-BAT-01'.
    More examples: TW-A3 / A3-BAT-01; TH-A4 / A4-BAT-01.
-   Never place a full PlantStationCode in stationcode. If PlantCode or StationCode is missing
+   Never place a full PlantStationCode in [COPIED STATIONCODE LOGICAL NAME]. If PlantCode or StationCode is missing
    or cannot be identified as one exact 60-station value, stop, ask for it, and do not run this tool.
    ```
 
@@ -290,7 +315,7 @@ Run `How many paid marriage-leave days are available?` and `What stock and appro
 
 ## Carry-forward check
 
-- [ ] Dataverse contains exactly 1,500 rows and `FIX-1500`.
+- [ ] Dataverse contains exactly 1,500 rows.
 - [ ] The table's primary name is `EquipmentID`.
 - [ ] All copied Logical Names map to the expected display columns.
 - [ ] Exactly one inventory tool remains, named `Get plant tooling inventory`.

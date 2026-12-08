@@ -86,19 +86,44 @@ The file contains **20 plant-line slices × 75 parts = 1,500 rows**. The final c
 ## Exercise 2 - Import the table and prove row completion
 
 1. Open the [Power Apps Maker portal](https://make.powerapps.com/) and select the same Dataverse environment as Copilot Studio.
-2. Open **Tables** > **+ New table** > **Create with external data** > **File (Excel, .CSV)**. Select `EV-Program-Parts-Catalog.csv`.
-3. Confirm that row 1 is the header row and map all 11 columns exactly. Set `PartCode` and the other non-Boolean fields to **Text**; set `LaunchReadiness` to **Yes/No**. Do not convert `false` to blank.
-4. Name the table `EV Program Parts Catalog`, choose `PartCode` as the primary name column, and create the table.
-5. Wait for the import job to finish instead of using an assumed delay. Refresh the table grid or row-count view and verify:
-   - exactly **1,500** imported rows;
-   - 20 `PlantLineCode` groups;
-   - 75 rows per `PlantLineCode`;
-   - the last 4-digit control key `EV-1500` is present;
-   - `EV-0001` and `EV-1500` are readable with all 11 columns.
+2. Use one of the current entry screens below; do not combine final button names from different screens.
 
-6. Confirm Dataverse search is enabled and the imported table is searchable. See [Dataverse knowledge prerequisites](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-add-dataverse).
+**Data workspace path**
 
-If the primary import route is unavailable, use the environment's **Import > Import data > Text/CSV** wizard, create a new table, and keep the same column types, primary name, 1,500-row check, and `EV-1500` control.
+1. On the **Tables** page, select the **Create with Excel or .CSV file** tile when it is shown. If the tile is not shown, select **+ New table** and then choose **Import an Excel file or .CSV** on the **Choose an option to create tables** page.
+2. Upload `EV-Program-Parts-Catalog.csv`, then select **Import** if prompted. The preview initially shows only the first 20 rows; the rest ingest after saving.
+3. If the bottom data grid is hidden, select **View data**. Confirm that row 1 is used as the column headers.
+4. Select every column header or header arrow > **Edit column**. Verify all 11 displayed names and map the ten non-Boolean fields to **Single line of text**; map `LaunchReadiness` to **Yes/No**. Do not convert `false` to blank.
+5. Select the table card's **...** > **Properties** (or **Properties** on the table designer toolbar) to open **Edit table**. Set **Display name** to:
+
+   ```text
+   EV Program Parts Catalog
+   ```
+
+6. Select the existing `PartCode` as **Primary column**. If this screen cannot select that existing column, do not select **Save and exit**; use the Power Query path.
+7. Select **Save**, then **Save and exit** to create the table and begin background ingestion.
+
+**Direct external-data preview path**
+
+1. Select **Tables** > **+ New table** > **Create with external data** > **File (Excel, .CSV)**.
+2. Upload `EV-Program-Parts-Catalog.csv`. Verify row 1 as the headers and all 11 mappings; select a column header > **Edit column** to correct a value.
+3. Open **Edit table properties**, set the display name to `EV Program Parts Catalog`, and select `PartCode` as **Primary column**.
+4. If the preview cannot select the existing `PartCode`, do not select **Create**; use Power Query. Otherwise, select **Create**.
+
+**Power Query fallback**
+
+Select **Tables** > **Import** > **Import data** > **Text/CSV**, choose **Load to new table**, use `EV Program Parts Catalog`, select `PartCode` as **Unique primary name column**, verify the 11 mappings, and select **Next** > **Refresh manually** > **Publish**.
+
+After creation, open **Solutions** > **Lab Exercises** (or the approved solution) and confirm that the table is listed. If the environment's **Preferred solution** already added it, do nothing; otherwise select **Add existing** > **Table** and add it.
+
+5. Open the table and select **Refresh**. Confirm only the lab acceptance condition: exactly **1,500 imported rows**.
+6. To check the total directly, open the table hub's **Table properties** card > **Tools** > **API link to table data**. Replace the opened URL's entire query string with `?$count=true&$top=1`, press Enter, and confirm `"@odata.count": 1500`.
+
+If fewer than 1,500 rows appear immediately, wait briefly and refresh again.
+
+7. Confirm Dataverse search is enabled and the imported table is searchable. See [Dataverse knowledge prerequisites](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-add-dataverse).
+
+If the primary route is unavailable, use the Power Query fallback above and finish with the same 1,500-row check.
 
 ## Exercise 3 - Add the operating documents
 

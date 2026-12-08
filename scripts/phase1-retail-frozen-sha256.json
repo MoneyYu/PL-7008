@@ -86,8 +86,8 @@
     },
     {
       "path": "docs/retail/copilot-02-knowledge-tools-skills/en/index.md",
-      "bytes": 16280,
-      "sha256": "829dd023fa7c06c642cf4e0fe7ff9636f105f50cba2d1fd9568bcac70d159ee0"
+      "bytes": 18408,
+      "sha256": "90d1634aeaaf599d7f65c6a39b19e8fd6b97edc902513cfa85361a8dbbdacfbe"
     },
     {
       "path": "docs/retail/copilot-02-knowledge-tools-skills/en/Store-Equipment-Inventory.csv",
@@ -111,8 +111,8 @@
     },
     {
       "path": "docs/retail/copilot-02-knowledge-tools-skills/zh-cn/index.md",
-      "bytes": 12363,
-      "sha256": "589912769a9b1bc23d3c103f05ffe1ddea6ccb41a98ae1c6b5742b141dbe7ef8"
+      "bytes": 14871,
+      "sha256": "0d72a3b8c7e10c74df733a80842e92265390b61ac697d6a8067a02a36f99844c"
     },
     {
       "path": "docs/retail/copilot-02-knowledge-tools-skills/zh-cn/Store-Equipment-Inventory.csv",
@@ -131,8 +131,8 @@
     },
     {
       "path": "docs/retail/copilot-02-knowledge-tools-skills/zh-tw/index.md",
-      "bytes": 14010,
-      "sha256": "28a996b3317dff3e18d17dc28720c9ac2a46b21dd4b7d9ddb504369d1a551d8c"
+      "bytes": 16106,
+      "sha256": "13364bf44c0bf57549a76a87018ad233890d6c845efee0e27c6c2c91147dd6c6"
     },
     {
       "path": "docs/retail/copilot-02-knowledge-tools-skills/zh-tw/Store-Equipment-Inventory.csv",
@@ -256,8 +256,8 @@
     },
     {
       "path": "docs/retail/standard-03-manage-knowledge/en/index.md",
-      "bytes": 15238,
-      "sha256": "977cc1fc40d2d960737aa83ce7148089adab9de1ae4a5439de47633d8e0250df"
+      "bytes": 17131,
+      "sha256": "f22a31476fe0ba461079d6129de2d30a8be23036e7425a404f1859f021380c21"
     },
     {
       "path": "docs/retail/standard-03-manage-knowledge/en/Mega-Sale-Product-Catalog.csv",
@@ -271,8 +271,8 @@
     },
     {
       "path": "docs/retail/standard-03-manage-knowledge/zh-cn/index.md",
-      "bytes": 11748,
-      "sha256": "1bc31d785b367af2610b62feab9f72879d0dbb9ffd338271a32d4cd9155dc879"
+      "bytes": 13944,
+      "sha256": "132489dea06432d180c9555c3020406ac9671a35f21a351cf3130698ab04238f"
     },
     {
       "path": "docs/retail/standard-03-manage-knowledge/zh-cn/Mega-Sale-Product-Catalog.csv",
@@ -281,8 +281,8 @@
     },
     {
       "path": "docs/retail/standard-03-manage-knowledge/zh-tw/index.md",
-      "bytes": 11723,
-      "sha256": "8617e21f66238a625421780d8826ec19783a06f41294b824836d8001e6d3c528"
+      "bytes": 13829,
+      "sha256": "d532302374cef4992cc9ac867d8710f8f5eb12e1e0a78382545bcda3fbcdd3ea"
     },
     {
       "path": "docs/retail/standard-03-manage-knowledge/zh-tw/Mega-Sale-Product-Catalog.csv",

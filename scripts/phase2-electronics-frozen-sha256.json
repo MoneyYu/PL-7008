@@ -96,8 +96,8 @@
     },
     {
       "path": "docs/electronics-manufacturing/copilot-02-knowledge-tools-skills/en/index.md",
-      "bytes": 21315,
-      "sha256": "bfa4fbf0ef1187962471a6c0e833318f71f1377fca4fc99a471070bab9fb1a0d"
+      "bytes": 23736,
+      "sha256": "c93ff734b1f184915f9fa3c0e7db083fc4adeceb35b42f1b158fe55dffba11a1"
     },
     {
       "path": "docs/electronics-manufacturing/copilot-02-knowledge-tools-skills/en/Plant-Fixture-Inventory.csv",
@@ -121,8 +121,8 @@
     },
     {
       "path": "docs/electronics-manufacturing/copilot-02-knowledge-tools-skills/zh-cn/index.md",
-      "bytes": 16517,
-      "sha256": "53d610b7b0aa40401c1b2a0f87874c88e2aa83789b469932870f12951c8aa697"
+      "bytes": 19360,
+      "sha256": "32ff9d01d3c1c2b17bf1f02e9457693e70230e43129fd17754ce32dcc94be7cd"
     },
     {
       "path": "docs/electronics-manufacturing/copilot-02-knowledge-tools-skills/zh-cn/Plant-Fixture-Inventory.csv",
@@ -141,8 +141,8 @@
     },
     {
       "path": "docs/electronics-manufacturing/copilot-02-knowledge-tools-skills/zh-tw/index.md",
-      "bytes": 17151,
-      "sha256": "362771cea1856df985bd587b9331917f404f24fa0d989e77d560197b34b8b1b9"
+      "bytes": 19798,
+      "sha256": "55c8d008a3a6d35d46d2b3cf7f2d4310c01c2ff77ef8c5bd8152e2f2732069bc"
     },
     {
       "path": "docs/electronics-manufacturing/copilot-02-knowledge-tools-skills/zh-tw/Plant-Fixture-Inventory.csv",
@@ -261,8 +261,8 @@
     },
     {
       "path": "docs/electronics-manufacturing/standard-03-manage-knowledge/en/index.md",
-      "bytes": 12112,
-      "sha256": "18294010e99e74a384404c6a82f381c466650a9010fda18e30c57772106b706e"
+      "bytes": 13780,
+      "sha256": "0ce8faf220a5262f5efda021953730ad5658db9ed247d9008493a1127d05e411"
     },
     {
       "path": "docs/electronics-manufacturing/standard-03-manage-knowledge/index.md",
@@ -276,8 +276,8 @@
     },
     {
       "path": "docs/electronics-manufacturing/standard-03-manage-knowledge/zh-cn/index.md",
-      "bytes": 10920,
-      "sha256": "23ddc60385e1a0b04473bcd9da470083b461d521d734325c54c35821463fd508"
+      "bytes": 12678,
+      "sha256": "3f3af3c5d2baf5c2e547baad2efdf30f43b12fa214014150d24dd5dfcde99a22"
     },
     {
       "path": "docs/electronics-manufacturing/standard-03-manage-knowledge/zh-tw/FATP-Line-Catalog.csv",
@@ -286,8 +286,8 @@
     },
     {
       "path": "docs/electronics-manufacturing/standard-03-manage-knowledge/zh-tw/index.md",
-      "bytes": 10935,
-      "sha256": "260674307131801e7fa710eaf39d466093fe31521b0d13f4b0180728f5a5f848"
+      "bytes": 12607,
+      "sha256": "37578708854d64bf7579f7882aca970c4dd59b759f8bdb9bf01cab5dfd4711ba"
     },
     {
       "path": "docs/electronics-manufacturing/standard-04-workflow-tools/en/index.md",

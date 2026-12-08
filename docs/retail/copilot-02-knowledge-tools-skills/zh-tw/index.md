@@ -64,13 +64,18 @@ lang: zh-Hant
 1. 開啟 [Power Apps](https://make.powerapps.com/)。
 2. 確認與 **Retail Operations Assistant** 相同的 environment。
 3. 開啟 **Solutions** > **Lab Exercises**。
-4. 記錄 solution publisher prefix；本頁用 `fab_` 示意，實作必須使用 environment 顯示的 prefix。
+4. 確認核准的 Solution 可用。不要假設 Solution publisher prefix 就是 Table prefix；任務 1.4 會抄錄 Power Apps 實際產生的名稱。
 
 ### Task 1.2 - 從 CSV 建表
 
-1. **Tables** > **+ New table** > **Create with external data** > **File (Excel, .CSV)**。
-2. 上傳 `Store-Equipment-Inventory.csv`。
-3. 在 import preview 核對完整 mapping：
+請依租用戶顯示的入口操作；Data workspace 與直接上傳 preview 的最後按鈕不同。
+
+**Data workspace 路徑**
+
+1. 在 **Tables** 頁面，若顯示 **Create with Excel or .CSV file** tile，直接選它。若沒有該 tile，先選 **+ New table**，再在 **Choose an option to create tables** 頁面選 **Import an Excel file or .CSV**。
+2. 上傳 `Store-Equipment-Inventory.csv`；出現提示時選 **Import**。Preview 一開始只顯示前 20 列，儲存後才開始匯入所有資料。
+3. 若底部資料格未開啟，選 command bar 或 Table card 的 **...** 選單中的 **View data**。確認 CSV 第 1 列已作為欄位標頭。
+4. 對每個欄位點欄首或欄首箭頭 > **Edit column**，同時核對 Display name 與 Data type；AI-assisted import 可能推錯其中任一項。
 
 | CSV column | Display name | Dataverse type | 用途 |
 |---|---|---|---|
@@ -78,55 +83,60 @@ lang: zh-Hant
 | `EquipmentName` | Equipment Name | Single line of text | Item / variant 名稱 |
 | `EquipmentType` | Equipment Type | Single line of text | 20 種 policy equipment class |
 | `Location` | Location | Single line of text | StoreCode 切片 |
-| `UnitsAvailable` | Units Available | Whole number | Positive-stock 檢查 |
+| `UnitsAvailable` | Units Available | Whole number／不使用小數 | Positive-stock 檢查 |
 | `ManagerApprovalRequired` | Manager Approval Required | Yes/No | Approval flag |
 | `AccessibilityNotes` | Accessibility Notes | Multiple lines of text | Fit / accessibility notes |
 
-4. Table name：
+5. 選 Table card 的 **...** > **Properties**（或 Table designer toolbar 的 **Properties**），在 **Edit table** 將 Display name 設為：
 
    ```text
    Store Equipment Inventory
    ```
 
-5. 選 **Create** 前確認 **Primary name column = EquipmentID**。
+6. 在 **Primary column** 選既有的 `EquipmentID`，不得使用隱藏的 Dataverse GUID。若此畫面無法選既有的 `EquipmentID`，不要按 **Save and exit**，改走下方 Power Query 路徑。
+7. 選 **Save**，再選 **Save and exit** 建立 Table 並開始背景匯入。
 
-若主路徑不可用，改用 **Tables** > **Import** > **Import data** > **Text/CSV**，仍載入同一檔到 new table，並明確指定 `EquipmentID` 為 unique primary name column。不得截斷、去重或修改來源值。
+**直接 external-data preview 路徑**
 
-### Task 1.3 - 驗證 import 完成
+1. 選 **Tables** > **+ New table** > **Create with external data** > **File (Excel, .CSV)**。
+2. 上傳 `Store-Equipment-Inventory.csv`，確認標頭與上表所有 Mapping；點欄首 > **Edit column** 修正。
+3. 開啟 **Edit table properties**，將 Display name 設為 `Store Equipment Inventory`，並在 **Primary column** 選 `EquipmentID`。
+4. 若 preview 無法選既有的 `EquipmentID`，不要按 **Create**，改走 Power Query；可以選擇時才按 **Create**。
 
-1. 在 import view 使用 **Refresh**；不要用固定等待秒數判定完成。
-2. 確認 **1,500 successful rows、0 failed rows**。
-3. 開啟 table 的 **Data**／active rows。
-4. 搜尋 `EQ-1500` 並確認存在。
-5. 確認 50 店 × 30 rows；每個 `S101`-`S150` slice 有 30 筆不重複 `EquipmentID` / variant。
-6. 核對：
+**Power Query 備援**
 
-   | Anchor | Store | Expected |
-   |---|---|---|
-   | `EQ-0001` | `S101` | Adjustable Display Stand，3 available |
-   | `EQ-0002` | `S101` | Portable Barcode Scanner，0 available |
-   | `EQ-0003` | `S101` | Accessible Checkout Stand，2 available，manager approval required |
-   | `EQ-0004` | `S102` | Portable Barcode Scanner，4 available |
+1. 選 **Tables** > **Import** > **Import data** > **Text/CSV**。
+2. 上傳 `Store-Equipment-Inventory.csv`，核對標頭與 Mapping，並選 **Load to new table**。
+3. Table name 使用 `Store Equipment Inventory`，在 **Unique primary name column** 選 `EquipmentID`，再選 **Next** > **Refresh manually** > **Publish**。
 
-少於 1,500 rows 或找不到 `EQ-1500` 時不可繼續。
+Table 建立後，開啟 **Solutions** > **Lab Exercises**（或核准的 Solution），確認 Table 已列出。若 **Preferred solution** 已自動加入就不需操作；未列出時才選 **Add existing** > **Table** 加入。
+
+### Task 1.3 - 驗證已匯入 1,500 筆
+
+1. 開啟 `Store Equipment Inventory`，選 **Refresh** 並等待背景匯入完成。
+2. 確認 Table 有 **1,500 rows**。
+3. 直接確認總筆數時，開啟 Table hub 的 **Table properties** card > **Tools** > **API link to table data**。在新分頁的網址中，將完整 query string（從 `?` 開始）替換為 `?$count=true&$top=1`，按 Enter 後確認 `"@odata.count": 1500`。
+
+若 Table 建立後立即少於 1,500 rows，稍後再 **Refresh**。
 
 ### Task 1.4 - Copy Logical Names
 
-1. Table > **Schema** > **Columns**。
-2. 對每一欄使用 **Tools** > **Copy logical name**，抄錄實際小寫值。
-3. 對照：
+1. 開啟 **Solutions** > **Lab Exercises**（或 **Tables** > **Custom**）> `Store Equipment Inventory`。
+2. 在 Table hub 的 **Table properties** card 選 **Tools** > **Copy set name**。從 Solution 清單操作時，也可在該列選 **...** > **Advanced** > **Tools** > **Copy set name**。
+3. 在 **Schema** card 選 **Columns**。對每個匯入的 business column 選該列的 **...** > **Advanced** > **Tools** > **Copy logical name**，記錄完整的小寫值；**Name** 欄可作目視核對。
+4. 不要假設只會變更 `fab_` prefix。AI-assisted import 也可能改欄名後綴，因此每一項都要完整取代。
 
-   | Display name | Logical Name / JSON property |
-   |---|---|
-   | Equipment ID | `<prefix>_equipmentid` |
-   | Equipment Name | `<prefix>_equipmentname` |
-   | Equipment Type | `<prefix>_equipmenttype` |
-   | Location | `<prefix>_location` |
-   | Units Available | `<prefix>_unitsavailable` |
-   | Manager Approval Required | `<prefix>_managerapprovalrequired` |
-   | Accessibility Notes | `<prefix>_accessibilitynotes` |
+| Display name | Logical Name / JSON property |
+|---|---|
+| Equipment ID | `<prefix>_equipmentid` |
+| Equipment Name | `<prefix>_equipmentname` |
+| Equipment Type | `<prefix>_equipmenttype` |
+| Location | `<prefix>_location` |
+| Units Available | `<prefix>_unitsavailable` |
+| Manager Approval Required | `<prefix>_managerapprovalrequired` |
+| Accessibility Notes | `<prefix>_accessibilitynotes` |
 
-若有 **Copy set name**，一併記錄；connector 要求 table string 時使用該精確 set name。
+Connector 要求 table string 時使用 copied set name；**Filter rows**、**Select columns**、**Sort By** 則使用完整 copied logical name。
 
 ---
 
@@ -291,8 +301,7 @@ Use when a user asks to recommend or compare approved store checkout, display, o
 | 檢查 | Done |
 |---|---|
 | 同一個 **Retail Operations Assistant** | [ ] |
-| 1,500 rows 且 `EQ-1500` 存在 | [ ] |
-| 每個 `S101`-`S150` 有 30 distinct rows | [ ] |
+| 1,500 rows | [ ] |
 | 已 Copy actual Logical Names | [ ] |
 | Tool 為 **Microsoft Dataverse > List rows**，名稱正確 | [ ] |
 | Row count `50`、Select columns、`<prefix>_equipmentid asc` | [ ] |

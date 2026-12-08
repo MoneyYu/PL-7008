@@ -92,43 +92,60 @@ MY-P4-L1-SRV, MY-P4-L2-NET, MY-P4-L3-PWR, MY-P4-L4-AUT, MY-P4-L5-EDG
 
 ### 任务 1.2 - 从 CSV 创建
 
-1. 选择 **Tables** > **+ New table** > **Create with external data** > **File (Excel, .CSV)**。
-2. 上传 `Plant-Fixture-Inventory.csv`。
-3. 映射：
+请使用租户实际显示的入口；Data workspace 与直接上传 preview 的最后按钮不同。
+
+**Data workspace 路径**
+
+1. 在 **Tables** 页面，若显示 **Create with Excel or .CSV file** tile，直接选择它。若没有该 tile，先选择 **+ New table**，再在 **Choose an option to create tables** 页面选择 **Import an Excel file or .CSV**。
+2. 上传 `Plant-Fixture-Inventory.csv`；出现提示时选择 **Import**。Preview 一开始只显示前 20 行，剩余数据在 Table 保存后后台导入。
+3. 如果底部数据网格未打开，选择 command bar 或 Table card 的 **...** 菜单中的 **View data**。确认 CSV 第 1 行已作为列标题。
+4. 对每一列单击列标题或标题箭头 > **Edit column**，同时核对 Display name 与 Data type；AI-assisted import 可能推断错其中任一项。
 
 | 字段 | Data type |
 |---|---|
-| `EquipmentID`、`EquipmentName`、`EquipmentType`、`PlantCode`、`LineCode`、`Location` | Text |
-| `UnitsAvailable` | Whole number |
+| `EquipmentID`、`EquipmentName`、`EquipmentType`、`PlantCode`、`LineCode`、`Location` | Single line of text |
+| `UnitsAvailable` | Whole number / 不使用小数 |
 | `QualityApprovalRequired`、`SafetyApprovalRequired` | Yes/No |
-| `AccessibilityNotes`、`SafetyNotes` | Text；UI 提供时选择较大文本类型 |
+| `AccessibilityNotes`、`SafetyNotes` | Multiple lines of text |
 
-4. `EquipmentID` 设为 **Primary name column** / **Unique primary name column**；不得用重复 25 次的 `LineCode`。
-5. Table name：
+5. 选择 Table card 的 **...** > **Properties**（或 Table designer toolbar 的 **Properties**），在 **Edit table** 将 Display name 设为：
 
    ```text
    Plant Fixture Inventory
    ```
 
-6. 保持在已批准 solution，选择 **Create** / **Publish**。
-7. 后台导入期间可先完成练习 2；取得实际完成状态后再验收。
+6. 在 **Primary column** 选择现有的 `EquipmentID`。不得使用隐藏的 Dataverse GUID，也不得使用重复的 `LineCode`。如果此画面无法选择现有 `EquipmentID`，不要选择 **Save and exit**，改用下方 Power Query 路径。
+7. 选择 **Save**，再选择 **Save and exit** 创建 Table 并开始后台导入。
 
-若主路径不可用，使用 Power Query **Import data** > **Text/CSV** > **Load to new table**，保持相同字段类型和 primary name。
+**直接 external-data preview 路径**
 
-### 任务 1.3 - 验收
+1. 选择 **Tables** > **+ New table** > **Create with external data** > **File (Excel, .CSV)**。
+2. 上传 `Plant-Fixture-Inventory.csv`，确认第 1 行作为列标题，并逐列对照上表；单击列标题 > **Edit column** 修正。
+3. 打开 **Edit table properties**，将 Display name 设为 `Plant Fixture Inventory`，并在 **Primary column** 选择 `EquipmentID`。
+4. 如果 preview 无法选择现有 `EquipmentID` 作为 **Primary column**，不要选择 **Create**，改用 Power Query；能够选择时再选择 **Create**。
 
-1. Table 精确显示 **1,500 rows**。
-2. `FIX-0001` 存在。
-3. 末行 `FIX-1500` 与 CSV 相同。
-4. 按 `PlantCode` + `LineCode` 分组，每个 station 为 **25 rows**。
-5. 精确有 **60 个** Plant/Line pair。
-6. `LineCode` 不出现 `TW-C2-L2-NET` 等 catalog 值。
+**Power Query 备用路径**
+
+1. 选择 **Tables** > **Import** > **Import data** > **Text/CSV**。
+2. 上传 `Plant-Fixture-Inventory.csv`，核对标题与字段类型，并选择 **Load to new table**。
+3. Table name 使用 `Plant Fixture Inventory`，在 **Unique primary name column** 选择 `EquipmentID`；核对 Mapping 后选择 **Next** > **Refresh manually** > **Publish**。
+
+Table 创建后，打开 **Solutions** > **Lab Exercises**（或已批准的 Solution），确认 Table 已列出。若 **Preferred solution** 已自动添加，不需操作；未列出时才选择 **Add existing** > **Table** 添加。后台导入期间可先做练习 2。
+
+### 任务 1.3 - 验证已导入 1,500 行
+
+1. 打开 `Plant Fixture Inventory` 并选择 **Refresh**，等待后台导入完成。
+2. 确认 Table 有 **1,500 rows**。
+3. 直接确认总行数时，打开 Table hub 的 **Table properties** card > **Tools** > **API link to table data**。在新标签页的网址中，将完整 query string（从 `?` 开始）替换为 `?$count=true&$top=1`，按 Enter 后确认 `"@odata.count": 1500`。
+
+如果 Table 创建后立即少于 1,500 rows，稍后再 **Refresh**，等待后台导入完成。
 
 ### 任务 1.4 - 记录 Logical Name
 
-1. 在 Table properties 使用 **Copy set name**（若可用）。
-2. 在 **Schema** > **Columns** 对每列使用 **Copy logical name**。
-3. 用实际 publisher prefix 替换 `<prefix>`；不要假设是 `fab_`。
+1. 打开 **Solutions** > **Lab Exercises**（或 **Tables** > **Custom**）> `Plant Fixture Inventory`。
+2. 复制 Table 的 **set name**：在 Table hub 的 **Table properties** card 选择 **Tools** > **Copy set name**。从 Solution 列表操作时，也可在 Table 行选择 **...** > **Advanced** > **Tools** > **Copy set name**。
+3. 在 **Schema** card 选择 **Columns**。对每个导入的 business column 选择该行的 **...** > **Advanced** > **Tools** > **Copy logical name**，记录完整小写值；也可用 **Name** 列目视核对。
+4. 不要假设只会改变 `fab_` prefix。AI-assisted import 也可能改变列名后缀，因此下表每一项都要以完整复制值替换，不可只换 prefix。
 
 | Display name | Logical name | OData/JSON |
 |---|---|---|
@@ -143,6 +160,8 @@ MY-P4-L1-SRV, MY-P4-L2-NET, MY-P4-L3-PWR, MY-P4-L4-AUT, MY-P4-L5-EDG
 | `SafetyApprovalRequired` | `<prefix>_safetyapprovalrequired` | 小写 logical name |
 | `AccessibilityNotes` | `<prefix>_accessibilitynotes` | 小写 logical name |
 | `SafetyNotes` | `<prefix>_safetynotes` | 小写 logical name |
+
+之后在 **Filter rows**、**Select columns**、**Sort By** 使用完整 copied values，不可缩成 `linecode` 等裸名称。
 
 ## 练习 2 - 添加 Knowledge 与累积 Instructions
 
@@ -370,8 +389,7 @@ Released setup 指定当前 AOI fixture，需要 seated access 和 pending Quali
 
 | 检查 | 完成 |
 |---|---|
-| Table 为 1,500 rows，末行 `FIX-1500` | [ ] |
-| 60 station × 25 rows | [ ] |
+| Table 为 1,500 rows | [ ] |
 | 20 catalog `PlantLineCode` 与 fixture station 分离 | [ ] |
 | OData 使用 copied logical name | [ ] |
 | Tool 使用 `List rows`、Row count 50、Select columns、EquipmentID asc | [ ] |

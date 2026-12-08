@@ -86,19 +86,44 @@ PartCode,PartName,PlantLineCode,PlantCode,Site,LineCode,ProgramCategory,VehicleP
 ## 練習 2 - 匯入 Table 並證明資料已完整
 
 1. 開啟 [Power Apps Maker portal](https://make.powerapps.com/)，選取與 Copilot Studio 相同的 Dataverse 環境。
-2. 開啟 **Tables** > **+ New table** > **Create with external data** > **File (Excel, .CSV)**，選取 `EV-Program-Parts-Catalog.csv`。
-3. 確認第 1 列作為 Header，11 個欄位精確對應。`PartCode` 與其他非 Boolean 欄位設為 **Text**，`LaunchReadiness` 設為 **Yes/No**；不要把 `false` 轉成空白。
-4. Table 命名為 `EV Program Parts Catalog`，將 `PartCode` 設為 Primary name column，建立 Table。
-5. 等候 Import job 完成，不要以預估秒數判斷。Refresh Table grid 或 Row count view，確認：
-   - 恰好匯入 **1,500** 列；
-   - 有 20 個 `PlantLineCode` 群組；
-   - 每個 `PlantLineCode` 75 筆；
-   - 最後 4 碼 Control key `EV-1500` 存在；
-   - `EV-0001` 與 `EV-1500` 都可讀取，11 欄都存在。
+2. 依目前顯示的入口擇一操作；不要混用不同畫面的最後按鈕。
 
-6. 確認 Dataverse search 已啟用，且 Table 可搜尋。參閱 [Dataverse knowledge prerequisites](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-add-dataverse)。
+**Data workspace 路徑**
 
-若主要 Import 路徑不存在，改用環境的 **Import > Import data > Text/CSV** Wizard，但必須保留相同欄位型別、Primary name、1,500 筆驗收及 `EV-1500` Control。
+1. 在 **Tables** 頁面，若顯示 **Create with Excel or .CSV file** tile，直接選它。若沒有該 tile，先選 **+ New table**，再在 **Choose an option to create tables** 頁面選 **Import an Excel file or .CSV**。
+2. 上傳 `EV-Program-Parts-Catalog.csv`；出現提示時選 **Import**。Preview 一開始只顯示前 20 列，剩餘資料在儲存後背景匯入。
+3. 若底部資料格未開啟，選 **View data**。確認 CSV 第 1 列作為欄位標頭。
+4. 對每欄點欄首或欄首箭頭 > **Edit column**。核對全部 11 個 Display name；10 個非 Boolean 欄位設為 **Single line of text**，`LaunchReadiness` 設為 **Yes/No**；不要把 `false` 轉成空白。
+5. 選 Table card 的 **...** > **Properties**（或 Table designer toolbar 的 **Properties**），在 **Edit table** 將 Display name 設為：
+
+   ```text
+   EV Program Parts Catalog
+   ```
+
+6. 在 **Primary column** 選既有的 `PartCode`。若畫面無法選既有欄位，不要按 **Save and exit**，改走 Power Query。
+7. 選 **Save**，再選 **Save and exit** 建立 Table 並開始背景匯入。
+
+**直接 external-data preview 路徑**
+
+1. 選 **Tables** > **+ New table** > **Create with external data** > **File (Excel, .CSV)**。
+2. 上傳 `EV-Program-Parts-Catalog.csv`，確認第 1 列是標頭，並核對全部 11 個欄位；點欄首 > **Edit column** 修正。
+3. 開啟 **Edit table properties**，Display name 設為 `EV Program Parts Catalog`，並在 **Primary column** 選 `PartCode`。
+4. 若 preview 無法選既有的 `PartCode`，不要按 **Create**，改走 Power Query；可選擇時才按 **Create**。
+
+**Power Query 備援**
+
+選 **Tables** > **Import** > **Import data** > **Text/CSV**，選 **Load to new table**，Table name 使用 `EV Program Parts Catalog`，在 **Unique primary name column** 選 `PartCode`，核對 11 個 Mapping，再選 **Next** > **Refresh manually** > **Publish**。
+
+Table 建立後，開啟 **Solutions** > **Lab Exercises**（或核准 Solution），確認 Table 已列出。若 **Preferred solution** 已自動加入就不需操作；未列出時才選 **Add existing** > **Table** 加入。
+
+5. 開啟 Table 並選 **Refresh**，只確認 Lab 的驗收條件：恰好匯入 **1,500 rows**。
+6. 直接確認總筆數時，開啟 Table hub 的 **Table properties** card > **Tools** > **API link to table data**。在新分頁網址中，將完整 query string（從 `?` 開始）替換為 `?$count=true&$top=1`，按 Enter 後確認 `"@odata.count": 1500`。
+
+若立即少於 1,500 rows，稍後再 **Refresh**。
+
+7. 確認 Dataverse search 已啟用，且 Table 可搜尋。參閱 [Dataverse knowledge prerequisites](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-add-dataverse)。
+
+若主要 Import 路徑不存在，改用上方 Power Query 備援，並完成相同的 1,500 筆驗收。
 
 ## 練習 3 - 加入三份營運文件
 

@@ -75,40 +75,66 @@ lang: zh-Hans
 
 ### Main import path
 
-1. 在 [Power Apps](https://make.powerapps.com/) 选择获准 Environment。
-2. 打开 **Solutions** > **Lab Exercises** > **Tables** > **New table**。
-3. 选择 **Create with external data** > **File (Excel, .CSV)**。
-4. 上传 `Plant-Tooling-Inventory.csv`；按 **Create** 前核对：
+1. 在 [Power Apps](https://make.powerapps.com/) 选择获准 Environment，然后打开 **Tables**。
+2. 根据当前显示的入口任选一项；不要混用不同画面的最后按钮。
+
+**Data workspace 路径**
+
+1. 在 **Tables** 页面，若显示 **Create with Excel or .CSV file** tile，直接选择它。若没有该 tile，先选择 **+ New table**，再在 **Choose an option to create tables** 页面选择 **Import an Excel file or .CSV**。
+2. 上传 `Plant-Tooling-Inventory.csv`；出现提示时选择 **Import**。Preview 一开始只显示前 20 行，剩余数据在保存后导入。
+3. 如果底部数据网格未打开，选择 **View data**。确认 CSV 第 1 行作为列标题。
+4. 对每列单击列标题或标题箭头 > **Edit column**，同时核对 Display name 与 Data type；AI-assisted import 可能推断错其中任一项。
 
    | CSV Column | Dataverse Type | Required mapping |
    |---|---|---|
-   | `EquipmentID` | Text | **Primary name column**；唯一 `FIX-0001`–`FIX-1500` |
-   | `EquipmentName` | Text | 原值 |
-   | `EquipmentType` | Text | 原值 |
-   | `PlantCode` | Text | Plant Slice key |
-   | `StationCode` | Text | 去掉 Country 前缀后的 Station key |
-   | `Location` | Text | 原值 |
-   | `UnitsAvailable` | Whole number | 无小数 |
+   | `EquipmentID` | Single line of text | **Primary name column**；唯一 `FIX-0001`–`FIX-1500` |
+   | `EquipmentName` | Single line of text | 原值 |
+   | `EquipmentType` | Single line of text | 原值 |
+   | `PlantCode` | Single line of text | Plant Slice key |
+   | `StationCode` | Single line of text | 去掉 Country 前缀后的 Station key |
+   | `Location` | Single line of text | 原值 |
+   | `UnitsAvailable` | Whole number / 不使用小数 | 无小数 |
    | `QualityApprovalRequired` | Yes/No | 保留 true/false |
    | `SafetyApprovalRequired` | Yes/No | 保留 true/false |
-   | `AccessibilityNotes` | Text, multiple lines | 完整内容 |
-   | `SafetyNotes` | Text, multiple lines | 完整内容 |
+   | `AccessibilityNotes` | Multiple lines of text | 完整内容 |
+   | `SafetyNotes` | Multiple lines of text | 完整内容 |
 
-5. Display name 设为 `Plant Tooling Inventory`，Primary name 保持 `EquipmentID`。
-6. 选择 **Create**。Import 执行期间做练习 2，完成后返回。
-7. Refresh 后确认：
-   - 表正好 **1,500 rows**；
-   - `FIX-1500` 存在且属于 `TH-A4 / A4-SUB-07`。
-8. 查找 `FIX-0007`、`FIX-0008`；均须在 `TW-A3 / A3-BAT-01`，Stock 为 `2`、`0`。
+5. 选择 Table card 的 **...** > **Properties**（或 Table designer toolbar 的 **Properties**），在 **Edit table** 将 Display name 设为：
+
+   ```text
+   Plant Tooling Inventory
+   ```
+
+6. 在 **Primary column** 选择现有的 `EquipmentID`。不得使用隐藏 Row GUID 或重复 code column。如果此画面无法选择现有 `EquipmentID`，不要选择 **Save and exit**，改用下方 Power Query。
+7. 选择 **Save**，再选择 **Save and exit** 创建 Table 并开始后台导入。
+
+**直接 external-data preview 路径**
+
+1. 选择 **+ New table** > **Create with external data** > **File (Excel, .CSV)**。
+2. 上传 `Plant-Tooling-Inventory.csv`，确认第 1 行为标题，并逐列对照上表；单击列标题 > **Edit column** 修正。
+3. 打开 **Edit table properties**，将 Display name 设为 `Plant Tooling Inventory`，并在 **Primary column** 选择 `EquipmentID`。
+4. 如果 preview 无法选择现有 `EquipmentID`，不要选择 **Create**，改用 Power Query；能够选择时再选择 **Create**。
 
 ### Power Query 备用路径
 
-若 **Create with external data** 不可用，使用 **Tables** > **Import** > **Import data** > **Text/CSV**，Load to new table，应用相同 11 列 Mapping，并选 **Unique primary name column = `EquipmentID`**。仍需完成全部验收。
+选择 **Tables** > **Import** > **Import data** > **Text/CSV**，上传 CSV 后选择 **Load to new table**，Table name 使用 `Plant Tooling Inventory`，在 **Unique primary name column** 选择 `EquipmentID`，核对 11 列 Mapping，再选择 **Next** > **Refresh manually** > **Publish**。
+
+Table 创建后，打开 **Solutions** > **Lab Exercises**（或已批准 Solution），确认 Table 已列出。若 **Preferred solution** 已自动添加，不需操作；未列出时才选择 **Add existing** > **Table** 添加。
+
+### 验证已导入 1,500 行
+
+1. 打开 `Plant Tooling Inventory`，选择 **Refresh** 并等待后台导入完成。
+2. 确认 Table 有 **1,500 rows**。
+3. 直接确认总行数时，打开 Table hub 的 **Table properties** card > **Tools** > **API link to table data**。在新标签页网址中，将完整 query string（从 `?` 开始）替换为 `?$count=true&$top=1`，按 Enter 后确认 `"@odata.count": 1500`。
+
+如果立即少于 1,500 rows，稍后再 **Refresh**。
 
 ### Copy Logical Name
 
-1. 打开 **Tables** > `Plant Tooling Inventory` > **Columns**。
-2. 对每列使用 **Tools** > **Copy logical name**。Publisher prefix `fab_` 示例：
+1. 打开 **Solutions** > **Lab Exercises**（或 **Tables** > **Custom**）> `Plant Tooling Inventory`。
+2. 在 Table hub 的 **Table properties** card 选择 **Tools** > **Copy set name**。从 Solution 列表操作时，也可在该行选择 **...** > **Advanced** > **Tools** > **Copy set name**。
+3. 在 **Schema** card 选择 **Columns**。对每个导入 business column 选择该行的 **...** > **Advanced** > **Tools** > **Copy logical name**，记录完整小写值；**Name** 列可目视核对。
+4. 不要假设只会改变 `fab_` prefix。AI-assisted import 也可能改变列名后缀；下表每项都要以完整复制值替换：
 
    | Display name | Example Logical Name | 复制的 JSON / Skill Logical Name |
    |---|---|---|
@@ -124,10 +150,9 @@ lang: zh-Hans
    | `AccessibilityNotes` | `fab_accessibilitynotes` | `fab_accessibilitynotes` |
    | `SafetyNotes` | `fab_safetynotes` | `fab_safetynotes` |
 
-3. 从 Table properties 复制 **set name**。
-4. 两个 Logical Name 列中的 `fab_` 都替换为你 Environment 复制的实际 Prefix。JSON / Skill 列必须重复完整 Copied Logical Name，不可缩短为裸名称 `equipmentid`、`stationcode` 等。
+5. Tool 的 **Table name** 需要手填时使用 copied set name；在 **Select columns**、**Sort By**、**Filter rows** 使用完整 copied logical name，不能只替换 `fab_`。
 
-OData **Filter rows**、**Select columns**、**Sort By** 使用 Logical Name。
+OData **Filter rows**、**Select columns**、**Sort By** 使用完整 copied lowercase Logical Names。
 
 ## 练习 2 - 添加 Policy 与 Operating Knowledge
 
@@ -179,15 +204,17 @@ Import 期间回到 `EV Launch Operations Assistant`：
    | **Sort By** | `<prefix>_equipmentid asc` |
    | **Permissions** | **Always allow** |
 
-   `fab_` 示例：
+   下方只是 Task 1.4 实际复制名称刚好使用 `fab_` 时的示例。每个逗号分隔 token 都要换成 Task 1.4 复制的完整 Logical Name；不要原样粘贴，也不要只替换 prefix。
 
    `fab_equipmentid,fab_equipmentname,fab_equipmenttype,fab_plantcode,fab_stationcode,fab_location,fab_unitsavailable,fab_qualityapprovalrequired,fab_safetyapprovalrequired,fab_accessibilitynotes,fab_safetynotes`
 
 ### Stage A - Fixed Custom Filter
 
-1. **Filter rows = Custom value**：
+1. 将 **Filter rows** 设为 **Custom value**。把两个中括号 token 都换成 Task 1.4 复制的完整 PlantCode 与 StationCode Logical Name：
 
-   `fab_plantcode eq 'TW-A3' and fab_stationcode eq 'A3-BAT-01'`
+   `[复制的 PLANTCODE LOGICAL NAME] eq 'TW-A3' and [复制的 STATIONCODE LOGICAL NAME] eq 'A3-BAT-01'`
+
+   只有当 Task 1.4 实际复制到 `fab_plantcode` 与 `fab_stationcode` 时，最终 Filter 才是 `fab_plantcode eq 'TW-A3' and fab_stationcode eq 'A3-BAT-01'`。不得把完整 `TW-A3-BAT-01` 放进 StationCode 字段。
 
 2. Description：
 
@@ -202,14 +229,14 @@ Import 期间回到 `EV Launch Operations Assistant`：
 ### Stage B - Fill with AI
 
 1. 将 **Filter rows** 改为 **Fill with AI** / **Dynamically fill with AI**。
-2. Input Description：
+2. 粘贴 Input Description 前，把两个中括号 token 都换成 Task 1.4 复制的完整 Logical Name；不要保留 placeholder，也不要只假设是 `fab_` prefix：
 
    ```text
-   Return one exact Dataverse OData filter using fab_plantcode and fab_stationcode.
+   Return one exact Dataverse OData filter using [COPIED PLANTCODE LOGICAL NAME] and [COPIED STATIONCODE LOGICAL NAME].
    The user must supply PlantCode and StationCode, either separately or as one full station code.
-   Convert full TW-A3-BAT-01 to fab_plantcode eq 'TW-A3' and fab_stationcode eq 'A3-BAT-01'.
+   Convert full TW-A3-BAT-01 to [COPIED PLANTCODE LOGICAL NAME] eq 'TW-A3' and [COPIED STATIONCODE LOGICAL NAME] eq 'A3-BAT-01'.
    More examples: TW-A3 / A3-BAT-01; TH-A4 / A4-BAT-01.
-   Never place a full PlantStationCode in stationcode. If PlantCode or StationCode is missing
+   Never place a full PlantStationCode in [COPIED STATIONCODE LOGICAL NAME]. If PlantCode or StationCode is missing
    or cannot be identified as one exact 60-station value, stop, ask for it, and do not run this tool.
    ```
 
@@ -275,7 +302,7 @@ description: "按政策检查后，从精确 60 个工位库存切片推荐兼�
 
 ## Carry-forward Check
 
-- [ ] Dataverse 正好 1,500 rows，含 `FIX-1500`。
+- [ ] Dataverse 正好 1,500 rows。
 - [ ] Primary name 是 `EquipmentID`。
 - [ ] Logical Name Mapping 完整。
 - [ ] 仅剩一个 `Get plant tooling inventory`。
