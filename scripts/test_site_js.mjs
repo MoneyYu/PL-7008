@@ -14,14 +14,19 @@ const stylesheetSource = readFileSync(
   "utf8",
 );
 const {
+  addTablePromptCopyButtons,
   applyTheme,
+  copyText,
   getNextMode,
   getThemeStrings,
   initThemeToggle,
+  normalizeCopyText,
   normalizeMode,
   readStoredMode,
   resolveEffectiveTheme,
   saveStoredMode,
+  singlePromptCode,
+  tableHasSpans,
 } = require("../docs/assets/site.js");
 
 test("normalizes saved theme modes to system, light, or dark", () => {
@@ -128,6 +133,212 @@ test("persists manual themes, clears system mode, and tolerates blocked storage"
   assert.doesNotThrow(() => saveStoredMode(blockedStorage, "light"));
   assert.doesNotThrow(() => saveStoredMode(blockedStorage, "system"));
   assert.doesNotThrow(() => saveStoredMode(null, "dark"));
+});
+
+test("normalizes clipboard payload line endings without changing content", () => {
+  assert.equal(
+    normalizeCopyText("Office/R&D\r\nproduction\r\n"),
+    "Office/R&D\nproduction",
+  );
+  assert.equal(
+    normalizeCopyText("我可以請幾天 marriage leave？"),
+    "我可以請幾天 marriage leave？",
+  );
+});
+
+test("falls back after Clipboard API rejection and restores focus", async () => {
+  let focused = false;
+  let captured = "";
+  let textarea;
+  const activeElement = { focus: () => { focused = true; } };
+  const docFake = {
+    activeElement,
+    createElement(tag) {
+      assert.equal(tag, "textarea");
+      textarea = {
+        style: {},
+        setAttribute() {},
+        focus() {},
+        select() {},
+        parentNode: null,
+      };
+      return textarea;
+    },
+    body: {
+      appendChild(element) {
+        element.parentNode = this;
+      },
+      removeChild(element) {
+        element.parentNode = null;
+      },
+    },
+    execCommand(command) {
+      assert.equal(command, "copy");
+      captured = textarea.value;
+      return true;
+    },
+  };
+  const winFake = {
+    navigator: {
+      clipboard: {
+        writeText() {
+          return Promise.reject(new Error("clipboard unavailable"));
+        },
+      },
+    },
+  };
+
+  await copyText("Office/R&D", winFake, docFake);
+  assert.equal(captured, "Office/R&D");
+  assert.equal(focused, true);
+  assert.equal(textarea.parentNode, null);
+});
+
+test("accepts only exact inline-code prompt cells without spans", () => {
+  const code = {
+    nodeType: 1,
+    tagName: "CODE",
+    textContent: "Office/R&D",
+  };
+  const whitespace = { nodeType: 3, nodeValue: " \n" };
+  const exactCell = {
+    childNodes: [whitespace, code],
+    querySelector: () => null,
+  };
+  assert.equal(singlePromptCode(exactCell), code);
+
+  const mixedCell = {
+    childNodes: [code, { nodeType: 3, nodeValue: " plus instructions" }],
+    querySelector: () => null,
+  };
+  assert.equal(singlePromptCode(mixedCell), null);
+  assert.equal(
+    tableHasSpans({
+      querySelectorAll: () => [
+        { colSpan: 1, rowSpan: 1 },
+        { colSpan: 2, rowSpan: 1 },
+      ],
+    }),
+    true,
+  );
+  assert.equal(
+    tableHasSpans({
+      querySelectorAll: () => [{ colSpan: 1, rowSpan: 1 }],
+    }),
+    false,
+  );
+});
+
+test("adds table Copy buttons only to eligible prompt columns", () => {
+  const makeElement = (tag, text = "") => {
+    const attributes = {};
+    const listeners = {};
+    return {
+      tagName: tag.toUpperCase(),
+      textContent: text,
+      nodeType: 1,
+      className: "",
+      style: {},
+      attributes,
+      listeners,
+      children: [],
+      childNodes: [],
+      setAttribute(name, value) {
+        attributes[name] = value;
+      },
+      addEventListener(type, listener) {
+        listeners[type] = listener;
+      },
+      appendChild(child) {
+        this.children.push(child);
+        this.childNodes.push(child);
+        child.parentNode = this;
+        return child;
+      },
+      classList: { add() {} },
+      querySelector() {
+        return null;
+      },
+    };
+  };
+  const promptHeader = makeElement("th", "Prompt");
+  const expectedHeader = makeElement("th", "Expected");
+  promptHeader.colSpan = expectedHeader.colSpan = 1;
+  promptHeader.rowSpan = expectedHeader.rowSpan = 1;
+  const headerRow = { cells: [promptHeader, expectedHeader] };
+
+  const promptCode = {
+    nodeType: 1,
+    tagName: "CODE",
+    textContent: "How many days of marriage leave are available?",
+  };
+  const promptCell = makeElement("td");
+  promptCell.childNodes = [promptCode];
+  promptCell.colSpan = 1;
+  promptCell.rowSpan = 1;
+  const expectedCell = makeElement("td", "5 paid days");
+  expectedCell.colSpan = 1;
+  expectedCell.rowSpan = 1;
+  const expectedCode = {
+    nodeType: 1,
+    tagName: "CODE",
+    textContent: "not a prompt",
+  };
+  expectedCell.childNodes = [expectedCode];
+  const row = { cells: [promptCell, expectedCell] };
+
+  const mixedCell = makeElement("td");
+  mixedCell.childNodes = [
+    { nodeType: 1, tagName: "CODE", textContent: "Send an alert..." },
+    { nodeType: 3, nodeValue: " followed by a destination" },
+  ];
+  mixedCell.colSpan = 1;
+  mixedCell.rowSpan = 1;
+  const mixedRow = { cells: [mixedCell, makeElement("td", "mixed")] };
+  mixedRow.cells[1].colSpan = 1;
+  mixedRow.cells[1].rowSpan = 1;
+
+  const table = {
+    tHead: { rows: [headerRow] },
+    rows: [headerRow, row, mixedRow],
+    querySelectorAll() {
+      return [
+        promptHeader,
+        expectedHeader,
+        promptCell,
+        expectedCell,
+        mixedCell,
+        mixedRow.cells[1],
+      ];
+    },
+  };
+  const docFake = {
+    location: undefined,
+    body: makeElement("body"),
+    createElement: makeElement,
+    getElementById: () => null,
+    querySelectorAll(selector) {
+      if (selector === ".markdown-body table") return [table];
+      if (selector === ".markdown-body h2") return [];
+      return [];
+    },
+  };
+  const winFake = {
+    location: { pathname: "/PL-7008/example/" },
+    setTimeout() {},
+    clearTimeout() {},
+  };
+
+  addTablePromptCopyButtons(winFake, docFake);
+  assert.equal(promptCell.children.length, 1);
+  assert.equal(promptCell.children[0].className, "prompt-cell-wrap");
+  assert.equal(promptCell.children[0].children.length, 2);
+  assert.equal(
+    promptCell.children[0].children[1].className,
+    "copy-btn table-copy-btn",
+  );
+  assert.equal(mixedCell.children.length, 0);
+  assert.equal(expectedCell.children.length, 0);
 });
 
 test("applies system and manual themes to the document and browser chrome", () => {
