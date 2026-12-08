@@ -8,7 +8,7 @@ lang: zh-Hans
 
 [English](../en/index.md) \| [繁體中文](../zh-tw/index.md) \| **简体中文**
 
-[← 返回 Electronics Manufacturing Labs](../../zh-cn/index.md) · [语言选择](../index.md)
+[← 返回 Electronics Manufacturing Labs](../../zh-cn/index.md)
 
 ## 关于本实验
 

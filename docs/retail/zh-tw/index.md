@@ -30,16 +30,16 @@ lang: zh-Hant
 
 | 軌道 / 模組 | Retail Lab | 完成整個練習所需的其他條件 |
 |---|---|---|
-| Standard · M01 | [Mega Sale Operations Agent](../standard-01-create-agents/zh-tw/index.md) · [語言](../standard-01-create-agents/index.md) | Template/public website 權限，以及 **Demo website** publish 權限。 |
-| Standard · M02 | [Ask HR Leave Pre-check](../standard-02-manage-topics/zh-tw/index.md) · [語言](../standard-02-manage-topics/index.md) | HR policy PDF、file knowledge、custom entities/topics，以及 optional email 使用的核准 Outlook connection。 |
-| Standard · M03 | [Dataverse Catalog Knowledge](../standard-03-manage-knowledge/zh-tw/index.md) · [語言](../standard-03-manage-knowledge/index.md) | **Environment Maker**、Dataverse 權限、可 import/search 1,500-row catalog、Microsoft authentication 與 Teams publication。 |
-| Standard · M04 | [Issue Reporting and Agent Flows](../standard-04-workflow-tools/zh-tw/index.md) · [語言](../standard-04-workflow-tools/index.md) | Agent-flow 權限、核准的 Teams/Outlook destination，以及 1,500-row tracker 所需的 OneDrive for Business 與 **Excel Online (Business)**。 |
-| Standard · Lab 05 | [Connected Agents A2A Capstone](../standard-05-multi-agent-a2a/zh-tw/index.md) · [語言](../standard-05-multi-agent-a2a/index.md) | 保留同一個 `Mega Sale Operations Agent`，建立兩個 same-environment specialists，並在 Teams publish/test。 |
-| Copilot · Lab 01 | [Retail Operations Assistant Foundations](../copilot-01-policy-agent/zh-tw/index.md) · [語言](../copilot-01-policy-agent/index.md) | HR policy PDF、file/public website knowledge，以及 persistent environment 權限。 |
-| Copilot · Lab 02 | [Dataverse Inventory, OData, and Skill](../copilot-02-knowledge-tools-skills/zh-tw/index.md) · [語言](../copilot-02-knowledge-tools-skills/index.md) | 1,500-row inventory 的 Dataverse table/import 權限、**Microsoft Dataverse** `List rows`、Skill upload、已驗證的 connector/DLP policy。 |
-| Copilot · Lab 03 | [Retail Alert Workflow](../copilot-03-workflow-automation/zh-tw/index.md) · [語言](../copilot-03-workflow-automation/index.md) | Workflow 權限與一個明確核准的 Teams channel 或 Outlook mailbox。 |
-| Copilot · Lab 04 | [Evaluate and Publish](../copilot-04-evaluate-publish/zh-tw/index.md) · [語言](../copilot-04-evaluate-publish/index.md) | **Evaluate**、**Classification**、**Capability use**、可運作的 Dataverse inventory tool 與 Teams publication 權限。 |
-| Copilot · Lab 05 | [Connected Agents A2A Capstone](../copilot-05-multi-agent-a2a/zh-tw/index.md) · [語言](../copilot-05-multi-agent-a2a/index.md) | 保留同一個 `Retail Operations Assistant`，連接兩個 published specialists、重跑 Lab 04 tests，並在 Preview/Teams 驗證 delegation。 |
+| Standard · M01 | [Mega Sale Operations Agent](../standard-01-create-agents/zh-tw/index.md) | Template/public website 權限，以及 **Demo website** publish 權限。 |
+| Standard · M02 | [Ask HR Leave Pre-check](../standard-02-manage-topics/zh-tw/index.md) | HR policy PDF、file knowledge、custom entities/topics，以及 optional email 使用的核准 Outlook connection。 |
+| Standard · M03 | [Dataverse Catalog Knowledge](../standard-03-manage-knowledge/zh-tw/index.md) | **Environment Maker**、Dataverse 權限、可 import/search 1,500-row catalog、Microsoft authentication 與 Teams publication。 |
+| Standard · M04 | [Issue Reporting and Agent Flows](../standard-04-workflow-tools/zh-tw/index.md) | Agent-flow 權限、核准的 Teams/Outlook destination，以及 1,500-row tracker 所需的 OneDrive for Business 與 **Excel Online (Business)**。 |
+| Standard · Lab 05 | [Connected Agents A2A Capstone](../standard-05-multi-agent-a2a/zh-tw/index.md) | 保留同一個 `Mega Sale Operations Agent`，建立兩個 same-environment specialists，並在 Teams publish/test。 |
+| Copilot · Lab 01 | [Retail Operations Assistant Foundations](../copilot-01-policy-agent/zh-tw/index.md) | HR policy PDF、file/public website knowledge，以及 persistent environment 權限。 |
+| Copilot · Lab 02 | [Dataverse Inventory, OData, and Skill](../copilot-02-knowledge-tools-skills/zh-tw/index.md) | 1,500-row inventory 的 Dataverse table/import 權限、**Microsoft Dataverse** `List rows`、Skill upload、已驗證的 connector/DLP policy。 |
+| Copilot · Lab 03 | [Retail Alert Workflow](../copilot-03-workflow-automation/zh-tw/index.md) | Workflow 權限與一個明確核准的 Teams channel 或 Outlook mailbox。 |
+| Copilot · Lab 04 | [Evaluate and Publish](../copilot-04-evaluate-publish/zh-tw/index.md) | **Evaluate**、**Classification**、**Capability use**、可運作的 Dataverse inventory tool 與 Teams publication 權限。 |
+| Copilot · Lab 05 | [Connected Agents A2A Capstone](../copilot-05-multi-agent-a2a/zh-tw/index.md) | 保留同一個 `Retail Operations Assistant`，連接兩個 published specialists、重跑 Lab 04 tests，並在 Preview/Teams 驗證 delegation。 |
 
 > [!NOTE]
 > 請把 supplied 1,500-row datasets、agents、connections 與 action destinations 保留在核准的 persistent environment。執行 action 前務必確認 Teams、Outlook、Dataverse 或 OneDrive target。

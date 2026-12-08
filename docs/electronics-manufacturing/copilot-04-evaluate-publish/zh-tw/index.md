@@ -8,7 +8,7 @@ lang: zh-Hant
 
 [English](../en/index.md) \| **繁體中文** \| [简体中文](../zh-cn/index.md)
 
-[← 返回電子製造業實作 Lab](../../zh-tw/index.md) · [Lab 語言](../index.md)
+[← 返回電子製造業實作 Lab](../../zh-tw/index.md)
 
 ## 關於本 Lab
 
