@@ -5,12 +5,45 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% if page.title %}{{ page.title | escape }} | {% endif %}{{ site.title | escape }}</title>
   <meta name="description" content="{{ site.description | escape }}">
+  <meta name="theme-color" content="#ffffff" id="theme-color-meta">
   <link rel="icon" href="{{ '/assets/favicon.svg' | relative_url }}" type="image/svg+xml">
   {% if page.redirect_to %}
   <meta http-equiv="refresh" content="0; url={{ page.redirect_to | relative_url }}">
   <link rel="canonical" href="{{ page.redirect_to | absolute_url }}">
   {% endif %}
-  <link rel="stylesheet" href="{{ '/assets/site.css?v=20261203-1' | relative_url }}">
+  <script id="theme-init">
+    (function () {
+      var root = document.documentElement;
+      var mode = 'system';
+      root.classList.add('js');
+      try {
+        var savedMode = window.localStorage.getItem('pl7008-theme');
+        if (savedMode === 'light' || savedMode === 'dark') mode = savedMode;
+      } catch (error) {
+        if (window.console && typeof window.console.warn === 'function') {
+          window.console.warn('PL-7008 Pages: stored theme is unavailable', error);
+        }
+      }
+      root.dataset.themeMode = mode;
+      if (mode === 'system') {
+        delete root.dataset.theme;
+      } else {
+        root.dataset.theme = mode;
+      }
+      var osDark = false;
+      try {
+        osDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      } catch (error) {
+        if (window.console && typeof window.console.warn === 'function') {
+          window.console.warn('PL-7008 Pages: system theme is unavailable', error);
+        }
+      }
+      var effectiveTheme = mode === 'system' ? (osDark ? 'dark' : 'light') : mode;
+      var themeColor = document.getElementById('theme-color-meta');
+      if (themeColor) themeColor.content = effectiveTheme === 'dark' ? '#111827' : '#ffffff';
+    })();
+  </script>
+  <link rel="stylesheet" href="{{ '/assets/site.css?v=20261208-1' | relative_url }}">
 </head>
 <body>
   {% assign lang_suffix = '' %}
@@ -20,27 +53,60 @@
     {% assign retail_label = '零售業' %}
     {% assign electronics_label = '電子製造業' %}
     {% assign automotive_label = '汽車製造業' %}
+    {% assign theme_prefix = '主題：' %}
+    {% assign theme_system_label = '自動' %}
+    {% assign theme_light_label = '淺色' %}
+    {% assign theme_dark_label = '深色' %}
   {% elsif page.lang == 'zh-Hans' %}
     {% assign lang_suffix = 'zh-cn/' %}
     {% assign home_label = '首页' %}
     {% assign retail_label = '零售业' %}
     {% assign electronics_label = '电子制造业' %}
     {% assign automotive_label = '汽车制造业' %}
+    {% assign theme_prefix = '主题：' %}
+    {% assign theme_system_label = '自动' %}
+    {% assign theme_light_label = '浅色' %}
+    {% assign theme_dark_label = '深色' %}
   {% else %}
     {% assign home_label = 'Home' %}
     {% assign retail_label = 'Retail' %}
     {% assign electronics_label = 'Electronics' %}
     {% assign automotive_label = 'Automotive' %}
+    {% assign theme_prefix = 'Theme: ' %}
+    {% assign theme_system_label = 'Auto' %}
+    {% assign theme_light_label = 'Light' %}
+    {% assign theme_dark_label = 'Dark' %}
   {% endif %}
   <header class="site-header">
     <div class="site-wrap header-row">
       <a class="site-title" href="{{ '/' | append: lang_suffix | relative_url }}">{{ site.title }}</a>
-      <nav class="site-nav" aria-label="Primary navigation">
-        <a href="{{ '/' | append: lang_suffix | relative_url }}">{{ home_label }}</a>
-        <a href="{{ '/retail/' | append: lang_suffix | relative_url }}">{{ retail_label }}</a>
-        <a href="{{ '/electronics-manufacturing/' | append: lang_suffix | relative_url }}">{{ electronics_label }}</a>
-        <a href="{{ '/automotive-manufacturing/' | append: lang_suffix | relative_url }}">{{ automotive_label }}</a>
-      </nav>
+      <div class="header-controls">
+        <nav class="site-nav" aria-label="Primary navigation">
+          <a href="{{ '/' | append: lang_suffix | relative_url }}">{{ home_label }}</a>
+          <a href="{{ '/retail/' | append: lang_suffix | relative_url }}">{{ retail_label }}</a>
+          <a href="{{ '/electronics-manufacturing/' | append: lang_suffix | relative_url }}">{{ electronics_label }}</a>
+          <a href="{{ '/automotive-manufacturing/' | append: lang_suffix | relative_url }}">{{ automotive_label }}</a>
+        </nav>
+        <button id="theme-toggle" class="theme-toggle" type="button">
+          <span class="sr-only">{{ theme_prefix }}</span>
+          <svg class="theme-toggle-icon" data-theme-icon="system" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3.5" y="4.5" width="17" height="14" rx="2"></rect>
+            <path d="M12 4.5v14M8 21h8"></path>
+            <path d="M12 7h5.5v9H12z" class="theme-toggle-icon-fill"></path>
+          </svg>
+          <svg class="theme-toggle-icon" data-theme-icon="light" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.5"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"></path>
+          </svg>
+          <svg class="theme-toggle-icon" data-theme-icon="dark" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"></path>
+          </svg>
+          <span class="theme-toggle-label" data-theme-label="system">{{ theme_system_label }}</span>
+          <span class="theme-toggle-label" data-theme-label="light">{{ theme_light_label }}</span>
+          <span class="theme-toggle-label" data-theme-label="dark">{{ theme_dark_label }}</span>
+        </button>
+        <span id="theme-status" class="sr-only" role="status" aria-live="polite"></span>
+      </div>
     </div>
   </header>
 
@@ -55,162 +121,6 @@
       {{ site.title }}
     </div>
   </footer>
-  <script>
-    (function () {
-      var DOWNLOAD_FILE_EXT_RE = /\.(?:csv|docx?|pdf|pptx?|xlsx?|zip)$/i;
-
-      function copyText(text) {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          return navigator.clipboard.writeText(text);
-        }
-        return new Promise(function (resolve, reject) {
-          try {
-            var ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.focus();
-            ta.select();
-            var ok = document.execCommand('copy');
-            document.body.removeChild(ta);
-            if (ok) resolve();
-            else reject(new Error('copy failed'));
-          } catch (e) {
-            reject(e);
-          }
-        });
-      }
-
-      function addCopyButtons() {
-        var blocks = document.querySelectorAll('.language-text pre');
-        blocks.forEach(function (pre) {
-          if (pre.querySelector('.copy-btn')) return;
-          pre.classList.add('copy-enabled');
-
-          var btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'copy-btn';
-          btn.textContent = 'Copy';
-          btn.setAttribute('aria-label', 'Copy prompt');
-          btn.addEventListener('click', function () {
-            var code = pre.querySelector('code');
-            var text = code ? code.innerText : pre.innerText;
-            text = text.replace(/\r\n?/g, '\n').replace(/\n$/, '');
-            copyText(text).then(function () {
-              btn.textContent = 'Copied';
-              setTimeout(function () {
-                btn.textContent = 'Copy';
-              }, 1200);
-            }).catch(function () {
-              btn.textContent = 'Failed';
-              setTimeout(function () {
-                btn.textContent = 'Copy';
-              }, 1200);
-            });
-          });
-
-          pre.appendChild(btn);
-        });
-      }
-
-      function enhanceFileDownloadLinks() {
-        var anchors = document.querySelectorAll('.markdown-body a[href]');
-        anchors.forEach(function (anchor) {
-          var href = (anchor.getAttribute('href') || '').trim();
-          if (!href || href.charAt(0) === '#') return;
-
-          var url;
-          try {
-            url = new URL(href, window.location.href);
-          } catch (error) {
-            return;
-          }
-          if (['http:', 'https:', 'file:'].indexOf(url.protocol) === -1) return;
-
-          var pathname = url.pathname;
-          try {
-            pathname = decodeURIComponent(pathname);
-          } catch (error) {
-            // Keep the browser-normalized path when percent-decoding fails.
-          }
-          if (!DOWNLOAD_FILE_EXT_RE.test(pathname)) return;
-
-          anchor.setAttribute('target', '_blank');
-          anchor.removeAttribute('download');
-
-          var seenRel = {};
-          var relTokens = (anchor.getAttribute('rel') || '').split(/\s+/).filter(function (token) {
-            var key = token.toLowerCase();
-            if (!token || seenRel[key]) return false;
-            seenRel[key] = true;
-            return true;
-          });
-          ['noopener', 'noreferrer'].forEach(function (token) {
-            if (!seenRel[token]) {
-              relTokens.push(token);
-              seenRel[token] = true;
-            }
-          });
-          anchor.setAttribute('rel', relTokens.join(' '));
-        });
-      }
-
-      function enhanceCallouts() {
-        var calloutTypes = ['NOTE', 'TIP', 'IMPORTANT', 'WARNING', 'CAUTION'];
-        var pattern = new RegExp('^\\s*\\[!(' + calloutTypes.join('|') + ')\\]\\s*', 'i');
-        var blocks = document.querySelectorAll('.markdown-body blockquote');
-        blocks.forEach(function (bq) {
-          var firstP = bq.querySelector('p');
-          if (!firstP) return;
-          var text = firstP.textContent.trim();
-          var m = text.match(pattern);
-          if (!m) return;
-
-          var type = m[1].toLowerCase();
-          firstP.innerHTML = firstP.innerHTML.replace(pattern, '');
-
-          var wrapper = document.createElement('div');
-          wrapper.className = 'callout callout-' + type;
-
-          var title = document.createElement('div');
-          title.className = 'callout-title';
-          title.textContent = m[1].toUpperCase();
-          wrapper.appendChild(title);
-
-          while (bq.firstChild) {
-            wrapper.appendChild(bq.firstChild);
-          }
-          bq.replaceWith(wrapper);
-        });
-      }
-
-      function enhanceDoneCells() {
-        var cells = document.querySelectorAll('.markdown-body table td');
-        cells.forEach(function (td) {
-          var raw = td.textContent.trim().toLowerCase();
-          if (raw === '[ ]') {
-            td.innerHTML = '<span class="todo-box" aria-label="not checked"></span>';
-          } else if (raw === '[x]' || raw === '[✓]') {
-            td.innerHTML = '<span class="todo-box done" aria-label="checked"></span>';
-          }
-        });
-      }
-
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', function () {
-          addCopyButtons();
-          enhanceFileDownloadLinks();
-          enhanceCallouts();
-          enhanceDoneCells();
-        });
-      } else {
-        addCopyButtons();
-        enhanceFileDownloadLinks();
-        enhanceCallouts();
-        enhanceDoneCells();
-      }
-    })();
-  </script>
+  <script defer src="{{ '/assets/site.js?v=20261208-1' | relative_url }}"></script>
 </body>
 </html>

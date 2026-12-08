@@ -1,12 +1,11 @@
 #!/usr/bin/env node
 
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
-import vm from "node:vm";
+import { existsSync } from "node:fs";
+import { createRequire } from "node:module";
+import { resolve } from "node:path";
 
-const SCRIPT_RE = /<script\b[^>]*>([\s\S]*?)<\/script>/gi;
-const ENHANCER_RE = /\bfunction\s+enhanceFileDownloadLinks\s*\(/;
+const require = createRequire(import.meta.url);
 
 function parseArgs(argv) {
   const options = { docsDir: "docs", siteDir: "" };
@@ -26,28 +25,6 @@ function parseArgs(argv) {
     throw new Error("--docs-dir and --site-dir require non-empty paths");
   }
   return options;
-}
-
-function extractScripts(html, source) {
-  const scripts = [];
-  for (const match of html.matchAll(SCRIPT_RE)) {
-    if (ENHANCER_RE.test(match[1])) scripts.push(match[1]);
-  }
-  assert.notEqual(scripts.length, 0, `${source}: missing file-download enhancer script`);
-  return scripts;
-}
-
-function htmlFiles(root) {
-  const found = [];
-  function visit(directory) {
-    for (const entry of readdirSync(directory, { withFileTypes: true })) {
-      const path = join(directory, entry.name);
-      if (entry.isDirectory()) visit(path);
-      else if (entry.isFile() && entry.name.endsWith(".html")) found.push(path);
-    }
-  }
-  visit(root);
-  return found.sort();
 }
 
 class FakeAnchor {
@@ -112,45 +89,56 @@ function fixtures() {
     new FakeAnchor("#download", { shouldEnhance: false }),
     new FakeAnchor("/PL-7008/retail/index.html", { shouldEnhance: false }),
     new FakeAnchor("./Guide.pdf.html", { shouldEnhance: false }),
-    new FakeAnchor("mailto:course@example.com?subject=Guide.pdf", { shouldEnhance: false }),
+    new FakeAnchor("mailto:course@example.com?subject=Guide.pdf", {
+      shouldEnhance: false,
+    }),
     new FakeAnchor("javascript:alert('Guide.pdf')", { shouldEnhance: false }),
     new FakeAnchor("https://learn.microsoft.com/page", { shouldEnhance: false }),
-    new FakeAnchor("/outside.pdf", { inMarkdownBody: false, shouldEnhance: false }),
+    new FakeAnchor("/outside.pdf", {
+      inMarkdownBody: false,
+      shouldEnhance: false,
+    }),
   ];
 }
 
-function execute(script, anchors, readyState) {
+function bootPage(api, anchors, readyState) {
   let domReady = null;
+  const errors = [];
   const document = {
     readyState,
+    documentElement: { lang: "en" },
+    getElementById() {
+      return null;
+    },
     querySelectorAll(selector) {
-      return selector === ".markdown-body a[href]"
-        ? anchors.filter((anchor) => anchor.inMarkdownBody)
-        : [];
+      if (selector === ".markdown-body a[href]") {
+        return anchors.filter((anchor) => anchor.inMarkdownBody);
+      }
+      return [];
     },
     addEventListener(event, callback) {
       assert.equal(event, "DOMContentLoaded");
       domReady = callback;
     },
   };
-  const context = vm.createContext({
+  const window = {
     URL,
-    console,
-    document,
-    navigator: {},
-    Promise,
-    setTimeout,
-    window: {
-      location: {
-        href: "https://moneyyu.github.io/PL-7008/retail/copilot-01-policy-agent/en/",
+    location: {
+      href: "https://moneyyu.github.io/PL-7008/retail/copilot-01-policy-agent/en/",
+    },
+    console: {
+      error(...values) {
+        errors.push(values);
       },
     },
-  });
-  vm.runInContext(script, context, { filename: "default-layout-script" });
+  };
+
+  api.boot(window, document);
   if (readyState === "loading") {
-    assert.equal(typeof domReady, "function", "script did not register DOMContentLoaded handler");
+    assert.equal(typeof domReady, "function", "boot did not register DOMContentLoaded");
     domReady();
   }
+  assert.deepEqual(errors, [], "page initialization reported a runtime error");
 }
 
 function assertEnhanced(anchors) {
@@ -171,23 +159,32 @@ function assertEnhanced(anchors) {
     }
   }
   assert.equal(
-    anchors.find((anchor) => anchor.getAttribute("href") === "./Guide.docx").getAttribute("rel"),
+    anchors
+      .find((anchor) => anchor.getAttribute("href") === "./Guide.docx")
+      .getAttribute("rel"),
     "nofollow NoOpener noreferrer",
     "existing rel tokens must be preserved case-insensitively",
   );
 }
 
-function testScript(script, source) {
+function testApi(api, source) {
+  assert.equal(typeof api.boot, "function", `${source}: missing boot export`);
+  assert.equal(
+    typeof api.enhanceFileDownloadLinks,
+    "function",
+    `${source}: missing file-download enhancer export`,
+  );
+
   for (const readyState of ["loading", "complete"]) {
     const anchors = fixtures();
-    execute(script, anchors, readyState);
+    bootPage(api, anchors, readyState);
     assertEnhanced(anchors);
     const snapshot = anchors.map((anchor) => [
       anchor.getAttribute("target"),
       anchor.getAttribute("rel"),
       anchor.hasAttribute("download"),
     ]);
-    execute(script, anchors, readyState);
+    bootPage(api, anchors, readyState);
     assertEnhanced(anchors);
     assert.deepEqual(
       anchors.map((anchor) => [
@@ -203,30 +200,12 @@ function testScript(script, source) {
 
 function main() {
   const options = parseArgs(process.argv.slice(2));
-  const scripts = [];
-  if (options.siteDir) {
-    const siteDir = resolve(options.siteDir);
-    assert.ok(existsSync(siteDir), `missing site directory: ${siteDir}`);
-    const pages = htmlFiles(siteDir);
-    assert.notEqual(pages.length, 0, `no HTML pages found under ${siteDir}`);
-    const unique = new Set();
-    for (const page of pages) {
-      const found = extractScripts(readFileSync(page, "utf8"), page);
-      for (const script of found) unique.add(script);
-    }
-    for (const script of unique) scripts.push([script, `${relative(siteDir, resolve(pages[0]))} scripts`]);
-  } else {
-    const layout = resolve(options.docsDir, "_layouts", "default.html");
-    assert.ok(existsSync(layout), `missing layout: ${layout}`);
-    for (const script of extractScripts(readFileSync(layout, "utf8"), layout)) {
-      scripts.push([script, layout]);
-    }
-  }
-
-  for (const [script, source] of scripts) testScript(script, source);
-  console.log(
-    `PASS: file-download enhancer (${scripts.length} unique script${scripts.length === 1 ? "" : "s"})`,
-  );
+  const root = resolve(options.siteDir || options.docsDir);
+  const siteJs = resolve(root, "assets", "site.js");
+  assert.ok(existsSync(siteJs), `missing site script: ${siteJs}`);
+  delete require.cache[require.resolve(siteJs)];
+  testApi(require(siteJs), siteJs);
+  console.log("PASS: file-download enhancer in site.js");
 }
 
 try {

@@ -10,6 +10,7 @@ on:
       - .github/workflows/pages-production.yml
       - scripts/test_download_links.mjs
       - scripts/verify_pages_site.py
+      - scripts/test_site_js.mjs
   pull_request:
     branches:
       - main
@@ -19,6 +20,7 @@ on:
       - .github/workflows/pages-production.yml
       - scripts/test_download_links.mjs
       - scripts/verify_pages_site.py
+      - scripts/test_site_js.mjs
   workflow_dispatch:
 
 permissions:
@@ -55,6 +57,7 @@ jobs:
       - name: Verify Pages source
         run: |
           python3 scripts/verify_pages_site.py --self-test
+          node --test scripts/test_site_js.mjs
           python3 scripts/verify_pages_site.py --stage-dir ./.pages-source --docs-dir ./docs
 
       - name: Build with Jekyll
