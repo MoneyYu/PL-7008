@@ -13,6 +13,7 @@ import re
 import runpy
 import subprocess
 import sys
+from collections import Counter
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, replace
 from html import unescape
@@ -1521,6 +1522,578 @@ def configured_row_count_is_50(text: str) -> bool:
     return False
 
 
+@dataclass(frozen=True)
+class PromptPair:
+    title: str
+    message: str
+
+
+RETAIL_COPILOT_PROMPTS = (
+    PromptPair(
+        "Marriage leave entitlement",
+        "How many days of marriage leave do I get?",
+    ),
+    PromptPair(
+        "December annual leave",
+        "Can Store staff take annual leave from 1 to 5 December?",
+    ),
+    PromptPair(
+        "Submit a leave request",
+        "Where do I submit a leave request?",
+    ),
+)
+ELECTRONICS_COPILOT_PROMPTS = {
+    "en": (
+        PromptPair("Marriage leave entitlement", "How many days of marriage leave are available?"),
+        PromptPair(
+            "Long-leave notice",
+            "How much notice is required for three or more consecutive leave days?",
+        ),
+        PromptPair(
+            "Peak Shipment annual leave",
+            "Can Production Line staff take annual leave from 18 to 19 October?",
+        ),
+        PromptPair(
+            "Night Shift date",
+            "What date applies to a Night Shift that starts on 21 October?",
+        ),
+        PromptPair(
+            "Company policy versus ILO guidance",
+            "What is the difference between this company's policy and the configured ILO guidance?",
+        ),
+    ),
+    "zh-tw": (
+        PromptPair("婚姻假天數", "我可以請幾天 marriage leave？"),
+        PromptPair("連續請假通知期", "連續 3 天以上 leave 需要多久前提出？"),
+        PromptPair(
+            "Peak Shipment annual leave",
+            "Production Line 員工能否在 10 月 18-19 日請 annual leave？",
+        ),
+        PromptPair(
+            "Night Shift 日期",
+            "10 月 21 日開始的 Night Shift 以哪一天判定？",
+        ),
+        PromptPair(
+            "公司 policy 與 ILO guidance",
+            "本公司的政策和已設定的 ILO guidance 有什麼不同？",
+        ),
+    ),
+    "zh-cn": (
+        PromptPair("婚姻假天数", "我可以请几天 marriage leave？"),
+        PromptPair("连续请假通知期", "连续 3 天以上 leave 需要提前多久申请？"),
+        PromptPair(
+            "Peak Shipment annual leave",
+            "Production Line 员工能否在 10 月 18-19 日请 annual leave？",
+        ),
+        PromptPair(
+            "Night Shift 日期",
+            "10 月 21 日开始的 Night Shift 以哪一天判定？",
+        ),
+        PromptPair(
+            "公司 policy 与 ILO guidance",
+            "本公司政策和已配置的 ILO guidance 有什么不同？",
+        ),
+    ),
+}
+AUTOMOTIVE_COPILOT_PROMPTS = (
+    PromptPair(
+        "Marriage leave",
+        "How many paid days of marriage leave are available?",
+    ),
+    PromptPair(
+        "Launch Ramp leave",
+        "I work on the Shop Floor. Can I take annual leave on March 19-20?",
+    ),
+    PromptPair(
+        "Shift date",
+        "My Night shift starts March 21 and ends March 22. Which date applies?",
+    ),
+    PromptPair(
+        "Public context",
+        "What topics does the ILO working-time page cover?",
+    ),
+)
+STANDARD_PROMPT_PAIRS = {
+    "retail": (
+        PromptPair(
+            "Faulty product",
+            "What are my rights if a product I bought online is faulty?",
+        ),
+        PromptPair(
+            "Return rules",
+            "What consumer-rights guidance applies to returning goods?",
+        ),
+        PromptPair(
+            "Mega Sale boundary",
+            "What does Tailwind Traders' Mega Sale policy say about display deadlines?",
+        ),
+    ),
+    "electronics": (
+        PromptPair(
+            "ISO guidance",
+            "What is ISO 9001 intended to support?",
+        ),
+        PromptPair(
+            "Operations boundary",
+            "Can the NIST page determine whether TW-N1-L1-SRV is ready to ship?",
+        ),
+    ),
+    "automotive": (
+        PromptPair(
+            "IATF overview",
+            "What does IATF 16949 cover?",
+        ),
+        PromptPair(
+            "Plant-readiness boundary",
+            "Can the AIAG overview tell me whether TW-A3 is ready for Model Launch Ramp?",
+        ),
+    ),
+}
+COPILOT_GREETINGS = {
+    "retail": "Hi. I can help with Tailwind Traders leave, benefits, retail operations, and the capabilities configured in this course.",
+    "electronics": {
+        "en": "Hi. I can help with Tailwind Traders FATP HR policy, then continue with plant policy, inventory, and approved operational workflows as they are added.",
+        "zh-tw": "你好。我可以協助處理 Tailwind Traders FATP HR policy，後續也會隨 Tool 與 Workflow 加入 plant policy、inventory 與核准營運作業。",
+        "zh-cn": "你好。我可以协助处理 Tailwind Traders FATP HR policy，后续也会随 Tool 与 Workflow 加入 plant policy、inventory 和已批准运营作业。",
+    },
+    "automotive": "I can help with EV launch operations, starting with leave policy and public working-time guidance.",
+}
+STANDARD_DEMO_WELCOME = {
+    "retail": "Ask me about shopping rights, returns, and refunds.",
+    "electronics": "Ask about public NIST ISO quality-management guidance. I cannot determine Tailwind Traders plant readiness or release status.",
+    "automotive": "Ask about public IATF 16949 guidance. Internal EV launch status is not available from the public source.",
+}
+STANDARD_DEMO_STARTERS = {
+    "retail": (
+        "What are my rights if a product is faulty?",
+        "How do I return an online order?",
+        "What company information can you answer today?",
+    ),
+    "electronics": (
+        "What is ISO 9001 intended to support?",
+        "Can the NIST page determine whether TW-N1-L1-SRV is ready to ship?",
+    ),
+    "automotive": (
+        "What does IATF 16949 cover?",
+        "Can the AIAG overview tell me whether TW-A3 is ready for Model Launch Ramp?",
+    ),
+}
+TEAM_DESCRIPTIONS = {
+    "retail": (
+        "Retail HR, policy, inventory, and action assistance for Tailwind Traders.",
+        "Answers from configured HR and Retail sources, queries the store's Dataverse inventory, and runs confirmed Mega Sale alert workflows.",
+    ),
+    "electronics": (
+        "FATP HR and Peak Ramp policy, fixture inventory, and confirmed handoff alerts.",
+        "Tailwind Traders FATP operations assistant for policy, exact-station inventory, and approved handoff workflows.",
+    ),
+    "automotive": (
+        "EV launch policy, inventory, and confirmed operations support",
+        "Answers sourced HR and EV launch questions, finds exact station inventory, and uses confirmed operations workflows.",
+    ),
+}
+COPILOT_PROMPT_EXERCISE = {
+    "retail": 3,
+    "electronics": 4,
+    "automotive": 1,
+}
+STANDARD_DEMO_EXERCISE = {
+    "retail": 4,
+    "electronics": 5,
+    "automotive": 5,
+}
+TEAM_DESCRIPTION_EXERCISE = {
+    "retail": 7,
+    "electronics": 8,
+    "automotive": 7,
+}
+ORDERED_LIST_ITEM = re.compile(r"^(?P<indent> *)(?P<number>\d+)[.)][ \t]+")
+
+
+def markdown_exercise_section(text: str, number: int) -> str:
+    visible = mask_fenced_content(mask_comments_outside_fences(text))
+    headings = tuple(
+        heading
+        for heading in ATX_HEADING.finditer(visible)
+        if len(heading["marks"]) == 2
+    )
+    for index, heading in enumerate(headings):
+        if exercise_number(heading["title"].strip()) != number:
+            continue
+        end = headings[index + 1].start() if index + 1 < len(headings) else len(text)
+        return text[heading.start():end]
+    raise SiteError(f"missing Exercise {number} Markdown section")
+
+
+def exercise_text_blocks(page: Page, number: int) -> tuple[FencedBlock, ...]:
+    return tuple(
+        block
+        for block in page.fenced_blocks
+        if exercise_number(block.section) == number and block.info == "text"
+    )
+
+
+def ordered_list_restarts(text: str) -> tuple[int, ...]:
+    marker = ""
+    indent = 0
+    depth = 0
+    list_open = False
+    after_blank = False
+    restarts: list[int] = []
+    in_comment = False
+    for raw in normalize_lf(text).splitlines(keepends=True):
+        content = raw
+        level = 0
+        while (not marker or level < depth) and (quote := QUOTE.match(content)):
+            content = content[quote.end():]
+            level += 1
+        fence = FENCE.fullmatch(content.rstrip("\n"))
+        if marker:
+            if (
+                level == depth
+                and fence
+                and fence["marker"].startswith(marker)
+                and not fence["info"].strip()
+                and len(fence["indent"]) <= indent + 3
+            ):
+                marker = ""
+            continue
+        if in_comment:
+            end = content.find("-->")
+            if end >= 0:
+                in_comment = False
+                content = content[end + 3:]
+            else:
+                continue
+        comment_start = content.find("<!--")
+        if comment_start >= 0:
+            comment_end = content.find("-->", comment_start + 4)
+            if comment_end < 0:
+                in_comment = True
+                content = content[:comment_start]
+            else:
+                content = content[:comment_start] + content[comment_end + 3:]
+            list_open = False
+        if fence and not (fence["marker"].startswith("`") and "`" in fence["info"]):
+            marker, indent, depth = fence["marker"], len(fence["indent"]), level
+            if indent == 0:
+                list_open = False
+            after_blank = False
+            continue
+        line = content.removesuffix("\n")
+        if not line.strip():
+            after_blank = True
+            continue
+        item = ORDERED_LIST_ITEM.match(line)
+        if item and not item["indent"]:
+            number = int(item["number"])
+            if number > 1 and not list_open:
+                restarts.append(number)
+            list_open = True
+            after_blank = False
+            continue
+        if line.startswith((" ", "\t")):
+            continue
+        if (
+            ATX_HEADING.match(line)
+            or re.match(r"^(?:-{3,}|\*{3,}|_{3,})\s*$", line)
+            or (after_blank and list_open)
+            or re.match(r"^[-*+][ \t]+", line)
+            or line.startswith("|")
+        ):
+            list_open = False
+        after_blank = False
+    return tuple(restarts)
+
+
+def stranded_text_fences(text: str) -> tuple[int, ...]:
+    marker = ""
+    indent = 0
+    depth = 0
+    list_open = False
+    after_blank = False
+    stranded: list[int] = []
+    in_comment = False
+    for number, raw in enumerate(normalize_lf(text).splitlines(keepends=True), 1):
+        content = raw
+        level = 0
+        while (not marker or level < depth) and (quote := QUOTE.match(content)):
+            content = content[quote.end():]
+            level += 1
+        fence = FENCE.fullmatch(content.rstrip("\n"))
+        if marker:
+            if (
+                level == depth
+                and fence
+                and fence["marker"].startswith(marker)
+                and not fence["info"].strip()
+                and len(fence["indent"]) <= indent + 3
+            ):
+                marker = ""
+            continue
+        if in_comment:
+            end = content.find("-->")
+            if end >= 0:
+                in_comment = False
+                content = content[end + 3:]
+            else:
+                continue
+        comment_start = content.find("<!--")
+        if comment_start >= 0:
+            comment_end = content.find("-->", comment_start + 4)
+            if comment_end < 0:
+                in_comment = True
+                content = content[:comment_start]
+            else:
+                content = content[:comment_start] + content[comment_end + 3:]
+            list_open = False
+        if fence and not (fence["marker"].startswith("`") and "`" in fence["info"]):
+            indent = len(fence["indent"])
+            if (
+                indent > 0
+                and fence["info"].strip() == "text"
+                and not list_open
+            ):
+                stranded.append(number)
+            marker, depth = fence["marker"], level
+            if indent == 0:
+                list_open = False
+            after_blank = False
+            continue
+        line = content.removesuffix("\n")
+        if not line.strip():
+            after_blank = True
+            continue
+        item = ORDERED_LIST_ITEM.match(line)
+        if item and not item["indent"]:
+            list_open = True
+            after_blank = False
+            continue
+        if line.startswith((" ", "\t")):
+            continue
+        if (
+            ATX_HEADING.match(line)
+            or re.match(r"^(?:-{3,}|\*{3,}|_{3,})\s*$", line)
+            or (after_blank and list_open)
+            or re.match(r"^[-*+][ \t]+", line)
+            or line.startswith("|")
+        ):
+            list_open = False
+        after_blank = False
+    return tuple(stranded)
+
+
+def require_copy_section_list_continuity(text: str, label: str) -> None:
+    restarts = ordered_list_restarts(text)
+    require(
+        not restarts,
+        f"{label} restarts an ordered list at step(s) {', '.join(map(str, restarts))}",
+    )
+    stranded = stranded_text_fences(text)
+    require(
+        not stranded,
+        f"{label} has indented text fence(s) outside an ordered-list item at line(s) "
+        f"{', '.join(map(str, stranded))}",
+    )
+
+
+def copy_label_count(text: str, label: str) -> int:
+    return len(re.findall(
+        rf"(?m)^[ \t]*(?:-\s+)?\*\*{re.escape(label)}:?\*\*[ \t]*$",
+        text,
+    ))
+
+
+def require_copy_sequence(
+    blocks: tuple[FencedBlock, ...],
+    expected_values: tuple[str, ...],
+    label: str,
+) -> None:
+    actual = tuple(block.body for block in blocks)
+    expected = tuple(f"{value}\n" for value in expected_values)
+    positions = [
+        index
+        for index in range(len(actual) - len(expected) + 1)
+        if actual[index:index + len(expected)] == expected
+    ]
+    require(
+        len(positions) == 1,
+        f"{label} must contain exactly one ordered copy-block sequence; found {len(positions)}",
+    )
+    actual_counts = Counter(actual)
+    expected_counts = Counter(expected)
+    for body, count in expected_counts.items():
+        require(
+            actual_counts[body] == count,
+            f"{label} copy block {body.removesuffix(chr(10))!r} must occur exactly {count} time(s); "
+            f"found {actual_counts[body]}",
+        )
+
+
+def require_copy_value(
+    blocks: tuple[FencedBlock, ...],
+    value: str,
+    label: str,
+) -> None:
+    matches = [block for block in blocks if block.body == f"{value}\n"]
+    require(
+        len(matches) == 1,
+        f"{label} must contain exactly one standalone text copy block for {value!r}; "
+        f"found {len(matches)}",
+    )
+
+
+def copilot_prompt_pairs(bu: str, locale: str) -> tuple[PromptPair, ...]:
+    if bu == "retail":
+        return RETAIL_COPILOT_PROMPTS
+    if bu == "electronics":
+        return ELECTRONICS_COPILOT_PROMPTS[locale]
+    return AUTOMOTIVE_COPILOT_PROMPTS
+
+
+def copilot_greeting(bu: str, locale: str) -> str:
+    greeting = COPILOT_GREETINGS[bu]
+    return greeting[locale] if isinstance(greeting, dict) else greeting
+
+
+def validate_suggested_prompt_copy(
+    text: str,
+    page: Page,
+    bu: str,
+    locale: str,
+    *,
+    slug: str,
+) -> None:
+    if slug == "copilot-01-policy-agent":
+        number = COPILOT_PROMPT_EXERCISE[bu]
+        pairs = copilot_prompt_pairs(bu, locale)
+        greeting = copilot_greeting(bu, locale)
+        message_label = "Message"
+        label = "Copilot suggested prompts"
+        ui_path_required = True
+    else:
+        number = 2
+        pairs = STANDARD_PROMPT_PAIRS[bu]
+        greeting = None
+        message_label = "Prompt"
+        label = "Standard suggested prompts"
+        ui_path_required = False
+
+    section = markdown_exercise_section(text, number)
+    blocks = exercise_text_blocks(page, number)
+    require_copy_section_list_continuity(section, label)
+    require_copy_sequence(
+        blocks,
+        tuple(value for pair in pairs for value in (pair.title, pair.message)),
+        label,
+    )
+    title_labels = copy_label_count(section, "Title")
+    message_labels = copy_label_count(section, message_label)
+    require(
+        title_labels == len(pairs),
+        f"{label} must contain {len(pairs)} Title labels; "
+        f"found {title_labels}",
+    )
+    require(
+        message_labels == len(pairs),
+        f"{label} must contain {len(pairs)} {message_label} labels; "
+        f"found {message_labels}",
+    )
+    require(
+        re.search(r"\|\s*Title\s*\|\s*(?:Prompt|Message)\s*\|", section) is None,
+        f"{label} must not use a Title/Prompt or Title/Message table",
+    )
+    if greeting is not None:
+        require_copy_value(blocks, greeting, f"Greeting message ({slug})")
+        require(
+            section.count("**Greeting message**") == 1,
+            f"Greeting message ({slug}) must have one explicit field label",
+        )
+    if ui_path_required:
+        require(
+            re.search(r"\*\*More options \(`[^`]+`\)\*\*", section) is not None,
+            "Greeting & prompts setup is missing the More options control",
+        )
+        for value in (
+            "**Settings**", "**Greeting & prompts**", "**Done**", "**Save**",
+        ):
+            require(
+                value in section,
+                f"Greeting & prompts setup is missing required UI control {value}",
+            )
+        require(
+            "Build > **Welcome message**" not in section,
+            "Greeting & prompts setup still uses Build > Welcome message",
+        )
+    for pair in pairs:
+        wrong = {
+            term: expected
+            for term, expected in OPPOSITE_TERMS.get(page.language, {}).items()
+            if term in pair.title
+        }
+        require(
+            not wrong,
+            f"{page.language} prompt Title terminology: "
+            + ", ".join(f"{term} -> {expected}" for term, expected in wrong.items()),
+        )
+
+
+def validate_standard_demo_copy(
+    text: str,
+    page: Page,
+    bu: str,
+) -> None:
+    number = STANDARD_DEMO_EXERCISE[bu]
+    section = markdown_exercise_section(text, number)
+    blocks = exercise_text_blocks(page, number)
+    require_copy_section_list_continuity(section, "Demo website setup")
+    require_copy_value(blocks, STANDARD_DEMO_WELCOME[bu], "Demo website Welcome message")
+    require_copy_sequence(
+        blocks,
+        STANDARD_DEMO_STARTERS[bu],
+        "Demo website Conversation starters",
+    )
+    require(
+        len(re.findall(
+            r"(?m)^[ \t]*\*\*Conversation starter \d+\*\*[ \t]*$",
+            section,
+        ))
+        == len(STANDARD_DEMO_STARTERS[bu]),
+        "Demo website must expose every Conversation starter as its own numbered copy label",
+    )
+    require(
+        len(re.findall(r"Welcome message", section, re.I)) == 1,
+        "Demo website must have exactly one Welcome message label",
+    )
+
+
+def validate_team_description_copy(
+    text: str,
+    page: Page,
+    bu: str,
+) -> None:
+    number = TEAM_DESCRIPTION_EXERCISE[bu]
+    section = markdown_exercise_section(text, number)
+    blocks = exercise_text_blocks(page, number)
+    short, long = TEAM_DESCRIPTIONS[bu]
+    require(len(short) <= 80, f"Teams Short description exceeds 80 characters: {len(short)}")
+    require_copy_section_list_continuity(section, "Teams publication setup")
+    require_copy_sequence(
+        blocks,
+        (short, long),
+        "Teams Short description / Long description",
+    )
+    require(
+        section.count("Short description") == 1
+        and section.count("Long description") == 1,
+        "Teams publication must contain exactly one Short description and one Long description label",
+    )
+    require(
+        re.search(r"\|\s*(?:Short|Long) description\s*\|", section) is None,
+        "Teams descriptions must not use a table",
+    )
+
+
 def lab05_prompt_sections(text: str) -> tuple[str, ...] | None:
     headings = list(LAB05_PROMPT_HEADINGS.finditer(text))
     if len(headings) != 5:
@@ -2135,6 +2708,59 @@ def lab_contract_checks(
                         validate_agent_copy_contract(pages[source].fenced_blocks, contract)
                     except SiteError as error:
                         errors.append(f"{source}: {error}")
+        for locale in LOCALES:
+            copilot_source = (
+                f"{directory}/copilot-01-policy-agent/{locale}/index.md"
+            )
+            standard_source = (
+                f"{directory}/standard-01-create-agents/{locale}/index.md"
+            )
+            teams_source = (
+                f"{directory}/copilot-04-evaluate-publish/{locale}/index.md"
+            )
+            checks = (
+                (
+                    copilot_source,
+                    lambda: validate_suggested_prompt_copy(
+                        read(DOCS / copilot_source),
+                        pages[copilot_source],
+                        bu,
+                        locale,
+                        slug="copilot-01-policy-agent",
+                    ),
+                ),
+                (
+                    standard_source,
+                    lambda: validate_suggested_prompt_copy(
+                        read(DOCS / standard_source),
+                        pages[standard_source],
+                        bu,
+                        locale,
+                        slug="standard-01-create-agents",
+                    ),
+                ),
+                (
+                    standard_source,
+                    lambda: validate_standard_demo_copy(
+                        read(DOCS / standard_source),
+                        pages[standard_source],
+                        bu,
+                    ),
+                ),
+                (
+                    teams_source,
+                    lambda: validate_team_description_copy(
+                        read(DOCS / teams_source),
+                        pages[teams_source],
+                        bu,
+                    ),
+                ),
+            )
+            for source, check in checks:
+                try:
+                    check()
+                except (KeyError, SiteError) as error:
+                    errors.append(f"{source}: {error}")
         tool = COPILOT_INVENTORY_TOOLS[bu]
         for locale in LOCALES:
             source = f"{directory}/{EQUIPMENT_SLUG}/{locale}/index.md"
@@ -2864,6 +3490,131 @@ After replying `Store staff`.
             selector_site, double_slash_localized_page, set(),
         ),
         "double slash before '..' incorrectly resolved to a selector page",
+    )
+
+    require(
+        ordered_list_restarts(
+            "1. First\n\n#### Copy blocks\n\n```text\nTitle\n```\n\n2. Second\n"
+        ) == (2,),
+        "ordered-list restart fixture was not detected after a column-zero heading/fence",
+    )
+    require(
+        not ordered_list_restarts(
+            "1. First\n\n   ```text\n   Title\n   ```\n\n2. Second\n"
+        ),
+        "ordered-list continuation fixture was incorrectly rejected",
+    )
+    require(
+        ordered_list_restarts("1. First\n\n<!-- c -->\n2. Second\n") == (2,),
+        "single-line HTML comment did not preserve following list analysis",
+    )
+    require(
+        stranded_text_fences("Heading\n\n   ```text\n   Title\n   ```\n") == (3,),
+        "stranded indented text fence fixture was not detected",
+    )
+    require(
+        not stranded_text_fences("1. First\n\n   ```text\n   Title\n   ```\n"),
+        "valid list-owned indented text fence was incorrectly rejected",
+    )
+    prompt_fixture_parts = [
+        "## Exercise 3 - Configure the opening experience",
+        "Open **More options (`…`)** > **Settings** > **Greeting & prompts**.",
+        "Select **Done**, then select the toolbar **Save** icon.",
+        "",
+        "**Greeting message**",
+        "```text",
+        COPILOT_GREETINGS["retail"],
+        "```",
+    ]
+    for pair in RETAIL_COPILOT_PROMPTS:
+        prompt_fixture_parts.extend((
+            "",
+            "**Title**",
+            "```text",
+            pair.title,
+            "```",
+            "",
+            "**Message**",
+            "```text",
+            pair.message,
+            "```",
+        ))
+    prompt_fixture = "\n".join(prompt_fixture_parts) + "\n"
+    _, prompt_bodies, prompt_fences = split_fences(prompt_fixture)
+    prompt_page = Page(
+        "en",
+        "default",
+        "",
+        (),
+        prompt_bodies,
+        prompt_fences,
+    )
+    validate_suggested_prompt_copy(
+        prompt_fixture,
+        prompt_page,
+        "retail",
+        "en",
+        slug="copilot-01-policy-agent",
+    )
+    wrong_fence_fixture = prompt_fixture.replace(
+        f"```text\n{RETAIL_COPILOT_PROMPTS[0].title}\n```",
+        f"```prompt\n{RETAIL_COPILOT_PROMPTS[0].title}\n```",
+        1,
+    )
+    _, wrong_bodies, wrong_fences = split_fences(wrong_fence_fixture)
+    expect_site_error(
+        lambda: validate_suggested_prompt_copy(
+            wrong_fence_fixture,
+            Page("en", "default", "", (), wrong_bodies, wrong_fences),
+            "retail",
+            "en",
+            slug="copilot-01-policy-agent",
+        ),
+        "exactly one ordered copy-block sequence",
+    )
+    expect_site_error(
+        lambda: validate_suggested_prompt_copy(
+            prompt_fixture.replace(
+                "Open **More options (`…`)**",
+                "2. Open **More options (`…`)**",
+                1,
+            ),
+            prompt_page,
+            "retail",
+            "en",
+            slug="copilot-01-policy-agent",
+        ),
+        "restarts an ordered list at step(s) 2",
+    )
+    team_fixture = "\n".join((
+        "## Exercise 7 - Publish",
+        "**Short description**",
+        "```text",
+        TEAM_DESCRIPTIONS["retail"][0],
+        "```",
+        "**Long description**",
+        "```text",
+        TEAM_DESCRIPTIONS["retail"][1],
+        "```",
+        "",
+    ))
+    _, team_bodies, team_fences = split_fences(team_fixture)
+    validate_team_description_copy(
+        team_fixture,
+        Page("en", "default", "", (), team_bodies, team_fences),
+        "retail",
+    )
+    expect_site_error(
+        lambda: validate_team_description_copy(
+            team_fixture.replace("**Long description**", "**Description**"),
+            Page("en", "default", "", (), team_bodies, team_fences),
+            "retail",
+        ),
+        "exactly one Short description and one Long description label",
+    )
+    require(
+        all(len(short) <= 80 for short, _ in TEAM_DESCRIPTIONS.values()),
+        "Teams Short description contract exceeds 80 characters",
     )
 
     contract = AgentCopyContract(

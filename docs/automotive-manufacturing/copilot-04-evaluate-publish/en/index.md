@@ -190,11 +190,17 @@ An `Invalid` Capability use status is not a pass. Check the saved capability and
 
 1. On `EV Launch Operations Assistant`, open **Build** > **Publish** > **+ Add channel** > **Teams + Microsoft 365** > **Microsoft Teams only**. In **About info**, when shown, enter:
 
-   | Field | Value |
-   |---|---|
-   | Short description | `EV launch policy, inventory, and confirmed operations support` |
-   | Long description | `Answers sourced HR and EV launch questions, finds exact station inventory, and uses confirmed operations workflows.` |
+   **Short description**
 
+   ```text
+   EV launch policy, inventory, and confirmed operations support
+   ```
+
+   **Long description**
+
+   ```text
+   Answers sourced HR and EV launch questions, finds exact station inventory, and uses confirmed operations workflows.
+   ```
    Select **Add channel**, then select **Publish agent** once and wait for the published version to complete.
 2. Open the Teams channel, install or update the agent with your assigned learner account, and start fresh chats.
 3. Run one HR question, both inventory slices, one missing-code request, and a canceled alert:

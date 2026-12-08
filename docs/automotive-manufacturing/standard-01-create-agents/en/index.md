@@ -95,10 +95,33 @@ Timebox this exercise to **10 minutes**.
 
 5. Add **Suggested prompts**:
 
-   | Title | Prompt |
-   |---|---|
-   | IATF overview | `What does IATF 16949 cover?` |
-   | Plant-readiness boundary | `Can the AIAG overview tell me whether TW-A3 is ready for Model Launch Ramp?` |
+   **Prompt 1**
+
+   **Title**
+
+   ```text
+   IATF overview
+   ```
+
+   **Prompt**
+
+   ```text
+   What does IATF 16949 cover?
+   ```
+
+   **Prompt 2**
+
+   **Title**
+
+   ```text
+   Plant-readiness boundary
+   ```
+
+   **Prompt**
+
+   ```text
+   Can the AIAG overview tell me whether TW-A3 is ready for Model Launch Ramp?
+   ```
 
 6. Select **Save** after each section.
 
@@ -153,11 +176,23 @@ Open the citation and verify that it points to the configured AIAG URL. After an
 3. Select **Publish**, then confirm **Publish**. Wait for the published version to complete.
 4. Open **Channels** > **Demo website** and set:
 
-   | Setting | Value |
-   |---|---|
-   | Welcome message | `Ask about public IATF 16949 guidance. Internal EV launch status is not available from the public source.` |
-   | Conversation starters | The two prompts saved in Exercise 2 |
+   **Welcome message**
 
+   ```text
+   Ask about public IATF 16949 guidance. Internal EV launch status is not available from the public source.
+   ```
+
+   **Conversation starter 1**
+
+   ```text
+   What does IATF 16949 cover?
+   ```
+
+   **Conversation starter 2**
+
+   ```text
+   Can the AIAG overview tell me whether TW-A3 is ready for Model Launch Ramp?
+   ```
 5. Select **Save**, open **Open demo website**, and run the first two test prompts in separate fresh published sessions.
 6. Record the AIAG citation and the plant-readiness boundary separately from authoring **Test** evidence.
 

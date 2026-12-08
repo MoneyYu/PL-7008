@@ -152,13 +152,19 @@ Fail if a row comes from another store, zero stock is recommended, approval is c
 
 1. **Build** > **Publish** > **+ Add channel** > **Teams + Microsoft 365**。
 2. 选择 **Microsoft Teams only**。
-3. 在 **About info** 填 Description：
+3. 在 **About info** 填写：
+
+   **Short description**
 
    ```text
    Retail HR, policy, inventory, and action assistance for Tailwind Traders.
    ```
 
-   **Long description**：`Answers from configured HR and Retail sources, queries the store's Dataverse inventory, and runs confirmed Mega Sale alert workflows.`
+   **Long description**
+
+   ```text
+   Answers from configured HR and Retail sources, queries the store's Dataverse inventory, and runs confirmed Mega Sale alert workflows.
+   ```
 
 4. 选择 **Add channel** > **Publish agent**。
 5. Publish 后在 Teams 测 HR、S101 `EQ-0003`、S102 `EQ-0004`、missing-code 0 calls、alert confirmation、Retail boundary。

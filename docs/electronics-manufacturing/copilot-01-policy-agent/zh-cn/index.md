@@ -163,7 +163,11 @@ lang: zh-Hans
 
 3. 在 **Suggested prompts** 执行五次 **Add a suggested prompt**，填入各自 Title，并将 prompt 放入 **Message**：
 
-   **Title:** `婚姻假天数`
+   **Title:**
+
+   ```text
+   婚姻假天数
+   ```
 
    **Message:**
 
@@ -171,7 +175,11 @@ lang: zh-Hans
    我可以请几天 marriage leave？
    ```
 
-   **Title:** `连续请假通知期`
+   **Title:**
+
+   ```text
+   连续请假通知期
+   ```
 
    **Message:**
 
@@ -179,7 +187,11 @@ lang: zh-Hans
    连续 3 天以上 leave 需要提前多久申请？
    ```
 
-   **Title:** `Peak Shipment annual leave`
+   **Title:**
+
+   ```text
+   Peak Shipment annual leave
+   ```
 
    **Message:**
 
@@ -187,7 +199,11 @@ lang: zh-Hans
    Production Line 员工能否在 10 月 18-19 日请 annual leave？
    ```
 
-   **Title:** `Night Shift 日期`
+   **Title:**
+
+   ```text
+   Night Shift 日期
+   ```
 
    **Message:**
 
@@ -195,7 +211,11 @@ lang: zh-Hans
    10 月 21 日开始的 Night Shift 以哪一天判定？
    ```
 
-   **Title:** `公司 policy 与 ILO guidance`
+   **Title:**
+
+   ```text
+   公司 policy 与 ILO guidance
+   ```
 
    **Message:**
 

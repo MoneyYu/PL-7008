@@ -241,10 +241,17 @@ The agent asks for the exact fixture station and makes zero inventory calls.
 4. Select **Microsoft Teams only**.
 5. In **About info**, if it appears, use:
 
-| Field | Value |
-|---|---|
-| Short description | `Answers FATP HR and Peak Ramp policy, checks plant fixture inventory, and runs confirmed handoff alerts.` |
-| Long description | `Tailwind Traders FATP operations assistant for policy, exact-station inventory, and approved handoff workflows.` |
+   **Short description**
+
+   ```text
+   FATP HR and Peak Ramp policy, fixture inventory, and confirmed handoff alerts.
+   ```
+
+   **Long description**
+
+   ```text
+   Tailwind Traders FATP operations assistant for policy, exact-station inventory, and approved handoff workflows.
+   ```
 
 6. Select **Add channel**.
 7. Select **Publish agent**.

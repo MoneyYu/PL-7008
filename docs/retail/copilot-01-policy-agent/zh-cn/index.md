@@ -150,19 +150,37 @@ Hi. I can help with Tailwind Traders leave, benefits, retail operations, and the
 
 添加：
 
-将 **Title** 设置为 `Marriage leave entitlement`，以下为 **Message**：
+**Title**
+
+```text
+Marriage leave entitlement
+```
+
+**Message**
 
 ```text
 How many days of marriage leave do I get?
 ```
 
-将 **Title** 设置为 `December annual leave`，以下为 **Message**：
+**Title**
+
+```text
+December annual leave
+```
+
+**Message**
 
 ```text
 Can Store staff take annual leave from 1 to 5 December?
 ```
 
-将 **Title** 设置为 `Submit a leave request`，以下为 **Message**：
+**Title**
+
+```text
+Submit a leave request
+```
+
+**Message**
 
 ```text
 Where do I submit a leave request?

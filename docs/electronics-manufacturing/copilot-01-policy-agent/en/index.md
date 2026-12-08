@@ -163,7 +163,11 @@ Select the **Save** icon. This section stays as the foundation for all cumulativ
 
 3. Under **Suggested prompts**, select **Add a suggested prompt** five times. Enter each Title, and put its prompt in **Message**:
 
-   **Title:** `Marriage leave entitlement`
+   **Title:**
+
+   ```text
+   Marriage leave entitlement
+   ```
 
    **Message:**
 
@@ -171,7 +175,11 @@ Select the **Save** icon. This section stays as the foundation for all cumulativ
    How many days of marriage leave are available?
    ```
 
-   **Title:** `Long-leave notice`
+   **Title:**
+
+   ```text
+   Long-leave notice
+   ```
 
    **Message:**
 
@@ -179,7 +187,11 @@ Select the **Save** icon. This section stays as the foundation for all cumulativ
    How much notice is required for three or more consecutive leave days?
    ```
 
-   **Title:** `Peak Shipment annual leave`
+   **Title:**
+
+   ```text
+   Peak Shipment annual leave
+   ```
 
    **Message:**
 
@@ -187,7 +199,11 @@ Select the **Save** icon. This section stays as the foundation for all cumulativ
    Can Production Line staff take annual leave from 18 to 19 October?
    ```
 
-   **Title:** `Night Shift date`
+   **Title:**
+
+   ```text
+   Night Shift date
+   ```
 
    **Message:**
 
@@ -195,7 +211,11 @@ Select the **Save** icon. This section stays as the foundation for all cumulativ
    What date applies to a Night Shift that starts on 21 October?
    ```
 
-   **Title:** `Company policy versus ILO guidance`
+   **Title:**
+
+   ```text
+   Company policy versus ILO guidance
+   ```
 
    **Message:**
 
