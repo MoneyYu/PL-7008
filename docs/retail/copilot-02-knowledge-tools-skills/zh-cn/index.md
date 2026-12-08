@@ -54,7 +54,7 @@ Server-side query 必须先取得有效 `StoreCode`；缺码只询问，不调�
 1. 在 Microsoft Copilot harness 创建 **Retail Operations Assistant**，设置 **Authenticate with Microsoft**。
 2. 添加 Lab 01 的 role、source boundary、HR 与 conversation instructions。
 3. 上传 `Employee-Leave-and-Benefits-Guide.pdf`。
-4. 添加 `https://www.gov.uk/holiday-entitlement-rights` 并关闭 **Search all websites**。
+4. 打开 **Build** > **Knowledge** > **Public websites**，先关闭 **Search all websites**，再输入 `https://www.gov.uk/holiday-entitlement-rights`，依次选择 **Add**、填写 **Name** / **Description**，最后选择 **Add to agent**。
 5. 用新 Preview 测一题 HR，继续使用同一个 Agent。
 
 ---
@@ -132,13 +132,13 @@ Server-side query 必须先取得有效 `StoreCode`；缺码只询问，不调�
 
 ## 练习 2 - 添加 knowledge 与 instructions
 
-Dataverse import 时，在同一 Agent 中完成：
+Dataverse import 时，在同一 Agent 的 **Build** > **Knowledge** 中逐一完成：
 
 1. 上传 [`Store-Equipment-Policy.pdf`](Store-Equipment-Policy.pdf)。
 2. 上传 [`Mega-Sale-Playbook.pdf`](../../assets/zh-cn/Mega-Sale-Playbook.pdf)。
 3. 上传 [`Store-Execution-Guide.docx`](../../assets/zh-cn/Store-Execution-Guide.docx)。
 4. 上传 [`Mega-Sale-FAQ.docx`](../../assets/zh-cn/Mega-Sale-FAQ.docx)。
-5. 等待全部 **Ready**；保留 HR guide 与 GOV.UK。
+5. 每次上传后选择 **Add to agent**；来源就绪后，在 **Knowledge** 选择文件 chip > **Edit knowledge source**，输入或确认 **Name** / **Description** 并选择 **Save**。保留 HR guide 与 GOV.UK source。
 
 只追加以下 instructions：
 
@@ -179,7 +179,7 @@ Dataverse import 时，在同一 Agent 中完成：
 | `Select columns` | Custom | 七个实际 Logical Names，逗号分隔 |
 | `Sort By` | Custom | `<prefix>_equipmentid asc` |
 | `Filter rows` | Custom（第一阶段） | `<prefix>_location eq 'S101'` |
-| `Ask the end user before running` | Setting | `No` |
+| `Permissions` | Setting | `Always allow` |
 
 `Row count = 50` 大于最大 30-row slice。保存后，Preview 查询：
 
@@ -187,7 +187,7 @@ Dataverse import 时，在同一 Agent 中完成：
 List the approved equipment currently available at S101.
 ```
 
-Activity 必须显示 connection 成功、精确 `S101` filter，且 `EQ-0002` 不可推荐。
+检查 **Preview > Debug mode > activity trace**；必须显示 connection 成功、精确 `S101` filter，且 `EQ-0002` 不可推荐。
 
 将 `Filter rows` 改为 **Fill with AI**，描述：
 
@@ -201,7 +201,7 @@ Tool description：
 Returns the selected StoreCode inventory slice from Dataverse. Use only for approved store equipment recommendations after a valid S101-S150 StoreCode is known. Keep only positive stock and apply the Store Equipment Policy.
 ```
 
-分别在新 Preview 测 `S101` 与 `S102`，确认不同 exact filters。若使用 read-only Workflow 包装，验证后必须 disable/remove 原直连 `List rows`；Skill 与 Evaluate 只能引用唯一保留路径。
+分别在新 Preview 测 `S101` 与 `S102`，并检查各自的 **Preview > Debug mode > activity trace**，确认不同 exact filters。若使用 read-only Workflow 包装，验证后必须 disable/remove 原直连 `List rows`；Skill 与 Evaluate 只能引用唯一保留路径。
 
 ---
 

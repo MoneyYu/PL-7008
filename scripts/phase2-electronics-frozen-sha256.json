@@ -1,7 +1,7 @@
 {
   "phase": 2,
   "frozen_directory": "docs/electronics-manufacturing",
-  "generated_utc": "2026-12-08T09:56:59Z",
+  "generated_utc": "2026-12-08T13:01:44Z",
   "file_count": 70,
   "files": [
     {
@@ -66,8 +66,8 @@
     },
     {
       "path": "docs/electronics-manufacturing/copilot-01-policy-agent/en/index.md",
-      "bytes": 9233,
-      "sha256": "4c4130e19aacc5e99f94b5d753d6e5245aad4225e8b79514cf05c6bc4feb3437"
+      "bytes": 9254,
+      "sha256": "ed36847d3e12385b730108541f77e10a73a6f323c45c06345f22c010c15f2416"
     },
     {
       "path": "docs/electronics-manufacturing/copilot-01-policy-agent/index.md",
@@ -76,13 +76,13 @@
     },
     {
       "path": "docs/electronics-manufacturing/copilot-01-policy-agent/zh-cn/index.md",
-      "bytes": 8516,
-      "sha256": "80cfb986ec2115200b3426d15a16f86928308288f1c675baa1fd806534f2f685"
+      "bytes": 8535,
+      "sha256": "ca6e8ebb7c5111c79d017c793e5c3cc99cd61d915ab698d2151b170533f28628"
     },
     {
       "path": "docs/electronics-manufacturing/copilot-01-policy-agent/zh-tw/index.md",
-      "bytes": 8576,
-      "sha256": "ba510a022bbc4bde083cb3ed597a12b187ce0d4d0c31819bb883a7cacadecd75"
+      "bytes": 8595,
+      "sha256": "3754a102c86460dd6b44f2812a3dd81444828a661cd57bcda4062beb3c20d2b4"
     },
     {
       "path": "docs/electronics-manufacturing/copilot-02-knowledge-tools-skills/en/Fixture-and-ESD-Policy.pdf",
@@ -216,8 +216,8 @@
     },
     {
       "path": "docs/electronics-manufacturing/standard-01-create-agents/en/index.md",
-      "bytes": 8946,
-      "sha256": "a75acaa46bbb86b72fd795bdb0ddf3d6c1cd2339af92a0bccd317c8db012da28"
+      "bytes": 8967,
+      "sha256": "6183d6bd38cb5f6d02bbfd9532fd77cfc895cded1ff2a75005b651be08e34ac1"
     },
     {
       "path": "docs/electronics-manufacturing/standard-01-create-agents/index.md",
@@ -226,13 +226,13 @@
     },
     {
       "path": "docs/electronics-manufacturing/standard-01-create-agents/zh-cn/index.md",
-      "bytes": 8533,
-      "sha256": "79662ea59c0fbf0bbe9ce993477ff5d91b262b0839f5810f08e94edb09b18cb9"
+      "bytes": 8554,
+      "sha256": "a1a4657acec9e8e9e910e60e4d6bc1104f2df5d39635c814ea5fdd77e0321fce"
     },
     {
       "path": "docs/electronics-manufacturing/standard-01-create-agents/zh-tw/index.md",
-      "bytes": 8536,
-      "sha256": "406fb51d9019465826f1335c80cebcb770a772bd0469483ac46bf08e77c576bf"
+      "bytes": 8557,
+      "sha256": "ff5609f3978136ce2b327988a3d8f2ff3e032f6f8800762fc8a432c4658c3e3b"
     },
     {
       "path": "docs/electronics-manufacturing/standard-02-manage-topics/en/index.md",

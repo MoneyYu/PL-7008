@@ -25,20 +25,21 @@ lang: zh-Hans
 1. 在相同 environment/solution 打开 `FATP Operations Assistant`。
 2. 确认 HR/ILO、knowledge/table/Skill/Tool 和 Workflow。
 3. 确认 `Get plant fixture inventory` 是唯一 inventory path。
-4. Inventory Tool 的 **Ask the end user before running = No**；alert Workflow 为 **Yes**。
+4. Inventory Tool 的 **Permissions** 为 **Always allow**；alert Workflow 为 **Ask for approval**。
 5. 建立 baseline 前确认 Dataverse connection。
 
 ## 练习 1 - Preview 验证 Connection
 
-1. 打开 **Preview** 和 **Activity map**。
-2. 发送：
+1. 打开 **Preview**。
+2. 启用 **Debug mode**。
+3. 发送：
 
    ```text
    Recommend the available ESD grounding kit for TW-N1, fixture test station
    N1-SMT-01. Use the current released setup and state the approval condition.
    ```
 
-3. 确认 Skill、`Get plant fixture inventory`、`TW-N1` + `N1-SMT-01` OData，以及 `FIX-0002`/5 units/pending Safety approval。
+4. 确认 activity trace 显示 Skill、`Get plant fixture inventory`、`TW-N1` + `N1-SMT-01` OData，以及 `FIX-0002`/5 units/pending Safety approval。
 
 未通过 smoke test 不建立 baseline。
 
@@ -146,7 +147,9 @@ Get plant fixture inventory
 | Set 2 / Classification | Actual | Actual | inventory evidence 正确 |
 | Set 2 / Capability use | Actual | Actual | 两题均调用实际 Tool |
 
-## 练习 7 - Activity OData
+## 练习 7 - 使用 Preview Debug trace 检查 OData
+
+在 **Preview** > **Debug mode** > activity trace 检查 OData，或从 rerun 打开 Tool details。Evaluate result 本身不是 activity trace。
 
 | 检查 | T1 | T2 |
 |---|---|---|
@@ -168,17 +171,20 @@ Agent 询问 station，inventory 0-call。
 
 ## 练习 8 - 发布 Teams
 
-1. **Publish/Channels** > **Teams + Microsoft 365**。
-2. 选择 **Microsoft Teams**。
-3. 设置：
+1. 打开 `FATP Operations Assistant` > **Build** > **Publish**。
+2. 选择 **+ Add channel**。
+3. 选择 **Teams + Microsoft 365**。
+4. 选择 **Microsoft Teams only**。
+5. 如果显示 **About info**，设置：
 
 | 字段 | 值 |
 |---|---|
 | Short description | `Answers FATP HR and Peak Ramp policy, checks plant fixture inventory, and runs confirmed handoff alerts.` |
 | Long description | `Tailwind Traders FATP operations assistant for policy, exact-station inventory, and approved handoff workflows.` |
 
-4. **Add channel**，然后 **Publish agent**。
-5. 安装/审批 Teams app 后，测试 HR、Peak、N1、C2、incomplete alert 和 Cancel。
+6. 选择 **Add channel**。
+7. 选择 **Publish agent**。
+8. 安装/审批 Teams app 后，测试 HR、Peak、N1、C2、incomplete alert 和 Cancel。
 
 ## 预期结果
 
@@ -189,7 +195,7 @@ Agent 询问 station，inventory 0-call。
 | Set 1 固定六题 | [ ] |
 | Set 2 固定两题，Capability use 指向实际 Tool | [ ] |
 | 原行恢复且两组重跑 | [ ] |
-| Activity 显示 OData 和 EquipmentID | [ ] |
+| activity trace 显示 OData 和 EquipmentID | [ ] |
 | Teams published user 测试通过 | [ ] |
 | Agent 和 Test Set 保留至 Copilot 05 | [ ] |
 

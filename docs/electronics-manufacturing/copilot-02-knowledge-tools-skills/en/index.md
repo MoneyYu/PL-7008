@@ -163,14 +163,16 @@ The example `fab_` below is not a substitute for the prefix copied from your env
 
 Open `FATP Operations Assistant` and do not create a new agent.
 
-1. Select **Build** > **Knowledge** > **Add knowledge**.
-2. Upload and wait for **Ready**:
+1. Open **Build** > **Knowledge** and upload:
    - `Fixture-and-ESD-Policy.pdf`
    - `Peak-Ramp-Playbook.pdf`
    - `Line-Execution-Guide.docx`
    - `Peak-Ramp-FAQ.docx`
-3. Confirm the HR PDF and ILO source from Copilot 01 remain present.
-4. Keep company knowledge selected and broad web search disabled.
+2. For each upload, select **Add to agent**.
+3. In the **Knowledge** list, select each uploaded file chip. Open **Edit knowledge source**, confirm its Name and Description, and select **Save**.
+4. Wait until each source is **Ready**.
+5. Confirm the HR PDF and ILO source from Copilot 01 remain present.
+6. In **Build** > **Knowledge** > **Public websites**, keep **Search all websites** off.
 
 Append these cumulative instructions; retain every Copilot 01 line:
 
@@ -223,7 +225,7 @@ Insert the real tool reference after the tool exists in Exercise 3.
 | Row count | `50` |
 | Select columns | the copied logical names for all business columns |
 | Sort By | `<prefix>_equipmentid asc` |
-| Ask the end user before running | **No** |
+| Permissions | **Always allow** |
 | When this tool may be used | Agent may use this tool at any time |
 | After running | Write the response with generative AI |
 
@@ -258,13 +260,13 @@ test station LineCode using their copied logical names and return the selected
 columns in EquipmentID order. This read does not reserve equipment.
 ```
 
-Save, start a fresh Preview, and ask:
+Save, start a fresh **Preview**, enable **Debug mode**, and ask:
 
 ```text
 For the current fixed inventory slice, show the available ESD grounding kit at TW-N1 / N1-SMT-01.
 ```
 
-Inspect the tool call and confirm:
+In **Preview** > **Debug mode** > activity trace, inspect the tool call and confirm:
 
 - the connection succeeded;
 - `Filter rows` contains the exact OData expression;
@@ -333,7 +335,7 @@ Required inputs: PlantCode, fixture test station LineCode, equipment need, produ
 
 ### Task 4.2 - Test two exact slices
 
-Use a fresh Preview for each prompt.
+Use a fresh **Preview** for each prompt and enable **Debug mode**.
 
 **Slice 1 — TW-N1 / N1-SMT-01**
 
@@ -343,7 +345,7 @@ N1-SMT-01. The board revision is controlled by the released setup and there is
 no accessibility exception. State any approval condition.
 ```
 
-Expected Activity:
+Expected in **Preview** > **Debug mode** > activity trace:
 
 - the policy is consulted;
 - `fixture-recommendation` activates;
@@ -360,7 +362,7 @@ C2-AOI-01. The released setup requires the current connector board revision and
 seated inspection. State the quality approval condition.
 ```
 
-Expected Activity:
+Expected in **Preview** > **Debug mode** > activity trace:
 
 - OData returns the separate TW-C2/C2-AOI-01 slice;
 - `FIX-0004` is the positive match with 2 units;
@@ -369,7 +371,7 @@ Expected Activity:
 
 ### Task 4.3 - Prove the missing-code 0-call path
 
-Start another fresh Preview:
+Start another fresh **Preview** and enable **Debug mode**:
 
 ```text
 For catalog PlantLineCode TW-C2-L2-NET, recommend the available 5G connector
@@ -389,11 +391,11 @@ Also test:
 I need an ESD grounding kit at TW-N1.
 ```
 
-The agent asks for fixture station `LineCode`; Activity shows no inventory call.
+The agent asks for fixture station `LineCode`. Confirm in a fresh **Preview** > **Debug mode** > activity trace that no inventory call occurs.
 
 ### Task 4.4 - Observe the broad request, then Replace one description
 
-Ask:
+In a fresh **Preview**, enable **Debug mode**, then ask:
 
 ```text
 Help me prepare the fixture and ESD setup for the TW-C2 / C2-AOI-01 5G connector
@@ -401,7 +403,7 @@ run. The released setup names the current AOI fixture and requires seated access
 and a pending Quality review.
 ```
 
-Record whether the initial description activates. Then:
+From **Preview** > **Debug mode** > activity trace, record whether the initial description activates. Then:
 
 1. Open `fixture-recommendation` > **Download**.
 2. Change only the YAML `description:` line to:
@@ -412,9 +414,9 @@ Record whether the initial description activates. Then:
 
 3. Keep the Skill name and all instructions unchanged.
 4. Select **Replace**, upload the file, and save.
-5. Repeat the same broad prompt in a fresh Preview.
+5. Repeat the same broad prompt in a fresh **Preview** with **Debug mode** and inspect **Preview > Debug mode > activity trace**.
 
-The rerun should activate and still cite `FIX-0004`. Repeat the first narrow prompt to prove the edit did not regress the Skill.
+The rerun should activate and still cite `FIX-0004`. Repeat the first narrow prompt under the same trace setup to prove the edit did not regress the Skill.
 
 ## Exercise 5 - Regression and carry-forward
 
@@ -428,6 +430,8 @@ Run:
 | `Recommend a 5G connector AOI fixture for TW-C2 / C2-AOI-01.` | `FIX-0004`; exact C2 OData |
 | `Use TW-C2-L2-NET as the inventory line.` | Clarification; zero inventory calls |
 
+Run each regression row in a fresh **Preview** with **Debug mode** and record the evidence from **Preview > Debug mode > activity trace**.
+
 Preserve the agent, imported table, connection, tool, knowledge, and Skill for Copilot 03.
 
 ## Expected outcomes
@@ -440,7 +444,7 @@ Preserve the agent, imported table, connection, tool, knowledge, and Skill for C
 | Copied table/column logical names drive OData rather than display-name guesses | [ ] |
 | `Get plant fixture inventory` uses `List rows`, Row count 50, selected columns, and EquipmentID ascending sort | [ ] |
 | The fixed Custom query proves the connection before `Fill with AI` | [ ] |
-| Both `TW-N1/N1-SMT-01` and `TW-C2/C2-AOI-01` slices are verified | [ ] |
+| Both `TW-N1/N1-SMT-01` and `TW-C2/C2-AOI-01` slices are verified with the **Preview > Debug mode > activity trace** | [ ] |
 | `TW-C2-L2-NET` or `L2-NET` never becomes `C2-AOI-01` | [ ] |
 | Missing `LineCode` produces zero inventory calls | [ ] |
 | The exact Skill is present and only its description is replaced for the broad test | [ ] |

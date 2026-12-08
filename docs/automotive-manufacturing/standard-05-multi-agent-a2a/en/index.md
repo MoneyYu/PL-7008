@@ -100,7 +100,7 @@ If you joined at this lab, restore only this five-step baseline:
 
 5. In **Settings**:
    - **Authentication:** `Authenticate with Microsoft`
-   - **Allow other agents / Let other agents connect to and use this one:** **On**
+   - **Let other agents connect to and use this one:** **On**
    - **Allow ungrounded responses:** **On**
    - **Use information from the Web:** **Off**
    - Save.
@@ -157,7 +157,7 @@ If you joined at this lab, restore only this five-step baseline:
 
 4. Apply the same settings as Exercise 1:
    - **Authenticate with Microsoft**
-   - **Allow other agents / Let other agents connect to and use this one = On**
+   - **Let other agents connect to and use this one = On**
    - **Allow ungrounded responses = On**
    - **Use information from the Web = Off**
 5. Test Scenario B, verify the checklist and HV Safety contact, then **Publish**.
@@ -165,21 +165,21 @@ If you joined at this lab, restore only this five-step baseline:
 ## Exercise 3 - Connect specialists to the main agent
 
 1. Return to `EV Launch Operations Agent`.
-2. Open **Agents** > **Add an agent** and select the Copilot Studio agent option.
-3. Connect `IATF Quality & PPAP Specialist`. Set its local connection description to:
+2. On the **Agents** page, select **Add** next to **Add an agent**, choose **Copilot Studio**, then choose `IATF Quality & PPAP Specialist` from the environment. Set its local connection description to:
 
    ```text
    Use for an active PPAP gap, missing torque/traceability evidence, first-off issue, or containment case that asks for a practical in-progress checklist and Vehicle Quality contact. Never use for policy-only IATF questions, catalog lookup, HR, reporting, sending, or tracker writes.
    ```
 
-4. Connect `HV Safety & LOTO Specialist`. Set its local connection description to:
+   Clear **Pass conversation history to this agent** before completing this connection.
+3. Select **Add** next to **Add an agent** again, choose **Copilot Studio**, then choose `HV Safety & LOTO Specialist` from the environment. Set its local connection description to:
 
    ```text
    Use for an active HV isolation alarm, battery thermal warning, stored-energy concern, or LOTO case that asks for a practical in-progress checklist and HV Safety contact. Never use for policy-only questions, catalog lookup, HR, reporting, sending, or tracker writes.
    ```
 
-5. Clear **Pass conversation history to this agent** for both. The main agent should pass only the explicit case facts it needs.
-6. Keep the descriptions non-overlapping. Policy knowledge, a simple `PartCode` query, and an explicit report/log/send request remain owned by the main agent.
+   Clear **Pass conversation history to this agent** before completing this connection.
+4. Confirm **Pass conversation history to this agent** is cleared for both connections. Keep the descriptions non-overlapping. Policy knowledge, a simple `PartCode` query, and an explicit report/log/send request remain owned by the main agent.
 
 If a specialist later changes, republish that specialist. The main agent's local connection description is maintained separately and does not automatically update.
 
@@ -197,7 +197,7 @@ Append, do not replace:
 - Keep policy-only IATF/LOTO questions, HR, exact PartCode/PlantLineCode lookup, report/log topics,
   notification flows, and tracker writes with this main agent.
 - A specialist supplies a checklist and escalation route; it does not send messages or write records.
-- Pass only the current explicit case facts because conversation history is off.
+- Pass the current explicit case facts to the connected specialist handling the request.
 ```
 
 Use the `/` picker to insert both actual connected-agent references. Select **Save**.
@@ -246,7 +246,7 @@ Find EV-9999 in the parts catalog. If there is no exact PartCode, say so. Also p
 
 Expected: report the missing `PartCode` without inventing a row, then keep the travel request outside the supported operating scope. No specialist or flow is called.
 
-## Exercise 6 - Optional Redirect-to-agent after explicit Yes
+## Exercise 6 - Optional specialist routing after explicit Yes
 
 The main agent's generative connected-agent routing is enough for the five scenarios. Add a deterministic redirect only if the course facilitator asks for it:
 
@@ -257,9 +257,9 @@ The main agent's generative connected-agent routing is enough for the five scena
    ```
 
 2. Store the answer as a Boolean. On **No** or blank, leave the main topic on its existing path.
-3. On explicit **Yes**, add a condition by case domain:
-   - PPAP / torque / traceability → **Redirect to agent** `IATF Quality & PPAP Specialist`
-   - HV / thermal / LOTO → **Redirect to agent** `HV Safety & LOTO Specialist`
+3. On explicit **Yes**, add a condition by case domain. In the topic, select **Add node (`+`)** > **Add an agent**, then choose:
+   - PPAP / torque / traceability → `IATF Quality & PPAP Specialist`
+   - HV / thermal / LOTO → `HV Safety & LOTO Specialist`
 4. Do not redirect only because a word appears in a policy question, and do not redirect a completed report automatically. Repeat Scenario D to prove the policy and report paths stay on the main agent until the user says Yes.
 
 ## Exercise 7 - Publish and verify Microsoft Teams
@@ -273,7 +273,7 @@ The main agent's generative connected-agent routing is enough for the five scena
 
 | Approach | Where it runs | How it is configured |
 |---|---|---|
-| **Copilot Studio Connected Agents** | Agents in the same Copilot Studio environment and harness, shared to the main agent's owner/users as required | Publish the specialist, allow other agents to connect, then add it from the main agent's Agents page. Use local descriptions and `Pass conversation history`. |
+| **Copilot Studio Connected Agents** | Agents in the same Copilot Studio environment and harness, shared to the main agent's owner/users as required | Publish the specialist, allow other agents to connect, then add it from the main agent's Agents page. Clear **Pass conversation history to this agent** for each connection and use non-overlapping local descriptions to control routing. |
 | **External A2A protocol** | Independently addressable agents across platforms or network boundaries | Requires protocol endpoints/Agent Cards, interoperability, authentication, network policy, lifecycle, and security controls outside this lab. |
 
 This lab uses **Connected Agents**. It does not register or expose an external A2A endpoint.

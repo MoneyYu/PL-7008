@@ -38,7 +38,8 @@ You will:
 - Configure authentication and connected-agent eligibility
 - Publish each specialist before connecting it
 - Keep each specialist's `Allow ungrounded responses` On and web search Off
-- Connect with **Pass conversation history** Off
+- Connect published specialists from the parent **Agents** page
+- Set **Pass conversation history to this agent = Off** for both connections
 - Route active cases without delegating ordinary policy questions
 - Test five realistic prompt classes
 - Compare Copilot Studio Connected Agents with external A2A protocol integration
@@ -253,24 +254,25 @@ Select **Publish**. Both specialists must now be published before any connection
 ### Task 3.1 - Add the first connection
 
 1. Open **Mega Sale Operations Agent**.
-2. Open **Agents** > **+ Add agent** > **Copilot Studio**.
-3. Select **Mega Sale Pricing & Promo Specialist**.
-4. Confirm the description is visible.
-5. Clear **Pass conversation history**.
-6. Select **Add agent**.
+2. Open the **Agents** page, find **Add an agent**, and select **Add** next to it.
+3. Select **Copilot Studio**.
+4. Select **Mega Sale Pricing & Promo Specialist**.
+5. Confirm the description is visible.
+6. Set **Pass conversation history to this agent = Off** (clear the checkbox).
+7. Select **Add agent**.
 
 ### Task 3.2 - Add the second connection
 
-Repeat for **VIP & Customer Care Specialist**, also clearing **Pass conversation history**.
+Repeat the same sequence for **VIP & Customer Care Specialist**, setting **Pass conversation history to this agent = Off** (clear the checkbox).
 
 The connected-agent settings are:
 
 | Parent or specialist | Setting | Value |
 |---|---|---|
-| Both specialists | Allow other agents to connect | On |
+| Both specialists | Let other agents connect to and use this one | On |
 | Both specialists | Allow ungrounded responses | On |
 | Both specialists | Use information from the Web | Off |
-| Both connections | Pass conversation history | Off |
+| Both connections | Pass conversation history to this agent | Off |
 | Parent `megasaleops` | Allow ungrounded responses | Off |
 | Parent `megasaleops` | Use information from the Web | Off |
 
@@ -289,11 +291,11 @@ Open **Overview** > **Instructions** and append:
 - Connected specialists do not send messages or write records. External actions still require the parent agent's explicit workflow and confirmation.
 ```
 
-Use `/` to insert actual references for both agents. Save.
+Use the exact agent names in the Instructions. If the interface offers the `/` picker, insert the matching agent references; otherwise retain the exact names as written. Save.
 
 ---
 
-## Exercise 4 (optional) - Add an explicit-Yes Redirect
+## Exercise 4 (optional) - Add an explicit-Yes agent route
 
 You can add a deterministic route inside **Report a store issue**:
 
@@ -305,8 +307,9 @@ You can add a deterministic route inside **Report a store issue**:
 
 2. Save the answer as `Topic.RequestSpecialist`.
 3. In the Yes branch:
-   - For `Price label error` or `Discount not applied at checkout`, add **Redirect-to-agent** > **Mega Sale Pricing & Promo Specialist**.
-   - For `Customer care`, add **Redirect-to-agent** > **VIP & Customer Care Specialist**.
+   - Select **Add node (`+`)** > **Add an agent**.
+   - For `Price label error` or `Discount not applied at checkout`, choose **Mega Sale Pricing & Promo Specialist**.
+   - For `Customer care`, choose **VIP & Customer Care Specialist**.
 4. In the No branch, continue the existing notification or tracker choices without delegation.
 
 Keep the redirect conditional on an explicit Yes. A simple request to log a report must not automatically invoke a specialist.
@@ -397,7 +400,7 @@ Verify delegation in **Test** activity maps. Teams demonstrates the published us
 | Copilot Studio Connected Agents | External/open A2A protocol |
 |---|---|
 | Agents are created and published in the same Copilot Studio environment | Independently hosted agents expose an external protocol endpoint |
-| Parent connects through **Agents > + Add agent > Copilot Studio** | Requires endpoint, authentication, app registration/credentials, protocol contract, network and governance work |
+| Parent uses **Agents** page > **Add** next to **Add an agent** > **Copilot Studio** | Requires endpoint, authentication, app registration/credentials, protocol contract, network and governance work |
 | Native Standard harness exercise in this lab | Separate integration architecture, not configured here |
 | Cross-agent descriptions and the activity map demonstrate routing | Interoperability depends on the external protocol and partner implementation |
 | Recommended for this course's same-tenant agent team | Use when agents must cross organization/runtime boundaries through A2A interoperability |
@@ -412,10 +415,10 @@ This lab uses **Connected Agents**, not an external A2A endpoint.
 |---|---|
 | Exactly two Standard specialists exist | [ ] |
 | Both specialists use **Authenticate with Microsoft** | [ ] |
-| Both allow other agents to connect | [ ] |
+| Both use **Let other agents connect to and use this one = On** | [ ] |
 | Specialist 1 and 2 set `Allow ungrounded responses = On` and `Use information from the Web = Off` | [ ] |
 | Both specialists were published before connection | [ ] |
-| Both parent connections have `Pass conversation history = Off` | [ ] |
+| Both parent connections have **Pass conversation history to this agent = Off** | [ ] |
 | Pricing specialist enforces one e-coupon, exclusions, supervisor code, lower shelf/displayed price, and Area Manager → project-team path | [ ] |
 | VIP specialist enforces the 48-hour Tailwind Rewards app process and VIP contact | [ ] |
 | Five prompt classes route as expected | [ ] |
@@ -430,7 +433,7 @@ This lab uses **Connected Agents**, not an external A2A endpoint.
 Cleanup is optional and happens only after the complete Standard 01-05 sequence is complete:
 
 1. Record each resource's exact environment resource ID in the lab record.
-2. In the main agent, remove the two connected-agent entries and the optional Redirect nodes.
+2. In the main agent, remove the two connected-agent entries and the optional **Add an agent** nodes.
 3. Remove or disconnect Lab 04 tools by their exact resource IDs.
 4. Delete the two specialist agents only by exact verified resource IDs.
 5. If the course environment is no longer required, remove the exact main agent, flows, Dataverse table, and OneDrive workbook by verified IDs.

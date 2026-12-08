@@ -168,7 +168,12 @@ You are FATP Operations Agent for Tailwind Traders Electronics Manufacturing.
    https://www.nist.gov/mep/iso-and-quality-management
    ```
 
-3. 命名为 `NIST ISO and quality management`。
+3. 命名为：
+
+   ```text
+   NIST ISO and quality management
+   ```
+
 4. Description：
 
    ```text

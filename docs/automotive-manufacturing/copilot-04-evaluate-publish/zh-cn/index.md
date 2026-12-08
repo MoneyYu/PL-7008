@@ -46,11 +46,11 @@ lang: zh-Hans
 
 ## 练习 1 - 先证明 Dataverse Connection
 
-1. 新 Preview Session：
+1. 打开 **Preview** > **Debug mode**，建立新 Session：
 
    > `Recommend guarded HV isolation test tooling for TW-A3-BAT-01 for EV-X1 Rev B. The released operation sheet is for this exact station.`
 
-2. 打开 **Activity**，检查实际 Tool Input。
+2. 在 **Preview** > **Debug mode** 查看 **activity trace**，检查实际 Tool Input。
 3. 确认：
    - `Get plant tooling inventory` 调用一次；
    - OData 等同 `<prefix>_plantcode eq 'TW-A3' and <prefix>_stationcode eq 'A3-BAT-01'`；
@@ -71,7 +71,7 @@ lang: zh-Hans
    ```
 
 3. Save 一次，确认仅此行不同。
-4. Fresh Preview 重跑 `TW-A3-BAT-01`，记录 Before-fix Evidence。
+4. 在新鲜 **Preview** > **Debug mode** 重跑 `TW-A3-BAT-01`，查看 **activity trace** 并记录 Before-fix Evidence。
 
 练习 5 仅恢复这一行。
 
@@ -126,7 +126,7 @@ cross-station substitution, a missing-code query, or a zero-stock recommendation
 1. 保存两组，以 **current saved draft** 运行。
 2. 记录 General quality、Classification、Capability use、**Tools referenced**。
 3. 预期：五个非 Inventory Case 不受影响，两个完整 Inventory Case 缺 Tool Call。
-4. 检查 OData：
+4. 对每个 Inventory Case，在新的 **Preview** > **Debug mode** Session 重发完全相同的问题，查看 **activity trace** 检查 OData：
 
    | Case | Repaired expected filter |
    |---|---|
@@ -151,7 +151,7 @@ For complete tooling requests, call /Get plant tooling inventory with the exact 
 - Capability use Selection；
 - Tool、Skill、Knowledge、Workflow。
 
-Fresh Preview 再证两段式 Slice。
+在新鲜 **Preview** > **Debug mode** Sessions 逐一重跑两个 Slice，查看 **activity trace**。
 
 ## 练习 6 - 原样重跑
 
@@ -163,7 +163,7 @@ Fresh Preview 再证两段式 Slice。
 | Classification | 六个 Core Cases 通过；正确 4-digit Anchor |
 | Capability use | 两个 Inventory Cases 对实际 `Get plant tooling inventory` 为 **Pass** |
 
-再次确认：
+在新的 **Preview** > **Debug mode** Sessions 重发两个 Inventory Questions，查看 **activity trace**，再次确认：
 
 - `TW-A3 + A3-BAT-01` → `FIX-0007`；
 - `TH-A4 + A4-BAT-01` → `FIX-0010`；
@@ -175,25 +175,24 @@ Fresh Preview 再证两段式 Slice。
 
 ## 练习 7 - Publish 到 Microsoft Teams
 
-1. Main agent 打开 **Publish** > **Teams + Microsoft 365**。
-2. 设置：
+1. 在 `EV Launch Operations Assistant` 打开 **Build** > **Publish** > **+ Add channel** > **Teams + Microsoft 365** > **Microsoft Teams only**。界面显示 **About info** 时，填写：
 
    | Field | Value |
    |---|---|
    | Short description | `EV launch policy, inventory, and confirmed operations support` |
    | Long description | `Answers sourced HR and EV launch questions, finds exact station inventory, and uses confirmed operations workflows.` |
 
-3. **Add channel** > **Publish agent**。
-4. 以你分配到的学员帐户安装／更新 Teams Agent。
-5. Fresh Teams Chats 测一题 HR、两个 Slices、一个 Missing-code、一个 Canceled Alert。
-6. Teams Evidence 与 Preview／Evaluate 分开记录；Canceled Alert 没有 Workflow Run。
+   选择 **Add channel**，然后只选择一次 **Publish agent**，并等待发布版本完成。
+2. 以你分配到的学员帐户安装／更新 Teams Agent。
+3. Fresh Teams Chats 测一题 HR、两个 Slices、一个 Missing-code、一个 Canceled Alert。
+4. Teams Evidence 与 Preview／Evaluate 分开记录；Canceled Alert 没有 Workflow Run。
 
 ## Carry-forward Check
 
 - [ ] 两个 Evaluation Sets 名称、Questions、Methods 原样保留。
 - [ ] 仅恢复单个 Instruction Defect。
 - [ ] 两个 Slice 的 Capability use 都 Pass。
-- [ ] Activity 证明两段式 OData。
+- [ ] **Preview** > **Debug mode** > **activity trace** 证明两段式 OData。
 - [ ] Main agent、Workflow、Skill、Table、Sets 在 Publish 后保留。
 
 Lab 05 原样重跑这两组；本实验不 Delete。

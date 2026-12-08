@@ -25,22 +25,23 @@ lang: zh-Hant
 1. 在相同 environment／solution 開啟 `FATP Operations Assistant`。
 2. 確認 Copilot 01 HR/ILO、Copilot 02 knowledge／table／Skill／Tool、Copilot 03 Workflow 都在。
 3. 確認 `Get plant fixture inventory` 是唯一 inventory path。
-4. 唯讀 Tool 的 **Ask the end user before running = No**；alert Workflow 為 **Yes**。
+4. 唯讀 Tool 的 **Permissions** 為 **Always allow**；alert Workflow 為 **Ask for approval**。
 5. 建立 baseline 前先確認 Dataverse connection 可使用。
 
 ## 練習 1 - Preview 先驗證 Connection
 
 開始修改前：
 
-1. 開啟 **Preview** 與 **Activity map**。
-2. 送出：
+1. 開啟 **Preview**。
+2. 開啟 **Debug mode**。
+3. 送出：
 
    ```text
    Recommend the available ESD grounding kit for TW-N1, fixture test station
    N1-SMT-01. Use the current released setup and state the approval condition.
    ```
 
-3. 確認：
+4. 確認 activity trace 顯示：
    - `fixture-recommendation` 啟動；
    - 呼叫 `Get plant fixture inventory`；
    - OData 含 `TW-N1` + `N1-SMT-01`；
@@ -147,7 +148,7 @@ Get plant fixture inventory
 
 預期：C1–C4 仍有效；C5/C6 缺即時 EquipmentID／quantity；T1/T2 的 `Capability use` 因真正 Tool 未執行而失敗。
 
-若 Tool path 未受影響，先確認新 session 與已 Save 的 defect，不修改問題。
+若 Tool path 未受影響，開啟 **Preview** > **Debug mode** 檢查 activity trace，先確認新 session 與已 Save 的 defect，不修改問題。
 
 ## 練習 6 - 還原並重跑
 
@@ -169,7 +170,9 @@ Save、開新 Preview，以完全相同 Test Set、方法與預期重跑。
 
 Pass 條件：C1–C6 維持分類；T1=`FIX-0002`；T2=`FIX-0004`；T1/T2 都出現實際 Tool；其他案例不誤呼叫 inventory。
 
-## 練習 7 - Activity 檢查 OData
+## 練習 7 - 以 Preview Debug trace 檢查 OData
+
+在 **Preview** > **Debug mode** > activity trace 檢查 OData，或在 rerun 開啟 Tool details。Evaluate result 本身不是 activity trace。
 
 | 檢查 | T1 — TW-N1/N1-SMT-01 | T2 — TW-C2/C2-AOI-01 |
 |---|---|---|
@@ -191,18 +194,20 @@ Agent 詢問 station，inventory 0-call。
 
 ## 練習 8 - 發佈 Teams
 
-1. **Publish**／**Channels** > **Teams + Microsoft 365**。
-2. 本 Lab 選 **Microsoft Teams**。
-3. 設定：
+1. 開啟 `FATP Operations Assistant` > **Build** > **Publish**。
+2. 選取 **+ Add channel**。
+3. 選取 **Teams + Microsoft 365**。
+4. 選取 **Microsoft Teams only**。
+5. 若顯示 **About info**，設定：
 
 | 欄位 | 值 |
 |---|---|
 | Short description | `Answers FATP HR and Peak Ramp policy, checks plant fixture inventory, and runs confirmed handoff alerts.` |
 | Long description | `Tailwind Traders FATP operations assistant for policy, exact-station inventory, and approved handoff workflows.` |
 
-4. **Add channel**。
-5. **Publish agent**，等待 Agent 與 channel 都完成。
-6. 安裝／核准 Teams app 後，以新使用者對話測試 HR、Peak、N1、C2、incomplete alert 與 Cancel。Published-user evidence 與 Preview/Evaluate 分開記錄。
+6. 選取 **Add channel**。
+7. 選取 **Publish agent**，等待 Agent 與 channel 都完成。
+8. 安裝／核准 Teams app 後，以新使用者對話測試 HR、Peak、N1、C2、incomplete alert 與 Cancel。Published-user evidence 與 Preview/Evaluate 分開記錄。
 
 ## 預期成果
 
@@ -213,7 +218,7 @@ Agent 詢問 station，inventory 0-call。
 | Set 1 固定六題 | [ ] |
 | Set 2 固定兩題，Capability use 指向真實 Tool | [ ] |
 | 原行還原且兩組 rerun 不改題 | [ ] |
-| T1/T2 Activity 顯示 OData 與正確 EquipmentID | [ ] |
+| T1/T2 activity trace 顯示 OData 與正確 EquipmentID | [ ] |
 | Teams published user 測試通過 | [ ] |
 | Test Set 與 Agent 保留至 Copilot 05 | [ ] |
 

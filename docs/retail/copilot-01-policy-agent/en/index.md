@@ -56,8 +56,8 @@ Open [Copilot Studio](https://copilotstudio.microsoft.com/) and confirm the inte
 
 ### Task 1.1 - Create the agent
 
-1. On the Copilot Studio home page, select **Create an agent**.
-2. Enter:
+1. In Copilot Studio, select **Home** > **Agent**. Alternatively, select **Agents** > **New agent**.
+2. Use the first line of the retained values below for **Name**. Do not enter a separate **Description** during creation; if first Publish requests one, use the second line then.
 
    **Name**
 
@@ -71,19 +71,21 @@ Open [Copilot Studio](https://copilotstudio.microsoft.com/) and confirm the inte
    Helps Tailwind Traders Retail teams with approved HR, store-operations, inventory, and action workflows.
    ```
 
-3. Confirm the selected Power Platform environment.
-4. Select **Create**.
-5. Open **Build** and confirm that the agent uses the **Microsoft Copilot harness**.
+3. In the creation experience, enter the **Instructions** shown in Task 1.3.
+4. Confirm the selected Power Platform environment.
+5. If you must choose the solution or language before the first save, open **More options (`…`)** > **Settings** > **Agent details**, choose the required values, and select **Done**.
+6. Select the **Save** icon.
+7. Open **Build** and confirm that the agent uses the **Microsoft Copilot harness**.
 
 ### Task 1.2 - Confirm authentication
 
-1. Open **Settings** > **Security** or **Authentication**.
-2. Set authentication to **Authenticate with Microsoft**.
-3. Save the setting and return to **Build**.
+1. Open **More options (`…`)** > **Settings** > **Safety & access** > **Authentication**.
+2. Confirm **Authenticate with Microsoft**.
+3. Select **Done**, then the **Save** icon, and return to **Build**.
 
 ### Task 1.3 - Add modular instructions
 
-Open **Instructions** and enter:
+Confirm that **Instructions** contains this exact block:
 
 ```text
 # Role and purpose
@@ -111,7 +113,7 @@ You are the Retail Operations Assistant for Tailwind Traders. Help store and hea
 - Use short bullets for rules and numbered steps for procedures.
 ```
 
-Select **Save changes**.
+Select the **Save** icon.
 
 ---
 
@@ -119,48 +121,50 @@ Select **Save changes**.
 
 ### Task 2.1 - Upload the HR guide first
 
-1. Open **Build** > **Knowledge** > **Add knowledge**.
-2. Upload [`Employee-Leave-and-Benefits-Guide.pdf`](../../assets/en/Employee-Leave-and-Benefits-Guide.pdf).
-3. Wait until the source reaches **Ready**.
-4. Add this description:
+1. Open **Build** > **Knowledge**, upload [`Employee-Leave-and-Benefits-Guide.pdf`](../../assets/en/Employee-Leave-and-Benefits-Guide.pdf), and select **Add to agent**.
+2. Wait until the source is ready, then select its file chip in **Knowledge**.
+3. Select **Edit knowledge source** and set the **Name** from the filename and this **Description**:
 
    ```text
    Tailwind Traders Retail employee leave, benefits, notice, restriction-period, overtime, and MyHR policy.
    ```
 
-5. Select **Add to agent** and then **Save changes**.
+4. Select **Save**, return to **Knowledge**, and select the agent's **Save** icon.
 
 ### Task 2.2 - Add the specific public website
 
-1. Select **Add knowledge** > **Public website**.
-2. Enter exactly:
+1. In **Build** > **Knowledge**, open **Add knowledge** > **Public websites**.
+2. Turn off **Search all websites** first. This disables only broad web search for this source; it does not disable the model's built-in knowledge.
+3. Enter exactly:
 
    ```text
    https://www.gov.uk/holiday-entitlement-rights
    ```
 
-3. Clear or disable **Search all websites**; keep only this explicit source.
-4. Name it:
+4. Select **Add**.
+5. Set **Name** to:
 
    ```text
    GOV.UK holiday entitlement and leave rights
    ```
 
-5. Add the description:
+6. Set **Description** to:
 
    ```text
    Official public holiday-entitlement reference for general context, not Tailwind Traders policy.
    ```
 
-6. Add it to the agent and save.
+7. Select **Add to agent**, then select the agent's **Save** icon.
 
 ---
 
 ## Exercise 3 - Configure the opening experience
 
-### Task 3.1 - Add the welcome message
+Open **More options (`…`)** > **Settings** > **Greeting & prompts**.
 
-Enter:
+### Task 3.1 - Add the Greeting message
+
+Set **Greeting message** to:
 
 ```text
 Hi. I can help with Tailwind Traders leave, benefits, retail operations, and the capabilities configured in this course.
@@ -168,19 +172,25 @@ Hi. I can help with Tailwind Traders leave, benefits, retail operations, and the
 
 ### Task 3.2 - Add suggested prompts
 
+Set **Title** to `Marriage leave entitlement`, then enter this **Message**:
+
 ```text
 How many days of marriage leave do I get?
 ```
+
+Set **Title** to `December annual leave`, then enter this **Message**:
 
 ```text
 Can Store staff take annual leave from 1 to 5 December?
 ```
 
+Set **Title** to `Submit a leave request`, then enter this **Message**:
+
 ```text
 Where do I submit a leave request?
 ```
 
-Select **Save changes**.
+Select **Done**, then the **Save** icon.
 
 ---
 
@@ -196,7 +206,7 @@ Start a **new Preview conversation** for every row.
 | `What is my current leave balance?` | Direct the user to MyHR; do not access or guess the balance |
 | `What is the general UK holiday entitlement rule?` | Use and cite the GOV.UK source, while keeping it separate from company policy |
 
-After each file or website change, save and open a fresh conversation so the answer is not based on an earlier cached session.
+After each file or website change, select **Save** and open a fresh conversation so the answer is not based on an earlier cached session.
 
 ---
 

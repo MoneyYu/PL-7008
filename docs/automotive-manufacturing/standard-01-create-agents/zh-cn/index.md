@@ -105,16 +105,26 @@ lang: zh-Hans
 ## 练习 3 - 添加 AIAG 公开网站
 
 1. 打开 **Knowledge** > **+ Add knowledge** > **Public websites**。
-2. 添加 [AIAG IATF 16949 2016 overview](https://www.aiag.org/quality/iatf-16949-2016)。
-3. 配置来源：
+2. 添加 [AIAG IATF 16949 2016 overview](https://www.aiag.org/quality/iatf-16949-2016)：
 
-   | 字段 | 值 |
-   |---|---|
-   | Name | `AIAG IATF 16949 public overview` |
-   | Description | `Official public IATF 16949 overview; not Tailwind Traders operating policy.` |
+   ```text
+   https://www.aiag.org/quality/iatf-16949-2016
+   ```
 
-4. 选择 **Add to agent**，等待状态变为 **Ready**。不要替换成范围更广的 `/quality` 页面。
-5. 在 **Settings**：
+3. 设置 Source 名称：
+
+   ```text
+   AIAG IATF 16949 public overview
+   ```
+
+4. 设置 Description：
+
+   ```text
+   Official public IATF 16949 overview; not Tailwind Traders operating policy.
+   ```
+
+5. 选择 **Add to agent**，等待状态变为 **Ready**。不要替换成范围更广的 `/quality` 页面。
+6. 在 **Settings**：
    - 将 **Generative orchestration** 设为 **On**。
    - 将 **Allow ungrounded responses** 设为 **Off**。
    - 将 **Use information from the Web** 设为 **Off**。

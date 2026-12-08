@@ -59,21 +59,22 @@ Do not create a differently named replacement agent in a later lab.
 ## Exercise 1 - Create the main agent
 
 1. Open [Copilot Studio](https://copilotstudio.microsoft.com/) in the approved environment.
-2. Select **Create an agent** or **+ New agent**.
-3. Enter **Name**:
+2. Select **Home** > **Agent**, or **Agents** > **New agent**.
+3. On **Build**, enter the **Name**:
 
    ```text
    FATP Operations Assistant
    ```
 
-   Enter **Description**:
+4. Retain this **Description** for Publish readiness; it is not a separate creation-time field:
 
    ```text
    Answers Tailwind Traders FATP operations, HR policy, inventory, and approved workflow questions; later labs add connected specialists for active-case checklists.
    ```
-4. Select the approved solution, then **Create**.
-5. Open **Build** and confirm **Microsoft Copilot harness**.
-6. Open **Settings** > **Security** and confirm **Authenticate with Microsoft**.
+5. Before the first save, open **More options (`…`)** > **Settings** > **Agent details**. Confirm the approved Solution and Primary language, then select **Done**.
+6. Select the **Save** icon.
+7. Open **Build** and confirm **Microsoft Copilot harness**.
+8. Open **More options (`…`)** > **Settings** > **Safety & access** > **Authentication** and confirm **Authenticate with Microsoft**.
 
 ## Exercise 2 - Write natural operating instructions
 
@@ -109,72 +110,101 @@ You are FATP Operations Assistant for Tailwind Traders Electronics Manufacturing
 - Use short operational language and show the applied rule.
 ```
 
-Select **Save changes**. This section stays as the foundation for all cumulative instructions added later.
+Select the **Save** icon. This section stays as the foundation for all cumulative instructions added later.
 
 ## Exercise 3 - Add the two knowledge sources
 
 ### Task 3.1 - Add the HR guide
 
-1. Open **Build** > **Knowledge** > **Add knowledge**.
-2. Upload `Employee-Leave-and-Benefits-Guide.pdf`.
-3. Use this description:
+1. Open **Build** > **Knowledge** and upload `Employee-Leave-and-Benefits-Guide.pdf`.
+2. Select **Add to agent**.
+3. In the **Knowledge** list, select the uploaded file chip.
+4. In **Edit knowledge source**, enter a Name and use this description:
 
    ```text
    Tailwind Traders employee leave and benefits policy for Electronics Manufacturing FATP operations.
    ```
 
-4. Select **Add to agent** and wait for **Ready**.
+5. Select **Save**, then wait for **Ready**.
 
 ### Task 3.2 - Add ILO public guidance
 
-1. Select **Add knowledge** > **Public website**.
-2. Enter:
+1. In **Build** > **Knowledge**, open **Add knowledge** > **Public websites**.
+2. Turn **Search all websites** off. The named URL remains the complete website scope; this only disables broad web search and does not disable the model's built-in knowledge.
+3. Enter:
 
    ```text
    https://www.ilo.org/topics-and-sectors/working-time-and-work-organization
    ```
 
-3. Name the source `ILO working time and work organization`.
-4. Leave **Search all websites** unchecked; the named URL is the complete website scope.
-5. Use this description:
+4. Select **Add**.
+5. Set the **Name**:
+
+   ```text
+   ILO working time and work organization
+   ```
+
+6. Set the **Description**:
 
    ```text
    Official ILO public guidance for general working-time context; it is not Tailwind Traders policy.
    ```
 
-6. Add the source, save, and wait for **Ready**.
+7. Select **Add to agent**, then wait for **Ready**.
 
-## Exercise 4 - Set the welcome message and prompt set
+## Exercise 4 - Set the Greeting message and Suggested prompts
 
-Open **Build** > **Welcome message** and use:
+1. Open **More options (`…`)** > **Settings** > **Greeting & prompts**.
+2. In **Greeting message**, enter:
 
-```text
-Hi. I can help with Tailwind Traders FATP HR policy, then continue with plant policy, inventory, and approved operational workflows as they are added.
-```
+   ```text
+   Hi. I can help with Tailwind Traders FATP HR policy, then continue with plant policy, inventory, and approved operational workflows as they are added.
+   ```
 
-Add these suggested prompts:
+3. Under **Suggested prompts**, select **Add a suggested prompt** five times. Enter each Title, and put its prompt in **Message**:
 
-```text
-How many days of marriage leave are available?
-```
+   **Title:** `Marriage leave entitlement`
 
-```text
-How much notice is required for three or more consecutive leave days?
-```
+   **Message:**
 
-```text
-Can Production Line staff take annual leave from 18 to 19 October?
-```
+   ```text
+   How many days of marriage leave are available?
+   ```
 
-```text
-What date applies to a Night Shift that starts on 21 October?
-```
+   **Title:** `Long-leave notice`
 
-```text
-What is the difference between this company's policy and the configured ILO guidance?
-```
+   **Message:**
 
-Select **Save changes** and start a new **Preview** conversation.
+   ```text
+   How much notice is required for three or more consecutive leave days?
+   ```
+
+   **Title:** `Peak Shipment annual leave`
+
+   **Message:**
+
+   ```text
+   Can Production Line staff take annual leave from 18 to 19 October?
+   ```
+
+   **Title:** `Night Shift date`
+
+   **Message:**
+
+   ```text
+   What date applies to a Night Shift that starts on 21 October?
+   ```
+
+   **Title:** `Company policy versus ILO guidance`
+
+   **Message:**
+
+   ```text
+   What is the difference between this company's policy and the configured ILO guidance?
+   ```
+
+4. Select **Done**, then select the **Save** icon.
+5. Start a new **Preview** conversation.
 
 ## Exercise 5 - Verify the prompt set
 
@@ -233,7 +263,7 @@ Save, start a new Preview, and repeat the same prompt.
 | HR PDF and named ILO source are **Ready** | [ ] |
 | Company policy and public guidance remain distinct | [ ] |
 | The missing role is asked for rather than inferred | [ ] |
-| The welcome message and five suggestions appear in a fresh Preview | [ ] |
+| The Greeting message and five Suggested prompts appear in a fresh Preview | [ ] |
 | The agent is preserved for Copilot 02 | [ ] |
 
 Continue with [Copilot 02](../../copilot-02-knowledge-tools-skills/en/index.md).

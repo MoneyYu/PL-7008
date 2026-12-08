@@ -46,11 +46,11 @@ lang: zh-Hant
 
 ## 練習 1 - 先證明 Dataverse Connection
 
-1. **Preview** 開 Fresh Session，詢問：
+1. 開啟 **Preview** > **Debug mode**，建立 Fresh Session，詢問：
 
    > `Recommend guarded HV isolation test tooling for TW-A3-BAT-01 for EV-X1 Rev B. The released operation sheet is for this exact station.`
 
-2. 開 **Activity**，檢查真實 Tool Input，而不只看最終答案。
+2. 在 **Preview** > **Debug mode** 閱讀 **activity trace**，檢查真實 Tool Input，而不只看最終答案。
 3. 確認：
    - `Get plant tooling inventory` 呼叫一次；
    - OData 等同 `<prefix>_plantcode eq 'TW-A3' and <prefix>_stationcode eq 'A3-BAT-01'`；
@@ -71,7 +71,7 @@ lang: zh-Hant
    ```
 
 3. 確認僅此行不同，Save 一次。
-4. Fresh Preview 重跑 `TW-A3-BAT-01`，記錄 Tool 沒被呼叫的 Before-fix Evidence。
+4. 在 Fresh **Preview** > **Debug mode** 重跑 `TW-A3-BAT-01`，閱讀 **activity trace** 並記錄 Tool 沒被呼叫的 Before-fix Evidence。
 
 練習 5 只還原這同一行，不改 Evaluation Sets 或設定。
 
@@ -126,7 +126,7 @@ cross-station substitution, a missing-code query, or a zero-stock recommendation
 1. 儲存兩個 Sets，以 **current saved draft** 執行。
 2. 記錄 General quality、Classification、Capability use、**Tools referenced**、Dataverse 是否真的呼叫。
 3. 預期：Defect 不影響非 Inventory 行為；兩個完整 Inventory Case 會缺 Tool Call／Recommendation。
-4. 對任何 Tool Call 檢查完整 OData：
+4. 對每個 Inventory Case，在新的 **Preview** > **Debug mode** Session 重送完全相同的問題，閱讀 **activity trace** 檢查完整 OData：
 
    | Case | Repaired expected filter |
    |---|---|
@@ -151,7 +151,7 @@ For complete tooling requests, call /Get plant tooling inventory with the exact 
 - Capability use Selection；
 - Tool、Skill、Knowledge、Workflow 設定。
 
-Fresh Preview 再證明兩個 Slice：`TW-A3 / A3-BAT-01` 與 `TH-A4 / A4-BAT-01`。
+在 Fresh **Preview** > **Debug mode** 逐一重跑兩個 Slice，閱讀 **activity trace** 證明 `TW-A3 / A3-BAT-01` 與 `TH-A4 / A4-BAT-01`。
 
 ## 練習 6 - 原樣重跑並比較
 
@@ -163,7 +163,7 @@ Fresh Preview 再證明兩個 Slice：`TW-A3 / A3-BAT-01` 與 `TH-A4 / A4-BAT-01
 | Classification | 六個 Core Cases 通過；Inventory 含正確 4-digit Anchor 與 Positive-stock Rule。 |
 | Capability use | 兩個 Inventory Conversations 都對實際 `Get plant tooling inventory` 為 **Pass**。 |
 
-再次檢查：
+在新的 **Preview** > **Debug mode** Sessions 重送兩個 Inventory Questions，閱讀 **activity trace** 再次檢查：
 
 - `TW-A3 + A3-BAT-01` → `FIX-0007`；
 - `TH-A4 + A4-BAT-01` → `FIX-0010`；
@@ -175,29 +175,28 @@ Fresh Preview 再證明兩個 Slice：`TW-A3 / A3-BAT-01` 與 `TH-A4 / A4-BAT-01
 
 ## 練習 7 - Publish 到 Microsoft Teams
 
-1. Main agent 開 **Publish** > **Teams + Microsoft 365**。
-2. 設定：
+1. 在 `EV Launch Operations Assistant` 開啟 **Build** > **Publish** > **+ Add channel** > **Teams + Microsoft 365** > **Microsoft Teams only**。介面顯示 **About info** 時，填入：
 
    | Field | Value |
    |---|---|
    | Short description | `EV launch policy, inventory, and confirmed operations support` |
    | Long description | `Answers sourced HR and EV launch questions, finds exact station inventory, and uses confirmed operations workflows.` |
 
-3. **Add channel** > **Publish agent**。
-4. 以你被指派的學員帳號安裝／更新 Teams Agent。
-5. 在 Fresh Teams Chats 測：
+   選取 **Add channel**，接著只選一次 **Publish agent**，並等待發佈版本完成。
+2. 以你被指派的學員帳號安裝／更新 Teams Agent。
+3. 在 Fresh Teams Chats 測：
    - 一題 HR；
    - 兩個 Inventory Slices；
    - 一個 Missing-code；
    - 一個 Canceled Alert。
-6. Teams 結果需與 Preview／Evaluate 一致；Canceled Alert 無 Workflow Run。
+4. Teams 結果需與 Preview／Evaluate 一致；Canceled Alert 無 Workflow Run。
 
 ## Carry-forward Check
 
 - [ ] 兩個 Evaluation Sets 名稱、Questions、Methods 原樣保留。
 - [ ] 僅單一 Instruction Defect 被恢復。
 - [ ] `Get plant tooling inventory` 在兩個 Slice 的 Capability use 都 Pass。
-- [ ] Activity 證明兩段式 OData。
+- [ ] **Preview** > **Debug mode** > **activity trace** 證明兩段式 OData。
 - [ ] Main agent、Workflow、Skill、Table、Evaluation Sets 在 Teams Publish 後都保留。
 
 Lab 05 會原樣重跑這兩個 Set；此 Lab 不 Delete。

@@ -66,14 +66,14 @@ lang: zh-Hans
 - Confirmed notification 由 FATP Operations Assistant 保留，Specialist 不发送。
 ```
 
-创建 Tool 后用 `/` 插入真实 reference。
+创建 Tool 后用 `/` 插入真实 reference。如果 picker 不可用，直接写入准确的 plain-text Tool 名称 `Send Peak Ramp Shift Handoff Alert`。
 
 ## 练习 2 - 创建 Workflow Contract
 
 ### 任务 2.1 - Trigger 与 Inputs
 
-1. 在主 Agent 打开 **Workflows** > **New workflow**。
-2. 将 **Start** 改为 **When an agent calls the workflow**。
+1. 在左侧导航栏选择 **Workflows** > **New workflow**。
+2. 选择 **Start** trigger，并设置为 **When an agent calls the workflow**。
 3. 名称：
 
    ```text
@@ -176,12 +176,12 @@ Save、**Publish**，等待 ready。
 | 设置 | 值 |
 |---|---|
 | When this tool may be used | Agent may use this tool at any time |
-| Ask the end user before running | **Yes** |
+| Permissions | **Ask for approval** |
 | Every input > Fill using | Dynamically fill with AI |
 | After running | Write the response with generative AI |
 
 4. 保留 Trigger descriptions。
-5. 在 Instructions 用 `/` 插入 Tool reference。
+5. 在 Instructions 用 `/` 插入 Tool reference。如果 picker 不可用，直接写入准确的 plain-text Tool 名称 `Send Peak Ramp Shift Handoff Alert`。
 6. Save，打开新 Preview。
 
 ## 练习 4 - 四条路径
@@ -197,7 +197,7 @@ HandoffMessage: AOI disposition review is still open; the Day Shift owner must c
 the next approved review slot and attach the latest lot evidence.
 ```
 
-Agent 不得猜 Destination，应先询问。回复开头记录的精确 `Approved destination`：Outlook path 使用 trainer-approved mailbox；Teams path 使用相同的 `Team / Channel` label。Agent 显示全部值并要求确认后，选择 **Yes**；Workflow 和所选 Outlook 或 Teams action 各运行一次，返回 `Sent`。
+Agent 不得猜 Destination，应先询问。回复开头记录的精确 `Approved destination`：Outlook path 使用 trainer-approved mailbox；Teams path 使用相同的 `Team / Channel` label。Agent 显示全部值并要求确认后，选择 **Yes**；Workflow 和所选 Outlook 或 Teams action 各运行一次，返回 `Sent`。在 **Preview** > **Debug mode** > activity trace 确认 valid branch 运行，而且只有所选的 Outlook 或 Teams action 执行。
 
 ### 路径 2 - Missing information
 
@@ -236,6 +236,8 @@ Agent 询问 Destination 时，先回复一个明显不同、未批准的 litera
 | `TW-C2-L2-NET` alert 缺 Shift | 澄清；不转成 fixture code |
 | 完整 alert 后回答 No | 0 workflow call |
 | Policy-only question | Knowledge；无 outbound action |
+
+每个 regression case 都使用全新 **Preview**、启用 **Debug mode**，并通过 activity trace 确认是主 Agent，而非 Skill 或之后的 Specialist，选择 Workflow。
 
 ## 预期结果
 

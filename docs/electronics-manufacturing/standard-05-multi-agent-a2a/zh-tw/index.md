@@ -222,7 +222,7 @@ check. Give me the in-progress checklist and the Plant Safety contact.
 ### 任務 3.1 - 加入第一個 Connection
 
 1. 開啟 `FATP Operations Agent`。
-2. 選取 **Agents** > **Add an agent** > **Copilot Studio**。
+2. 在主 Agent 的 **Agents** page，於 **Add an agent** 旁選取 **Add**，再選取 **Copilot Studio**。
 3. 選取 `Yield & Quality Escalation Specialist`。
 4. Local connection description：
 
@@ -280,7 +280,7 @@ Is this an active case and do you want the in-progress specialist checklist and
 escalation contact?
 ```
 
-Yes branch 才 redirect 至適當 specialist；compound case 由主 Agent 呼叫兩位。No branch 正常結束。不可在使用者明確 Yes 前 redirect，也不可 redirect 純 policy question。
+在 Yes branch 選取 **Add node (`+`)** > **Add an agent**，再選適當 specialist；compound case 由主 Agent 呼叫兩位。No branch 正常結束。不可在使用者明確 Yes 前 redirect，也不可 redirect 純 policy question。
 
 ## 練習 4 - 五個可複製 Prompt Cases
 

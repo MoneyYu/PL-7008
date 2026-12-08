@@ -66,11 +66,11 @@ lang: zh-Hant
 - Keep policy, inventory, HR, and active-case checklists with their existing owners.
 ```
 
-Workflow 連接後，用 `/` Picker 改成實際 **`/Send Launch Gate Containment Alert`** Reference。
+Workflow 連接後，在 **Instructions** 保留精確的純文字 Tool 名稱 `Send Launch Gate Containment Alert`。若 `/` Picker 可用，可替換為實際 **`/Send Launch Gate Containment Alert`** Reference；若不可用，保留精確的純文字名稱。選取 **Save**。
 
 ## 練習 2 - 建立 One-destination Allowlisted Workflow
 
-1. **Workflows** > **New workflow**，選 `When an agent calls the workflow`，名稱固定為 `Send Launch Gate Containment Alert`。
+1. 從左側導覽列選取 **Workflows** > **New workflow**。選取 **Start** Trigger，設為 **When an agent calls the workflow**。Workflow 名稱固定為 `Send Launch Gate Containment Alert`。
 2. 保留 `Respond to the agent`，加入 Trigger Inputs：
 
    | Input | Type | Required description |
@@ -138,12 +138,13 @@ Workflow 連接後，用 `/` Picker 改成實際 **`/Send Launch Gate Containmen
    - Description：`Sends a reviewed launch-gate alert to the single trainer-approved destination only after all required fields and explicit confirmation.`
    - 除 `UserConfirmed` 之外 Inputs：**Fill with AI**
    - `UserConfirmed`：綁 Agent 的 Confirmation State，不可預設 `true`
-   - **Ask the end user before running：**`Yes`
+   - **Permissions：** **Ask for approval**
 4. Main agent 必須先顯示完整 Inputs 與使用者提供的精確 `Destination`，才顯示 Tool Confirmation。
+5. 選取 **Save**。若 `/` Picker 可用，可插入 Tool Reference；若不可用，在 **Instructions** 保留精確的純文字名稱 `Send Launch Gate Containment Alert`。
 
 ## 練習 4 - 驗證四條 Path
 
-每條 Path 用新的 Preview Session，檢查 **Activity** 與 Workflow Run。
+每條 Path 使用新的 **Preview** Session。在 **Preview** > **Debug mode** 閱讀 **activity trace**，並另外檢查 Workflow Run。
 
 ### Path 1 - Success 與 Destination Collection
 

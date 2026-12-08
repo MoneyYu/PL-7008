@@ -52,8 +52,8 @@ Workflow 收集单一 exact destination、subject、action message，验证 fixe
 
 ## 练习 1 - 创建 Workflow
 
-1. Agent > **Workflows** > **New workflow**。
-2. Trigger 为 **When an agent calls the workflow**。
+1. 在 Copilot Studio 左侧导航中选择 **Workflows** > **New workflow**。
+2. 选择 **Start** trigger，设置为 **When an agent calls the workflow**。
 3. 名称：
 
    ```text
@@ -112,12 +112,12 @@ Success response 只能在 connector success 后；failure response 设置 **Run
 
 | Setting | Value |
 |---|---|
-| Ask the end user before running | **Yes** |
+| Permissions | **Ask for approval** |
 | `Destination` / `Subject` / `Action Message` | Dynamically fill with AI |
 | After running | Write the response with generative AI |
 
 4. 保留 input descriptions，明确 destination 不可猜。
-5. 在 Instructions 用 `/` 插入实际 tool 后追加：
+5. 在 Instructions 用 `/` 插入实际 tool 后追加。如果 `/` picker 不可用，请改用精确 plain-text tool name `Send Mega Sale Action Alert`：
 
 ```text
 # Alert Workflow
@@ -189,7 +189,7 @@ No, cancel it.
 | 单一 exact approved destination | [ ] |
 | one-item exact-match Condition | [ ] |
 | connector target 固定 | [ ] |
-| `Ask the end user before running = Yes` | [ ] |
+| `Permissions = Ask for approval` | [ ] |
 | 成功 / rejection / failure response 准确 | [ ] |
 | missing / cancellation 不调用 | [ ] |
 | HR 与 inventory regression 通过 | [ ] |

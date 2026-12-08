@@ -68,14 +68,14 @@ Workflow 不把後續 Specialist contact 當作寄件目的地。
 - Confirmed notification 由 FATP Operations Assistant 保留，Specialist 不寄信。
 ```
 
-Tool 建立後，用 `/` 插入真正 reference。先儲存其他行。
+Tool 建立後，用 `/` 插入真正 reference。若 picker 無法使用，直接寫入精確 plain-text Tool 名稱 `Send Peak Ramp Shift Handoff Alert`。先儲存其他行。
 
 ## 練習 2 - 建立 Workflow Contract
 
 ### 任務 2.1 - Trigger 與 Inputs
 
-1. 在主 Agent 開啟 **Workflows** > **New workflow**。
-2. **Start** 改為 **When an agent calls the workflow**。
+1. 在左側導覽列選取 **Workflows** > **New workflow**。
+2. 選取 **Start** trigger，設為 **When an agent calls the workflow**。
 3. 命名：
 
    ```text
@@ -178,12 +178,12 @@ Save 並 **Publish**，等待 ready。
 | 設定 | 值 |
 |---|---|
 | When this tool may be used | Agent may use this tool at any time |
-| Ask the end user before running | **Yes** |
+| Permissions | **Ask for approval** |
 | Every input > Fill using | Dynamically fill with AI |
 | After running | Write the response with generative AI |
 
 4. 保留 Trigger descriptions。
-5. 在 Instructions 用 `/` 插入 Tool reference。
+5. 在 Instructions 用 `/` 插入 Tool reference。若 picker 無法使用，直接寫入精確 plain-text Tool 名稱 `Send Peak Ramp Shift Handoff Alert`。
 6. Save，開新 Preview。
 
 ## 練習 4 - 四條路徑
@@ -199,7 +199,7 @@ HandoffMessage: AOI disposition review is still open; the Day Shift owner must c
 the next approved review slot and attach the latest lot evidence.
 ```
 
-Agent 不得猜 Destination，應先詢問。回覆開頭記錄的精確 `Approved destination`：Outlook path 填 trainer-approved mailbox；Teams path 填相同的 `Team / Channel` label。Agent 顯示全部值並要求確認後，選 **Yes**；Workflow 與選定的 Outlook 或 Teams action 各執行一次，回傳 `Sent`。
+Agent 不得猜 Destination，應先詢問。回覆開頭記錄的精確 `Approved destination`：Outlook path 填 trainer-approved mailbox；Teams path 填相同的 `Team / Channel` label。Agent 顯示全部值並要求確認後，選 **Yes**；Workflow 與選定的 Outlook 或 Teams action 各執行一次，回傳 `Sent`。在 **Preview** > **Debug mode** > activity trace 確認 valid branch 執行，而且只有選定的 Outlook 或 Teams action 執行。
 
 ### 路徑 2 - Missing information
 
@@ -238,6 +238,8 @@ Agent 詢問 Destination 時，先回覆一個明確不同、未核准的 litera
 | `TW-C2-L2-NET` alert 缺少 Shift | 釐清；不推成 fixture code |
 | 完整 alert 後回答 No | 0 workflow call |
 | Policy-only question | Knowledge；無 outbound action |
+
+每個 regression case 都使用全新 **Preview**、開啟 **Debug mode**，並以 activity trace 確認是主 Agent，而非 Skill 或之後的 Specialist，選取 Workflow。
 
 ## 預期成果
 
