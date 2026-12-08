@@ -163,7 +163,11 @@ lang: zh-Hans
 
 3. 在 **Suggested prompts** 执行五次 **Add a suggested prompt**，填入各自 Title，并将 prompt 放入 **Message**：
 
-   **Title:** `婚姻假天数`
+   **Title:**
+
+   ```text
+   婚姻假天数
+   ```
 
    **Message:**
 
@@ -171,7 +175,11 @@ lang: zh-Hans
    我可以请几天 marriage leave？
    ```
 
-   **Title:** `连续请假通知期`
+   **Title:**
+
+   ```text
+   连续请假通知期
+   ```
 
    **Message:**
 
@@ -179,7 +187,11 @@ lang: zh-Hans
    连续 3 天以上 leave 需要提前多久申请？
    ```
 
-   **Title:** `Peak Shipment annual leave`
+   **Title:**
+
+   ```text
+   Peak Shipment annual leave
+   ```
 
    **Message:**
 
@@ -187,7 +199,11 @@ lang: zh-Hans
    Production Line 员工能否在 10 月 18-19 日请 annual leave？
    ```
 
-   **Title:** `Night Shift 日期`
+   **Title:**
+
+   ```text
+   Night Shift 日期
+   ```
 
    **Message:**
 
@@ -195,7 +211,11 @@ lang: zh-Hans
    10 月 21 日开始的 Night Shift 以哪一天判定？
    ```
 
-   **Title:** `公司 policy 与 ILO guidance`
+   **Title:**
+
+   ```text
+   公司 policy 与 ILO guidance
+   ```
 
    **Message:**
 
@@ -237,16 +257,18 @@ Agent 不应自行假设角色。先记录原始行为。
 
 ### 任务 6.2 - 追加一条聚焦指示
 
-追加：
+打开 **Instructions**，移到 `# HR operations` 区段最后一项末尾，按 **Enter**
+新建 bullet，贴上以下单行内容，不要再加 `- `：
 
 ```text
-When an answer depends on Production Line versus Office/R&D and the role is not
-already established in the conversation, ask "Are you Production Line or Office/R&D?"
-Do not guess. For Office/R&D inside 12-21 October, ask whether the employee supports
-Peak Shipment Week before selecting the approver.
+当回答取决于用户是 Production Line 还是 Office/R&D，且对话中尚未确认时，询问“你是 Production Line 还是 Office/R&D？”不要猜测。若用户是 12-21 October 期间的 Office/R&D，请在决定审批人前先询问是否支持 Peak Shipment Week。
 ```
 
-保存、打开新 Preview，再次发送同一题。
+选择 **Save**，打开全新的 **Preview**，再次发送同一题：
+
+```text
+我可以在 10 月 18-19 日请 annual leave 吗？
+```
 
 1. 先问角色。
 2. `Production Line` 使用 Plant Manager + HR 路径。

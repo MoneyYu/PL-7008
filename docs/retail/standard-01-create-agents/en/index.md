@@ -165,11 +165,47 @@ This is the one main agent for Standard Labs 01-05. Do not create a replacement 
 
 Add these suggested prompts:
 
-| Title | Prompt |
-|---|---|
-| Faulty product | `What are my rights if a product I bought online is faulty?` |
-| Return rules | `What consumer-rights guidance applies to returning goods?` |
-| Mega Sale boundary | `What does Tailwind Traders' Mega Sale policy say about display deadlines?` |
+#### Prompt 1
+
+**Title**
+
+```text
+Faulty product
+```
+
+**Prompt**
+
+```text
+What are my rights if a product I bought online is faulty?
+```
+
+#### Prompt 2
+
+**Title**
+
+```text
+Return rules
+```
+
+**Prompt**
+
+```text
+What consumer-rights guidance applies to returning goods?
+```
+
+#### Prompt 3
+
+**Title**
+
+```text
+Mega Sale boundary
+```
+
+**Prompt**
+
+```text
+What does Tailwind Traders' Mega Sale policy say about display deadlines?
+```
 
 ### Task 2.4 - Add GOV.UK as public-website knowledge
 
@@ -251,9 +287,21 @@ For the first row, open **Show activity map when testing** and confirm that the 
 
 3. Add conversation starters:
 
+   **Conversation starter 1**
+
    ```text
    What are my rights if a product is faulty?
+   ```
+
+   **Conversation starter 2**
+
+   ```text
    How do I return an online order?
+   ```
+
+   **Conversation starter 3**
+
+   ```text
    What company information can you answer today?
    ```
 

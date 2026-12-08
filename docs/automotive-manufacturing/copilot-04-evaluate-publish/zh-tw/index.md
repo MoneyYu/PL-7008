@@ -177,11 +177,17 @@ For complete tooling requests, call /Get plant tooling inventory with the exact 
 
 1. 在 `EV Launch Operations Assistant` 開啟 **Build** > **Publish** > **+ Add channel** > **Teams + Microsoft 365** > **Microsoft Teams only**。介面顯示 **About info** 時，填入：
 
-   | Field | Value |
-   |---|---|
-   | Short description | `EV launch policy, inventory, and confirmed operations support` |
-   | Long description | `Answers sourced HR and EV launch questions, finds exact station inventory, and uses confirmed operations workflows.` |
+   **Short description**
 
+   ```text
+   EV launch policy, inventory, and confirmed operations support
+   ```
+
+   **Long description**
+
+   ```text
+   Answers sourced HR and EV launch questions, finds exact station inventory, and uses confirmed operations workflows.
+   ```
    選取 **Add channel**，接著只選一次 **Publish agent**，並等待發佈版本完成。
 2. 以你被指派的學員帳號安裝／更新 Teams Agent。
 3. 在 Fresh Teams Chats 測：

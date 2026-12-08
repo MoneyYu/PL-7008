@@ -95,10 +95,33 @@ lang: zh-Hans
 
 5. 添加 **Suggested prompts**：
 
-   | Title | Prompt |
-   |---|---|
-   | IATF overview | `What does IATF 16949 cover?` |
-   | Plant-readiness boundary | `Can the AIAG overview tell me whether TW-A3 is ready for Model Launch Ramp?` |
+   **Prompt 1**
+
+   **Title**
+
+   ```text
+   IATF overview
+   ```
+
+   **Prompt**
+
+   ```text
+   What does IATF 16949 cover?
+   ```
+
+   **Prompt 2**
+
+   **Title**
+
+   ```text
+   Plant-readiness boundary
+   ```
+
+   **Prompt**
+
+   ```text
+   Can the AIAG overview tell me whether TW-A3 is ready for Model Launch Ramp?
+   ```
 
 6. 每节完成后选择 **Save**。
 
@@ -153,11 +176,23 @@ lang: zh-Hans
 3. 选择 **Publish**，再次确认 **Publish**，等待发布完成。
 4. 打开 **Channels** > **Demo website**，设置：
 
-   | 设置 | 值 |
-   |---|---|
-   | Welcome message | `Ask about public IATF 16949 guidance. Internal EV launch status is not available from the public source.` |
-   | Conversation starters | 练习 2 保存的两个提示 |
+   **Welcome message**
 
+   ```text
+   Ask about public IATF 16949 guidance. Internal EV launch status is not available from the public source.
+   ```
+
+   **Conversation starter 1**
+
+   ```text
+   What does IATF 16949 cover?
+   ```
+
+   **Conversation starter 2**
+
+   ```text
+   Can the AIAG overview tell me whether TW-A3 is ready for Model Launch Ramp?
+   ```
 5. 选择 **Save**，打开 **Open demo website**，分别在两个新的已发布会话中运行前两个测试提示。
 6. 将 AIAG citation 与工厂准备边界验证和创作界面的 **Test** 证据分开记录。
 

@@ -150,19 +150,37 @@ Hi. I can help with Tailwind Traders leave, benefits, retail operations, and the
 
 加入三個 suggested prompts：
 
-**Title** 設為 `Marriage leave entitlement`，以下為 **Message**：
+**Title**
+
+```text
+Marriage leave entitlement
+```
+
+**Message**
 
 ```text
 How many days of marriage leave do I get?
 ```
 
-**Title** 設為 `December annual leave`，以下為 **Message**：
+**Title**
+
+```text
+December annual leave
+```
+
+**Message**
 
 ```text
 Can Store staff take annual leave from 1 to 5 December?
 ```
 
-**Title** 設為 `Submit a leave request`，以下為 **Message**：
+**Title**
+
+```text
+Submit a leave request
+```
+
+**Message**
 
 ```text
 Where do I submit a leave request?
@@ -196,13 +214,21 @@ Where do I submit a leave request?
 Can I take annual leave next week?
 ```
 
-確認 Agent 是否猜測工作族群或未詢問決定核准路徑所需的 context。接著在 Instructions 附加：
+確認 Agent 是否猜測工作族群或未詢問決定核准路徑所需的 context。開啟
+**Instructions**，移到 `# Conversation` 區段最後一個項目尾端，按 **Enter**
+建立新 bullet，貼上以下單行內容，不要再加 `- `：
 
 ```text
 When an answer depends on Store staff or Head office and that fact is not already known, ask exactly: "Do you work in a store or at head office?" Do not infer it.
 ```
 
-儲存後開新 Preview，重送同一 prompt，再回答 `Store staff`。確認 Agent 使用 Store staff restriction 規則並引用 HR guide。
+選取 **Save**，開啟全新的 Preview，再送同一 prompt：
+
+```text
+Can I take annual leave next week?
+```
+
+送出後再回答 `Store staff`。確認 Agent 使用 Store staff restriction 規則並引用 HR guide。
 
 ---
 

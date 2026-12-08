@@ -152,10 +152,33 @@ You are FATP Operations Agent for Tailwind Traders Electronics Manufacturing.
 
 新增：
 
-| Title | Prompt |
-|---|---|
-| ISO guidance | `What is ISO 9001 intended to support?` |
-| Operations boundary | `Can the NIST page determine whether TW-N1-L1-SRV is ready to ship?` |
+#### Prompt 1
+
+**Title**
+
+```text
+ISO guidance
+```
+
+**Prompt**
+
+```text
+What is ISO 9001 intended to support?
+```
+
+#### Prompt 2
+
+**Title**
+
+```text
+Operations boundary
+```
+
+**Prompt**
+
+```text
+Can the NIST page determine whether TW-N1-L1-SRV is ready to ship?
+```
 
 選取 **Save**。
 
@@ -213,6 +236,18 @@ You are FATP Operations Agent for Tailwind Traders Electronics Manufacturing.
    ```
 
 6. 將兩個 Suggested prompts 加為 conversation starters。
+
+   **Conversation starter 1**
+
+   ```text
+   What is ISO 9001 intended to support?
+   ```
+
+   **Conversation starter 2**
+
+   ```text
+   Can the NIST page determine whether TW-N1-L1-SRV is ready to ship?
+   ```
 7. 儲存並選取 **Open demo website**。
 8. 分別在兩個 published sessions 驗證 ISO 問題與內部整備問題。
 

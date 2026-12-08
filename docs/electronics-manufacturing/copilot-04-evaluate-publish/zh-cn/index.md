@@ -177,10 +177,17 @@ Agent 询问 station，inventory 0-call。
 4. 选择 **Microsoft Teams only**。
 5. 如果显示 **About info**，设置：
 
-| 字段 | 值 |
-|---|---|
-| Short description | `Answers FATP HR and Peak Ramp policy, checks plant fixture inventory, and runs confirmed handoff alerts.` |
-| Long description | `Tailwind Traders FATP operations assistant for policy, exact-station inventory, and approved handoff workflows.` |
+   **Short description**
+
+   ```text
+   FATP HR and Peak Ramp policy, fixture inventory, and confirmed handoff alerts.
+   ```
+
+   **Long description**
+
+   ```text
+   Tailwind Traders FATP operations assistant for policy, exact-station inventory, and approved handoff workflows.
+   ```
 
 6. 选择 **Add channel**。
 7. 选择 **Publish agent**。

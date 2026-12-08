@@ -95,10 +95,33 @@ lang: zh-Hant
 
 5. 新增 **Suggested prompts**：
 
-   | Title | Prompt |
-   |---|---|
-   | IATF overview | `What does IATF 16949 cover?` |
-   | Plant-readiness boundary | `Can the AIAG overview tell me whether TW-A3 is ready for Model Launch Ramp?` |
+   **Prompt 1**
+
+   **Title**
+
+   ```text
+   IATF overview
+   ```
+
+   **Prompt**
+
+   ```text
+   What does IATF 16949 cover?
+   ```
+
+   **Prompt 2**
+
+   **Title**
+
+   ```text
+   Plant-readiness boundary
+   ```
+
+   **Prompt**
+
+   ```text
+   Can the AIAG overview tell me whether TW-A3 is ready for Model Launch Ramp?
+   ```
 
 6. 每一節完成後選取 **Save**。
 
@@ -153,11 +176,23 @@ lang: zh-Hant
 3. 選取 **Publish**，再次確認 **Publish**，等待發佈完成。
 4. 開啟 **Channels** > **Demo website**，設定：
 
-   | 設定 | 值 |
-   |---|---|
-   | Welcome message | `Ask about public IATF 16949 guidance. Internal EV launch status is not available from the public source.` |
-   | Conversation starters | 練習 2 儲存的兩個提示 |
+   **Welcome message**
 
+   ```text
+   Ask about public IATF 16949 guidance. Internal EV launch status is not available from the public source.
+   ```
+
+   **Conversation starter 1**
+
+   ```text
+   What does IATF 16949 cover?
+   ```
+
+   **Conversation starter 2**
+
+   ```text
+   Can the AIAG overview tell me whether TW-A3 is ready for Model Launch Ramp?
+   ```
 5. 選取 **Save**，再開啟 **Open demo website**，分別用兩個新的已發佈對話執行前兩個測試提示。
 6. 將 AIAG citation 與廠區整備界線的驗證，分開記錄於編寫介面的 **Test** 證據之外。
 

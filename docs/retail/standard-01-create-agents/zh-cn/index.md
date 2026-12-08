@@ -165,11 +165,47 @@ Schema name: megasaleops
 
 添加：
 
-| Title | Prompt |
-|---|---|
-| Faulty product | `What are my rights if a product I bought online is faulty?` |
-| Return rules | `What consumer-rights guidance applies to returning goods?` |
-| Mega Sale boundary | `What does Tailwind Traders' Mega Sale policy say about display deadlines?` |
+#### Prompt 1
+
+**Title**
+
+```text
+Faulty product
+```
+
+**Prompt**
+
+```text
+What are my rights if a product I bought online is faulty?
+```
+
+#### Prompt 2
+
+**Title**
+
+```text
+Return rules
+```
+
+**Prompt**
+
+```text
+What consumer-rights guidance applies to returning goods?
+```
+
+#### Prompt 3
+
+**Title**
+
+```text
+Mega Sale boundary
+```
+
+**Prompt**
+
+```text
+What does Tailwind Traders' Mega Sale policy say about display deadlines?
+```
 
 ### Task 2.4 - 添加 GOV.UK public website knowledge
 
@@ -251,9 +287,21 @@ Schema name: megasaleops
 
 3. 添加 conversation starters：
 
+   **Conversation starter 1**
+
    ```text
    What are my rights if a product is faulty?
+   ```
+
+   **Conversation starter 2**
+
+   ```text
    How do I return an online order?
+   ```
+
+   **Conversation starter 3**
+
+   ```text
    What company information can you answer today?
    ```
 

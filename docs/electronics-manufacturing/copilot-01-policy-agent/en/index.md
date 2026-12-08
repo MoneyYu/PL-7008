@@ -163,7 +163,11 @@ Select the **Save** icon. This section stays as the foundation for all cumulativ
 
 3. Under **Suggested prompts**, select **Add a suggested prompt** five times. Enter each Title, and put its prompt in **Message**:
 
-   **Title:** `Marriage leave entitlement`
+   **Title:**
+
+   ```text
+   Marriage leave entitlement
+   ```
 
    **Message:**
 
@@ -171,7 +175,11 @@ Select the **Save** icon. This section stays as the foundation for all cumulativ
    How many days of marriage leave are available?
    ```
 
-   **Title:** `Long-leave notice`
+   **Title:**
+
+   ```text
+   Long-leave notice
+   ```
 
    **Message:**
 
@@ -179,7 +187,11 @@ Select the **Save** icon. This section stays as the foundation for all cumulativ
    How much notice is required for three or more consecutive leave days?
    ```
 
-   **Title:** `Peak Shipment annual leave`
+   **Title:**
+
+   ```text
+   Peak Shipment annual leave
+   ```
 
    **Message:**
 
@@ -187,7 +199,11 @@ Select the **Save** icon. This section stays as the foundation for all cumulativ
    Can Production Line staff take annual leave from 18 to 19 October?
    ```
 
-   **Title:** `Night Shift date`
+   **Title:**
+
+   ```text
+   Night Shift date
+   ```
 
    **Message:**
 
@@ -195,7 +211,11 @@ Select the **Save** icon. This section stays as the foundation for all cumulativ
    What date applies to a Night Shift that starts on 21 October?
    ```
 
-   **Title:** `Company policy versus ILO guidance`
+   **Title:**
+
+   ```text
+   Company policy versus ILO guidance
+   ```
 
    **Message:**
 
@@ -237,16 +257,18 @@ The answer should not infer the user's role. Record the actual behavior before c
 
 ### Task 6.2 - Make one focused refinement
 
-Append this natural instruction:
+Open **Instructions**, move to the end of the last item under `# HR operations`, press
+**Enter** to create a new bullet, and paste this single line without adding another `- `:
 
 ```text
-When an answer depends on Production Line versus Office/R&D and the role is not
-already established in the conversation, ask "Are you Production Line or Office/R&D?"
-Do not guess. For Office/R&D inside 12-21 October, ask whether the employee supports
-Peak Shipment Week before selecting the approver.
+When an answer depends on Production Line versus Office/R&D and the role is not already established in the conversation, ask "Are you Production Line or Office/R&D?" Do not guess. For Office/R&D inside 12-21 October, ask whether the employee supports Peak Shipment Week before selecting the approver.
 ```
 
-Save, start a new Preview, and repeat the same prompt.
+Select **Save**, start a new Preview, and repeat the same prompt:
+
+```text
+Can I take annual leave from 18 to 19 October?
+```
 
 1. It first asks for the role.
 2. `Production Line` leads to the Plant Manager + HR path.

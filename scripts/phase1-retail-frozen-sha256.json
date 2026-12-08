@@ -1,7 +1,7 @@
 {
   "phase": 1,
   "frozen_directory": "docs/retail",
-  "generated_utc": "2026-12-08T09:56:59Z",
+  "generated_utc": "2026-12-08T15:50:02Z",
   "file_count": 70,
   "files": [
     {
@@ -66,8 +66,8 @@
     },
     {
       "path": "docs/retail/copilot-01-policy-agent/en/index.md",
-      "bytes": 7665,
-      "sha256": "bef17b959465be5ad323e79b929d1b3dfa381eb60dd2cf9fe2b899c68731d071"
+      "bytes": 9051,
+      "sha256": "e623d967db76c69f847166038ded825556d97f7f2e0784d6fe514296bb39b2a9"
     },
     {
       "path": "docs/retail/copilot-01-policy-agent/index.md",
@@ -76,13 +76,13 @@
     },
     {
       "path": "docs/retail/copilot-01-policy-agent/zh-cn/index.md",
-      "bytes": 6510,
-      "sha256": "0c288d73bb5a2b84f1f5baaeda119bd28db29b402a77833cbfe8948debed03dc"
+      "bytes": 7915,
+      "sha256": "7fbbbe8b70bcd8206d497d6550fbc2d240e30f4a15a45f5e69e490a694f9c23e"
     },
     {
       "path": "docs/retail/copilot-01-policy-agent/zh-tw/index.md",
-      "bytes": 6610,
-      "sha256": "76a4ec1d38acd10595a1de531489b4bfc536d18b46ced0a626c7fa6edab6cfd5"
+      "bytes": 7915,
+      "sha256": "00046dfa47087f6212a7baf2ad0788751cfef2a65e671d715d17070a3b75e104"
     },
     {
       "path": "docs/retail/copilot-02-knowledge-tools-skills/en/index.md",
@@ -171,8 +171,8 @@
     },
     {
       "path": "docs/retail/copilot-04-evaluate-publish/en/index.md",
-      "bytes": 10856,
-      "sha256": "0f90b0ed6d54ce33c233f167c479000c322340ade9e314f39319aeabe7120f29"
+      "bytes": 11305,
+      "sha256": "3a45eb35039216a6d7de4f15598d82b0aac31433466d0b35bfb09f6655efa859"
     },
     {
       "path": "docs/retail/copilot-04-evaluate-publish/index.md",
@@ -181,8 +181,8 @@
     },
     {
       "path": "docs/retail/copilot-04-evaluate-publish/zh-cn/index.md",
-      "bytes": 6161,
-      "sha256": "8f4513b265530fdee4652399d2ef3795e0d1e8929fa16fe94a0d338f3d9fa60a"
+      "bytes": 6875,
+      "sha256": "eadb94a8f53eb933d99e6e8102841868f7ab9e96d961957edc78ae1e0411356c"
     },
     {
       "path": "docs/retail/copilot-04-evaluate-publish/zh-tw/index.md",
@@ -216,8 +216,8 @@
     },
     {
       "path": "docs/retail/standard-01-create-agents/en/index.md",
-      "bytes": 9871,
-      "sha256": "7a6e43ffd3b1298301bd30fbe27cb3cc04076bef7f402abb538bf9e476f6f741"
+      "bytes": 10140,
+      "sha256": "66343bfc5e96fa0ffc5fb165ea6e36a29291d7a6e4ececb316d7d23f23f8cc89"
     },
     {
       "path": "docs/retail/standard-01-create-agents/index.md",
@@ -226,13 +226,13 @@
     },
     {
       "path": "docs/retail/standard-01-create-agents/zh-cn/index.md",
-      "bytes": 9570,
-      "sha256": "45e9cad6ba02512f020ef4d39e6b4187bf78c5cc3ffaef0da8a96449e6d4e6eb"
+      "bytes": 9839,
+      "sha256": "f133f6b39777c8dc6e2a3e1f992a878e05d71e0b9d56735538e91797c052ef6c"
     },
     {
       "path": "docs/retail/standard-01-create-agents/zh-tw/index.md",
-      "bytes": 9566,
-      "sha256": "fe320fdbd175178fd9e23d0d170cbcf9577d3a4ddbea68371ec324f6645f6f6b"
+      "bytes": 9835,
+      "sha256": "65b735c9989c6222590a8f682cee8ddaf70f346969b48818cc53d9d45883a601"
     },
     {
       "path": "docs/retail/standard-02-manage-topics/en/index.md",
