@@ -128,7 +128,7 @@ lang: zh-Hant
 ### 任務 3.2 - 加入 ILO public guidance
 
 1. 在 **Build** > **Knowledge** 開啟 **Add knowledge** > **Public websites**。
-2. 關閉 **Search all websites**。指定 URL 仍是完整 website scope；此操作只停用 broad web search，不會停用 model built-in knowledge。
+2. 先關閉 **Search all websites**。新 Agent 預設會開啟此設定，而且開啟時 Copilot Studio 無法輸入特定網站 URL。請在此關閉 toggle，或在 **Knowledge** 的 **Search all websites** chip 選取 `×`。指定 URL 仍是完整 website scope；此操作只停用 broad web search，不會停用 model built-in knowledge。
 3. 輸入：
 
    ```text

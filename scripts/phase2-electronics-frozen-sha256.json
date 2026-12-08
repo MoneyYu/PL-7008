@@ -66,8 +66,8 @@
     },
     {
       "path": "docs/electronics-manufacturing/copilot-01-policy-agent/en/index.md",
-      "bytes": 10720,
-      "sha256": "c4a3eeb5df351312d51e1dfca769b584347957cd220490c08be52bd6618e3a5e"
+      "bytes": 10936,
+      "sha256": "feebed1bd8b3ed584b759c83f4f7ed98bc00db2755ec0bf3dfb301fedc31d314"
     },
     {
       "path": "docs/electronics-manufacturing/copilot-01-policy-agent/index.md",
@@ -76,13 +76,13 @@
     },
     {
       "path": "docs/electronics-manufacturing/copilot-01-policy-agent/zh-cn/index.md",
-      "bytes": 10069,
-      "sha256": "121e642690d57d49d49fa86986e25489586933cbe874b771deb2d841a4212e09"
+      "bytes": 10267,
+      "sha256": "6ee55b7d794876236907c006f3ebae5fa33e8c28544c009a2f3d12a09381fd49"
     },
     {
       "path": "docs/electronics-manufacturing/copilot-01-policy-agent/zh-tw/index.md",
-      "bytes": 10101,
-      "sha256": "fe33b54cdc5134b40605ff1069b010bae3e7b3674b216d2dd22c1de2725b7b1f"
+      "bytes": 10296,
+      "sha256": "e80f7c498389a1e74753ea0c00a4f7b1e40ce6e0fab69de70c0a76bafe2f6ea5"
     },
     {
       "path": "docs/electronics-manufacturing/copilot-02-knowledge-tools-skills/en/Fixture-and-ESD-Policy.pdf",

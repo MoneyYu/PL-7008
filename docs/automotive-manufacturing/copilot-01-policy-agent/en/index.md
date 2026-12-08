@@ -132,27 +132,29 @@ Create **`EV Launch Operations Assistant`** once in the **Microsoft Copilot harn
 
 1. Open **Build** > **Knowledge** > **Add knowledge** dialog > **Drag and drop or click to upload**, then upload `Employee-Leave-and-Benefits-Guide.pdf`.
 2. Select **Add to agent**. Wait for the file to show **Ready**, select its file chip in **Knowledge**, open **Edit knowledge source**, set the description to `Automotive Manufacturing HR policy`, and select **Save**.
-3. In **Build** > **Knowledge**, select **Public websites**. Turn **Search all websites** off before entering the ILO URL, then enter:
+3. In **Build** > **Knowledge**, open **Add knowledge** > **Public websites**.
+4. Turn off **Search all websites** first. New agents enable this setting by default, and Copilot Studio cannot accept a specific website URL while it is on. Turn the toggle off here, or select `×` on the **Search all websites** chip in **Knowledge**.
+5. Enter:
 
    ```text
    https://www.ilo.org/topics-and-sectors/working-time-and-work-organization
    ```
 
-4. Select **Add**.
-5. Set the **Name**:
+6. Select **Add**.
+7. Set the **Name**:
 
    ```text
    ILO working time and work organization
    ```
 
-6. Set the **Description**:
+8. Set the **Description**:
 
    ```text
    Official public labor context; not Tailwind Traders policy.
    ```
 
-7. Select **Add to agent**, then wait for **Ready**.
-8. The Microsoft Copilot harness has no separate general-knowledge switch. Keep **Search all websites** off; the named ILO website and uploaded HR file remain enabled.
+9. Select **Add to agent**, then wait for **Ready**.
+10. The Microsoft Copilot harness has no separate general-knowledge switch. Keep **Search all websites** off; the named ILO website and uploaded HR file remain enabled.
 
 ## Exercise 3 - Establish the policy baseline
 

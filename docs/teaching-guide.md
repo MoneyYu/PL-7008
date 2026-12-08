@@ -288,7 +288,10 @@ Introduce these early and reinforce them across modules:
   disable it when that track must answer only from supplied data. In the **Microsoft Copilot
   harness**, that general-knowledge toggle does not exist. The **Search all websites** control in
   **Knowledge** disables broad public-web retrieval; it does not disable the model's built-in
-  knowledge.
+  knowledge. A new Microsoft Copilot harness agent enables **Search all websites** by default, so
+  Copilot Studio blocks adding a specific website URL until the toggle is turned off or the
+  **Search all websites** chip is removed with `×` in **Knowledge**. See
+  [Add a public website as a knowledge source (Microsoft Copilot)](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/knowledge-add-public-website).
 - Supported knowledge sources: file upload, SharePoint/OneDrive, public websites, Azure AI Search,
   Dataverse, Bing custom search, Power Platform/Copilot connectors, and more.
 - **Copilot connectors vs Power Platform connectors as knowledge.** Copilot connectors index

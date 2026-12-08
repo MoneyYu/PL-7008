@@ -133,27 +133,29 @@ lang: zh-Hans
 
 1. 打开 **Build** > **Knowledge** > **Add knowledge** dialog > **Drag and drop or click to upload**，上传 `Employee-Leave-and-Benefits-Guide.pdf`。
 2. 选择 **Add to agent**。等待文件显示 **Ready** 后，在 **Knowledge** 选择其 File chip，打开 **Edit knowledge source**，将 Description 设为 `Automotive Manufacturing HR policy`，再选择 **Save**。
-3. 在 **Build** > **Knowledge** 选择 **Public websites**。先关闭 **Search all websites**，再输入：
+3. 在 **Build** > **Knowledge** 打开 **Add knowledge** > **Public websites**。
+4. 先关闭 **Search all websites**。新 Agent 默认会开启此设置，而且开启时 Copilot Studio 无法输入指定网站 URL。请在此关闭 toggle，或在 **Knowledge** 的 **Search all websites** chip 上选择 `×`。
+5. 输入：
 
    ```text
    https://www.ilo.org/topics-and-sectors/working-time-and-work-organization
    ```
 
-4. 选择 **Add**。
-5. **Name**：
+6. 选择 **Add**。
+7. **Name**：
 
    ```text
    ILO working time and work organization
    ```
 
-6. **Description**：
+8. **Description**：
 
    ```text
    Official public labor context; not Tailwind Traders policy.
    ```
 
-7. 选择 **Add to agent**，再等待 **Ready**。
-8. Microsoft Copilot harness 没有独立的 general knowledge 开关。保持 **Search all websites** 关闭；已命名的 ILO Site 与 HR File 仍为 Enabled。
+9. 选择 **Add to agent**，再等待 **Ready**。
+10. Microsoft Copilot harness 没有独立的 general knowledge 开关。保持 **Search all websites** 关闭；已命名的 ILO Site 与 HR File 仍为 Enabled。
 
 ## 练习 3 - 验证 Policy Baseline
 

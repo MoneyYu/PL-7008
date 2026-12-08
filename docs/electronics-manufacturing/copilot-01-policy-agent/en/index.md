@@ -128,7 +128,7 @@ Select the **Save** icon. This section stays as the foundation for all cumulativ
 ### Task 3.2 - Add ILO public guidance
 
 1. In **Build** > **Knowledge**, open **Add knowledge** > **Public websites**.
-2. Turn **Search all websites** off. The named URL remains the complete website scope; this only disables broad web search and does not disable the model's built-in knowledge.
+2. Turn off **Search all websites** first. New agents enable this setting by default, and Copilot Studio cannot accept a specific website URL while it is on. Turn the toggle off here, or select `×` on the **Search all websites** chip in **Knowledge**. The named URL remains the complete website scope; this only disables broad web search and does not disable the model's built-in knowledge.
 3. Enter:
 
    ```text

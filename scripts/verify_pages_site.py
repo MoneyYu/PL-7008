@@ -324,6 +324,129 @@ MARKDOWN_FENCE = re.compile(
     r"^(?P<indent> *)(?P<marker>`{3,}|~{3,})(?P<info>.*)$"
 )
 MARKDOWN_QUOTE = re.compile(r"^ {0,3}>[ \t]?")
+CLAUSE_BOUNDARY = re.compile(r"[.!?;:。！？；：]+")
+CONDITIONAL_BOUNDARY = re.compile(r"[,，、]+")
+SEARCH_ALL_WEBSITES = re.compile(r"(?i)search all websites")
+SEARCH_ALL_DISABLE_DIRECT = (
+    re.compile(
+        r"(?i)(?:"
+        r"(?:turn|switch)\s+off\s+(?:the\s+)?search all websites"
+        r"(?:\s+(?:setting|toggle))?(?:\s+first)?"
+        r"|(?:turn|switch)\s+(?:the\s+)?search all websites"
+        r"(?:\s+(?:setting|toggle))?\s+off(?:\s+first)?"
+        r"|disable\s+(?:the\s+)?search all websites"
+        r"(?:\s+(?:setting|toggle))?(?:\s+first)?"
+        r")"
+    ),
+    re.compile(
+        r"(?:請)?(?:先)?(?:關閉|停用)\s*(?:the\s+)?search all websites"
+        r"(?:\s*(?:開關|設定))?"
+        r"|(?:請)?(?:先)?(?:將|把)\s*search all websites"
+        r"(?:\s*(?:開關|設定))?\s*(?:關閉|停用)",
+        re.I,
+    ),
+    re.compile(
+        r"(?:请)?(?:先)?(?:关闭|停用|禁用)\s*(?:the\s+)?search all websites"
+        r"(?:\s*(?:开关|设置))?"
+        r"|(?:请)?(?:先)?(?:将|把)\s*search all websites"
+        r"(?:\s*(?:开关|设置))?\s*(?:关闭|停用|禁用)",
+        re.I,
+    ),
+)
+SEARCH_ALL_DISABLE_CONDITIONS = (
+    (
+        re.compile(
+            r"(?i)if\s+(?:the\s+)?search all websites"
+            r"(?:\s+(?:setting|toggle))?\s+is\s+(?:turned\s+)?on"
+        ),
+        re.compile(
+            r"(?i)(?:then\s+)?(?:please\s+)?(?:"
+            r"(?:turn|switch)\s+(?:it|the\s+(?:setting|toggle))\s+off"
+            r"|disable\s+(?:it|the\s+(?:setting|toggle))"
+            r")(?:\s+first)?"
+        ),
+    ),
+    (
+        re.compile(
+            r"(?:若|如果)\s*search all websites(?:\s*(?:開關|設定))?\s*"
+            r"(?:目前)?(?:已|為|是|處於)?\s*(?:開啟|啟用)",
+            re.I,
+        ),
+        re.compile(
+            r"(?:請)?(?:先)?(?:"
+            r"(?:關閉|停用)\s*(?:它|此開關|該開關|此設定|該設定|search all websites)"
+            r"|(?:將|把)\s*(?:它|此開關|該開關|此設定|該設定|search all websites)"
+            r"\s*(?:關閉|停用))",
+            re.I,
+        ),
+    ),
+    (
+        re.compile(
+            r"(?:若|如果)\s*search all websites(?:\s*(?:开关|设置))?\s*"
+            r"(?:目前|当前)?(?:已|为|是|处于)?\s*(?:开启|启用)",
+            re.I,
+        ),
+        re.compile(
+            r"(?:请)?(?:先)?(?:"
+            r"(?:关闭|停用|禁用)\s*(?:它|此开关|该开关|此设置|该设置|search all websites)"
+            r"|(?:将|把)\s*(?:它|此开关|该开关|此设置|该设置|search all websites)"
+            r"\s*(?:关闭|停用|禁用))",
+            re.I,
+        ),
+    ),
+)
+SEARCH_ALL_ENABLE_DIRECT = (
+    re.compile(
+        r"(?i)(?:turn|switch)\s+on\s+(?:the\s+)?search all websites"
+        r"(?:\s+(?:setting|toggle))?(?:\s+again)?"
+        r"(?:\s*,?\s*(?:then|and)\s+.+)?"
+        r"|(?:turn|switch)\s+(?:the\s+)?search all websites"
+        r"(?:\s+(?:setting|toggle))?\s+on(?:\s+again)?"
+        r"(?:\s*,?\s*(?:then|and)\s+.+)?"
+        r"|enable\s+(?:the\s+)?search all websites"
+        r"(?:\s+(?:setting|toggle))?(?:\s+again)?"
+        r"(?:\s*,?\s*(?:then|and)\s+.+)?"
+    ),
+    re.compile(
+        r"(?:請)?(?:開啟|啟用)\s*search all websites(?:\s*(?:開關|設定))?"
+        r"|(?:請)?(?:將|把)\s*search all websites(?:\s*(?:開關|設定))?\s*(?:開啟|啟用)",
+        re.I,
+    ),
+    re.compile(
+        r"(?:请)?(?:开启|启用)\s*search all websites(?:\s*(?:开关|设置))?"
+        r"|(?:请)?(?:将|把)\s*search all websites(?:\s*(?:开关|设置))?\s*(?:开启|启用)",
+        re.I,
+    ),
+)
+OBSOLETE_SEARCH_ALL_WORDING = (
+    re.compile(
+        r"(?i)\b(?:uncheck|unchecked|clear(?:\s+or\s+disable)?)"
+        r"\s+(?:the\s+)?search all websites\b"
+    ),
+    re.compile(
+        r"(?i)\b(?:do\s+not|don't)\s+check\s+(?:the\s+)?search all websites\b"
+    ),
+    re.compile(r"(?:不勾選|不要勾選|取消勾選|清除)\s*(?:the\s+)?search all websites", re.I),
+    re.compile(r"(?:不勾选|不要勾选|取消勾选|清除)\s*(?:the\s+)?search all websites", re.I),
+    re.compile(
+        r"(?i)search all websites(?:\s+(?:checkbox|toggle|setting))?"
+        r"\s*(?:is|remains|stays|keep)?\s*(?:unchecked|uncleared)"
+    ),
+    re.compile(
+        r"(?i)search all websites\s*[:：]\s*(?:uncheck|clear|disable)"
+    ),
+    re.compile(
+        r"search all websites(?:\s*(?:開關|設定|复选框|选项))?\s*"
+        r"(?:不勾選|未勾選|不要勾選|取消勾選|不勾选|未勾选|不要勾选|取消勾选|清除)",
+        re.I,
+    ),
+    re.compile(
+        r"(?:將|把|将)\s*search all websites"
+        r"(?:\s*(?:開關|設定|复选框|选项))?\s*"
+        r"(?:取消勾選|不勾選|不要勾選|取消勾选|不勾选|不要勾选)",
+        re.I,
+    ),
+)
 TRAINER_DOCS = frozenset(
     {
         "teaching-guide.md",
@@ -1043,7 +1166,11 @@ def verify_rendered_copy_blocks(
             f"{relative}: rendered .language-text pre #{index + 1} must contain exactly one "
             "<code> element because the Copy button uses the first code element",
         )
-    actual = tuple(single_line_copy_payload(code) for block in blocks for code in block.codes)
+    actual = tuple(
+        single_line_copy_payload(code.text)
+        for block in blocks
+        for code in block.codes
+    )
     normalized_expected = tuple(single_line_copy_payload(value) for value in expected)
     require(
         actual == normalized_expected,
@@ -1060,8 +1187,15 @@ class Reference:
 
 
 @dataclass(frozen=True)
+class CopyableCode:
+    text: str
+    visible: bool
+
+
+@dataclass(frozen=True)
 class CopyablePreBlock:
-    codes: tuple[str, ...]
+    codes: tuple[CopyableCode, ...]
+    pre_visible: bool
     ordered_list_id: int | None
     section: str
     subsection: str
@@ -1080,6 +1214,54 @@ class ScriptReference:
 
 class PageParser(HTMLParser):
     INERT_TAGS = frozenset({"noscript", "template"})
+    NON_RENDERED_TEXT_TAGS = frozenset({"script", "style"})
+    P_IMPLICIT_CLOSE_TAGS = frozenset(
+        {
+            "address",
+            "article",
+            "aside",
+            "blockquote",
+            "div",
+            "dl",
+            "fieldset",
+            "footer",
+            "form",
+            "h1",
+            "h2",
+            "h3",
+            "h4",
+            "h5",
+            "h6",
+            "header",
+            "hr",
+            "main",
+            "nav",
+            "ol",
+            "p",
+            "pre",
+            "section",
+            "table",
+            "ul",
+        }
+    )
+    VOID_TAGS = frozenset(
+        {
+            "area",
+            "base",
+            "br",
+            "col",
+            "embed",
+            "hr",
+            "img",
+            "input",
+            "link",
+            "meta",
+            "param",
+            "source",
+            "track",
+            "wbr",
+        }
+    )
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
@@ -1107,6 +1289,10 @@ class PageParser(HTMLParser):
         self.copyable_pre_blocks: list[CopyablePreBlock] = []
         self.ordered_list_text: dict[int, list[str]] = {}
         self.ordered_list_item_text: dict[tuple[int, int], list[str]] = {}
+        self.ordered_list_is_top_level: dict[int, bool] = {}
+        self.ordered_list_direct_items: dict[int, list[str]] = {}
+        self.ordered_list_item_all_prose: dict[int, list[str]] = {}
+        self.ordered_list_all_prose: dict[int, list[str]] = {}
         self._list_stack: list[tuple[str, int | None]] = []
         self._list_item_stack: list[tuple[int | None, int | None]] = []
         self._ordered_list_items: dict[int, int] = {}
@@ -1115,8 +1301,13 @@ class PageParser(HTMLParser):
         self._heading_parts: list[str] = []
         self.section = ""
         self.subsection = ""
+        self._visibility_stack: list[bool] = []
+        self._open_tag_stack: list[str] = []
+        self._pre_depth = 0
+        self._non_rendered_text_depth = 0
         self._language_text_div_stack: list[bool] = []
-        self._copyable_pre_codes: list[str] | None = None
+        self._copyable_pre_codes: list[CopyableCode] | None = None
+        self._copyable_pre_visible = False
         self._copyable_pre_ordered_list_id: int | None = None
         self._copyable_pre_ordered_list_item: int | None = None
         self._copyable_pre_section = ""
@@ -1124,7 +1315,140 @@ class PageParser(HTMLParser):
         self._copyable_pre_ordered_list_item_text_before = ""
         self._copyable_pre_prose_before = ""
         self._copyable_code: list[str] | None = None
+        self._copyable_code_visible = False
         self._copyable_context: list[str] = []
+
+    def _element_is_hidden(self) -> bool:
+        return bool(self._visibility_stack and self._visibility_stack[-1])
+
+    def _current_ordered_list_item(self) -> tuple[int, int] | None:
+        if (
+            not self._list_stack
+            or self._list_stack[-1][0] != "ol"
+            or not self._list_item_stack
+        ):
+            return None
+        list_id = self._list_stack[-1][1]
+        item_list_id, item_index = self._list_item_stack[-1]
+        if (
+            list_id is None
+            or item_list_id != list_id
+            or item_index is None
+        ):
+            return None
+        return list_id, item_index
+
+    def _ordered_list_item_index(self, list_id: int) -> int | None:
+        return next(
+            (
+                item_index
+                for item_list_id, item_index in reversed(self._list_item_stack)
+                if item_list_id == list_id and item_index is not None
+            ),
+            None,
+        )
+
+    def _append_ordered_item_boundaries(self) -> None:
+        for list_name, list_id in self._list_stack:
+            if list_name != "ol":
+                continue
+            require(list_id is not None, "ordered list is missing its owner id")
+            item_index = self._ordered_list_item_index(list_id)
+            if item_index is not None:
+                self.ordered_list_item_all_prose[list_id][item_index] += ". "
+                item_key = (list_id, item_index)
+                if item_key in self.ordered_list_item_text:
+                    self.ordered_list_item_text[item_key].append(". ")
+
+    def _close_implicit_li_before_sibling(self) -> None:
+        try:
+            li_index = len(self._open_tag_stack) - 1 - self._open_tag_stack[::-1].index("li")
+        except ValueError:
+            return
+        if any(
+            tag in {"ol", "ul"}
+            for tag in self._open_tag_stack[li_index + 1:]
+        ):
+            return
+        closing = self._open_tag_stack[li_index:]
+        for tag in reversed(closing):
+            self._open_tag_stack.pop()
+            self._visibility_stack.pop()
+            if tag == "li" and self._list_item_stack:
+                self._append_ordered_item_boundaries()
+                self._list_item_stack.pop()
+            elif tag == "div":
+                if self.div_stack:
+                    self.div_stack.pop()
+                if self._language_text_div_stack:
+                    self._language_text_div_stack.pop()
+            elif tag == "pre":
+                self._pre_depth = max(0, self._pre_depth - 1)
+            elif tag in self.NON_RENDERED_TEXT_TAGS:
+                self._non_rendered_text_depth = max(
+                    0,
+                    self._non_rendered_text_depth - 1,
+                )
+
+    def _close_implicit_p_before_sibling(self) -> None:
+        try:
+            p_index = len(self._open_tag_stack) - 1 - self._open_tag_stack[::-1].index("p")
+        except ValueError:
+            return
+        if any(
+            tag in {"ol", "ul", "li", "div", "section", "article"}
+            for tag in self._open_tag_stack[p_index + 1:]
+        ):
+            return
+        for tag in reversed(self._open_tag_stack[p_index:]):
+            self._open_tag_stack.pop()
+            self._visibility_stack.pop()
+            if tag == "pre":
+                self._pre_depth = max(0, self._pre_depth - 1)
+            elif tag in self.NON_RENDERED_TEXT_TAGS:
+                self._non_rendered_text_depth = max(
+                    0,
+                    self._non_rendered_text_depth - 1,
+                )
+
+    def _close_open_elements_through(self, tag: str) -> None:
+        try:
+            target = len(self._open_tag_stack) - 1 - self._open_tag_stack[::-1].index(tag)
+        except ValueError as error:
+            raise VerificationError(f"unmatched </{tag}> element") from error
+        for closing in reversed(self._open_tag_stack[target:]):
+            self._open_tag_stack.pop()
+            self._visibility_stack.pop()
+            if closing == "div":
+                require(bool(self.div_stack), "unmatched </div> element")
+                require(
+                    bool(self._language_text_div_stack),
+                    "unmatched copyable <div> element",
+                )
+                self.div_stack.pop()
+                self._language_text_div_stack.pop()
+            elif closing == "li" and self._list_item_stack:
+                self._append_ordered_item_boundaries()
+                self._list_item_stack.pop()
+            elif closing in {"ol", "ul"} and self._list_stack:
+                self._list_stack.pop()
+            elif closing == "pre":
+                require(self._pre_depth > 0, "unmatched </pre> element")
+                self._pre_depth -= 1
+            elif closing in self.NON_RENDERED_TEXT_TAGS:
+                require(
+                    self._non_rendered_text_depth > 0,
+                    f"unmatched </{closing}> element",
+                )
+                self._non_rendered_text_depth -= 1
+            if closing == "head":
+                require(self.head_depth > 0, "unmatched </head> element")
+                self.head_depth -= 1
+            elif closing == "header":
+                require(self.site_header_stack, "unmatched </header> element")
+                self.site_header_stack.pop()
+            elif closing == "title":
+                self.in_title = False
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         name = tag.casefold()
@@ -1149,6 +1473,16 @@ class PageParser(HTMLParser):
             require(self._heading_level is None, "nested heading elements are not supported")
             self._heading_level = int(name[1])
             self._heading_parts = []
+        if name == "li":
+            self._close_implicit_li_before_sibling()
+        if name in self.P_IMPLICIT_CLOSE_TAGS:
+            self._close_implicit_p_before_sibling()
+        hidden = self._element_is_hidden() or "hidden" in attribute_names
+        if name not in self.VOID_TAGS:
+            self._visibility_stack.append(hidden)
+            self._open_tag_stack.append(name)
+        if name in self.NON_RENDERED_TEXT_TAGS:
+            self._non_rendered_text_depth += 1
         if name == "div":
             self.div_stack.append("markdown-body" in classes)
             inherited = bool(
@@ -1162,34 +1496,45 @@ class PageParser(HTMLParser):
             if list_id is not None:
                 self.ordered_list_text[list_id] = []
                 self._ordered_list_items[list_id] = 0
+                self.ordered_list_is_top_level[list_id] = not self._list_stack
+                self.ordered_list_direct_items[list_id] = [""]
+                self.ordered_list_item_all_prose[list_id] = [""]
+                self.ordered_list_all_prose[list_id] = []
                 self._next_ordered_list_id += 1
             self._list_stack.append((name, list_id))
         elif name == "li":
             list_id = self._list_stack[-1][1] if self._list_stack else None
             item = None
+            for list_name, enclosing_list_id in self._list_stack:
+                if list_name == "ol":
+                    require(
+                        enclosing_list_id is not None,
+                        "ordered list is missing its owner id",
+                    )
+                    self.ordered_list_all_prose[enclosing_list_id].append("\n")
+            self._append_ordered_item_boundaries()
             if self._list_stack and self._list_stack[-1][0] == "ol":
                 require(list_id is not None, "ordered list is missing its owner id")
                 self._ordered_list_items[list_id] += 1
                 item = self._ordered_list_items[list_id]
                 self.ordered_list_item_text[(list_id, item)] = []
+                self.ordered_list_direct_items[list_id].append("")
+                self.ordered_list_item_all_prose[list_id].append("")
             self._list_item_stack.append((list_id, item))
-        elif name == "pre" and (
+        if name == "pre":
+            self._pre_depth += 1
+        if name == "pre" and (
             self._language_text_div_stack and self._language_text_div_stack[-1]
         ):
             self._copyable_pre_codes = []
-            inside_ordered_list_item = bool(
-                self._list_stack
-                and self._list_stack[-1][0] == "ol"
-                and self._list_item_stack
-                and self._list_item_stack[-1][0] == self._list_stack[-1][1]
-            )
+            self._copyable_pre_visible = not self._element_is_hidden()
+            ordered_item = self._current_ordered_list_item()
+            inside_ordered_list_item = ordered_item is not None
             self._copyable_pre_ordered_list_id = (
-                self._list_stack[-1][1]
-                if inside_ordered_list_item
-                else None
+                ordered_item[0] if ordered_item is not None else None
             )
             self._copyable_pre_ordered_list_item = (
-                self._list_item_stack[-1][1] if inside_ordered_list_item else None
+                ordered_item[1] if ordered_item is not None else None
             )
             self._copyable_pre_section = self.section
             self._copyable_pre_subsection = self.subsection
@@ -1216,6 +1561,7 @@ class PageParser(HTMLParser):
                 "nested <code> elements inside a copyable <pre> are not supported",
             )
             self._copyable_code = []
+            self._copyable_code_visible = not self._element_is_hidden()
         if name == "header" and "site-header" in classes:
             self.has_site_header = True
         if name == "head":
@@ -1340,12 +1686,26 @@ class PageParser(HTMLParser):
                 self._copyable_pre_codes is not None,
                 "copyable <code> ended outside its <pre>",
             )
-            self._copyable_pre_codes.append("".join(self._copyable_code))
+            self._copyable_pre_codes.append(
+                CopyableCode(
+                    "".join(self._copyable_code),
+                    self._copyable_code_visible,
+                )
+            )
             self._copyable_code = None
         elif name == "pre" and self._copyable_pre_codes is not None:
+            if self._copyable_code is not None:
+                self._copyable_pre_codes.append(
+                    CopyableCode(
+                        "".join(self._copyable_code),
+                        self._copyable_code_visible,
+                    )
+                )
+                self._copyable_code = None
             self.copyable_pre_blocks.append(
                 CopyablePreBlock(
                     tuple(self._copyable_pre_codes),
+                    self._copyable_pre_visible,
                     self._copyable_pre_ordered_list_id,
                     self._copyable_pre_section,
                     self._copyable_pre_subsection,
@@ -1361,18 +1721,6 @@ class PageParser(HTMLParser):
             self._copyable_pre_subsection = ""
             self._copyable_pre_ordered_list_item_text_before = ""
             self._copyable_pre_prose_before = ""
-        if name == "div":
-            require(bool(self.div_stack), "unmatched </div> element")
-            require(
-                bool(self._language_text_div_stack),
-                "unmatched copyable <div> element",
-            )
-            self.div_stack.pop()
-            self._language_text_div_stack.pop()
-        elif name == "li" and self._list_item_stack:
-            self._list_item_stack.pop()
-        elif name in {"ol", "ul"} and self._list_stack:
-            self._list_stack.pop()
         if name in {"h1", "h2", "h3"} and self._heading_level is not None:
             heading = "".join(self._heading_parts).strip()
             if self._heading_level == 1:
@@ -1385,17 +1733,20 @@ class PageParser(HTMLParser):
                 self.subsection = heading
             self._heading_level = None
             self._heading_parts = []
-        if name == "head":
-            require(self.head_depth > 0, "unmatched </head> element")
-            self.head_depth -= 1
-        elif name == "header":
-            require(self.site_header_stack, "unmatched </header> element")
-            self.site_header_stack.pop()
-        if name == "title":
-            self.in_title = False
+        if name not in self.INERT_TAGS and name not in self.VOID_TAGS:
+            self._close_open_elements_through(name)
 
     def handle_data(self, data: str) -> None:
         if self.inert_depth:
+            return
+        if self._copyable_code is not None:
+            self._copyable_code.append(data)
+        if (
+            self._element_is_hidden()
+            or self._copyable_pre_codes is not None
+            or self._pre_depth
+            or self._non_rendered_text_depth
+        ):
             return
         if self._list_stack and self._list_stack[-1][0] == "ol":
             list_id = self._list_stack[-1][1]
@@ -1415,12 +1766,21 @@ class PageParser(HTMLParser):
                 "ordered list item text is missing its owner",
             )
             self.ordered_list_item_text[ordered_item].append(data)
-        if self._copyable_code is not None:
-            self._copyable_code.append(data)
         if self._copyable_pre_codes is None:
             self._copyable_context.append(data)
         if self._heading_level is not None:
             self._heading_parts.append(data)
+        for list_name, list_id in self._list_stack:
+            if list_name == "ol":
+                require(list_id is not None, "ordered list is missing its owner id")
+                self.ordered_list_all_prose[list_id].append(data)
+                item_index = self._ordered_list_item_index(list_id)
+                if item_index is not None:
+                    self.ordered_list_item_all_prose[list_id][item_index] += data
+        direct_item = self._current_ordered_list_item()
+        if direct_item is not None:
+            list_id, item_index = direct_item
+            self.ordered_list_direct_items[list_id][item_index] += data
         if self.in_title:
             self.title += data
 
@@ -1629,6 +1989,127 @@ def normalized_prose(text: str) -> str:
     )
 
 
+def rendered_prose_clauses(text: str) -> tuple[str, ...]:
+    normalized = " ".join(text.split())
+    return tuple(
+        clause.strip(" :-–—")
+        for clause in CLAUSE_BOUNDARY.split(normalized)
+        if clause.strip(" :-–—")
+    )
+
+
+def has_search_all_disable_action(text: str) -> bool:
+    normalized = " ".join(text.split())
+    negated_directive = re.search(
+        r"(?i)\b(?:do\s+not|don't|never)\b"
+        r"[^.!?;。！？；]*[:：]\s*"
+        r"(?:(?:turn|switch)\s+(?:off\s+)?(?:the\s+)?search all websites"
+        r"|disable\s+(?:the\s+)?search all websites)"
+        r"|(?:不要|切勿|不可|不應|不应)[^。！？；]*[:：]\s*"
+        r"(?:關閉|停用|关闭|禁用)\s*search all websites",
+        normalized,
+    )
+    if negated_directive:
+        return False
+    clauses = rendered_prose_clauses(text)
+    if any(
+        pattern.fullmatch(clause)
+        for clause in clauses
+        for pattern in SEARCH_ALL_DISABLE_DIRECT
+    ):
+        return True
+    for clause in clauses:
+        conditional_parts = tuple(
+            part.strip()
+            for part in CONDITIONAL_BOUNDARY.split(clause)
+            if part.strip()
+        )
+        if any(
+            condition.fullmatch(current) and action.fullmatch(following)
+            for condition, action in SEARCH_ALL_DISABLE_CONDITIONS
+            for current, following in zip(
+                conditional_parts,
+                conditional_parts[1:],
+            )
+        ):
+            return True
+    return False
+
+
+def has_search_all_enable_action(text: str) -> bool:
+    return any(
+        pattern.fullmatch(clause)
+        for clause in rendered_prose_clauses(text)
+        for pattern in SEARCH_ALL_ENABLE_DIRECT
+    )
+
+
+def has_obsolete_search_all_wording(text: str) -> bool:
+    return any(
+        SEARCH_ALL_WEBSITES.search(clause)
+        and any(pattern.search(clause) for pattern in OBSOLETE_SEARCH_ALL_WORDING)
+        for clause in rendered_prose_clauses(text)
+    )
+
+
+def has_add_knowledge_public_website(text: str) -> bool:
+    return any(
+        PUBLIC_WEBSITE_MARKER.search(text, match.end()) is not None
+        for match in ADD_KNOWLEDGE_MARKER.finditer(text)
+    )
+
+
+def verify_copilot_public_website_order(
+    relative: str,
+    page: ParsedPage,
+    setup_list_id: int,
+    url_block: CopyablePreBlock,
+) -> None:
+    direct_items = page.parser.ordered_list_direct_items[setup_list_id]
+    open_items = []
+    for index, item in enumerate(direct_items):
+        if has_add_knowledge_public_website(item):
+            open_items.append(index)
+    require(
+        len(open_items) == 1,
+        f"{relative}: Add knowledge > Public websites must be in one visible direct setup item",
+    )
+    require(
+        url_block.ordered_list_item is not None,
+        f"{relative}: rendered Public website URL copy block is not inside a direct ordered-list item",
+    )
+    open_index = open_items[0]
+    url_index = url_block.ordered_list_item
+    disable_items = [
+        index
+        for index, item in enumerate(direct_items)
+        if open_index < index < url_index
+        and has_search_all_disable_action(item)
+    ]
+    require(
+        bool(disable_items),
+        f"{relative}: Search all websites must be disabled in a separate visible direct item "
+        "before the Public website URL",
+    )
+    require(
+        not has_search_all_enable_action(
+            ". ".join(
+                page.parser.ordered_list_item_all_prose[setup_list_id][
+                    open_index:url_index
+                ]
+                + [url_block.ordered_list_item_text_before]
+            )
+        ),
+        f"{relative}: Search all websites must not be enabled before the Public website URL",
+    )
+    require(
+        not has_obsolete_search_all_wording(
+            "".join(page.parser.ordered_list_all_prose[setup_list_id])
+        ),
+        f"{relative}: Search all websites setup contains obsolete checkbox or clear wording",
+    )
+
+
 def verify_public_website_copy_blocks(pages: dict[str, ParsedPage]) -> None:
     labels = ("URL", "Source Name", "Description")
     for relative, page in pages.items():
@@ -1641,7 +2122,7 @@ def verify_public_website_copy_blocks(pages: dict[str, ParsedPage]) -> None:
                 block
                 for block in page.parser.copyable_pre_blocks
                 if any(
-                    single_line_copy_payload(code) == payload
+                    single_line_copy_payload(code.text) == payload
                     for code in block.codes
                 )
             ]
@@ -1656,7 +2137,13 @@ def verify_public_website_copy_blocks(pages: dict[str, ParsedPage]) -> None:
                 "because the Copy button copies only the first code element",
             )
             require(
-                matches[0].ordered_list_id is not None,
+                matches[0].pre_visible and matches[0].codes[0].visible,
+                f"{relative}: rendered Public website {label} <pre> and its sole <code> "
+                "must be visible",
+            )
+            require(
+                matches[0].ordered_list_id is not None
+                and matches[0].ordered_list_item is not None,
                 f"{relative}: rendered Public website {label} copy block must be inside an ordered-list item",
             )
             matched_lists.append(matches[0].ordered_list_id)
@@ -1665,12 +2152,38 @@ def verify_public_website_copy_blocks(pages: dict[str, ParsedPage]) -> None:
             f"{relative}: Public website URL, Source Name, and Description must share one setup ordered list",
         )
         setup_list_id = matched_lists[0]
-        list_text = "".join(page.parser.ordered_list_text[setup_list_id])
         require(
-            PUBLIC_WEBSITE_MARKER.search(list_text)
-            and ADD_KNOWLEDGE_MARKER.search(list_text),
+            page.parser.ordered_list_is_top_level.get(setup_list_id) is True,
+            f"{relative}: rendered Public website copy blocks must be inside a top-level ordered list",
+        )
+        direct_list_text = "\n".join(
+            page.parser.ordered_list_direct_items[setup_list_id]
+        )
+        require(
+            PUBLIC_WEBSITE_MARKER.search(direct_list_text)
+            and ADD_KNOWLEDGE_MARKER.search(direct_list_text),
             f"{relative}: rendered copy blocks are not inside the visible Public website/Add knowledge list",
         )
+        parts = relative.replace("\\", "/").split("/")
+        if parts[1] == "copilot-01-policy-agent":
+            url_block = next(
+                block
+                for block in page.parser.copyable_pre_blocks
+                if (
+                    block.ordered_list_id == setup_list_id
+                    and block.ordered_list_item is not None
+                    and any(
+                        single_line_copy_payload(code.text) == expected[0]
+                        for code in block.codes
+                    )
+                )
+            )
+            verify_copilot_public_website_order(
+                relative,
+                page,
+                setup_list_id,
+                url_block,
+            )
 
 
 def verify_refinement_copy_blocks(pages: dict[str, ParsedPage]) -> None:
@@ -1682,7 +2195,7 @@ def verify_refinement_copy_blocks(pages: dict[str, ParsedPage]) -> None:
             block
             for block in page.parser.copyable_pre_blocks
             if any(
-                single_line_copy_payload(code) == contract.prompt
+                single_line_copy_payload(code.text) == contract.prompt
                 for code in block.codes
             )
         ]
@@ -1690,7 +2203,7 @@ def verify_refinement_copy_blocks(pages: dict[str, ParsedPage]) -> None:
             block
             for block in page.parser.copyable_pre_blocks
             if any(
-                single_line_copy_payload(code) == contract.instruction
+                single_line_copy_payload(code.text) == contract.instruction
                 for code in block.codes
             )
         ]
@@ -1717,7 +2230,7 @@ def verify_refinement_copy_blocks(pages: dict[str, ParsedPage]) -> None:
                 f"{relative}: rendered {label} <pre> must contain exactly one visible "
                 "<code> because the Copy button copies only the first code element",
             )
-            payload = single_line_copy_payload(block.codes[0])
+            payload = single_line_copy_payload(block.codes[0].text)
             require(
                 "\n" not in payload,
                 f"{relative}: rendered {label} copy payload must be one line",
@@ -1963,6 +2476,8 @@ def fixture_page(
     copy_blocks: tuple[str, ...] | None = None,
     refinement: RefinementCopyContract | None = None,
     downloads: Iterable[str] = (),
+    *,
+    copilot_public_website: bool = False,
 ) -> str:
     def copy_pre(payload: str) -> str:
         return (
@@ -1983,9 +2498,14 @@ def fixture_page(
             f"      <li>\n        {copy_pre(payload)}\n      </li>"
             for payload in copy_blocks
         )
+        disable_search_all = ""
+        if copilot_public_website:
+            disable_search_all = """
+      <li>Turn off <strong>Search all websites</strong> first. New agents enable this setting by default, and Copilot Studio cannot accept a specific website URL while it is on. Turn the toggle off here, or select <code>×</code> on the <strong>Search all websites</strong> chip in <strong>Knowledge</strong>.</li>"""
         copy_fixture = f"""  <h2>Public website</h2>
   <ol>
           <li>Open <strong>Add knowledge</strong> &gt; <strong>Public websites</strong>.</li>
+{disable_search_all}
 {blocks}
   </ol>"""
     refinement_fixture = ""
@@ -2148,6 +2668,7 @@ defaults:
                 copy_blocks,
                 refinement=expected_refinement_copy_blocks(relative),
                 downloads=downloads,
+                copilot_public_website="/copilot-01-policy-agent/" in relative,
             ),
         )
     return docs_dir, site_dir
@@ -2183,6 +2704,439 @@ def replace_in_file(path: Path, old: str, new: str) -> None:
     path.write_text(text.replace(old, new, 1), encoding="utf-8")
 
 
+def public_website_order_self_tests() -> None:
+    copilot_relative = "retail/copilot-01-policy-agent/en/index.html"
+    standard_relative = "retail/standard-01-create-agents/en/index.html"
+    expected = expected_public_website_copy_blocks(copilot_relative)
+    require(expected is not None, "public website order fixture target is missing")
+
+    def copy_pre(payload: str) -> str:
+        return (
+            '<div class="language-text highlighter-rouge">'
+            f'<pre class="highlight"><code>{escape(payload)}\n</code></pre>'
+            "</div>"
+        )
+
+    def list_html(
+        *,
+        opening: str = (
+            "Open <strong>Add knowledge</strong> &gt; "
+            "<strong>Public websites</strong>."
+        ),
+        disable: str = (
+            "Turn off <code>Search all websites</code> first. "
+            "New agents enable this setting by default. "
+            "Select <code>×</code> on the <strong>Search all websites</strong> chip."
+        ),
+        url_lead: str = "Enter:",
+        url_pre: str | None = None,
+        between: str = "",
+        after_url: str = "",
+    ) -> str:
+        payload_pre = url_pre if url_pre is not None else copy_pre(expected[0])
+        return (
+            "<ol>"
+            f"<li>{opening}</li>"
+            f"<li>{disable}</li>"
+            f"{between}"
+            f"<li>{url_lead}{payload_pre}</li>"
+            f"{after_url}"
+            f"<li>{copy_pre(expected[1])}</li>"
+            f"<li>{copy_pre(expected[2])}</li>"
+            "</ol>"
+        )
+
+    def verify_html(relative: str, html: str) -> None:
+        parser = PageParser()
+        parser.feed(html)
+        verify_public_website_copy_blocks(
+            {relative: ParsedPage(relative, parser)}
+        )
+
+    verify_html(copilot_relative, list_html())
+    verify_html(
+        copilot_relative,
+        list_html(disable="If Search all websites is on, turn it off."),
+    )
+    verify_html(
+        copilot_relative,
+        list_html(
+            opening=(
+                "To add Public websites, select "
+                "<strong>Add knowledge</strong> &gt; "
+                "<strong>Public websites</strong>."
+            ),
+            disable="Turn off Search all websites first.",
+        ),
+    )
+    verify_html(
+        copilot_relative,
+        list_html(
+            disable=(
+                "Turn off \n"
+                "<code>Search all websites</code> first; "
+                "keep the explanation clear."
+            ),
+        ),
+    )
+    verify_html(
+        copilot_relative,
+        list_html(
+            disable=(
+                "<p hidden>Private example"
+                "<div>Turn off Search all websites.</div>"
+            ),
+        ),
+    )
+    verify_html(
+        copilot_relative,
+        "<ol><li>Turn on Search all websites before setup.</li>"
+        + list_html()[len("<ol>"):],
+    )
+    verify_html(
+        copilot_relative,
+        list_html().replace(
+            "<ol>",
+            "<ol><li hidden>Private example",
+            1,
+        ),
+    )
+    verify_html(
+        copilot_relative,
+        "<div hidden><p>Private example</div>" + list_html(),
+    )
+    verify_html(
+        copilot_relative,
+        list_html(
+            disable=(
+                "<p hidden>Private example"
+                "<p>Turn off Search all websites."
+            ),
+        ),
+    )
+    optional_end_parser = PageParser()
+    optional_end_parser.feed("<ol><li>Done</ol>")
+    standard_expected = expected_public_website_copy_blocks(standard_relative)
+    require(standard_expected is not None, "Standard public website fixture is missing")
+    standard_html = list_html(
+        disable="",
+    ).replace("<li></li>", "").replace(
+        escape(expected[0]),
+        escape(standard_expected[0]),
+        1,
+    ).replace(
+        escape(expected[1]),
+        escape(standard_expected[1]),
+        1,
+    ).replace(
+        escape(expected[2]),
+        escape(standard_expected[2]),
+        1,
+    )
+    verify_html(standard_relative, standard_html)
+
+    invalid_fixtures = (
+        (
+            list_html(disable=""),
+            "must be disabled in a separate visible direct item",
+        ),
+        (
+            list_html(disable="Keep Search all websites off."),
+            "must be disabled in a separate visible direct item",
+        ),
+        (
+            list_html(disable="Do not turn off Search all websites."),
+            "must be disabled in a separate visible direct item",
+        ),
+        (
+            list_html(
+                disable=(
+                    "Do not, under any circumstances, "
+                    "turn off Search all websites."
+                ),
+            ),
+            "must be disabled in a separate visible direct item",
+        ),
+        (
+            list_html(
+                disable="Do not do the following: Turn off Search all websites.",
+            ),
+            "must be disabled in a separate visible direct item",
+        ),
+        (
+            list_html(
+                disable="Do not do the following: Disable Search all websites.",
+            ),
+            "must be disabled in a separate visible direct item",
+        ),
+        (
+            list_html(
+                disable="不要這樣做：關閉 Search all websites。",
+            ),
+            "must be disabled in a separate visible direct item",
+        ),
+        (
+            list_html(disable="Leave Search all websites off."),
+            "must be disabled in a separate visible direct item",
+        ),
+        (
+            list_html(
+                disable=(
+                    "<pre><code>Turn off Search all websites."
+                    "</code></pre>"
+                ),
+            ),
+            "must be disabled in a separate visible direct item",
+        ),
+        (
+            list_html(
+                disable=(
+                    "<script type=\"text/plain\">"
+                    "Turn off Search all websites."
+                    "</script>"
+                ),
+            ),
+            "must be disabled in a separate visible direct item",
+        ),
+        (
+            list_html(
+                disable="If Search all websites is not on, turn it off.",
+            ),
+            "must be disabled in a separate visible direct item",
+        ),
+        (
+            list_html(
+                disable="如果 Search all websites 已开启，关闭 Teams 通知。",
+            ),
+            "must be disabled in a separate visible direct item",
+        ),
+        (
+            list_html(
+                disable="如果 Search all websites 已开启，关闭此开关旁边的 Teams 通知。",
+            ),
+            "must be disabled in a separate visible direct item",
+        ),
+        (
+            list_html(
+                disable="",
+                after_url="<li>Turn off Search all websites.</li>",
+            ),
+            "must be disabled in a separate visible direct item",
+        ),
+        (
+            list_html(
+                disable="",
+                url_lead="Turn off Search all websites, then enter:",
+            ),
+            "must be disabled in a separate visible direct item",
+        ),
+        (
+            list_html(
+                disable="Review:<ul><li>Turn off Search all websites.</li></ul>",
+            ),
+            "must be disabled in a separate visible direct item",
+        ),
+        (
+            list_html(disable='<span hidden>Turn off Search all websites.</span>'),
+            "must be disabled in a separate visible direct item",
+        ),
+        (
+            list_html(
+                opening=(
+                    "Open the HR upload through Add knowledge."
+                    "<ol><li>Open Public websites.</li></ol>"
+                ),
+            ),
+            "visible Public website/Add knowledge list",
+        ),
+        (
+            list_html(
+                opening="Open Add knowledge.",
+                disable=(
+                    "Open Public websites. "
+                    "Turn off Search all websites first."
+                ),
+            ),
+            "must be in one visible direct setup item",
+        ),
+        (
+            list_html(
+                disable=(
+                    "Turn off Search all websites; "
+                    "Clear or disable Search all websites."
+                ),
+            ),
+            "obsolete checkbox or clear wording",
+        ),
+        (
+            list_html(
+                disable=(
+                    "Turn off Search all websites first; "
+                    "Search all websites 取消勾选。"
+                ),
+            ),
+            "obsolete checkbox or clear wording",
+        ),
+        (
+            list_html(
+                disable=(
+                    "Turn off Search all websites first; "
+                    "将 Search all websites 取消勾选。"
+                ),
+            ),
+            "obsolete checkbox or clear wording",
+        ),
+        (
+            list_html(
+                disable=(
+                    "Turn off Search all websites first; "
+                    "keep Search all websites unchecked."
+                ),
+            ),
+            "obsolete checkbox or clear wording",
+        ),
+        (
+            list_html(url_lead="Turn on Search all websites, then enter:"),
+            "must not be enabled",
+        ),
+        (
+            list_html(url_lead="Turn on Search all websites again, then enter:"),
+            "must not be enabled",
+        ),
+        (
+            list_html(
+                between=(
+                    "<li>Review:<ul><li>Turn on Search all websites.</li></ul></li>"
+                )
+            ),
+            "must not be enabled",
+        ),
+        (
+            list_html(
+                between="<li>Turn on Search all websites</li>",
+            ),
+            "must not be enabled",
+        ),
+        (
+            list_html(
+                url_lead=(
+                    "Review<ul><li>Turn on Search all websites</li></ul>"
+                    "Enter:"
+                ),
+            ),
+            "must not be enabled",
+        ),
+        (
+            list_html(
+                url_lead=(
+                    "Review<ul><li>Turn on Search all websites"
+                    "</ul>Enter:"
+                ),
+            ),
+            "must not be enabled",
+        ),
+        (
+            list_html(
+                url_pre=(
+                    '<div hidden class="language-text highlighter-rouge">'
+                    f'<pre class="highlight"><code>{escape(expected[0])}\n'
+                    "</code></pre></div>"
+                ),
+            ),
+            "<pre> and its sole <code> must be visible",
+        ),
+        (
+            list_html(
+                url_pre=(
+                    '<div class="language-text highlighter-rouge">'
+                    '<pre class="highlight"><code hidden>wrong\n</code>'
+                    f"<code>{escape(expected[0])}\n</code></pre></div>"
+                ),
+            ),
+            "must contain exactly one visible <code>",
+        ),
+        (
+            list_html(
+                url_pre=(
+                    '<div class="language-text highlighter-rouge">'
+                    f'<pre class="highlight"><code>{escape(expected[0])}\n'
+                    "</code><code hidden>Decoy"
+                    "</pre></div>"
+                ),
+            ),
+            "must contain exactly one visible <code>",
+        ),
+        (
+            "<ul><li>Outer setup" + list_html() + "</li></ul>",
+            "must be inside a top-level ordered list",
+        ),
+        (
+            (
+                "<ol><li>Open Add knowledge &gt; Public websites.</li>"
+                "<li>Turn off Search all websites.</li></ol>"
+                "<ol>"
+                f"<li>{copy_pre(expected[0])}</li>"
+                f"<li>{copy_pre(expected[1])}</li>"
+                f"<li>{copy_pre(expected[2])}</li></ol>"
+            ),
+            "visible Public website/Add knowledge list",
+        ),
+    )
+    for html, error in invalid_fixtures:
+        expect_rejected(
+            "public website order fixture",
+            lambda fixture=html: verify_html(copilot_relative, fixture),
+            error,
+        )
+
+    nested_standard_marker = standard_html.replace(
+        "Open <strong>Add knowledge</strong> &gt; "
+        "<strong>Public websites</strong>.",
+        "Upload the HR file.<ol><li>Open <strong>Add knowledge</strong> "
+        "&gt; <strong>Public websites</strong>.</li></ol>",
+    )
+    expect_rejected(
+        "Standard marker only in a nested list",
+        lambda: verify_html(standard_relative, nested_standard_marker),
+        "visible Public website/Add knowledge list",
+    )
+
+    for obsolete in (
+        "Uncheck Search all websites.",
+        "Clear Search all websites.",
+        "不勾選 Search all websites。",
+        "取消勾選 Search all websites。",
+        "清除 Search all websites。",
+        "不勾选 Search all websites。",
+        "取消勾选 Search all websites。",
+    ):
+        expect_rejected(
+            "obsolete public website wording fixture",
+            lambda wording=obsolete: verify_html(
+                copilot_relative,
+                list_html(
+                    disable=(
+                        "Turn off Search all websites first; "
+                        f"{wording}"
+                    ),
+                ),
+            ),
+            "obsolete checkbox or clear wording",
+        )
+
+    hidden_item = list_html(
+        disable="Review:",
+    ).replace(
+        "<li>Review:</li>",
+        "<li hidden>Turn off Search all websites.</li>",
+    )
+    expect_rejected(
+        "hidden disable item",
+        lambda: verify_html(copilot_relative, hidden_item),
+        "must be disabled in a separate visible direct item",
+    )
+
+
 def self_test() -> None:
     require(
         ordered_list_restarts(
@@ -2215,7 +3169,7 @@ def self_test() -> None:
         ) == ("Title\n",),
         "Markdown text-fence parser did not de-indent or ignore comments",
     )
-
+    public_website_order_self_tests()
     with tempfile.TemporaryDirectory(prefix="pl7008-pages-") as temporary:
         root = Path(temporary)
         docs_dir, site_dir = create_clean_fixture(root)
@@ -2408,7 +3362,7 @@ def self_test() -> None:
     expect_rejected(
         "outer list borrowing nested setup markers",
         lambda: verify_site(docs_dir, site_dir),
-        "visible Public website/Add knowledge list",
+        "must be in one visible direct setup item",
     )
     temporary.cleanup()
     cases += 1
