@@ -3394,7 +3394,7 @@ def self_test() -> None:
     expect_rejected(
         "outer list borrowing nested setup markers",
         lambda: verify_site(docs_dir, site_dir),
-        "must be in one visible direct setup item",
+        "visible Public website/Add knowledge list",
     )
     temporary.cleanup()
     cases += 1
