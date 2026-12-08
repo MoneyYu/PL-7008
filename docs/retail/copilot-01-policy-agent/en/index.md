@@ -134,7 +134,7 @@ Select the **Save** icon.
 ### Task 2.2 - Add the specific public website
 
 1. In **Build** > **Knowledge**, open **Add knowledge** > **Public websites**.
-2. Turn off **Search all websites** first. This disables only broad web search for this source; it does not disable the model's built-in knowledge.
+2. Turn off **Search all websites** first. New agents enable this setting by default, and Copilot Studio cannot accept a specific website URL while it is on. Turn the toggle off here, or select `×` on the **Search all websites** chip in **Knowledge**. This disables only broad web search; it does not disable the model's built-in knowledge.
 3. Enter exactly:
 
    ```text

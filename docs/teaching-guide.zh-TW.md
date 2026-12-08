@@ -268,7 +268,10 @@ two-slice 與 zero-call 結果尚未呈現，就把 Lab 04 記為 **not complete
   harness**，「Allow ungrounded responses」控制模型自身的 general knowledge；若該 track
   必須只依 supplied data 回答，就關閉它。在 **Microsoft Copilot harness**，這個
   general-knowledge toggle 不存在。**Knowledge** 中的 **Search all websites** 只關閉 broad
-  public-web retrieval，不會關閉模型自身的 built-in knowledge。
+  public-web retrieval，不會關閉模型自身的 built-in knowledge。新的 Microsoft Copilot harness
+  agent 預設會開啟 **Search all websites**，因此必須先關閉 toggle，或在 **Knowledge** 的
+  **Search all websites** chip 上選取 `×`，才能加入特定網站 URL。參見
+  [Add a public website as a knowledge source (Microsoft Copilot)](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/knowledge-add-public-website)。
 - 支援的 knowledge source：file upload、SharePoint/OneDrive、public website、Azure AI Search、
   Dataverse、Bing custom search、Power Platform/Copilot connector 等等。
 - **Copilot connectors vs Power Platform connectors 作為 knowledge。** Copilot connectors 會把

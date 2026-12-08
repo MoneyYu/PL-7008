@@ -187,6 +187,138 @@ LIQUID_URL = re.compile(
 ATX_HEADING = re.compile(r"(?m)^(?P<marks>#{1,6})[ \t]+(?P<title>[^\n]+?)[ \t]*#*[ \t]*$")
 PUBLIC_WEBSITE_MARKER = re.compile(r"(?i)public websites?|公開網站|公开网站")
 ADD_KNOWLEDGE_MARKER = re.compile(r"(?i)\+?\s*add knowledge")
+TOP_LEVEL_ORDERED_ITEM = re.compile(
+    r"^(?P<marker>\d+(?P<delimiter>[.)])(?P<spacing>[ \t]+))(?P<body>.*)$"
+)
+NESTED_LIST_ITEM = re.compile(r"^(?:[-+*]|\d+[.)])(?:[ \t]+|$)")
+INLINE_MARKUP = re.compile(r"(?P<ticks>`+)(?P<body>[^`\n]*)(?P=ticks)")
+CLAUSE_BOUNDARY = re.compile(r"[.!?;:。！？；：]+")
+CONDITIONAL_BOUNDARY = re.compile(r"[,，、]+")
+SEARCH_ALL_WEBSITES = re.compile(r"(?i)search all websites")
+SEARCH_ALL_DISABLE_DIRECT = (
+    re.compile(
+        r"(?i)(?:"
+        r"(?:turn|switch)\s+off\s+(?:the\s+)?search all websites"
+        r"(?:\s+(?:setting|toggle))?(?:\s+first)?"
+        r"|(?:turn|switch)\s+(?:the\s+)?search all websites"
+        r"(?:\s+(?:setting|toggle))?\s+off(?:\s+first)?"
+        r"|disable\s+(?:the\s+)?search all websites"
+        r"(?:\s+(?:setting|toggle))?(?:\s+first)?"
+        r")"
+    ),
+    re.compile(
+        r"(?:請)?(?:先)?(?:關閉|停用)\s*(?:the\s+)?search all websites"
+        r"(?:\s*(?:開關|設定))?"
+        r"|(?:請)?(?:先)?(?:將|把)\s*search all websites"
+        r"(?:\s*(?:開關|設定))?\s*(?:關閉|停用)",
+        re.I,
+    ),
+    re.compile(
+        r"(?:请)?(?:先)?(?:关闭|停用|禁用)\s*(?:the\s+)?search all websites"
+        r"(?:\s*(?:开关|设置))?"
+        r"|(?:请)?(?:先)?(?:将|把)\s*search all websites"
+        r"(?:\s*(?:开关|设置))?\s*(?:关闭|停用|禁用)",
+        re.I,
+    ),
+)
+SEARCH_ALL_DISABLE_CONDITIONS = (
+    (
+        re.compile(
+            r"(?i)if\s+(?:the\s+)?search all websites"
+            r"(?:\s+(?:setting|toggle))?\s+is\s+(?:turned\s+)?on"
+        ),
+        re.compile(
+            r"(?i)(?:then\s+)?(?:please\s+)?(?:"
+            r"(?:turn|switch)\s+(?:it|the\s+(?:setting|toggle))\s+off"
+            r"|disable\s+(?:it|the\s+(?:setting|toggle))"
+            r")(?:\s+first)?"
+        ),
+    ),
+    (
+        re.compile(
+            r"(?:若|如果)\s*search all websites(?:\s*(?:開關|設定))?\s*"
+            r"(?:目前)?(?:已|為|是|處於)?\s*(?:開啟|啟用)",
+            re.I,
+        ),
+        re.compile(
+            r"(?:請)?(?:先)?(?:"
+            r"(?:關閉|停用)\s*(?:它|此開關|該開關|此設定|該設定|search all websites)"
+            r"|(?:將|把)\s*(?:它|此開關|該開關|此設定|該設定|search all websites)"
+            r"\s*(?:關閉|停用))",
+            re.I,
+        ),
+    ),
+    (
+        re.compile(
+            r"(?:若|如果)\s*search all websites(?:\s*(?:开关|设置))?\s*"
+            r"(?:目前|当前)?(?:已|为|是|处于)?\s*(?:开启|启用)",
+            re.I,
+        ),
+        re.compile(
+            r"(?:请)?(?:先)?(?:"
+            r"(?:关闭|停用|禁用)\s*(?:它|此开关|该开关|此设置|该设置|search all websites)"
+            r"|(?:将|把)\s*(?:它|此开关|该开关|此设置|该设置|search all websites)"
+            r"\s*(?:关闭|停用|禁用))",
+            re.I,
+        ),
+    ),
+)
+SEARCH_ALL_ENABLE_DIRECT = (
+    re.compile(
+        r"(?i)(?:turn|switch)\s+on\s+(?:the\s+)?search all websites"
+        r"(?:\s+(?:setting|toggle))?(?:\s+again)?"
+        r"(?:\s*,?\s*(?:then|and)\s+.+)?"
+        r"|(?:turn|switch)\s+(?:the\s+)?search all websites"
+        r"(?:\s+(?:setting|toggle))?\s+on(?:\s+again)?"
+        r"(?:\s*,?\s*(?:then|and)\s+.+)?"
+        r"|enable\s+(?:the\s+)?search all websites"
+        r"(?:\s+(?:setting|toggle))?(?:\s+again)?"
+        r"(?:\s*,?\s*(?:then|and)\s+.+)?"
+    ),
+    re.compile(
+        r"(?:請)?(?:開啟|啟用)\s*search all websites(?:\s*(?:開關|設定))?"
+        r"|(?:請)?(?:將|把)\s*search all websites(?:\s*(?:開關|設定))?\s*(?:開啟|啟用)",
+        re.I,
+    ),
+    re.compile(
+        r"(?:请)?(?:开启|启用)\s*search all websites(?:\s*(?:开关|设置))?"
+        r"|(?:请)?(?:将|把)\s*search all websites(?:\s*(?:开关|设置))?\s*(?:开启|启用)",
+        re.I,
+    ),
+)
+OBSOLETE_SEARCH_ALL_WORDING = (
+    re.compile(
+        r"(?i)\b(?:uncheck|unchecked|clear(?:\s+or\s+disable)?)"
+        r"\s+(?:the\s+)?search all websites\b"
+    ),
+    re.compile(
+        r"(?i)\b(?:do\s+not|don't)\s+check\s+(?:the\s+)?search all websites\b"
+    ),
+    re.compile(r"(?:不勾選|不要勾選|取消勾選|清除)\s*(?:the\s+)?search all websites", re.I),
+    re.compile(r"(?:不勾选|不要勾选|取消勾选|清除)\s*(?:the\s+)?search all websites", re.I),
+    re.compile(
+        r"(?i)search all websites(?:\s+(?:checkbox|toggle|setting))?"
+        r"\s*(?:is|remains|stays|keep)?\s*(?:unchecked|uncleared)"
+    ),
+    re.compile(
+        r"(?i)search all websites\s*[:：]\s*(?:uncheck|clear|disable)"
+    ),
+    re.compile(
+        r"search all websites(?:\s*(?:開關|設定|复选框|选项))?\s*"
+        r"(?:不勾選|未勾選|不要勾選|取消勾選|不勾选|未勾选|不要勾选|取消勾选|清除)",
+        re.I,
+    ),
+    re.compile(
+        r"(?:將|把|将)\s*search all websites"
+        r"(?:\s*(?:開關|設定|复选框|选项))?\s*"
+        r"(?:取消勾選|不勾選|不要勾選|取消勾选|不勾选|不要勾选)",
+        re.I,
+    ),
+)
+HIDDEN_OR_INERT_HTML = re.compile(
+    r"(?is)<(?:template|noscript|script|style|pre)\b[^>]*>|"
+    r"<[^>]*\bhidden(?:\s*=\s*(?:\"[^\"]*\"|'[^']*'|[^\s>]+))?(?:\s|/?>)"
+)
 
 
 class SiteError(ValueError):
@@ -819,6 +951,427 @@ def copyable_list_text_fences(text: str) -> tuple[str, ...]:
     return tuple(payloads)
 
 
+@dataclass(frozen=True)
+class MarkdownCopyFence:
+    info: str
+    payload: str
+    prose_before: str
+    direct: bool
+    copyable: bool
+
+
+@dataclass
+class MarkdownOrderedItem:
+    content_indent: int
+    direct_prose: list[str]
+    visible_prose: list[str]
+    copy_fences: list[MarkdownCopyFence]
+    in_nested_list: bool = False
+    in_indented_code: bool = False
+
+    def direct_text(self) -> str:
+        return "\n".join(self.direct_prose)
+
+    def visible_text(self) -> str:
+        return "\n".join(self.visible_prose)
+
+
+@dataclass(frozen=True)
+class MarkdownOrderedList:
+    delimiter: str
+    items: tuple[MarkdownOrderedItem, ...]
+
+
+def leading_indent_width(line: str) -> int:
+    return len(re.match(r"^[ \t]*", line).group().expandtabs(4))
+
+
+def copy_fence_payload(lines: list[str], start: int, end: int, content_indent: int) -> str:
+    body: list[str] = []
+    for line in lines[start:end]:
+        expanded = line.expandtabs(4)
+        if leading_indent_width(expanded) >= content_indent:
+            body.append(expanded[content_indent:])
+        else:
+            body.append(line)
+    return "\n".join(body)
+
+
+def markdown_ordered_lists(text: str) -> tuple[MarkdownOrderedList, ...]:
+    visible = mask_comments_outside_fences(text)
+    lines = normalize_lf(visible).splitlines()
+    completed: list[MarkdownOrderedList] = []
+    current: MarkdownOrderedList | None = None
+    current_items: list[MarkdownOrderedItem] = []
+    current_delimiter = ""
+    index = 0
+    after_blank = False
+    while index < len(lines):
+        raw = lines[index]
+        expanded = raw.expandtabs(4)
+        ordered = TOP_LEVEL_ORDERED_ITEM.fullmatch(expanded)
+        if ordered:
+            delimiter = ordered["delimiter"]
+            if current is not None and delimiter != current_delimiter:
+                completed[-1] = MarkdownOrderedList(current_delimiter, tuple(current_items))
+                current = None
+            if current is None:
+                current_delimiter = delimiter
+                current_items = []
+                current = MarkdownOrderedList(current_delimiter, ())
+                completed.append(current)
+            lead_body = ordered["body"]
+            lead_fence = FENCE.fullmatch(lead_body)
+            nested_lead = bool(NESTED_LIST_ITEM.match(lead_body.lstrip()))
+            lead_opens_fence = bool(
+                lead_fence
+                and not (
+                    lead_fence["marker"].startswith("`")
+                    and "`" in lead_fence["info"]
+                )
+            )
+            item = MarkdownOrderedItem(
+                len(ordered["marker"].expandtabs(4)),
+                [] if nested_lead or lead_opens_fence else [lead_body],
+                [] if lead_opens_fence else [lead_body],
+                [],
+                nested_lead,
+            )
+            current_items.append(item)
+            after_blank = False
+            if lead_opens_fence:
+                marker = lead_fence["marker"]
+                opening_indent = (
+                    item.content_indent + len(lead_fence["indent"])
+                )
+                end = index + 1
+                while end < len(lines):
+                    closing_expanded = lines[end].expandtabs(4)
+                    closing = FENCE.fullmatch(closing_expanded)
+                    if (
+                        closing
+                        and closing["marker"].startswith(marker)
+                        and not closing["info"].strip()
+                        and len(closing["indent"]) <= opening_indent + 3
+                    ):
+                        break
+                    end += 1
+                require(
+                    end < len(lines),
+                    "unclosed fenced block inside Public website setup list item",
+                )
+                item.copy_fences.append(
+                    MarkdownCopyFence(
+                        lead_fence["info"].strip(),
+                        copy_fence_payload(
+                            lines,
+                            index + 1,
+                            end,
+                            item.content_indent,
+                        ),
+                        "",
+                        False,
+                        False,
+                    )
+                )
+                index = end + 1
+                continue
+            index += 1
+            continue
+        if current is None:
+            index += 1
+            continue
+        item = current_items[-1]
+        if not raw.strip():
+            after_blank = True
+            index += 1
+            continue
+        indent = leading_indent_width(raw)
+        if indent < item.content_indent and (indent == 0 or after_blank):
+            completed[-1] = MarkdownOrderedList(current_delimiter, tuple(current_items))
+            current = None
+            after_blank = False
+            continue
+        body = expanded[item.content_indent:]
+        nested_marker = bool(NESTED_LIST_ITEM.match(body.lstrip()))
+        if (
+            item.in_nested_list
+            and after_blank
+            and indent == item.content_indent
+            and not nested_marker
+        ):
+            item.in_nested_list = False
+        if nested_marker:
+            item.in_nested_list = True
+        if item.in_indented_code:
+            if not raw.strip() or indent >= item.content_indent + 4:
+                after_blank = not raw.strip()
+                index += 1
+                continue
+            item.in_indented_code = False
+        if after_blank and indent >= item.content_indent + 4:
+            item.in_indented_code = True
+            after_blank = False
+            index += 1
+            continue
+        fence = FENCE.fullmatch(expanded)
+        if fence and not (
+            fence["marker"].startswith("`") and "`" in fence["info"]
+        ):
+            marker = fence["marker"]
+            opening_indent = len(fence["indent"])
+            end = index + 1
+            while end < len(lines):
+                closing_expanded = lines[end].expandtabs(4)
+                closing = FENCE.fullmatch(closing_expanded)
+                if (
+                    closing
+                    and closing["marker"].startswith(marker)
+                    and not closing["info"].strip()
+                    and len(closing["indent"]) <= opening_indent + 3
+                ):
+                    break
+                end += 1
+            require(
+                end < len(lines),
+                "unclosed fenced block inside Public website setup list",
+            )
+            item.copy_fences.append(
+                MarkdownCopyFence(
+                    fence["info"].strip(),
+                    copy_fence_payload(
+                        lines,
+                        index + 1,
+                        end,
+                        item.content_indent,
+                    ),
+                    item.visible_text(),
+                    (
+                        not item.in_nested_list
+                        and opening_indent == item.content_indent
+                    ),
+                    (
+                        expanded == "   ```text"
+                        and not item.in_nested_list
+                        and opening_indent == item.content_indent
+                    ),
+                )
+            )
+            index = end + 1
+            after_blank = False
+            continue
+        if not item.in_nested_list:
+            item.direct_prose.append(body)
+        if nested_marker and item.visible_prose:
+            item.visible_prose[-1] += "."
+        item.visible_prose.append(body)
+        if (
+            not nested_marker
+            and after_blank
+            and item.visible_prose
+            and len(item.visible_prose) > 1
+        ):
+            item.visible_prose[-2] += "."
+        after_blank = False
+        index += 1
+    if current is not None:
+        completed[-1] = MarkdownOrderedList(current_delimiter, tuple(current_items))
+    return tuple(completed)
+
+
+def inline_markdown_text(text: str) -> str:
+    text = re.sub(r"(?m)^[ \t]*(?:[-+*]|\d+[.)])[ \t]+", "", text)
+    text = INLINE_MARKUP.sub(lambda match: match["body"], text)
+    text = re.sub(r"<(?:/)?(?:strong|em|code)>", "", text, flags=re.I)
+    text = re.sub(r"[*_~]", "", text)
+    return " ".join(text.split())
+
+
+def prose_clauses(text: str) -> tuple[str, ...]:
+    normalized = inline_markdown_text(text)
+    return tuple(
+        clause.strip(" :-–—")
+        for clause in CLAUSE_BOUNDARY.split(normalized)
+        if clause.strip(" :-–—")
+    )
+
+
+def has_search_all_disable_action(text: str) -> bool:
+    normalized = inline_markdown_text(text)
+    negated_directive = re.search(
+        r"(?i)\b(?:do\s+not|don't|never)\b"
+        r"[^.!?;。！？；]*[:：]\s*"
+        r"(?:(?:turn|switch)\s+(?:off\s+)?(?:the\s+)?search all websites"
+        r"|disable\s+(?:the\s+)?search all websites)"
+        r"|(?:不要|切勿|不可|不應|不应)[^。！？；]*[:：]\s*"
+        r"(?:關閉|停用|关闭|停用|禁用)\s*search all websites",
+        normalized,
+    )
+    if negated_directive:
+        return False
+    clauses = prose_clauses(text)
+    if any(
+        pattern.fullmatch(clause)
+        for clause in clauses
+        for pattern in SEARCH_ALL_DISABLE_DIRECT
+    ):
+        return True
+    for clause in clauses:
+        conditional_parts = tuple(
+            part.strip()
+            for part in CONDITIONAL_BOUNDARY.split(clause)
+            if part.strip()
+        )
+        if any(
+            condition.fullmatch(current) and action.fullmatch(following)
+            for condition, action in SEARCH_ALL_DISABLE_CONDITIONS
+            for current, following in zip(
+                conditional_parts,
+                conditional_parts[1:],
+            )
+        ):
+            return True
+    return False
+
+
+def has_search_all_enable_action(text: str) -> bool:
+    return any(
+        pattern.fullmatch(clause)
+        for clause in prose_clauses(text)
+        for pattern in SEARCH_ALL_ENABLE_DIRECT
+    )
+
+
+def has_obsolete_search_all_wording(text: str) -> bool:
+    return any(
+        SEARCH_ALL_WEBSITES.search(clause)
+        and any(pattern.search(clause) for pattern in OBSOLETE_SEARCH_ALL_WORDING)
+        for clause in prose_clauses(text)
+    )
+
+
+def has_add_knowledge_public_website(text: str) -> bool:
+    normalized = inline_markdown_text(text)
+    return any(
+        PUBLIC_WEBSITE_MARKER.search(normalized, match.end()) is not None
+        for match in ADD_KNOWLEDGE_MARKER.finditer(normalized)
+    )
+
+
+def has_blockquoted_fence(text: str) -> bool:
+    lines = normalize_lf(text).splitlines()
+    marker = ""
+    indent = 0
+    for line in lines:
+        content = line
+        if marker:
+            fence = FENCE.fullmatch(content)
+            if (
+                fence
+                and fence["marker"].startswith(marker)
+                and not fence["info"].strip()
+                and len(fence["indent"]) <= indent + 3
+            ):
+                marker = ""
+            continue
+        quote_depth = 0
+        while (quote := QUOTE.match(content)):
+            content = content[quote.end():]
+            quote_depth += 1
+        fence = FENCE.fullmatch(content)
+        if not fence or (
+            fence["marker"].startswith("`") and "`" in fence["info"]
+        ):
+            if not quote_depth:
+                continue
+            content = content.lstrip()
+            if fence:
+                return True
+            continue
+        if quote_depth:
+            return True
+        marker = fence["marker"]
+        indent = len(fence["indent"])
+    return False
+
+
+def public_website_list_with_payloads(
+    text: str,
+    expected: tuple[str, str, str],
+) -> MarkdownOrderedList:
+    matching = []
+    for ordered_list in markdown_ordered_lists(text):
+        payloads = [
+            fence.payload
+            for item in ordered_list.items
+            for fence in item.copy_fences
+            if fence.copyable
+        ]
+        if all(payloads.count(payload) == 1 for payload in expected):
+            matching.append(ordered_list)
+    require(
+        len(matching) == 1,
+        "Public website URL, Source Name, and Description must share one visible "
+        "top-level ordered list",
+    )
+    return matching[0]
+
+
+def validate_copilot_public_website_order(
+    source: str,
+    ordered_list: MarkdownOrderedList,
+    expected_url: str,
+) -> None:
+    open_items = []
+    url_items = []
+    for index, item in enumerate(ordered_list.items):
+        direct = inline_markdown_text(item.direct_text())
+        if has_add_knowledge_public_website(direct):
+            open_items.append(index)
+        for fence in item.copy_fences:
+            if (
+                fence.copyable
+                and fence.payload == expected_url
+            ):
+                url_items.append((index, fence))
+    require(
+        len(open_items) == 1,
+        f"{source}: Add knowledge > Public websites must be in one direct setup list item",
+    )
+    require(
+        len(url_items) == 1,
+        f"{source}: the exact Public website URL copy block must occur in one setup list item",
+    )
+    open_index = open_items[0]
+    url_index, url_fence = url_items[0]
+    disable_items = [
+        index
+        for index, item in enumerate(ordered_list.items)
+        if open_index < index < url_index
+        and has_search_all_disable_action(item.direct_text())
+    ]
+    require(
+        bool(disable_items),
+        f"{source}: Search all websites must be disabled in a separate direct list item before "
+        "the Public website URL",
+    )
+    before_url_parts = [
+        item.visible_text()
+        for item in ordered_list.items[open_index:url_index]
+    ]
+    before_url_parts.append(url_fence.prose_before)
+    require(
+        not has_search_all_enable_action(". ".join(before_url_parts)),
+        f"{source}: Search all websites must not be enabled before the Public website URL",
+    )
+    require(
+        not has_obsolete_search_all_wording(
+            "\n".join(item.visible_text() for item in ordered_list.items)
+        ),
+        f"{source}: Search all websites setup contains obsolete checkbox or clear wording",
+    )
+
+
 def validate_public_website_copy_blocks(
     source: str,
     text: str,
@@ -832,6 +1385,19 @@ def validate_public_website_copy_blocks(
             f"{source}: Public website {label} is missing an exact single-line "
             f"```text``` copy block in the setup section"
         ))
+    if "copilot-01-policy-agent" in source.replace("\\", "/").split("/"):
+        comments_masked = mask_comments_outside_fences(section)
+        hidden_or_inert = HIDDEN_OR_INERT_HTML.search(
+            mask_fenced_content(comments_masked)
+        )
+        require(
+            hidden_or_inert is None and not has_blockquoted_fence(comments_masked),
+            f"{source}: Public website setup must not contain hidden, inert, "
+            "or code-only HTML/blockquote samples",
+        )
+    ordered_list = public_website_list_with_payloads(section, expected)
+    if "copilot-01-policy-agent" in source.replace("\\", "/").split("/"):
+        validate_copilot_public_website_order(source, ordered_list, expected[0])
 
 
 def markdown_url(match: re.Match[str]) -> str:
@@ -3163,6 +3729,371 @@ lang: zh-Hant
             expected_error,
         )
 
+    copilot_source = (
+        "retail/copilot-01-policy-agent/en/index.md"
+    )
+    copilot_fixture = """## Exercise 1 - Add public website knowledge
+
+1. Open **Knowledge** > **Add knowledge** > **Public websites**.
+2. Turn off **Search all websites** first. New agents enable this setting by default, and it cannot accept a specific URL while on. Turn the toggle off here, or select `×` on the **Search all websites** chip in **Knowledge**.
+3. Enter:
+
+   ```text
+   https://www.example.test/public-context
+   ```
+
+4. Name:
+
+   ```text
+   Example public context
+   ```
+
+5. Describe:
+
+   ```text
+   Official public context; not company policy.
+   ```
+"""
+    validate_public_website_copy_blocks(
+        copilot_source,
+        copilot_fixture,
+        copy_expected,
+    )
+    validate_public_website_copy_blocks(
+        copilot_source,
+        copilot_fixture
+        + "\n10. ```sh\n"
+          "    example\n"
+          "    ```\n",
+        copy_expected,
+    )
+    validate_public_website_copy_blocks(
+        "retail/standard-01-create-agents/en/index.md",
+        copy_fixture,
+        copy_expected,
+    )
+    for localized_disable in (
+        "If Search all websites is on, turn it off.",
+        "先關閉 **Search all websites**。",
+        "先关闭 **Search all websites**。",
+        "Turn off\n   **Search all websites** first.",
+    ):
+        validate_public_website_copy_blocks(
+            copilot_source,
+            copilot_fixture.replace(
+                "Turn off **Search all websites** first."
+                " New agents enable this setting by default, and it cannot accept "
+                "a specific URL while on. Turn the toggle off here, or select `×` "
+                "on the **Search all websites** chip in **Knowledge**.",
+                localized_disable,
+            ),
+            copy_expected,
+        )
+        require(
+            has_search_all_disable_action(localized_disable),
+            f"valid disable action was rejected: {localized_disable}",
+        )
+    validate_public_website_copy_blocks(
+        copilot_source,
+        copilot_fixture.replace(
+            "Open **Knowledge** > **Add knowledge** > **Public websites**.",
+            "To add Public websites, select **Add knowledge** > "
+            "**Public websites**.",
+        ),
+        copy_expected,
+    )
+    for invalid_disable in (
+        "Keep Search all websites off.",
+        "Do not turn off Search all websites.",
+        "If Search all websites is not on, turn it off.",
+        "如果 Search all websites 已开启，关闭 Teams 通知。",
+        "如果 Search all websites 已开启，关闭此开关旁边的 Teams 通知。",
+        "若已开启，请关闭。",
+    ):
+        require(
+            not has_search_all_disable_action(invalid_disable),
+            f"invalid disable action was accepted: {invalid_disable}",
+        )
+    require(
+        has_search_all_enable_action("Turn on Search all websites again."),
+        "re-enable action with 'again' was not detected",
+    )
+    require(
+        not has_search_all_disable_action(
+            "Do not, under any circumstances, turn off Search all websites."
+        ),
+        "negated comma-delimited disable instruction was accepted",
+    )
+    for obsolete in (
+        "Uncheck Search all websites.",
+        "Clear or disable Search all websites.",
+        "不勾選 Search all websites。",
+        "取消勾選 Search all websites。",
+        "清除 Search all websites。",
+        "不勾选 Search all websites。",
+        "取消勾选 Search all websites。",
+    ):
+        require(
+            has_obsolete_search_all_wording(obsolete),
+            f"obsolete Search all websites wording was not detected: {obsolete}",
+        )
+    require(
+        not has_obsolete_search_all_wording(
+            "Keep the Search all websites explanation clear."
+        ),
+        "adjectival clear was treated as an obsolete action",
+    )
+
+    invalid_copilot_ordering = (
+        (
+            copilot_fixture.replace(
+                "2. Turn off **Search all websites** first. New agents enable this "
+                "setting by default, and it cannot accept a specific URL while on. "
+                "Turn the toggle off here, or select `×` on the **Search all "
+                "websites** chip in **Knowledge**.\n",
+                "",
+            ),
+            "must be disabled",
+        ),
+        (
+            copilot_fixture.replace(
+                "2. Turn off **Search all websites** first. New agents enable this "
+                "setting by default, and it cannot accept a specific URL while on. "
+                "Turn the toggle off here, or select `×` on the **Search all "
+                "websites** chip in **Knowledge**.\n3. Enter:\n",
+                "2. Enter:\n",
+            ).replace(
+                "4. Name:\n",
+                "3. Turn off **Search all websites** first.\n4. Name:\n",
+            ),
+            "must be disabled",
+        ),
+        (
+            copilot_fixture.replace(
+                "2. Turn off **Search all websites** first. New agents enable this "
+                "setting by default, and it cannot accept a specific URL while on. "
+                "Turn the toggle off here, or select `×` on the **Search all "
+                "websites** chip in **Knowledge**.\n3. Enter:\n",
+                "2. Turn off **Search all websites** first, then enter:\n",
+            ),
+            "must be disabled",
+        ),
+        (
+            copilot_fixture.replace(
+                "2. Turn off **Search all websites** first.",
+                "2. Keep **Search all websites** off.",
+            ),
+            "must be disabled",
+        ),
+        (
+            copilot_fixture.replace(
+                "2. Turn off **Search all websites** first.",
+                "2. Do not turn off **Search all websites**.",
+            ),
+            "must be disabled",
+        ),
+        (
+            copilot_fixture.replace(
+                "2. Turn off **Search all websites** first."
+                " New agents enable this setting by default, and it cannot accept "
+                "a specific URL while on. Turn the toggle off here, or select `×` "
+                "on the **Search all websites** chip in **Knowledge**.\n",
+                "2. More setup:\n   - Turn off **Search all websites** first.\n",
+            ),
+            "must be disabled",
+        ),
+        (
+            copilot_fixture.replace(
+                "2. Turn off **Search all websites** first."
+                " New agents enable this setting by default, and it cannot accept "
+                "a specific URL while on. Turn the toggle off here, or select `×` "
+                "on the **Search all websites** chip in **Knowledge**.\n",
+                "2. ```text\n"
+                "   Sample. Turn off Search all websites.\n"
+                "   ```\n\n"
+                "   ```sh\n"
+                "   example\n"
+                "   ```\n",
+            ),
+            "must be disabled",
+        ),
+        (
+            copilot_fixture.replace(
+                "2. Turn off **Search all websites** first."
+                " New agents enable this setting by default, and it cannot accept "
+                "a specific URL while on. Turn the toggle off here, or select `×` "
+                "on the **Search all websites** chip in **Knowledge**.\n",
+                "2. Review:\n"
+                "   <pre>Sample. Turn off Search all websites.</pre>\n",
+            ),
+            "code-only HTML",
+        ),
+        (
+            copilot_fixture.replace(
+                "2. Turn off **Search all websites** first."
+                " New agents enable this setting by default, and it cannot accept "
+                "a specific URL while on. Turn the toggle off here, or select `×` "
+                "on the **Search all websites** chip in **Knowledge**.\n",
+                "2. Review:\n"
+                "   > ```text\n"
+                "   > Sample. Turn off Search all websites.\n"
+                "   > ```\n",
+            ),
+            "blockquote samples",
+        ),
+        (
+            copilot_fixture.replace(
+                "2. Turn off **Search all websites** first."
+                " New agents enable this setting by default, and it cannot accept "
+                "a specific URL while on. Turn the toggle off here, or select `×` "
+                "on the **Search all websites** chip in **Knowledge**.\n",
+                "2. Review example:\n\n"
+                "       Sample. Turn off Search all websites.\n",
+            ),
+            "must be disabled",
+        ),
+        (
+            copilot_fixture.replace(
+                "2. Turn off **Search all websites** first.",
+                "2. Do not do the following: Turn off Search all websites.",
+            ),
+            "must be disabled",
+        ),
+        (
+            copilot_fixture.replace(
+                "2. Turn off **Search all websites** first.",
+                "2. 不要這樣做：關閉 Search all websites。",
+            ),
+            "must be disabled",
+        ),
+        (
+            copilot_fixture.replace(
+                "2. Turn off **Search all websites** first.",
+                "2. Do not do the following: Disable Search all websites.",
+            ),
+            "must be disabled",
+        ),
+        (
+            copilot_fixture.replace(
+                "2. Turn off **Search all websites** first.",
+                "2. Leave Search all websites off.",
+            ),
+            "must be disabled",
+        ),
+        (
+            copilot_fixture.replace(
+                "2. Turn off **Search all websites** first.",
+                "2. - Turn off **Search all websites** first.",
+            ),
+            "must be disabled",
+        ),
+        (
+            copilot_fixture.replace(
+                "2. Turn off **Search all websites** first."
+                " New agents enable this setting by default, and it cannot accept "
+                "a specific URL while on. Turn the toggle off here, or select `×` "
+                "on the **Search all websites** chip in **Knowledge**.\n",
+                "2. <!-- Turn off **Search all websites** first. -->\n",
+            ),
+            "must be disabled",
+        ),
+        (
+            copilot_fixture.replace(
+                "1. Open **Knowledge** > **Add knowledge** > **Public websites**.",
+                "1. <span hidden>Open **Knowledge** > **Add knowledge** > "
+                "**Public websites**.</span>",
+            ),
+            "code-only HTML",
+        ),
+        (
+            copilot_fixture.replace(
+                "2. Turn off **Search all websites** first."
+                " New agents enable this setting by default, and it cannot accept "
+                "a specific URL while on. Turn the toggle off here, or select `×` "
+                "on the **Search all websites** chip in **Knowledge**.\n",
+                "2. Read:\n\n"
+                "   ```text\n"
+                "   Turn off Search all websites first.\n"
+                "   ```\n",
+            ),
+            "must be disabled",
+        ),
+        (
+            copilot_fixture.replace(
+                "Open **Knowledge** > **Add knowledge** > **Public websites**.",
+                "Upload the HR guide through **Add knowledge**.",
+            ).replace(
+                "2. Turn off",
+                "2. Open **Public websites**.\n3. Turn off",
+            ),
+            "must be in one direct",
+        ),
+        (
+            copilot_fixture.replace(
+                "3. Enter:\n",
+                "3. Turn on **Search all websites**, then enter:\n",
+            ),
+            "must not be enabled",
+        ),
+        (
+            copilot_fixture.replace(
+                "3. Enter:\n",
+                "3. Recheck:\n   - Turn on **Search all websites**.\n4. Enter:\n",
+            ),
+            "must not be enabled",
+        ),
+        (
+            copilot_fixture.replace(
+                "3. Enter:\n",
+                "3. Review:\n\n"
+                "   + Turn on **Search all websites**\n\n"
+                "   Enter:\n",
+            ),
+            "must not be enabled",
+        ),
+        (
+            copilot_fixture.replace(
+                "2. Turn off **Search all websites** first.",
+                "2. Turn off **Search all websites** first. "
+                "Clear or disable **Search all websites**.",
+            ),
+            "obsolete checkbox or clear wording",
+        ),
+        (
+            copilot_fixture.replace(
+                "2. Turn off **Search all websites** first.",
+                "2. Turn off **Search all websites** first; "
+                "Search all websites 取消勾选。",
+            ),
+            "obsolete checkbox or clear wording",
+        ),
+        (
+            copilot_fixture.replace(
+                "2. Turn off **Search all websites** first.",
+                "2. Turn off **Search all websites** first; "
+                "将 Search all websites 取消勾选。",
+            ),
+            "obsolete checkbox or clear wording",
+        ),
+        (
+            copilot_fixture.replace(
+                "2. Turn off **Search all websites** first.",
+                "2. Turn off **Search all websites** first; "
+                "keep Search all websites unchecked.",
+            ),
+            "obsolete checkbox or clear wording",
+        ),
+    )
+    for invalid_fixture, expected_error in invalid_copilot_ordering:
+        expect_site_error(
+            lambda fixture=invalid_fixture: validate_public_website_copy_blocks(
+                copilot_source,
+                fixture,
+                copy_expected,
+            ),
+            expected_error,
+        )
+
     automotive_contract = REFINEMENT_COPY_CONTRACTS[("automotive", "en")]
     automotive_fixture = f"""---
 layout: default
@@ -3340,6 +4271,78 @@ After replying `Store staff`.
             retail_contract,
         ),
         "two standalone text blocks",
+    )
+
+    for separator in (
+        "\nBreak between setup lists.\n\n",
+        "\n\n Break between setup lists.\n",
+    ):
+        split_fixture = copilot_fixture.replace(
+            "2. Turn off **Search all websites** first. New agents enable this "
+            "setting by default, and it cannot accept a specific URL while on. "
+            "Turn the toggle off here, or select `×` on the **Search all "
+            "websites** chip in **Knowledge**.\n",
+            "2. Turn off **Search all websites** first.\n" + separator,
+        )
+        expect_site_error(
+            lambda fixture=split_fixture: validate_public_website_copy_blocks(
+                copilot_source,
+                fixture,
+                copy_expected,
+            ),
+            "must be in one direct setup list item",
+        )
+
+    split_payload_fixture = copilot_fixture.rsplit("   ```text\n", 1)
+    require(
+        len(split_payload_fixture) == 2,
+        "split payload fixture setup failed",
+    )
+    split_payload_fixture = (
+        split_payload_fixture[0]
+        + "   ```python\n"
+        + split_payload_fixture[1]
+        + "\n\nDetached description copy.\n\n"
+        "1. Use a copy block in another list:\n\n"
+        "   ```text\n"
+        f"   {copy_expected[2]}\n"
+        "   ```\n"
+    )
+    expect_site_error(
+        lambda: validate_public_website_copy_blocks(
+            copilot_source,
+            split_payload_fixture,
+            copy_expected,
+        ),
+        "must share one visible top-level ordered list",
+    )
+    split_tilde_fixture = split_payload_fixture.replace(
+        "   ```python\n",
+        "   ~~~text\n",
+        1,
+    ).replace(
+        "   ```\n\n\nDetached description copy.",
+        "   ~~~\n\n\nDetached description copy.",
+        1,
+    )
+    expect_site_error(
+        lambda: validate_public_website_copy_blocks(
+            copilot_source,
+            split_tilde_fixture,
+            copy_expected,
+        ),
+        "must share one visible top-level ordered list",
+    )
+    validate_public_website_copy_blocks(
+        copilot_source,
+        copilot_fixture.replace(
+            "3. Enter:\n\n   ```text\n",
+            "3. Review:\n"
+            "   - Nested note.\n\n"
+            "   Enter:\n\n"
+            "   ```text\n",
+        ),
+        copy_expected,
     )
 
     table_copy_layout = "\n".join(

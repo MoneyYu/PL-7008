@@ -66,8 +66,8 @@
     },
     {
       "path": "docs/automotive-manufacturing/copilot-01-policy-agent/en/index.md",
-      "bytes": 9431,
-      "sha256": "aaaf4ce5d192d357d61760fb53620304315e0559851f75424224750a21f91ea4"
+      "bytes": 9639,
+      "sha256": "a51f4af98e99fd380ff54cec4758fe1f68027fd107cb2065e4d84f1982ce4947"
     },
     {
       "path": "docs/automotive-manufacturing/copilot-01-policy-agent/index.md",
@@ -76,13 +76,13 @@
     },
     {
       "path": "docs/automotive-manufacturing/copilot-01-policy-agent/zh-cn/index.md",
-      "bytes": 8814,
-      "sha256": "e98f211260057963a4ae210408879296d0f23612757dde14b77d3131ceb8ad93"
+      "bytes": 9035,
+      "sha256": "fa7afe766139936651f9bb1298b65cc95f3d251c1523133c45d4b5568b76a058"
     },
     {
       "path": "docs/automotive-manufacturing/copilot-01-policy-agent/zh-tw/index.md",
-      "bytes": 8807,
-      "sha256": "5c52e3ce0ef552ca43357e5deb70335ecb35d3b7c825338899c15ca49d4a5a39"
+      "bytes": 9028,
+      "sha256": "5f6daef6ba6c532f6fe90616fac12686866661dbb07e01c7f57d47db3cf8b5bc"
     },
     {
       "path": "docs/automotive-manufacturing/copilot-02-knowledge-tools-skills/en/index.md",

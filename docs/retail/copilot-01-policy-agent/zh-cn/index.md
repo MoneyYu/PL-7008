@@ -116,7 +116,7 @@ You are the Retail Operations Assistant for Tailwind Traders. Help store and hea
 ### Task 2.2 - 添加指定 public website
 
 1. 在 **Build** > **Knowledge** 打开 **Add knowledge** > **Public websites**。
-2. 先关闭 **Search all websites**。这只会禁用此来源的广泛 Web search，不会关闭模型的内置知识。
+2. 先关闭 **Search all websites**。新 Agent 默认会开启此设置，而且开启时 Copilot Studio 无法输入指定网站 URL。请在此关闭 toggle，或在 **Knowledge** 的 **Search all websites** chip 上选择 `×`。这只会禁用广泛 Web search，不会关闭模型的内置知识。
 3. 输入：
 
    ```text

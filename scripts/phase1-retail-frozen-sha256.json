@@ -66,8 +66,8 @@
     },
     {
       "path": "docs/retail/copilot-01-policy-agent/en/index.md",
-      "bytes": 9051,
-      "sha256": "e623d967db76c69f847166038ded825556d97f7f2e0784d6fe514296bb39b2a9"
+      "bytes": 9245,
+      "sha256": "bdba63f607bc537af76e21f8e11f2b6c64a5fd048cda92f3fab496904e166465"
     },
     {
       "path": "docs/retail/copilot-01-policy-agent/index.md",
@@ -76,13 +76,13 @@
     },
     {
       "path": "docs/retail/copilot-01-policy-agent/zh-cn/index.md",
-      "bytes": 7915,
-      "sha256": "7fbbbe8b70bcd8206d497d6550fbc2d240e30f4a15a45f5e69e490a694f9c23e"
+      "bytes": 8098,
+      "sha256": "5e720414a6955073d61d3274c9ac8f74c98c2fd643b40c8bdcfeb669dadf18f5"
     },
     {
       "path": "docs/retail/copilot-01-policy-agent/zh-tw/index.md",
-      "bytes": 7915,
-      "sha256": "00046dfa47087f6212a7baf2ad0788751cfef2a65e671d715d17070a3b75e104"
+      "bytes": 8095,
+      "sha256": "82bb55df5563c7971c88afee90465ca3663def25c6b855e871651584bb0fa083"
     },
     {
       "path": "docs/retail/copilot-02-knowledge-tools-skills/en/index.md",
