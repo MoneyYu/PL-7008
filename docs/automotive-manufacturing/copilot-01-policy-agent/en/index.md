@@ -78,7 +78,11 @@ Create **`EV Launch Operations Assistant`** once in the **Microsoft Copilot harn
 
 8. Under **Suggested prompts**, select **Add a suggested prompt** for each item:
 
-   - **Title:** Marriage leave
+   - **Title:**
+
+     ```text
+     Marriage leave
+     ```
 
      **Message:**
 
@@ -86,7 +90,11 @@ Create **`EV Launch Operations Assistant`** once in the **Microsoft Copilot harn
      How many paid days of marriage leave are available?
      ```
 
-   - **Title:** Launch Ramp leave
+   - **Title:**
+
+     ```text
+     Launch Ramp leave
+     ```
 
      **Message:**
 
@@ -94,7 +102,11 @@ Create **`EV Launch Operations Assistant`** once in the **Microsoft Copilot harn
      I work on the Shop Floor. Can I take annual leave on March 19-20?
      ```
 
-   - **Title:** Shift date
+   - **Title:**
+
+     ```text
+     Shift date
+     ```
 
      **Message:**
 
@@ -102,7 +114,11 @@ Create **`EV Launch Operations Assistant`** once in the **Microsoft Copilot harn
      My Night shift starts March 21 and ends March 22. Which date applies?
      ```
 
-   - **Title:** Public context
+   - **Title:**
+
+     ```text
+     Public context
+     ```
 
      **Message:**
 

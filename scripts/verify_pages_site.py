@@ -34,6 +34,11 @@ LAB_SLUGS = (
     "copilot-04-evaluate-publish",
     "copilot-05-multi-agent-a2a",
 )
+COPY_BLOCK_SLUGS = (
+    "standard-01-create-agents",
+    "copilot-01-policy-agent",
+    "copilot-04-evaluate-publish",
+)
 BUSINESS_UNITS = {
     "retail": {
         "shared": (
@@ -297,6 +302,28 @@ REFINEMENT_COPY_BLOCKS = {
 }
 PUBLIC_WEBSITE_MARKER = re.compile(r"(?i)public websites?|公開網站|公开网站")
 ADD_KNOWLEDGE_MARKER = re.compile(r"(?i)\+?\s*add knowledge")
+COPY_BLOCK_SECTIONS = {
+    ("retail", "standard-01-create-agents"): (2, 4),
+    ("electronics-manufacturing", "standard-01-create-agents"): (2, 5),
+    ("automotive-manufacturing", "standard-01-create-agents"): (2, 5),
+    ("retail", "copilot-01-policy-agent"): (3,),
+    ("electronics-manufacturing", "copilot-01-policy-agent"): (4,),
+    ("automotive-manufacturing", "copilot-01-policy-agent"): (1,),
+    ("retail", "copilot-04-evaluate-publish"): (7,),
+    ("electronics-manufacturing", "copilot-04-evaluate-publish"): (8,),
+    ("automotive-manufacturing", "copilot-04-evaluate-publish"): (7,),
+}
+EXERCISE_HEADING = re.compile(
+    r"(?i)^(?:Exercise|練習|练习)\s+(?P<number>\d+)(?=\s|[-:—–]|$)"
+)
+ATX_HEADING = re.compile(
+    r"(?m)^(?P<marks>#{1,6})[ \t]+(?P<title>[^\n]+?)[ \t]*$"
+)
+ORDERED_LIST_ITEM = re.compile(r"^(?P<indent> *)(?P<number>\d+)[.)][ \t]+")
+MARKDOWN_FENCE = re.compile(
+    r"^(?P<indent> *)(?P<marker>`{3,}|~{3,})(?P<info>.*)$"
+)
+MARKDOWN_QUOTE = re.compile(r"^ {0,3}>[ \t]?")
 TRAINER_DOCS = frozenset(
     {
         "teaching-guide.md",
@@ -682,6 +709,21 @@ def verify_source(docs_dir: Path) -> None:
     inventory = tree_inventory(docs_dir)
     verify_exact_inventory("docs source inventory", inventory.files, EXPECTED_SOURCE_FILES)
     verify_config(docs_dir)
+    layout = (docs_dir / "_layouts" / "default.html").read_text(encoding="utf-8")
+    site_script = (docs_dir / "assets" / "site.js").read_text(encoding="utf-8")
+    require(
+        "/assets/site.js" in layout and "defer" in layout,
+        "_layouts/default.html must load the deferred assets/site.js Copy-button script",
+    )
+    require(
+        'querySelectorAll(".language-text pre")' in site_script,
+        "assets/site.js is missing the .language-text pre Copy-button selector",
+    )
+    require(
+        '.replace(/\\r\\n?/g, "\\n")' in site_script
+        and '.replace(/\\n$/, "")' in site_script,
+        "assets/site.js must strip one terminal newline before copying a text block",
+    )
     for relative in sorted(PUBLISHABLE_SOURCE_FILES - {"_config.yml"}):
         path = docs_dir / relative
         if path.suffix.casefold() not in {".html", ".md", ".yml", ".js", ".css"}:
@@ -728,6 +770,286 @@ def sha256(path: Path) -> str:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def structural_markdown(line: str, in_html_comment: bool) -> tuple[str, bool]:
+    visible: list[str] = []
+    position = 0
+    while position < len(line):
+        if in_html_comment:
+            end = line.find("-->", position)
+            if end < 0:
+                return "".join(visible), True
+            position = end + 3
+            in_html_comment = False
+            continue
+        start = line.find("<!--", position)
+        if start < 0:
+            visible.append(line[position:])
+            break
+        visible.append(line[position:start])
+        position = start + 4
+        in_html_comment = True
+    return "".join(visible), in_html_comment
+
+
+def markdown_text_fence_payloads(source: str) -> tuple[str, ...]:
+    payloads: list[str] = []
+    block: list[str] | None = None
+    marker = ""
+    indent = 0
+    depth = 0
+    info = ""
+    opened = 0
+    in_html_comment = False
+    for number, line in enumerate(source.replace("\r\n", "\n").splitlines(True), 1):
+        content = line
+        level = 0
+        while (block is None or level < depth) and (quote := MARKDOWN_QUOTE.match(content)):
+            content = content[quote.end():]
+            level += 1
+        structural_content = content
+        if block is None:
+            structural_content, in_html_comment = structural_markdown(
+                content, in_html_comment,
+            )
+        fence = MARKDOWN_FENCE.fullmatch(structural_content.rstrip("\n"))
+        if block is None:
+            if fence and not (
+                fence["marker"].startswith("`") and "`" in fence["info"]
+            ):
+                marker = fence["marker"]
+                indent = len(fence["indent"])
+                depth = level
+                info = fence["info"].strip()
+                opened = number
+                block = []
+            continue
+        if (
+            level == depth
+            and fence
+            and fence["marker"].startswith(marker)
+            and not fence["info"].strip()
+            and len(fence["indent"]) <= indent + 3
+        ):
+            if info == "text":
+                payloads.append("".join(block))
+            block = None
+            continue
+        offset = min(indent, len(content) - len(content.lstrip(" ")))
+        block.append(content[offset:])
+    require(block is None, f"unclosed {marker} code fence at line {opened}")
+    return tuple(payloads)
+
+
+def exercise_number(heading: str) -> int | None:
+    match = EXERCISE_HEADING.match(heading)
+    return int(match["number"]) if match else None
+
+
+def markdown_exercise_section(text: str, number: int) -> str:
+    headings = tuple(
+        heading
+        for heading in ATX_HEADING.finditer(text)
+        if len(heading["marks"]) == 2
+    )
+    for index, heading in enumerate(headings):
+        if exercise_number(heading["title"].strip()) != number:
+            continue
+        end = headings[index + 1].start() if index + 1 < len(headings) else len(text)
+        return text[heading.start():end]
+    raise VerificationError(f"missing Exercise {number} Markdown section")
+
+
+def ordered_list_restarts(text: str) -> tuple[int, ...]:
+    marker = ""
+    indent = 0
+    depth = 0
+    list_open = False
+    after_blank = False
+    restarts: list[int] = []
+    in_comment = False
+    for raw in text.replace("\r\n", "\n").splitlines(keepends=True):
+        content = raw
+        level = 0
+        while (not marker or level < depth) and (quote := MARKDOWN_QUOTE.match(content)):
+            content = content[quote.end():]
+            level += 1
+        fence = MARKDOWN_FENCE.fullmatch(content.rstrip("\n"))
+        if marker:
+            if (
+                level == depth
+                and fence
+                and fence["marker"].startswith(marker)
+                and not fence["info"].strip()
+                and len(fence["indent"]) <= indent + 3
+            ):
+                marker = ""
+            continue
+        if in_comment:
+            end = content.find("-->")
+            if end >= 0:
+                in_comment = False
+                content = content[end + 3:]
+            else:
+                continue
+        comment_start = content.find("<!--")
+        if comment_start >= 0:
+            comment_end = content.find("-->", comment_start + 4)
+            if comment_end < 0:
+                in_comment = True
+                content = content[:comment_start]
+            else:
+                content = content[:comment_start] + content[comment_end + 3:]
+            list_open = False
+        if fence and not (
+            fence["marker"].startswith("`") and "`" in fence["info"]
+        ):
+            marker = fence["marker"]
+            indent = len(fence["indent"])
+            depth = level
+            if indent == 0:
+                list_open = False
+            after_blank = False
+            continue
+        line = content.removesuffix("\n")
+        if not line.strip():
+            after_blank = True
+            continue
+        item = ORDERED_LIST_ITEM.match(line)
+        if item and not item["indent"]:
+            number = int(item["number"])
+            if number > 1 and not list_open:
+                restarts.append(number)
+            list_open = True
+            after_blank = False
+            continue
+        if line.startswith((" ", "\t")):
+            continue
+        if (
+            ATX_HEADING.match(line)
+            or re.match(r"^(?:-{3,}|\*{3,}|_{3,})\s*$", line)
+            or (after_blank and list_open)
+            or re.match(r"^[-*+][ \t]+", line)
+            or line.startswith("|")
+        ):
+            list_open = False
+        after_blank = False
+    return tuple(restarts)
+
+
+def stranded_text_fences(text: str) -> tuple[int, ...]:
+    marker = ""
+    indent = 0
+    depth = 0
+    list_open = False
+    after_blank = False
+    stranded: list[int] = []
+    in_comment = False
+    for number, raw in enumerate(text.replace("\r\n", "\n").splitlines(keepends=True), 1):
+        content = raw
+        level = 0
+        while (not marker or level < depth) and (quote := MARKDOWN_QUOTE.match(content)):
+            content = content[quote.end():]
+            level += 1
+        fence = MARKDOWN_FENCE.fullmatch(content.rstrip("\n"))
+        if marker:
+            if (
+                level == depth
+                and fence
+                and fence["marker"].startswith(marker)
+                and not fence["info"].strip()
+                and len(fence["indent"]) <= indent + 3
+            ):
+                marker = ""
+            continue
+        if in_comment:
+            end = content.find("-->")
+            if end >= 0:
+                in_comment = False
+                content = content[end + 3:]
+            else:
+                continue
+        comment_start = content.find("<!--")
+        if comment_start >= 0:
+            comment_end = content.find("-->", comment_start + 4)
+            if comment_end < 0:
+                in_comment = True
+                content = content[:comment_start]
+            else:
+                content = content[:comment_start] + content[comment_end + 3:]
+            list_open = False
+        if fence and not (
+            fence["marker"].startswith("`") and "`" in fence["info"]
+        ):
+            indent = len(fence["indent"])
+            if indent > 0 and fence["info"].strip() == "text" and not list_open:
+                stranded.append(number)
+            marker = fence["marker"]
+            depth = level
+            if indent == 0:
+                list_open = False
+            after_blank = False
+            continue
+        line = content.removesuffix("\n")
+        if not line.strip():
+            after_blank = True
+            continue
+        item = ORDERED_LIST_ITEM.match(line)
+        if item and not item["indent"]:
+            list_open = True
+            after_blank = False
+            continue
+        if line.startswith((" ", "\t")):
+            continue
+        if (
+            ATX_HEADING.match(line)
+            or re.match(r"^(?:-{3,}|\*{3,}|_{3,})\s*$", line)
+            or (after_blank and list_open)
+            or re.match(r"^[-*+][ \t]+", line)
+            or line.startswith("|")
+        ):
+            list_open = False
+        after_blank = False
+    return tuple(stranded)
+
+
+def copy_block_markdown_files() -> set[str]:
+    return {
+        f"{directory}/{slug}/{locale}/index.md"
+        for directory in BUSINESS_UNITS
+        for slug in COPY_BLOCK_SLUGS
+        for locale in LOCALES
+    }
+
+
+def copy_block_sections(source: str) -> tuple[int, ...]:
+    parts = source.replace("\\", "/").split("/")
+    require(
+        len(parts) == 4 and parts[2] in LOCALES and parts[3] == "index.md",
+        f"unsupported copy-block source path: {source}",
+    )
+    return COPY_BLOCK_SECTIONS[(parts[0], parts[1])]
+
+
+def verify_rendered_copy_blocks(
+    relative: str,
+    blocks: list[CopyablePreBlock],
+    expected: tuple[str, ...],
+) -> None:
+    for index, block in enumerate(blocks):
+        require(
+            len(block.codes) == 1,
+            f"{relative}: rendered .language-text pre #{index + 1} must contain exactly one "
+            "<code> element because the Copy button uses the first code element",
+        )
+    actual = tuple(single_line_copy_payload(code) for block in blocks for code in block.codes)
+    normalized_expected = tuple(single_line_copy_payload(value) for value in expected)
+    require(
+        actual == normalized_expected,
+        f"{relative}: rendered .language-text pre payloads differ from Markdown text fences "
+        f"(expected {len(normalized_expected)}, found {len(actual)})",
+    )
 
 
 @dataclass(frozen=True)
@@ -1492,6 +1814,43 @@ def verify_refinement_copy_blocks(pages: dict[str, ParsedPage]) -> None:
                 )
 
 
+def verify_copyable_text_blocks(
+    docs_dir: Path,
+    pages: dict[str, ParsedPage],
+) -> None:
+    source_files = copy_block_markdown_files()
+    require(len(source_files) == 27, "copy-block contract must cover exactly 27 pages")
+    for source in sorted(source_files):
+        relative = source.removesuffix("index.md") + "index.html"
+        page = pages.get(relative)
+        require(page is not None, f"{relative}: missing rendered page for copy-block contract")
+        text = (docs_dir / source).read_text(encoding="utf-8")
+        for number in copy_block_sections(source):
+            section = markdown_exercise_section(text, number)
+            restarts = ordered_list_restarts(section)
+            require(
+                not restarts,
+                f"{source}: Exercise {number} restarts an ordered list at step(s) "
+                f"{', '.join(map(str, restarts))}",
+            )
+            stranded = stranded_text_fences(section)
+            require(
+                not stranded,
+                f"{source}: Exercise {number} has indented text fence(s) outside an "
+                f"ordered-list item at line(s) {', '.join(map(str, stranded))}",
+            )
+        expected = markdown_text_fence_payloads(text)
+        require(
+            expected,
+            f"{source}: copy-block contract page has no Markdown text fences",
+        )
+        verify_rendered_copy_blocks(
+            relative,
+            page.parser.copyable_pre_blocks,
+            expected,
+        )
+
+
 def verify_references(pages: dict[str, ParsedPage], site_files: frozenset[str]) -> None:
     linked_downloads: set[str] = set()
     for relative, page in pages.items():
@@ -1547,6 +1906,7 @@ def verify_site(docs_dir: Path, site_dir: Path) -> None:
     pages = parse_html_pages(site_dir)
     verify_public_website_copy_blocks(pages)
     verify_refinement_copy_blocks(pages)
+    verify_copyable_text_blocks(docs_dir, pages)
     verify_references(pages, inventory.files)
 
 
@@ -1562,6 +1922,11 @@ def fixture_site_js() -> str:
     return r"""(function () {
   "use strict";
   const DOWNLOAD_FILE_EXT_RE = /\.(?:csv|docx?|pdf|pptx?|xlsx?|zip)$/i;
+  function addCopyButtons(win, doc) {
+    doc.querySelectorAll(".language-text pre");
+    var text = "Fixture copy block\n";
+    text.replace(/\r\n?/g, "\n").replace(/\n$/, "");
+  }
   function enhanceFileDownloadLinks(win, doc) {
     doc.querySelectorAll(".markdown-body a[href]").forEach(function (anchor) {
       anchor.setAttribute("target", "_blank");
@@ -1595,7 +1960,7 @@ def fixture_layout() -> str:
 
 def fixture_page(
     lang: str,
-    copy_blocks: tuple[str, str, str] | None = None,
+    copy_blocks: tuple[str, ...] | None = None,
     refinement: RefinementCopyContract | None = None,
     downloads: Iterable[str] = (),
 ) -> str:
@@ -1728,11 +2093,38 @@ defaults:
 """,
     )
     write_fixture_file(docs_dir / "_layouts/default.html", fixture_layout())
+    copy_sources = copy_block_markdown_files()
     for relative in TRAINER_DOCS | EXPECTED_MARKDOWN_FILES:
         lang = "zh-Hant" if "/zh-tw/" in relative else "zh-Hans" if "/zh-cn/" in relative else "en"
+        relative_html = (
+            relative.removesuffix("index.md") + "index.html"
+            if relative.endswith("index.md")
+            else ""
+        )
+        copy_blocks = expected_public_website_copy_blocks(relative_html)
+        refinement = expected_refinement_copy_blocks(relative_html)
+        if copy_blocks is None and relative in copy_sources:
+            copy_blocks = ("Fixture copy block",)
+        copy_source = ""
+        if copy_blocks is not None:
+            copy_source = "".join(
+                f"\n## Exercise {number}\n"
+                for number in copy_block_sections(relative)
+            ) + "".join(
+                f"\n```text\n{payload}\n```\n"
+                for payload in copy_blocks
+            )
+        if refinement is not None:
+            copy_source += (
+                f"\n## {refinement.section}\n"
+                f"\n```text\n{refinement.prompt}\n```\n"
+                f"\n```text\n{refinement.instruction}\n```\n"
+                f"\n```text\n{refinement.prompt}\n```\n"
+            )
         write_fixture_file(
             docs_dir / relative,
-            f"---\nlayout: default\ntitle: Fixture\nlang: {lang}\n---\n\n# Fixture\n",
+            f"---\nlayout: default\ntitle: Fixture\nlang: {lang}\n---\n\n# Fixture\n"
+            f"{copy_source}",
         )
     for relative in EXPECTED_STATIC_FILES:
         source = fixture_site_js() if relative == "assets/site.js" else f"fixture:{relative}\n"
@@ -1745,11 +2137,15 @@ defaults:
         write_fixture_file(site_dir / relative, f"fixture-theme:{relative}\n")
     for relative in EXPECTED_HTML_FILES:
         downloads = DOWNLOADABLE_STATIC_FILES if relative == "index.html" else ()
+        source = relative.removesuffix("index.html") + "index.md"
+        copy_blocks = expected_public_website_copy_blocks(relative)
+        if copy_blocks is None and source in copy_sources:
+            copy_blocks = ("Fixture copy block",)
         write_fixture_file(
             site_dir / relative,
             fixture_page(
                 expected_language(relative),
-                expected_public_website_copy_blocks(relative),
+                copy_blocks,
                 refinement=expected_refinement_copy_blocks(relative),
                 downloads=downloads,
             ),
@@ -1788,6 +2184,38 @@ def replace_in_file(path: Path, old: str, new: str) -> None:
 
 
 def self_test() -> None:
+    require(
+        ordered_list_restarts(
+            "1. First\n\n#### Copy blocks\n\n```text\nTitle\n```\n\n2. Second\n"
+        ) == (2,),
+        "ordered-list restart fixture was not detected after a column-zero heading/fence",
+    )
+    require(
+        not ordered_list_restarts(
+            "1. First\n\n   ```text\n   Title\n   ```\n\n2. Second\n"
+        ),
+        "ordered-list continuation fixture was incorrectly rejected",
+    )
+    require(
+        ordered_list_restarts("1. First\n\n<!-- c -->\n2. Second\n") == (2,),
+        "single-line HTML comment did not preserve following list analysis",
+    )
+    require(
+        stranded_text_fences("Heading\n\n   ```text\n   Title\n   ```\n") == (3,),
+        "stranded indented text fence fixture was not detected",
+    )
+    require(
+        not stranded_text_fences("1. First\n\n   ```text\n   Title\n   ```\n"),
+        "valid list-owned indented text fence was incorrectly rejected",
+    )
+    require(
+        markdown_text_fence_payloads(
+            "   ```text\n   Title\n   ```\n"
+            "<!--\n```text\nHidden\n```\n-->\n"
+        ) == ("Title\n",),
+        "Markdown text-fence parser did not de-indent or ignore comments",
+    )
+
     with tempfile.TemporaryDirectory(prefix="pl7008-pages-") as temporary:
         root = Path(temporary)
         docs_dir, site_dir = create_clean_fixture(root)
@@ -1831,6 +2259,65 @@ def self_test() -> None:
         root = Path(temporary.name)
         docs_dir, site_dir = create_clean_fixture(root)
         return temporary, docs_dir, site_dir
+
+    copy_source = "retail/copilot-04-evaluate-publish/en/index.md"
+    copy_relative = "retail/copilot-04-evaluate-publish/en/index.html"
+
+    temporary, docs_dir, site_dir = fixture()
+    replace_in_file(
+        site_dir / copy_relative,
+        "<code>Fixture copy block\n</code>",
+        "<code>Changed copy block\n</code>",
+    )
+    expect_rejected(
+        "prompt copy payload mismatch",
+        lambda: verify_site(docs_dir, site_dir),
+        "rendered .language-text pre payloads differ",
+    )
+    temporary.cleanup()
+    cases += 1
+
+    temporary, docs_dir, site_dir = fixture()
+    replace_in_file(
+        docs_dir / copy_source,
+        "```text\nFixture copy block\n```",
+        "```prompt\nFixture copy block\n```",
+    )
+    expect_rejected(
+        "prompt source without text fence",
+        lambda: verify_site(docs_dir, site_dir),
+        "copy-block contract page has no Markdown text fences",
+    )
+    temporary.cleanup()
+    cases += 1
+
+    temporary, docs_dir, site_dir = fixture()
+    replace_in_file(
+        docs_dir / "assets/site.js",
+        'querySelectorAll(".language-text pre")',
+        'querySelectorAll(".missing-copy-selector")',
+    )
+    expect_rejected(
+        "missing site script copy selector",
+        lambda: verify_site(docs_dir, site_dir),
+        "missing the .language-text pre Copy-button selector",
+    )
+    temporary.cleanup()
+    cases += 1
+
+    temporary, docs_dir, site_dir = fixture()
+    replace_in_file(
+        docs_dir / "assets/site.js",
+        '.replace(/\\n$/, "")',
+        '.replace(/\\n\\n$/, "")',
+    )
+    expect_rejected(
+        "missing terminal newline trim",
+        lambda: verify_source(docs_dir),
+        "strip one terminal newline",
+    )
+    temporary.cleanup()
+    cases += 1
 
     target_relative = "retail/copilot-01-policy-agent/en/index.html"
     target_blocks = expected_public_website_copy_blocks(target_relative)
@@ -2783,10 +3270,8 @@ def self_test() -> None:
     cases += 1
 
     temporary, docs_dir, site_dir = fixture()
-    write_fixture_file(
-        docs_dir / "assets/site.js",
-        'window.location.assign("/PL-7008/teaching-guide/");\n',
-    )
+    with (docs_dir / "assets/site.js").open("a", encoding="utf-8") as stream:
+        stream.write('window.location.assign("/PL-7008/teaching-guide/");\n')
     expect_rejected(
         "trainer route in site script",
         lambda: verify_source(docs_dir),

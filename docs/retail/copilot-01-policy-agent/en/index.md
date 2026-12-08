@@ -172,19 +172,37 @@ Hi. I can help with Tailwind Traders leave, benefits, retail operations, and the
 
 ### Task 3.2 - Add suggested prompts
 
-Set **Title** to `Marriage leave entitlement`, then enter this **Message**:
+**Title**
+
+```text
+Marriage leave entitlement
+```
+
+**Message**
 
 ```text
 How many days of marriage leave do I get?
 ```
 
-Set **Title** to `December annual leave`, then enter this **Message**:
+**Title**
+
+```text
+December annual leave
+```
+
+**Message**
 
 ```text
 Can Store staff take annual leave from 1 to 5 December?
 ```
 
-Set **Title** to `Submit a leave request`, then enter this **Message**:
+**Title**
+
+```text
+Submit a leave request
+```
+
+**Message**
 
 ```text
 Where do I submit a leave request?

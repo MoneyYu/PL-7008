@@ -79,7 +79,11 @@ lang: zh-Hant
 
 8. 在 **Suggested prompts** 為每一項選 **Add a suggested prompt**：
 
-   - **Title:** Marriage leave
+   - **Title:**
+
+     ```text
+     Marriage leave
+     ```
 
      **Message:**
 
@@ -87,7 +91,11 @@ lang: zh-Hant
      How many paid days of marriage leave are available?
      ```
 
-   - **Title:** Launch Ramp leave
+   - **Title:**
+
+     ```text
+     Launch Ramp leave
+     ```
 
      **Message:**
 
@@ -95,7 +103,11 @@ lang: zh-Hant
      I work on the Shop Floor. Can I take annual leave on March 19-20?
      ```
 
-   - **Title:** Shift date
+   - **Title:**
+
+     ```text
+     Shift date
+     ```
 
      **Message:**
 
@@ -103,7 +115,11 @@ lang: zh-Hant
      My Night shift starts March 21 and ends March 22. Which date applies?
      ```
 
-   - **Title:** Public context
+   - **Title:**
+
+     ```text
+     Public context
+     ```
 
      **Message:**
 

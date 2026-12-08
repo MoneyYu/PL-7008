@@ -200,10 +200,17 @@ Agent 詢問 station，inventory 0-call。
 4. 選取 **Microsoft Teams only**。
 5. 若顯示 **About info**，設定：
 
-| 欄位 | 值 |
-|---|---|
-| Short description | `Answers FATP HR and Peak Ramp policy, checks plant fixture inventory, and runs confirmed handoff alerts.` |
-| Long description | `Tailwind Traders FATP operations assistant for policy, exact-station inventory, and approved handoff workflows.` |
+   **Short description**
+
+   ```text
+   FATP HR and Peak Ramp policy, fixture inventory, and confirmed handoff alerts.
+   ```
+
+   **Long description**
+
+   ```text
+   Tailwind Traders FATP operations assistant for policy, exact-station inventory, and approved handoff workflows.
+   ```
 
 6. 選取 **Add channel**。
 7. 選取 **Publish agent**，等待 Agent 與 channel 都完成。

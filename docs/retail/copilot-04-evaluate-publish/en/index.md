@@ -254,10 +254,17 @@ Preserve both test sets without rewriting or deleting them.
 2. Select **Microsoft Teams only**.
 3. In **About info**, enter:
 
-   | Field | Value |
-   |---|---|
-   | Short description | `Retail HR, policy, inventory, and action assistance for Tailwind Traders.` |
-   | Long description | `Answers from configured HR and Retail sources, queries the store's Dataverse inventory, and runs confirmed Mega Sale alert workflows.` |
+   **Short description**
+
+   ```text
+   Retail HR, policy, inventory, and action assistance for Tailwind Traders.
+   ```
+
+   **Long description**
+
+   ```text
+   Answers from configured HR and Retail sources, queries the store's Dataverse inventory, and runs confirmed Mega Sale alert workflows.
+   ```
 
 4. Select **Add channel**.
 5. Select **Publish agent**.
