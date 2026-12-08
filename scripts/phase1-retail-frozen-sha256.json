@@ -1,7 +1,7 @@
 {
   "phase": 1,
   "frozen_directory": "docs/retail",
-  "generated_utc": "2026-12-08T09:56:59Z",
+  "generated_utc": "2026-12-08T15:50:02Z",
   "file_count": 70,
   "files": [
     {
@@ -66,8 +66,8 @@
     },
     {
       "path": "docs/retail/copilot-01-policy-agent/en/index.md",
-      "bytes": 7665,
-      "sha256": "bef17b959465be5ad323e79b929d1b3dfa381eb60dd2cf9fe2b899c68731d071"
+      "bytes": 9090,
+      "sha256": "bb3872dd57dd5efa52d365b3f948500531bb8c243503f35efa80527cf9c6b39d"
     },
     {
       "path": "docs/retail/copilot-01-policy-agent/index.md",
@@ -76,13 +76,13 @@
     },
     {
       "path": "docs/retail/copilot-01-policy-agent/zh-cn/index.md",
-      "bytes": 6510,
-      "sha256": "0c288d73bb5a2b84f1f5baaeda119bd28db29b402a77833cbfe8948debed03dc"
+      "bytes": 7966,
+      "sha256": "443711193e800f061c58e88a8196e473c689ffb3ded49eda2f909ef788aa05df"
     },
     {
       "path": "docs/retail/copilot-01-policy-agent/zh-tw/index.md",
-      "bytes": 6610,
-      "sha256": "76a4ec1d38acd10595a1de531489b4bfc536d18b46ced0a626c7fa6edab6cfd5"
+      "bytes": 7945,
+      "sha256": "6fc34f2ae86fc9959cfd0733bc8dfa5d672c1b10f890acd656bb8bd4729e6cf1"
     },
     {
       "path": "docs/retail/copilot-02-knowledge-tools-skills/en/index.md",
