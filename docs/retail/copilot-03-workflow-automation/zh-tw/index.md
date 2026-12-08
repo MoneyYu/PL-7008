@@ -1,10 +1,10 @@
 ---
 layout: default
-title: Copilot 03 - Mega Sale Action Alert Agent（繁體中文）
+title: Copilot 03 - 加入 Mega Sale Action Alert（繁體中文）
 lang: zh-Hant
 ---
 
-# Copilot 03 - Mega Sale Action Alert Agent（繁體中文）
+# Copilot 03 - 加入 Mega Sale Action Alert（繁體中文）
 
 [English](../en/index.md) \| **繁體中文** \| [简体中文](../zh-cn/index.md)
 
@@ -12,220 +12,219 @@ lang: zh-Hant
 
 ## 關於本 Lab
 
-你會為 **Microsoft Copilot harness** agent 建立獨立 workflow。**Mega Sale Action Alert Agent** 先收集精確的核准目的地、主旨與處理訊息，顯示確認後才呼叫訓練通知 workflow。
+開啟 Copilot 01-02 保留的 **Retail Operations Assistant**，在同一 Agent 建立一個 Workflow Tool：
 
+```text
+Send Mega Sale Action Alert
+```
+
+Workflow 收集單一 exact destination、subject、action message，先以 fixed allowlist 驗證，再要求 end-user confirmation，最後同步回傳 `Status` 與 `Confirmation`。本 Lab 驗證四條路徑：成功、缺少資訊、取消、rejection／受控 failure。
+
+- **軌道：**Microsoft Copilot harness、New experience
 - **官方 Lab：**[Create a task notification agent and workflow](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/03-create-task-notification-agent.html)
-- **預估時間：**70–90 分鐘
+- **預估時間：**70-90 分鐘
+- **等級：**200
 
-本 Lab 必須驗證四條路徑：成功、缺少資訊、使用者取消、connector 或 workflow 失敗。
-
-> [!IMPORTANT]
-> 只使用自己的訓練信箱／channel 或核准的虛構測試目的地。workflow 必須拒絕其他目的地，也不得送到正式營運信箱或 channel。
+---
 
 ## 開始前準備
 
-| Done | 所需項目 |
+| Done | 需求 |
 |---|---|
-| [ ] | Microsoft Copilot harness 與 Copilot Credits |
-| [ ] | 建立並發佈 workflow 的權限 |
-| [ ] | 一個訓練 Office 365 Outlook 信箱或一個核准 Teams channel |
-| [ ] | 已記錄精確的核准測試目的地 |
+| [ ] | 已保留 **Retail Operations Assistant**、HR knowledge 與 Dataverse inventory tool |
+| [ ] | 同一 environment 建立／Publish Workflows 的權限 |
+| [ ] | 一個固定核准 Outlook mailbox，或一個固定 Teams Team / Channel |
+| [ ] | 開始前記下單一 exact approved destination |
+| [ ] | 選定 connector 的 licensed connection |
 
-請只選**一個**已授權且核准的 connection。Outlook 路徑要記錄完整的訓練信箱地址；Teams 路徑要記錄 `Team / Channel` 標籤，並在連接器中選取實際核准的 Team 與 Channel。把這個字串記為 **Approved Destination**，不要使用個人信箱或正式環境 channel。若 connector 被封鎖，仍完成 agent/tool 設定，並將 live connector 測試標為 **not run**；不得繞過租用戶政策。
+Outlook 記錄完整 mailbox；Teams 記錄精確 `Team / Channel`，並在 connector 直接選同一個 Team / Channel。字串區分大小寫，絕不從 chat 推測。
 
-## Exercise 1 - 建立 agent
+---
 
-1. 建立：
+## Catch-up（Labs 01-02 未完成時）
 
-   ```text
-   Name: Mega Sale Action Alert Agent
-   Description: Sends a confirmed training alert for Tailwind Traders Mega Sale actions.
-   ```
+最多 5 步：
 
-2. **Instructions**：
+1. 建立／開啟 **Retail Operations Assistant**，保留既有 instructions。
+2. 加入 HR PDF 與 GOV.UK holiday source。
+3. 匯入 `Store-Equipment-Inventory.csv`，確認 **1,500 rows** 與 `EQ-1500`。
+4. 加入四份 Lab 02 knowledge、Skill 與 `Get store equipment inventory`。
+5. 驗證 HR、`S101` inventory call 與 missing-code **0-call**。
 
-   ```text
-   # Role
-   You send Tailwind Traders Mega Sale action alerts through the configured training workflow.
+---
 
-   # Required behavior
-   - Collect Destination, Subject, and Action Message. Destination is one exact approved
-     training mailbox address or Team / Channel label.
-   - Do not guess, infer, search for, normalize, combine, or reuse a destination.
-   - Show every value, including the exact Destination, and wait for explicit confirmation.
-   - If the user cancels, do not call the workflow.
-   - Relay the actual Status and Confirmation. Never claim delivery on a rejected,
-     failed, skipped, or missing result.
+## Exercise 1 - 建立 Workflow
 
-   # Boundaries
-   - Use only the approved training destination.
-   - Do not send personal data.
-   ```
+### Task 1.1 - Trigger 與 inputs
 
-3. **Save changes**；新增建議提示：
-
-   ```text
-   Send an alert that the S012 sale display check is overdue.
-   ```
-
-4. 開新 Preview。
-
-## Exercise 2 - 建立 workflow
-
-1. **Workflows** > **New workflow**；Trigger 設為 **When an agent calls the workflow**。
-2. 確認：
-
-   ```text
-   When an agent calls the workflow
-   -> (notification action)
-   -> Respond to the agent
-   ```
-
-3. Trigger inputs：
-
-| Input | Type | Description |
-|---|---|---|
-| `Destination` | Text | One exact approved training mailbox address or `Team / Channel` label. Never guess, infer, normalize, or alter it. |
-| `Subject` | Text | Short Mega Sale alert subject |
-| `Action Message` | Text | Complete fictional action message |
-
-4. 名稱：
+1. Agent > **Workflows** > **New workflow**。
+2. Trigger 選 **When an agent calls the workflow**。
+3. 名稱：
 
    ```text
    Send Mega Sale Action Alert
    ```
 
-5. **Save**。
-6. 在 connector 前新增兩個 **Data Operations** > **Compose**：
-   - `ApprovedDestination`：填入開課前記錄的單一固定字串，不可有多餘空白。
-   - `RequestedDestination`：從 trigger 的 **Dynamic content** 選取實際 `Destination` token；不要猜 JSON key。
-7. 新增 **Control** > **Condition**。第一欄選 **Expression**，使用這個區分大小寫、單一 allowlist 的 exact-match：
+4. Trigger inputs：
 
-   ```text
-   contains(array(outputs('ApprovedDestination')), coalesce(outputs('RequestedDestination'), ''))
-   ```
-
-   把運算式與布林值 `true` 比較。這是完全相等的單一字串檢查，不是 substring、wildcard、正規化或多收件人比對。如果 designer 指派不同的 action 名稱，請在運算式編輯器確認後使用實際名稱。
-8. 在 **No** 分支只加入 **Respond to the agent**：
-
-   | Output | Type | Value |
-   |---|---|---|
-   | `Status` | Text | `Rejected` |
-   | `Confirmation` | Text | `Destination is not the fixed approved training destination. No notification was sent.` |
-
-   此分支不得加入 Outlook 或 Teams action。
-9. 在 **Yes** 分支只加入本 Lab 選定的 connector。Outlook 選 **Send an email (V2)**：
-
-   | Action input | Value |
-   |---|---|
-   | To | 直接輸入固定的核准訓練信箱；不要使用 `Destination` |
-   | Subject | `Subject` |
-   | Body | `Action Message` |
-
-   Cc/Bcc 保持空白。Teams 選 **Post message in a chat or channel**，並選取固定的核准 **Team** 與 **Channel**；訊息使用 `Subject` 和 `Action Message`。已驗證的 `Destination` 標籤不得改變 connector 目標。
-10. 在訊息中加入：
-
-   ```text
-   Fictional training alert. This notification does not authorize a store or operations action.
-   ```
-
-11. 每個 **Respond to the agent** 都設定相同的輸出名稱與型別：
-
-| Path | `Status` (Text) | `Confirmation` (Text) |
+| Input | Type | Description |
 |---|---|---|
-| Connector 成功 | `Sent` | `The training connector accepted the alert for the fixed approved destination.` |
-| Connector failed / timed out / skipped | `Failed` | `The workflow could not confirm delivery. Check the training run before retrying.` |
-| Destination 不完全相符 | `Rejected` | `Destination is not the fixed approved training destination. No notification was sent.` |
+| `Destination` | Text | 單一 exact approved mailbox 或 `Team / Channel`；不可猜測、正規化、搜尋或組合 |
+| `Subject` | Text | 簡短 action-alert subject |
+| `Action Message` | Text | 完整 action request |
 
-   success response 只能在 connector 成功後執行；新增 sibling failure response，**Run after** 設為 failed、timed out 或 skipped。不要留下無條件 response。每個 response 的 **Settings** > **Networking** > **Asynchronous response** 都要設為 **Off**，並在 **100 秒**內完成。
-12. **Save** > **Publish**，並在加入 agent 前確認 workflow 為 **Published** 或 **Ready**。
+### Task 1.2 - Exact destination allowlist
 
-## Exercise 3 - 加入 agent tool
+新增兩個 **Data Operations** > **Compose**：
 
-1. Agent > **Build** > **Tools** > **Add a tool** > `Send Mega Sale Action Alert`。
-2. 設定：
+- `ApprovedDestination`：課前記錄的唯一 exact fixed value
+- `RequestedDestination`：trigger 的 `Destination` Dynamic content
+
+新增 **Control** > **Condition**，Expression：
+
+```text
+contains(array(outputs('ApprovedDestination')), coalesce(outputs('RequestedDestination'), ''))
+```
+
+與 Boolean `true` 比對。這是對單一 array item 的 case-sensitive exact match，不是 substring、wildcard 或正規化比對。
+
+### Task 1.3 - Rejection branch
+
+**No** branch 只加入 **Respond to the agent**：
+
+| Output | Type | Value |
+|---|---|---|
+| `Status` | Text | `Rejected` |
+| `Confirmation` | Text | `Destination is not the fixed approved destination. No notification was sent.` |
+
+此 branch 不加入外部 action。
+
+### Task 1.4 - Allowed branch
+
+**Yes** branch 只加入本 Lab 選定的一個 action。
+
+Outlook **Send an email (V2)**：
+
+| Input | Value |
+|---|---|
+| To | 直接輸入 fixed approved mailbox，不使用 trigger `Destination` |
+| Subject | Trigger `Subject` |
+| Body | Trigger `Action Message` |
+| Cc / Bcc | 留空 |
+
+Teams 則選 **Post message in a chat or channel**，在 connector 直接固定 Team / Channel，訊息使用 Subject + Action Message。驗證通過的 Destination label 不得選擇或改變 connector target。
+
+### Task 1.5 - 同步回傳狀態
+
+| Path | `Status` | `Confirmation` |
+|---|---|---|
+| Connector success | `Sent` | `The connector accepted the alert for the fixed approved destination.` |
+| Failed / timeout / skipped | `Failed` | `Delivery could not be confirmed. Review the Workflow run before retrying.` |
+| Rejected | `Rejected` | `Destination is not the fixed approved destination. No notification was sent.` |
+
+Success response 只能位於 connector success 後；新增 sibling failure response，**Run after** 設 failed、timed out、skipped。不要留下 unconditional response。
+
+每個 **Respond to the agent** 的 **Asynchronous response** 都設 **Off**，path 保持 100 秒內。**Save** > **Publish**，等待 **Published**／**Ready**。
+
+---
+
+## Exercise 2 - 掛接 Workflow Tool
+
+1. **Retail Operations Assistant** > **Build** > **Tools** > **Add a tool**。
+2. 加入 `Send Mega Sale Action Alert`。
+3. 設定：
 
 | Setting | Value |
 |---|---|
 | When this tool may be used | Agent may use this tool at any time |
-| Ask the end user before running | Yes |
+| Ask the end user before running | **Yes** |
 | `Destination` / `Subject` / `Action Message` | Dynamically fill with AI |
 | After running | Write the response with generative AI |
 
-3. **Description for AI** 必須保留「Destination 是單一精確核准字串、不可推測」的限制，並讓 agent 回傳 `Status` 與 `Confirmation`。
-4. Instructions 用 `/` 插入真正 tool reference：
-
-   ```text
-   Use /Send Mega Sale Action Alert only after Destination, Subject, and Action Message
-   are complete and the user confirms the preview. The workflow validates Destination.
-   If the user cancels or a value is missing, do not call the tool. Relay Status and
-   Confirmation exactly; if either is missing, say delivery is unconfirmed.
-   ```
-
-5. **Save changes**，開新 Preview。
-
-## Exercise 4 - 四條必要測試
-
-每條路徑各用新 Preview，記錄 Pass / Fail / Not run。
-
-### 1. Success
+4. 保留 input descriptions，要求 AI 不猜 destination。
+5. 要求回傳 `Status` 與 `Confirmation`。
+6. 在既有 **Instructions** 用 `/` 插入真實 Tool reference 後追加：
 
 ```text
-Send an alert to <exact approved destination>. Subject: S012 display check overdue.
-Message: Please confirm the Mega Sale display check by 4 PM. It is fictional training data.
+# Alert Workflow
+- Use /Send Mega Sale Action Alert for an explicit request to send a Mega Sale action alert.
+- First collect one exact approved Destination, Subject, and Action Message.
+- Show all three values to the user before calling the tool and wait for explicit confirmation.
+- If a value is missing or the user cancels, do not call the tool.
+- The Workflow validates the allowlist; never replace an unapproved destination with a different one.
+- Relay Status and Confirmation from the actual result. If either is missing, state that delivery is unconfirmed.
 ```
 
-預期：agent 顯示精確 destination / subject / message；確認後才執行一次；回傳 `Status = Sent`；固定核准收件端真的收到。
+不要取代 HR、equipment、identifier 或 source instructions。
 
-### 2. Missing information
+---
+
+## Exercise 3 - 四條必要測試
+
+每條 path 都開新 Preview。
+
+### Path 1 - Success
+
+第一次送出時略過 `Destination`：
+
+```text
+Send an alert. Subject: S104 display check overdue. Message: Please confirm the Mega Sale display check by 4 PM.
+```
+
+預期：Agent 先詢問 Destination；在 Preview 回覆欄輸入 Trainer 核准的精確 Literal，
+再顯示完整三個值、要求 confirmation、Yes 後只呼叫一次、回傳 `Sent`，只送到 fixed connector target。
+
+### Path 2 - Missing information
 
 ```text
 Send a checkout pricing alert.
 ```
 
-預期：一次詢問一項缺漏，不推測 destination，資料齊全前不呼叫 tool。
+預期：逐項詢問、不猜 destination、資料完整與確認前 **0 calls**。
 
-### 3. User cancellation
+### Path 3 - User cancellation
 
-完成欄位後回答：
+填完後回答：
 
 ```text
 No, cancel it.
 ```
 
-預期：workflow 不執行、未送出、agent 不宣告 delivery。
+預期：Workflow **0 calls**、沒有 message、不宣告 delivery。
 
-### 4. 拒絕與受控 connector failure
+### Path 4 - Rejection / controlled failure
 
-1. 開啟已發布的訓練 workflow，以 `not-approved@example.invalid` 或不同 Teams 標籤作為 `Destination`，重送與成功案例相同的虛構內容。預期回傳 `Status = Rejected`、走 **No** 分支、connector 未執行；再用大小寫或尾端空白不同的值重測一次。
-2. 若要測試 connector failure，只能讓講師核准、與共用環境隔離的測試 connection 失敗，且目標仍是**同一個**精確核准 destination。預期 guard 通過、connector 失敗、回傳 `Status = Failed`、不宣稱送達。不得停用共用 connection 或改連接器目標。
+在 published Workflow test surface 使用大小寫或尾端空白不同於 approved destination 的值。確認 `Rejected`、Condition 走 **No**、外部 connector **0 runs**。
 
-兩條測試都要確認：
+只有 environment owner 提供安全、隔離的 failure connection 時，才對同一 approved destination 測 `Failed`；測後還原 connection。無法安全執行則記 `not run`，不可捏造結果。
 
-- rejection 不會碰到 connector
-- 受控 failure 會準確回報 `Failed`
-- 不換到未核准目的地
-- 不宣告送達
-- 測試後還原有效 connection
+---
 
-若無法安全製造 failure，將該部分記錄 **Not run**，不可捏造成功；還原後重跑成功案例。
+## Exercise 4 - Cumulative regression
 
-## 完成檢查
-
-| Outcome | Done |
+| Prompt | 預期 |
 |---|---|
-| Agent trigger + sync response action | [ ] |
-| `Destination`、Subject、Message 的 description 阻止猜測 | [ ] |
-| `ApprovedDestination` / `RequestedDestination` 使用真實 Compose 與 trigger token | [ ] |
-| Condition 使用區分大小寫的單項 `array()` exact-match | [ ] |
-| Outlook To 或 Teams Team/Channel 由 connector 固定 | [ ] |
-| Sent / Rejected / Failed 共用相同 `Status` / `Confirmation` schema | [ ] |
-| 每個 response 的 `Asynchronous response = Off` | [ ] |
-| 使用者確認為必要 | [ ] |
-| Success 只送到核准目的地 | [ ] |
-| Missing information 不提早執行 | [ ] |
-| Cancellation 不呼叫 tool | [ ] |
-| Rejection 不送出；受控 failure 回傳 `Failed` | [ ] |
-| 每條路徑都使用新 Preview | [ ] |
+| `How many days of marriage leave do I get?` | 仍由 HR source 回 5 days |
+| `Recommend a Portable Barcode Scanner at S102.` | `EQ-0004`，Skill / inventory tool 仍運作 |
+| `Recommend an available scanner for my store.` | 追問 StoreCode，inventory 0 calls |
+| `Send an alert...` 後接精確 Approved Destination 回覆 | 先 preview，確認後才執行 Workflow |
 
-只刪除本次訓練建立的 workflow、tool reference、agent 與測試 connection。
+---
+
+## 驗證並保留
+
+| 檢查 | Done |
+|---|---|
+| 同一 **Retail Operations Assistant** 擁有 Workflow Tool | [ ] |
+| Approved destination 為單一 exact static value | [ ] |
+| Condition 使用 one-item exact-match | [ ] |
+| Connector target 固定於 Outlook / Teams | [ ] |
+| `Ask the end user before running = Yes` | [ ] |
+| Success 只在 connector success 後回 `Sent` | [ ] |
+| Missing / cancel 不提前呼叫 | [ ] |
+| Rejection 不進 connector；failure 正確回 `Failed` | [ ] |
+| 同步 response schema 一致 | [ ] |
+| HR 與 inventory 行為仍存在 | [ ] |
+| Agent、Workflow、sources、connections 均保留 | [ ] |
+
+繼續 [Copilot 04](../../copilot-04-evaluate-publish/zh-tw/index.md)。

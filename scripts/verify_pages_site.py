@@ -26,10 +26,12 @@ LAB_SLUGS = (
     "standard-02-manage-topics",
     "standard-03-manage-knowledge",
     "standard-04-workflow-tools",
+    "standard-05-multi-agent-a2a",
     "copilot-01-policy-agent",
     "copilot-02-knowledge-tools-skills",
     "copilot-03-workflow-automation",
     "copilot-04-evaluate-publish",
+    "copilot-05-multi-agent-a2a",
 )
 BUSINESS_UNITS = {
     "retail": {
@@ -360,7 +362,7 @@ def verify_exact_inventory(label: str, actual: frozenset[str], expected: set[str
 
 
 def verify_source(docs_dir: Path) -> None:
-    require(len(EXPECTED_MARKDOWN_FILES) == 108, "internal page inventory is not 108 files")
+    require(len(EXPECTED_MARKDOWN_FILES) == 132, "internal page inventory is not 132 files")
     require(len(EXPECTED_STATIC_FILES) == 83, "internal static asset inventory is not 83 files")
     inventory = tree_inventory(docs_dir)
     verify_exact_inventory("docs source inventory", inventory.files, EXPECTED_SOURCE_FILES)

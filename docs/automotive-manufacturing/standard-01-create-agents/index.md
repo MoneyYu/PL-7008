@@ -1,16 +1,18 @@
 ---
 layout: default
-title: Standard 01 - EV Plant Info Agent
+title: Standard 01 - EV Launch Operations Agent
 lang: en
 ---
 
-# Standard 01 - EV Plant Info Agent
+# Standard 01 - EV Launch Operations Agent
 
 **M01 · Standard harness · classic experience**
 
-Create agents from a template and from scratch, add an official public IATF overview, and test the published Demo website without exposing internal policy or granting release authority.
+Explore a template, create the single **EV Launch Operations Agent** used through Labs 01–05, add the AIAG public website, and verify the published Demo website.
 
-Choose a language for the full lab, including licensing and prerequisites, or return to the Automotive Manufacturing hub in the same language.
+**Main agent:** `EV Launch Operations Agent` · **Schema:** `evlaunchops`
+
+Choose the full lab language or return to the Automotive Manufacturing hub.
 
 | Language / 語言 / 语言 | Lab | Automotive Manufacturing hub |
 |---|---|---|

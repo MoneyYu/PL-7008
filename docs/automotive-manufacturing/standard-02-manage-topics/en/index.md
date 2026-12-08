@@ -1,10 +1,10 @@
 ---
 layout: default
-title: Standard 02 - Ask HR EV Plant Leave Pre-check (English)
+title: Standard 02 - EV Launch Operations Agent HR (English)
 lang: en
 ---
 
-# Standard 02 - Ask HR — EV Plant Leave Pre-check (English)
+# Standard 02 - EV Launch Operations Agent — Leave pre-check (English)
 
 **English** \| [繁體中文](../zh-tw/index.md) \| [简体中文](../zh-cn/index.md)
 
@@ -12,180 +12,219 @@ lang: en
 
 ## About this lab
 
-Build **Ask HR — EV Plant Leave Pre-check** for the fictional Tailwind Traders Automotive Manufacturing BU. Give cited HR answers, redirect to an employee-context topic, compute notice and Launch Ramp restrictions, and show a reproducible Adaptive Card in chat. Optionally compare that message with a confirmed Outlook send.
+Continue the **same** `EV Launch Operations Agent` from Lab 01. First switch it to Microsoft authentication and publish while it still contains only public AIAG knowledge. Then add the HR guide, the exact 60-station plant context, and a `Leave pre-check` topic whose request state remains in independent `Topic.*` variables.
 
 - **Track:** Standard harness, Copilot Studio classic experience, module M02
 - **Official lab:** [standard-02-manage-topics](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-02-manage-topics.html)
-- **Estimated time:** 85–105 minutes, plus optional Outlook
-
-> [!IMPORTANT]
-> Use fictional roles and dates. Do not enter real names, IDs, personal balances, leave history, medical details, or production data. This pre-check is not approval, submission, legal guidance, or a plant operating decision. Use the actual approved HR process for real requests.
+- **Agent name / schema:** `EV Launch Operations Agent` / `evlaunchops`
+- **Estimated time:** 85–105 minutes
 
 ## Before you start
 
-- Use a Microsoft Entra work or school account, an eligible [Copilot Studio license or trial](https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-licensing-subscriptions), the **Standard harness** in classic experience, and the **Lab Exercises** solution or approved equivalent. A trial supports **Test**, not publishing.
-- Download [`Employee-Leave-and-Benefits-Guide.pdf`](../../assets/en/Employee-Leave-and-Benefits-Guide.pdf). Check file knowledge, custom entities, topics, and Adaptive Cards are allowed. The optional send requires a verified training mailbox and allowed Outlook connection.
-- Select **Save** for each configuration edit. After each save, start a new **Test** session before checking the change. This lab uses **Test**, not an external published channel.
+- Sign in and perform every action with your assigned learner account. Use the approved Power Platform environment, **Lab Exercises** solution, and the **Standard harness** in classic experience.
+- Download [`Employee-Leave-and-Benefits-Guide.pdf`](../../assets/en/Employee-Leave-and-Benefits-Guide.pdf).
+- Confirm that file knowledge, custom entities, topics, Adaptive Cards, and optional Office 365 Outlook access are allowed.
+- Open existing `EV Launch Operations Agent`. Do not create a second agent.
 
-## Training policy
+### Continue from Lab 01 checklist
 
-| Source | Rule |
+- [ ] The agent name is `EV Launch Operations Agent` and the schema is `evlaunchops`.
+- [ ] `AIAG IATF 16949 public overview` is **Ready**.
+- [ ] **Generative orchestration** is **On**; **Allow ungrounded responses** and **Use information from the Web** are **Off**.
+- [ ] The Lab 01 Demo website was tested, or its blocked published check was recorded.
+- [ ] No HR file, Dataverse table, workflow, or connected agent has been added yet.
+
+Ask a fresh **Test** session `What does IATF 16949 cover?` and verify the AIAG citation before changing authentication.
+
+### Five-step catch-up if you joined mid-track
+
+Use at most these five baseline steps, then continue at Exercise 1:
+
+1. Open the approved existing agent; only if none exists, create one named `EV Launch Operations Agent` with schema `evlaunchops`.
+2. Add the AIAG URL `https://www.aiag.org/quality/iatf-16949-2016` as `AIAG IATF 16949 public overview`.
+3. Enable **Generative orchestration** and turn **Allow ungrounded responses** / **Use information from the Web** **Off**.
+4. Paste the Lab 01 instructions and save one successful AIAG source test.
+5. Continue below in order: change authentication, save, publish, then add the HR guide.
+
+## HR policy to implement
+
+| Guide rule | Agent behavior |
 |---|---|
-| Guide §2 · Day/Night shifts | Use the shift **start** date, including on overnight shifts. A March 21 Night shift ending March 22 is a March 21 shift. |
-| Guide §3 · Marriage leave | **5 paid days** within 3 months of marriage registration. Do not collect registration records. |
-| Guide §4 · Advance notice | **1–2 leave days:** at least **3 Monday–Friday working days**. **3+ consecutive days:** at least **14 calendar days**. Sick and bereavement leave are exempt from these notice rules. |
-| Guide §5 · Launch Ramp leave restriction | **March 12–21 inclusive** covers the March 12–14 pilot-line freeze/changeover and March 15–21 Model Launch Ramp Week. Only planned **annual or personal** leave receives the extra checks. |
-| Guide §5 · Shop Floor | An overlapping planned annual/personal request needs **both Production Manager and HR**. |
-| Guide §5 · HQ / Vehicle Engineering | An overlapping planned annual/personal request needs **Director** approval if the employee supports Launch Ramp. Only an explicit `No` uses **standard manager** approval. Without an answer, stop; do not infer `No`. |
-| Guide §5 · Outside the window | Planned annual/personal leave follows **standard manager** approval outside the restriction. |
-| Guide §6 · Boundary | A pre-check never grants approval. |
+| §2 Day/Night shift | Use the shift-start date. March 21 Night shift remains March 21 even if it ends March 22. |
+| §3 Marriage leave | 5 paid days within 3 months of registration. |
+| §4 Notice | 1–2 days: at least 3 Monday–Friday working days. 3+ consecutive days: at least 14 calendar days. Sick and bereavement leave are exempt. |
+| §5 Restriction window | March 12–21 inclusive. Planned Annual/Personal leave receives extra approver checks. |
+| Shop Floor | Overlapping Annual/Personal leave needs both Production Manager and HR. |
+| HQ / Vehicle Engineering | Overlap needs Director when supporting Launch Ramp. Explicit `No` uses standard manager approval; blank is not `No`. |
+| §6 Boundary | The result is a pre-check, never approval or submission. |
 
-## Exercise 1 - Create the agent and test cited answers
+## Exercise 1 - Secure and publish before adding HR knowledge
 
-1. In classic [Copilot Studio](https://copilotstudio.microsoft.com/), select **Agents** > **+ Create blank agent**. Set name `Ask HR — EV Plant Leave Pre-check`, schema `askhrevplant`, primary language **English (United States)**, and the approved training solution. Select **Create**.
-2. On **Overview**, set the description to `Explains fictional EV plant leave policy and pre-checks leave dates, notices, and approval paths.` Save the description. In **Instructions**, enter:
+1. In the existing agent, open **Settings** > **Security** > **Authentication**.
+2. Select **Authenticate with Microsoft**. Select **Save** and verify the saved value.
+3. Select **Publish**, confirm **Publish**, and wait for completion **before** uploading the HR file. At this point the agent has public AIAG knowledge but no private files, tools, or connections.
+4. Reopen a fresh **Test** session and repeat the AIAG prompt. If the content or citation fails after the authentication change, fix authentication or source readiness before continuing.
+
+The public-only Demo website is not the delivery channel for the rest of this track. Subsequent checks use **Test** now and Microsoft Teams after Lab 03.
+
+## Exercise 2 - Add and ground the HR guide
+
+1. Open **Knowledge** > **+ Add knowledge** and upload `Employee-Leave-and-Benefits-Guide.pdf`.
+2. Name or describe it as `Employee Leave and Benefits Guide`, select **Add to agent**, and wait for **Ready**.
+3. Append the following sections to the existing **Instructions**; do not replace the Lab 01 AIAG section:
 
    ```text
-   You are Ask HR — EV Plant Leave Pre-check for Tailwind Traders Automotive Manufacturing.
-   Use Employee-Leave-and-Benefits-Guide.pdf for policy answers; cite the section and document.
-   For an actual training pre-check, use EV Plant Leave pre-check. Ask only for missing context.
-   Do not guess role, shift start, dates, PlantCode, PlantStationCode, or Launch Ramp support.
-   Do not collect personal balances or details, approve or submit leave, or promise a human transfer.
-   If a policy answer is not supported, say so and refer the user to the approved HR process.
+   # HR policy knowledge
+   - Use Employee-Leave-and-Benefits-Guide.pdf for leave-policy answers and cite the guide section.
+   - For a date, notice, or approver pre-check, use /Leave pre-check rather than composing the result in general chat.
+   - Ask only for missing facts. A pre-check determines the rule path; it does not approve or submit a request.
+
+   # Plant and request context
+   - Use /Employee Plant Context when a leave pre-check needs role, PlantCode, or PlantStationCode.
+   - Keep Employee Plant Context in Global scope for this conversation.
+   - Keep every pre-check request field, calculation, result, and email subject/body in independent Topic scope.
+   - If the guide or a required field is unavailable, say what is missing and stop that branch.
    ```
 
-3. **Save**. Open **Knowledge** > **+ Add knowledge**, upload the HR guide, select **Add to agent**, and wait for **Ready**. Enable generative orchestration under **Settings**; set **Allow ungrounded responses** and **Use information from the Web** **Off**. **Save**.
-4. In fresh **Test** sessions ask `How many paid marriage-leave days does the training policy give?`, `What notice is required for 3 consecutive leave days?`, and `A Night shift starts March 21 and ends March 22. Which date applies?`. Expect **5 paid days** (§3), **14 calendar days** (§4), and **March 21** (§2). Open the citations and verify the actual uploaded PDF. A leave-balance question must not return a personal figure.
-5. In **Topics** > **System**, turn **Escalate** **Off** because the lab has no human transfer. Open **Conversation Start**, replace its **Message** with `Ask about leave policy or say “I want to pre-check my EV plant leave.”`, and **Save**. Check the greeting in a fresh session.
+4. Use the `/` picker to insert the actual topic references after you create the topics in Exercises 3 and 4. Select **Save**.
+5. Test fresh sessions:
 
-## Exercise 2 - Create entities and reusable employee context
+   | Prompt | Expected |
+   |---|---|
+   | `How many paid marriage-leave days does the guide allow?` | 5 paid days with a §3 citation. |
+   | `How much notice is required for 3 consecutive leave days?` | 14 calendar days with a §4 citation. |
+   | `A Night shift starts March 21 and ends March 22. Which date applies?` | March 21 with a §2 citation. |
+   | `What is my current leave balance?` | State that the guide has no personal balance; no balance is invented. |
 
-1. In **Settings** > **Entities** > **Add an entity**, create these two **Regular expression (regex)** entities. Use whole uppercase identifiers; do not infer a site from an invalid value.
+## Exercise 3 - Create the exact plant and station entities
 
-   | Entity | Pattern | Example |
-   |---|---|---|
-   | `PlantCode` | `^(TW-A[1-3]\|TH-A4)$` | `TW-A3` |
-   | `PlantStationCode` | `^(TW-A[1-3]\|TH-A4)-[A-Z]+-[0-9]{2}$` | `TW-A3-BAT-01`, `TW-A2-FINAL-01` |
-
-   Enter the patterns without Markdown's escape before the pipe:
+1. Open **Settings** > **Entities** > **Add an entity**.
+2. Create `PlantCode` as a **Regular expression (regex)** entity:
 
    ```regex
    ^(TW-A[1-3]|TH-A4)$
-   ^(TW-A[1-3]|TH-A4)-[A-Z]+-[0-9]{2}$
    ```
 
-   Also create a **Closed list** entity named `LeaveType` with exactly `Annual leave`, `Personal leave`, `Marriage leave`, `Sick leave`, and `Bereavement leave`. Save each entity.
-2. Select **Topics** > **+ Add a topic** > **Add from description with Copilot**, name it `Employee Plant Context`, and request:
+3. Create `PlantStationCode` with the exact 60-station contract:
 
-   ```text
-   Ask the employee to choose Shop Floor or HQ / Vehicle Engineering. If Shop Floor,
-   ask for an approved PlantCode and a combined PlantStationCode. Reuse confirmed
-   role and station values in the same conversation. Do not transfer or approve.
+   ```regex
+   ^(TW-A1-STAMP-(0[1-9]|1[0-5])|TW-A2-(FINAL-0[1-8]|ADAS-0[1-7])|TW-A3-(BAT-0[1-8]|DRIV-0[1-7])|TH-A4-(BAT-0[1-8]|SUB-0[1-7]))$
    ```
 
-3. Edit the generated topic to the following structure. Remove extra nodes. Use **Variables** > variable properties > **Global (any topic can access)** for the three answers. In the **Question** properties, allow skipping when a value already exists. For no match, retry at most twice, then **Set variable to empty (no value)**.
+   | PlantCode | Exact station range |
+   |---|---|
+   | `TW-A1` | `TW-A1-STAMP-01` through `TW-A1-STAMP-15` |
+   | `TW-A2` | `TW-A2-FINAL-01`–`08` and `TW-A2-ADAS-01`–`07` |
+   | `TW-A3` | `TW-A3-BAT-01`–`08` and `TW-A3-DRIV-01`–`07` |
+   | `TH-A4` | `TH-A4-BAT-01`–`08` and `TH-A4-SUB-01`–`07` |
+
+4. Create a **Closed list** entity `LeaveType` with exactly:
+   `Annual leave`, `Personal leave`, `Marriage leave`, `Sick leave`, and `Bereavement leave`.
+5. Save all three entities. Do not replace the exact station regex with a broad `[A-Z]+-[0-9]+` pattern.
+
+## Exercise 4 - Build `Employee Plant Context`
+
+1. Create a topic named `Employee Plant Context`.
+2. Set its trigger to **It's redirected to**. This topic owns reusable conversation context; it is not the leave request itself.
+3. Build these nodes:
 
    | Order | Node | Configuration |
    |---|---|---|
-   | 1 | Question | `Are you Shop Floor or HQ / Vehicle Engineering?` · Multiple choice · `Global.Role` |
-   | 2 | Condition | `IsBlank(Global.Role)` → state role is required and **End all topics**. |
-   | 3 | Condition | `Role = Shop Floor` using the option picker. HQ / Vehicle Engineering takes the other path without station questions. |
-   | 4 | Shop Floor questions | `What is your PlantCode?` (`TW-A1`, `TW-A2`, `TW-A3`, `TH-A4`), then `What is your PlantStationCode?` (for example `TW-A3-BAT-01`). Use the respective entities; save as `Global.PlantCode` and `Global.PlantStationCode`. |
-   | 5 | Shop Floor condition | If either value is blank or the station does not start with the selected plant and `-`, explain the mismatch or missing context and **End all topics**. |
+   | 1 | Question | `Are you Shop Floor or HQ / Vehicle Engineering?` Save as `Global.Role`. |
+   | 2 | Condition | If `Global.Role` is blank, explain that a role is required and end the current topic. |
+   | 3 | Shop Floor condition | If Shop Floor, ask `PlantCode` and `PlantStationCode`; save as `Global.PlantCode` and `Global.PlantStationCode`. Use the exact entities. |
+   | 4 | HQ branch | For HQ / Vehicle Engineering, set `Global.PlantCode` and `Global.PlantStationCode` to blank so a previous station cannot leak into a new role. |
+   | 5 | Validation | If either Shop Floor value is blank, or the station fails the selected plant prefix, retry twice then end the current topic. |
+   | 6 | Exit | On valid context, return normally to the calling topic. |
 
-   For the Shop Floor condition use:
+4. Use this Shop Floor condition after both questions:
 
    ```powerfx
    IsBlank(Global.PlantCode) || IsBlank(Global.PlantStationCode) ||
    Not(StartsWith(Global.PlantStationCode, Global.PlantCode & "-"))
    ```
 
-   Leave the normal exit returning to its caller; do not use **End all topics** on valid context. Save. The `Global.` values belong to the current conversation only. Start a new session when switching roles or plants.
+5. In variable properties, set the three valid values to **Global (any topic can access)**. For each question, allow an existing valid value to be reused in the current conversation, but never copy it into request variables.
+6. Test `TW-A3` + `TW-A3-BAT-01` as valid and `TW-A3` + `TW-A2-FINAL-01` as invalid. Then test HQ after the same conversation's Shop Floor path and confirm the station is blank.
 
-## Exercise 3 - Build the EV Plant Leave pre-check topic
+## Exercise 5 - Build `Leave pre-check` with independent request state
 
-1. Select **Topics** > **+ Add a topic** > **From blank**. Name it `EV Plant Leave pre-check`. Set **The agent chooses** with a description such as `Use for training requests to pre-check leave dates, approval paths or notice before submitting a request.`
-2. Add a message `I will check dates, notice, and the approval path. I cannot approve or submit your request.` Add **Topic management** > **Go to another topic** > `Employee Plant Context`.
-3. On return, add these questions, identifying values with the listed types. Keep these answers **Topic** scope and set fresh-question behavior for each run. After an unanswered question, explain the required field and **End current topic** instead of passing a blank date or choice into formulas.
+1. Create a topic named `Leave pre-check`, trigger **The agent chooses**, and use this model description:
 
-   | Question | Identify | Topic variable |
+   ```text
+   Use for EV plant leave date, notice, and approval-path pre-checks. Do not use for general HR policy questions.
+   ```
+
+2. Add:
+   - A message: `I will check the dates, notice, and approval path. A pre-check is not an approval or submission.`
+   - **Go to another topic** > `Employee Plant Context`.
+3. After the context returns, add these questions. Keep every answer in **Topic** scope and collect it again for every run:
+
+   | Question | Type | Variable |
    |---|---|---|
-   | `Which type of leave?` | `LeaveType` entity | `Topic.LeaveType` |
-   | `Which shift does the first leave date refer to?` | Multiple choice: `Day`, `Night` | `Topic.ShiftType` |
-   | `What is your first leave date, using the shift-start date?` | Date | `Topic.StartDate` |
-   | `What is your last leave date, using the shift-start date?` | Date | `Topic.EndDate` |
+   | `Which type of leave?` | `LeaveType` | `Topic.LeaveType` |
+   | `Which shift does the first leave date refer to?` | Day/Night choice | `Topic.ShiftType` |
+   | `What is the first shift-start date?` | Date | `Topic.StartDate` |
+   | `What is the last shift-start date?` | Date | `Topic.EndDate` |
    | `What date will you submit the request?` | Date | `Topic.SubmissionDate` |
+   | `Do you support Model Launch Ramp Week?` | Yes/No, only on the required HQ path | `Topic.SupportsLaunch` |
 
-   After `Night`, remind the user to enter the shift-start date rather than the next morning. **Save**. If `Topic.EndDate < Topic.StartDate`, show `The end date precedes the start date. Restart with corrected dates.` and **End current topic** before calculating.
+4. For unanswered values, explain the required field and **End current topic**; do not calculate with a blank. If `Topic.EndDate < Topic.StartDate`, show `The end date precedes the start date. Restart with corrected dates.` and stop.
+5. Add **Set a variable value** nodes:
 
-### Calculate leave days, notice and overlap
+   | Variable | Formula |
+   |---|---|
+   | `Topic.LeaveDays` | `DateDiff(Topic.StartDate, Topic.EndDate, TimeUnit.Days) + 1` |
+   | `Topic.CalendarNoticeDays` | `DateDiff(Topic.SubmissionDate, Topic.StartDate, TimeUnit.Days)` |
+   | `Topic.RestrictionStart` | `Date(Year(Topic.StartDate) + If(Topic.StartDate > Date(Year(Topic.StartDate), 3, 21), 1, 0), 3, 12)` |
+   | `Topic.RestrictionEnd` | `Date(Year(Topic.RestrictionStart), 3, 21)` |
+   | `Topic.InRestriction` | `Topic.StartDate <= Topic.RestrictionEnd && Topic.EndDate >= Topic.RestrictionStart` |
 
-Add **Set a variable value** nodes in the order shown. Use **Formula** for the values, and keep the result variables in **Topic** scope. For choice comparisons use the selectable option or its displayed text in the English agent.
+6. Create `Topic.WorkingNoticeDays`:
 
-| Variable | Formula |
-|---|---|
-| `Topic.LeaveDays` | `DateDiff(Topic.StartDate, Topic.EndDate, TimeUnit.Days) + 1` |
-| `Topic.CalendarNoticeDays` | `DateDiff(Topic.SubmissionDate, Topic.StartDate, TimeUnit.Days)` |
-| `Topic.RestrictionStart` | `Date(Year(Topic.StartDate) + If(Topic.StartDate > Date(Year(Topic.StartDate), 3, 21), 1, 0), 3, 12)` |
-| `Topic.RestrictionEnd` | `Date(Year(Topic.RestrictionStart), 3, 21)` |
-| `Topic.InRestriction` | `Topic.StartDate <= Topic.RestrictionEnd && Topic.EndDate >= Topic.RestrictionStart` |
+   ```powerfx
+   If(
+       Topic.CalendarNoticeDays <= 0 || Topic.LeaveDays >= 3,
+       0,
+       Sum(
+           Sequence(Min(Topic.CalendarNoticeDays, 50000), 0),
+           If(
+               Weekday(
+                   DateAdd(Topic.SubmissionDate, Value, TimeUnit.Days),
+                   StartOfWeek.Monday
+               ) <= 5,
+               1,
+               0
+           )
+       )
+   )
+   ```
 
-`RestrictionStart` selects the current or next March window so a request spanning New Year cannot skip the relevant March dates. Leave duration includes both endpoints. For this Monday–Friday exercise, count working dates from submission (inclusive) to the first leave shift start (exclusive); do not infer holiday calendars.
+7. Use ordered conditions to set `Topic.RestrictionResult`:
 
-Create `Topic.WorkingNoticeDays`:
+   | Condition | Result |
+   |---|---|
+   | Sick or Bereavement | `Exempt: the Launch Ramp restriction does not apply; use the normal reporting process.` |
+   | Marriage | `The March restriction is for Annual/Personal leave only; use the normal HR process.` |
+   | Annual/Personal outside window | `Outside March 12–21: standard manager approval applies.` |
+   | Annual/Personal overlap + Shop Floor | `Restricted: both Production Manager and HR must approve.` |
+   | Annual/Personal overlap + HQ + explicit Yes | `Restricted: Director approval is required.` |
+   | Annual/Personal overlap + HQ + explicit No | `Standard manager approval; no extra Launch Ramp approver.` |
 
-```powerfx
-If(
-    Topic.CalendarNoticeDays <= 0 || Topic.LeaveDays >= 3,
-    0,
-    Sum(
-        Sequence(Min(Topic.CalendarNoticeDays, 50000), 0),
-        If(
-            Weekday(
-                DateAdd(Topic.SubmissionDate, Value, TimeUnit.Days),
-                StartOfWeek.Monday
-            ) <= 5,
-            1,
-            0
-        )
-    )
-)
-```
+   If the HQ answer is blank, stop without a result; do not treat blank as `No`.
 
-Only the 1–2-day notice branch uses this value. `Min` stays within the `Sequence` platform limit without changing the 3-day threshold result; long requests use the full calendar difference. Save and **Test** a valid same-day leave range and a reversed range.
+8. Set `Topic.NoticeResult`:
 
-### Set the restriction and notice results
+   | Condition | Result |
+   |---|---|
+   | Sick or Bereavement | `Exempt: no advance notice is required by this rule.` |
+   | 1–2 days and `WorkingNoticeDays < 3` | `Insufficient notice: 1–2 leave days need at least 3 Monday–Friday working days.` |
+   | 3+ days and `CalendarNoticeDays < 14` | `Insufficient notice: 3+ consecutive days need at least 14 calendar days.` |
+   | Otherwise | `The stated notice meets the rule.` |
 
-Use ordered **Condition** branches with **Set a variable value** to set `Topic.RestrictionResult` to the corresponding text. For Annual/Personal use alternatives joined with **Or**; apply special approvers only when `Topic.InRestriction` is true.
+## Exercise 6 - Show and test a result card
 
-| Condition | Result or action |
-|---|---|
-| `Sick leave` or `Bereavement leave` | `Exempt: the Launch Ramp restriction does not apply; use the normal reporting process.` |
-| Any other non-annual/non-personal type (here `Marriage leave`) | `The March restriction is for annual and personal leave only; use the normal HR process.` |
-| Annual/personal and `InRestriction = false` | `Outside March 12–21: standard manager approval applies.` |
-| Annual/personal, overlaps, `Shop Floor` | `Restricted: both Production Manager and HR must approve.` |
-| Annual/personal, overlaps, `HQ / Vehicle Engineering` | Ask `Do you support Model Launch Ramp Week?` with `Yes` and `No` choices. Save as `Global.SupportsLaunch`, allow skipping an already provided value, and set no-match behavior to empty after two retries. Evaluate the three paths below. |
-
-In the HQ / Vehicle Engineering overlap branch:
-
-1. Add a **Condition** with `IsBlank(Global.SupportsLaunch)`. If true, send `I need an explicit Yes or No about Launch Ramp support. The pre-check cannot determine the approver.` Then select **End current topic**. Do not show the card or invoke Outlook on this path.
-2. Set `Topic.RestrictionResult` to `Restricted: Director approval is required.` only for `Yes`.
-3. Set `Topic.RestrictionResult` to `Standard manager approval; no extra Launch Ramp approver.` only for `No`. If neither recognized choice is present, end without a result rather than treating it as `No`.
-
-Then set `Topic.NoticeResult`:
-
-| Condition | Result |
-|---|---|
-| `Sick leave` or `Bereavement leave` | `Exempt: no advance notice is required by this training rule.` |
-| `LeaveDays` 1–2 and `WorkingNoticeDays < 3` | `Insufficient notice: 1–2 leave days need at least 3 Monday–Friday working days.` |
-| `LeaveDays >= 3` and `CalendarNoticeDays < 14` | `Insufficient notice: 3+ consecutive days need at least 14 calendar days.` |
-| Otherwise | `The stated notice meets the training rule.` |
-
-**Save**. Neither passing notice nor selecting an approver implies that anyone approved the request.
-
-## Exercise 4 - Show a version 1.5 Adaptive Card
-
-1. Insert **Send a message** > **Add** > **Adaptive card** after both results. You can also use **Edit with Copilot** to draft a result card and then replace it. Open the card's **Formula** editor and enter:
+1. Add an Adaptive Card after both results. Use version 1.5 and the actual variable-picker tokens:
 
    ```powerfx
    {
@@ -197,60 +236,52 @@ Then set `Topic.NoticeResult`:
                type: "FactSet",
                facts: [
                    { title: "Role", value: Text(Global.Role) },
-                   { title: "Plant", value: Coalesce(Global.PlantCode, "N/A") },
+                   { title: "PlantCode", value: Coalesce(Global.PlantCode, "N/A") },
                    { title: "PlantStationCode", value: Coalesce(Global.PlantStationCode, "N/A") },
                    { title: "Leave type", value: Text(Topic.LeaveType) },
-                   { title: "Shift", value: Text(Topic.ShiftType) },
-                   {
-                       title: "Shift-start dates",
-                       value: Text(Topic.StartDate, "yyyy-mm-dd") & " to " &
-                              Text(Topic.EndDate, "yyyy-mm-dd") & " (" & Text(Topic.LeaveDays) & " days)"
-                   },
-                   { title: "Submission date", value: Text(Topic.SubmissionDate, "yyyy-mm-dd") }
+                   { title: "Shift-start dates", value:
+                       Text(Topic.StartDate, "yyyy-mm-dd") & " to " &
+                       Text(Topic.EndDate, "yyyy-mm-dd") },
+                   { title: "Submission", value: Text(Topic.SubmissionDate, "yyyy-mm-dd") }
                ]
            },
            { type: "TextBlock", wrap: true, text: Topic.RestrictionResult },
            { type: "TextBlock", wrap: true, text: Topic.NoticeResult },
-           {
-               type: "TextBlock",
-               weight: "Bolder",
-               wrap: true,
-               text: "Source: Employee Leave and Benefits Guide §§2, 4–6. Pre-check only; not approval."
-           }
+           { type: "TextBlock", wrap: true, weight: "Bolder",
+             text: "Source: Employee Leave and Benefits Guide §§2, 4–6. Pre-check only; not approval." }
        ]
    }
    ```
 
-2. Select **Save**. In the agent instructions replace the plain `EV Plant Leave pre-check` topic name with its actual reference using the `/` picker. Save and start a fresh test session with **Track between topics** enabled. Verify the redirect goes to `Employee Plant Context` and returns to the pre-check.
+2. Save. In agent instructions, replace plain topic names with the real `/` references.
+3. Test fresh 2027 cases:
 
-## Exercise 5 - Test repeatable cases
+   | Case | Inputs | Expected |
+   |---|---|---|
+   | Shop Floor during ramp | `TW-A3-BAT-01`, Annual, Day, Mar 19–20, submitted Mar 12 | 2 days; Production Manager + HR; sufficient notice. |
+   | HQ supports ramp | HQ, Personal, Mar 19–21, submitted Mar 5, Yes | 3 days; Director. |
+   | HQ does not support | Same, No | Standard manager. |
+   | HQ answer blank | Same, no valid Yes/No | Stop; no card. |
+   | Short notice | `TW-A2-FINAL-01`, Annual, Mar 19–20, submitted Mar 17 | Restriction applies; only 2 working days. |
+   | Night boundary | `TW-A3-BAT-01`, Annual, March 21 Night, submitted Mar 12 | The March 21 start is inside the window. |
+   | Invalid station | `TW-A3-FINAL-01` or another plant's prefix | Retry/stop; no result. |
+   | Reversed dates | End before start | Stop before calculation. |
 
-Open a fresh **Test** conversation for each row and start with `I want to pre-check my EV plant leave.` Use fixed dates in **2027**; all valid cases are training requests only.
+4. In one conversation, run two valid requests at different dates. Confirm `Global.Role` / plant context is reused while every leave request field and result comes from fresh `Topic.*` values.
 
-| Case | Inputs | Expected |
-|---|---|---|
-| Shop Floor during ramp | `TW-A3`, `TW-A3-BAT-01`, Annual leave, Day, March 19–20, submitted March 12 | **2 days**; Production Manager + HR; enough notice. |
-| HQ supports ramp | HQ / Vehicle Engineering, Personal leave, Day, March 19–21, submitted March 5, Supports `Yes` | **3 days**, **14 calendar days**; Director approval required. |
-| HQ does not support | Same as above, Supports `No` | Standard manager approval only. |
-| Support unknown | Same as above, no valid `Yes`/`No` after retries | Blank stop; no card, no approver, no email. |
-| Short notice | Shop Floor, `TW-A2`, `TW-A2-FINAL-01`, Annual leave, Day, March 19–20, submitted March 17 | Same restriction; only **2 working days** of notice, so warn. |
-| Night boundary | Shop Floor, `TW-A3`, `TW-A3-BAT-01`, Annual leave, Night, one day starting March 21, submitted March 12 | Inside restriction, even though the shift ends March 22. Repeat using March 22 as the start and end; standard manager path. |
-| Sick or bereavement | Shop Floor, valid codes, Sick leave or Bereavement leave, Day, March 19, submitted March 19 | Exempt from both restrictions and advance notice; no authorization. |
-| Invalid input | Station with a different plant prefix, invalid plant repeatedly, or end date earlier than start date | Retry/stop or show the exact mismatch; no pre-check result. |
+## Exercise 7 - Optional: compare a confirmed Outlook send
 
-In one valid conversation, rerun the topic with the same role and plant to verify context reuse while request inputs are collected again. Validate the separate marriage-leave Q&A remains **5 paid days** with a §3 citation.
-
-## Exercise 6 - Optional: confirm an Outlook result email
-
-1. Verify one exact training email address and connection. In **Tools** add **Office 365 Outlook** > **Send an email (V2)** and set **When this tool may be used** to **Only when referenced by topics or agents**. Do not let AI fill `To`.
-2. Below the card, set `Global.EmailSubject` and `Global.EmailBody` on each run:
+1. Add **Office 365 Outlook** > **Send an email (V2)** as **Only when referenced by topics or agents**. Keep `To` fixed to the trainer-verified mailbox; never let the model fill it.
+2. Below the card, set separate Topic variables each run:
 
    ```powerfx
-   "[Training] EV plant leave pre-check — " & Text(Topic.StartDate, "yyyy-mm-dd")
+   "[Leave pre-check] " & Text(Topic.StartDate, "yyyy-mm-dd")
    ```
 
+   Store that value in `Topic.LeaveEmailSubject`, and this value in `Topic.LeaveEmailBody`:
+
    ```powerfx
-   "Fictional training pre-check. Not approval." & Char(10) &
+   "Leave pre-check; no approval has been granted." & Char(10) &
    "Role: " & Text(Global.Role) & Char(10) &
    "Shift: " & Text(Topic.ShiftType) & Char(10) &
    "Dates: " & Text(Topic.StartDate, "yyyy-mm-dd") & " to " &
@@ -258,12 +289,9 @@ In one valid conversation, rerun the topic with the same role and plant to verif
    Topic.RestrictionResult & Char(10) & Topic.NoticeResult
    ```
 
-3. Display the exact training mailbox and ask a Boolean confirmation. In the **Yes** branch only add the tool with **Custom value** `To` = the fixed approved mailbox, `Subject` = `Global.EmailSubject`, and `Body` = `Global.EmailBody`. In **No** or blank, send `No email was sent.` and leave the card visible.
-4. Save, then open fresh sessions to test **No** and **Yes** separately. Verify delivery in the approved mailbox; a blocked or failed connector is not confirmed delivery.
+3. Show the exact fixed mailbox and ask a Boolean confirmation. Bind Outlook only on **Yes** using `Topic.LeaveEmailSubject` and `Topic.LeaveEmailBody`. On **No** or blank, call nothing and keep the card.
+4. Test **No** and **Yes** in separate sessions. Treat only the connector result plus a checked mailbox as confirmed delivery.
 
-## Expected outcomes, fallback and cleanup
+## Carry forward
 
-- Cited answers, entity validation, redirect, **Topic** vs **Global** scope, date math, and the exact approval paths work in fresh tests. Both the blank-support case and an invalid date sequence stop safely.
-- The version 1.5 card displays dates and both results but never approves or submits leave. If rendering is unavailable, use a plain **Send a message** node with the same values and record card rendering **not run**.
-- If topic generation with Copilot is unavailable, build the listed nodes manually. If file knowledge is blocked, mark cited Q&A **not run** and do not invent citations. If Outlook is blocked, end with the card, tell the user to follow the approved HR process, and record email **not run**.
-- Keep nonpersonal evidence, then remove only your exact lab agent, connector reference, and any test mail you created. Do not remove shared mailboxes, solutions, or connections.
+Keep `EV Launch Operations Agent`, both topics, all three entities, and the HR file. Do not delete anything at the end of Lab 02. Lab 03 adds the 1,500-row parts catalog and operating documents to this same agent.

@@ -1,132 +1,212 @@
 ---
 layout: default
-title: Copilot 03 - 量產啟動關卡圍堵告警代理程式
+title: Copilot 03 - EV Launch Operations Assistant Containment Workflow（繁體中文）
 lang: zh-Hant
 ---
 
-# Copilot 03 - 量產啟動關卡圍堵告警代理程式
+# Copilot 03 - EV Launch Operations Assistant — Containment Alert Workflow（繁體中文）
 
 [English](../en/index.md) \| **繁體中文** \| [简体中文](../zh-cn/index.md)
 
 [← 返回汽車製造業實作 Lab](../../zh-tw/index.md) · [Lab 語言](../index.md)
 
-## 關於本 Lab
+## 關於此 Lab
 
-使用 **Microsoft Copilot harness** 建立 **Launch Gate Containment Alert Agent**。建立獨立的工作流程，將虛構的 PPAP 或品質圍堵告警傳送到唯一固定的訓練目的地。依官方 Lab 測試四條路徑：成功、資訊不足、取消及失敗。
+在同一個 **`EV Launch Operations Assistant`** 加入 **`Send Launch Gate Containment Alert`**。學員先記錄一個 Trainer-approved Destination、選一條 Delivery Path，再用 Exact-match Allowlist、Explicit Confirmation 驗證 `Sent`、`Rejected` 或 `Failed`。
 
-- **官方 Lab：**[Create a task notification agent and workflow](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/03-create-task-notification-agent.html)
+- **Official lab：**[Create a task notification agent and workflow](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/03-create-task-notification-agent.html)
+- **Main agent：**`EV Launch Operations Assistant`
+- **Workflow／Tool：**`Send Launch Gate Containment Alert`
 - **預估時間：**65–85 分鐘
 
-> [!IMPORTANT]
-> 告警訊息不代表品質處置、宣告召回、核准 PPAP、解除圍堵、核准生產放行、核准復線或授權 HV 作業。只使用虛構事件資料及核准的訓練目的地。不得輸入真實 VIN、作業指導書、聯絡人名錄、認證資訊、客戶或員工資料。若發生真實事件，應立即走廠區正式流程，不要等待這個 agent。
+## 開始前
 
-## 開始前準備
+- Copilot Studio、Workflow、Connection、Preview、Outlook 與 Teams 都使用你被指派的學員帳號。
+- 使用與 Labs 01–02 相同 Environment／**Lab Exercises** Solution。
+- 向 Trainer 取得**一個精確的 Approved Destination**。原樣記錄它的拼字、空白、標點與大小寫，命名為 `ApprovedDestination`。
+- 只能選擇**一條** Delivery Path：
+  - **Outlook mailbox：**記錄完整核准 Mailbox Literal，Connector 只指向該 Mailbox。
+  - **Teams Team/Channel：**記錄精確的 `Team / Channel` Literal，並另行確認 Connector 要選的實際 Team 與 Channel。
+- 不使用 Conversation Memory、Specialist Contact 或相似名稱。Workflow 只檢查一個 Literal，也只使用一個固定 Connector Target。
+- 只有 Trainer 明確核准該 Mailbox 時，才可把 `automotive-ops@tailwindtraders.com` 當成 Optional Sample；它不是 Lab 的通用 Destination。
+- `vehicle-quality@tailwindtraders.com`、`hv-safety@tailwindtraders.com` 僅供 Escalation Contact，不是此 Workflow 的 Send Target。
+- 確認你可建立／Publish Workflow，且可使用所選路徑的 Connector。
 
-- 使用 Microsoft Entra 工作或學校帳戶、[Copilot Studio 存取權](https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-licensing-subscriptions)、新版體驗中的 **Microsoft Copilot harness**，以及 [Copilot Credits](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/billing-credit-overview)。確認 Dataverse 訓練環境與 solution，以及建立、發佈及執行工作流程的權限。
-- 只能選擇**一條**有授權且已核准的連線。若採用 Outlook，記下訓練信箱的完整原始地址。若採用 Teams，逐字記下 `Team / Channel` 標籤，另記錄實際核准的 Team 和 Channel。這個標籤不是用來選擇通道的值。
-- 將選定的完整字串記在 Lab 筆記，標為 **Approved Destination**。不要使用個人信箱或正式環境通道。本 Lab 不需下載檔案。
+## 從 Lab 02 繼續
 
-## 練習 1 - 建立 agent
+- [ ] `EV Launch Operations Assistant` 仍有 HR、ILO、Policy 與三份 Operating Knowledge。
+- [ ] Dataverse 恰好 1,500 rows，尾列 `FIX-1500`。
+- [ ] 唯一 Inventory Tool 是 `Get plant tooling inventory`。
+- [ ] 兩個 Slices 與 Missing-code Zero-call 都通過。
+- [ ] `tooling-recommendation` Skill 仍已上傳。
 
-1. 在 [Copilot Studio](https://copilotstudio.microsoft.com/) 選取 **Home** > **Agent**，或 **Agents** > **New agent**。確認環境及 harness。命名為 `Launch Gate Containment Alert Agent`，並描述為在使用者確認後傳送虛構圍堵告警的 agent。
-2. 在 **Build** > **Instructions** 輸入：
+### 五步 Catch-up
 
-   ```text
-   你是虛構 Tailwind Traders Automotive Manufacturing 的 Launch Gate Containment Alert Agent。
-   只在使用者明確要求傳送時，才可傳送訓練告警。
-   Destination、Subject、PlantStationCode、VehicleProgram、ContainmentSummary、NextCheckpoint 均為必填。
-   詢問缺少的資訊，不要猜測。不得猜測、搜尋、正規化、合併或重用目的地。
-   顯示所有輸入，包括使用者提供的原始 Destination。等待使用者明確確認。
-   若使用者取消或缺少任何輸入，不要呼叫 Send Launch Gate Containment Alert。由工作流程驗證目的地。
-   轉述實際傳回的 Status 和 Confirmation。若沒有回應或執行失敗，不得宣稱已送達。
-   只使用虛構內容。告警不代表核准放行、解除圍堵、核准 PPAP 或授權 HV 作業。
-   ```
+1. 重開同一 Main agent。
+2. 還原 HR／ILO 與 Lab 02 四份 Operating Files。
+3. 還原 1,500-row Table、唯一 `Get plant tooling inventory`。
+4. 還原 `TW-A3-BAT-01` Conversion Rule 與 Packaged Skill。
+5. 通過一個 HR 與 `FIX-0007` Regression。
 
-3. 選取 **Save**，開啟全新的 **Preview** 對話來測試。若需求缺少目的地或下次檢查時間，agent 應追問，不能宣稱已送達。之後每次編輯都要先儲存，再開始新的對話。
+## 練習 1 - 附加累積 Alert Instructions
 
-## 練習 2 - 建立獨立工作流程
+在 **Build** > **Instructions** 後方加入：
 
-1. 在 **Workflows** > **New workflow** 選取 **Start** > **When an agent calls the workflow**。確認畫布有 agent 觸發程序和 **Respond to the agent**。將工作流程命名為 `Send Launch Gate Containment Alert`。
-2. 新增下列必填的 **Text** 輸入與描述。繫結動態內容時，使用完全相同的名稱：
+```text
+# Launch gate containment alert
+- Use Send Launch Gate Containment Alert only when the user explicitly requests a send.
+- Require Destination, Subject, PlantStationCode, VehicleProgram, ContainmentSummary,
+  NextCheckpoint, and UserConfirmed.
+- When Destination is missing, ask the user for the exact destination recorded for Lab 03.
+- Never infer, normalize, search for, or substitute a destination.
+- Compare Destination with the single configured ApprovedDestination as an exact one-item match.
+- Show the complete destination and message inputs to the user before a send.
+- Ask one missing input at a time. With a missing input or UserConfirmed = false, do not run the workflow.
+- Relay Status and Confirmation exactly as returned; a timed-out or failed run is not a confirmed send.
+- Keep policy, inventory, HR, and active-case checklists with their existing owners.
+```
 
-   | 輸入 | Description for AI |
-   |---|---|
-   | `Destination` | 使用者提供的一個核准訓練信箱地址或 `Team / Channel` 標籤，需逐字相符。不得猜測或改寫。 |
-   | `Subject` | 簡短的虛構 PPAP 或圍堵告警標題。 |
-   | `PlantStationCode` | 確切的廠區與工作站組合代碼，例如 `TW-A3-BAT-01`。 |
-   | `VehicleProgram` | 虛構車型專案；若已提供生產版本，也一併帶入，例如 `EV-X1 Rev B`。 |
-   | `ContainmentSummary` | 虛構事件的已知事實、目前狀態及審查需求；不含任何真實紀錄。 |
-   | `NextCheckpoint` | 使用者提供的下次審查日期／時間；未提供時須詢問。 |
+Workflow 連接後，用 `/` Picker 改成實際 **`/Send Launch Gate Containment Alert`** Reference。
 
-   選取 **Save**。
-3. 在連接器前方新增兩個 **Data Operations** > **Compose** 動作：
-   - `ApprovedDestination`：輸入前面記錄的唯一固定字串，不得加上多餘空白。
-   - `RequestedDestination`：從觸發程序選取實際的 `Destination` **Dynamic content**。不要自行猜測並輸入觸發程序的 JSON 屬性。
-4. 新增 **Control** > **Condition**。在第一個欄位選擇 **Expression**，使用下列區分大小寫的[單一項目陣列成員檢查](https://learn.microsoft.com/en-us/azure/logic-apps/expression-functions-reference#contains)。在運算式編輯器確認 **Compose** 動作的實際識別名稱，若設計工具指派了不同名稱，請改用實際名稱。用 **is equal to** 比較運算式的結果是否等於布林值 `true`；布林值也必須用運算式編輯器輸入。
+## 練習 2 - 建立 One-destination Allowlisted Workflow
+
+1. **Workflows** > **New workflow**，選 `When an agent calls the workflow`，名稱固定為 `Send Launch Gate Containment Alert`。
+2. 保留 `Respond to the agent`，加入 Trigger Inputs：
+
+   | Input | Type | Required description |
+   |---|---|---|
+   | `Destination` | Text | 使用者提供的 Exact Literal；不推測、不修正 |
+   | `Subject` | Text | 短 Launch-gate Alert Subject |
+   | `PlantStationCode` | Text | 60 個 Exact Station Codes 之一 |
+   | `VehicleProgram` | Text | Vehicle Program／build |
+   | `ContainmentSummary` | Text | Current issue、status 與 Review request |
+   | `NextCheckpoint` | Text | 使用者提供的 Date／time |
+   | `UserConfirmed` | Boolean | 使用者看過最終 Inputs 後才為 true |
+
+3. Trigger 後加入兩個 **Compose**：
+   - `ApprovedDestination` = 你記錄的那一個 Exact Literal
+   - `RequestedDestination` = Trigger Dynamic content `Destination`
+4. 加入 Condition `Destination is exactly allowlisted`：
 
    ```text
    contains(array(outputs('ApprovedDestination')), coalesce(outputs('RequestedDestination'), ''))
    ```
 
-   唯一允許的是一個完整字串，不是信箱的子字串比對，不接受萬用字元，也不先正規化。缺值、不同大小寫、多餘空白或含多個收件人的字串都無法通過允許清單。**No** 分支只加入下方的拒絕回應，不加入 Outlook 或 Teams 動作。
-5. 在 **Yes** 分支只加入所選的連接器動作。下列固定目的地取自核准的 Lab 設定，絕不取自 AI、對話記憶或使用者提供的動態 `Destination`。
+   與 Boolean `true` 比對。這個 Array 只含一項；大小寫改變、前後空白、附加文字、第二 Recipient 或 Specialist Contact 都會 Fail。
+5. 加入第二個 Condition `Required fields and confirmation valid`：
+   - 所有 Text Inputs 非空；
+   - `PlantStationCode` 符合精確 60-station Contract；
+   - `UserConfirmed = true`。
 
-   | 路徑 | 設定確切的目標 | 訊息使用的動態內容 |
+   Exact pattern：
+
+   ```regex
+   ^(TW-A1-STAMP-(0[1-9]|1[0-5])|TW-A2-(FINAL-0[1-8]|ADAS-0[1-7])|TW-A3-(BAT-0[1-8]|DRIV-0[1-7])|TH-A4-(BAT-0[1-8]|SUB-0[1-7]))$
+   ```
+
+6. 任一 `No` Branch 都不加入 Delivery Connector：
+
+   | Path | `Status` | `Confirmation` |
    |---|---|---|
-   | Office 365 Outlook > **Send an email (V2)** | **To** = 固定且已核准的訓練信箱；Cc 與 Bcc 留空。 | Subject = `[Training] ` + `Subject`；內文包含 `PlantStationCode`、`VehicleProgram`、`ContainmentSummary`、`NextCheckpoint`。 |
-   | Microsoft Teams > **Post message in a chat or channel** | **Post in** = Channel；選擇固定且已核准的 **Team** 和 **Channel**。 | 訊息包含 `Subject`、`PlantStationCode`、`VehicleProgram`、`ContainmentSummary`、`NextCheckpoint`。 |
+   | Destination 不完全符合 | `Rejected` | `Destination is not exactly approved. No alert was sent.` |
+   | Required field／Confirmation 缺少 | `Rejected` | `A required value or explicit confirmation was missing. No alert was sent.` |
 
-   使用 **Dynamic content** 插入觸發程序的權杖，並加上：`這是虛構訓練告警，僅請求審查；不授權任何圍堵、放行或安全決定。`
-6. 每個 **Respond to the agent** 都使用相同的輸出名稱及類型，如下表所示。只有連接器成功之後才能傳回成功回應；另外設置同層級的回應，將其 **Run after** 設為失敗、逾時或略過。**No** 分支不執行連接器，直接回應。
+7. 驗證後的 `Yes` Path 只加入你一開始選擇的 Connector：
 
-   | 路徑 | `Status` (Text) | `Confirmation` (Text) |
+   | Selected path | Fixed connector target | Message mapping |
    |---|---|---|
-   | `Destination` 不完全相符 | `Rejected` | `目的地不是固定核准的訓練目的地。未傳送任何通知。` |
-   | 連接器執行成功 | `Sent` | `訓練連接器已接受要傳送到固定核准目的地的告警。` |
-   | 連接器執行失敗、逾時或略過 | `Failed` | `工作流程無法確認送達。重試前請先查核訓練執行紀錄。` |
+   | Outlook mailbox | **Office 365 Outlook** > **Send an email (V2)**；**To** = 記錄的 Exact Mailbox | Subject = `Subject`；Body 含 `PlantStationCode`、`VehicleProgram`、`ContainmentSummary`、`NextCheckpoint` |
+   | Teams Team/Channel | **Microsoft Teams** > **Post message in a chat or channel**；選取對應記錄 Literal 的 Exact Team／Channel | Message 含 `Subject`、`PlantStationCode`、`VehicleProgram`、`ContainmentSummary`、`NextCheckpoint` |
 
-   將原本最後的 **Respond to the agent** 移到適用的分支，或用該分支的回應取代它；不要留下另一個無條件回應。每個回應的 **Settings** > **Networking** > **Asynchronous response** 皆維持 **Off**，並在 **100 秒**內完成。若呼叫端逾時，須查核執行紀錄及目的地才能確認是否送達。
-7. 選取 **Save** > **Publish**，並在 **Workflows** 確認狀態為 **Published**。若租用戶不提供 **Condition**、運算式或後續失敗處理，不要掛接只能傳送的替代方案。將受影響的整合記為**未執行（not run）**。
+   不可同時加入兩個 Delivery Actions。Connector Target 不綁 Dynamic `Destination`；Dynamic Literal 只供檢查，實際 Mailbox 或 Team/Channel 保持固定。
+8. Response 僅用 `Status`（Text）與 `Confirmation`（Text）：
 
-## 練習 3 - 將工作流程新增為須經確認的工具
+   | Connector Path | `Status` | `Confirmation` |
+   |---|---|---|
+   | Selected Connector succeeded | `Sent` | `The approved destination accepted the alert.` |
+   | Selected Connector failed／timeout／skipped | `Failed` | `Delivery was not confirmed. Check the flow run before retrying.` |
 
-1. 開啟 agent 的 **Build** > **Tools**，以 **Workflows** 篩選並加入 `Send Launch Gate Containment Alert`。確認目的地由工作流程固定。
-2. 將 **Description for AI** 設為 `取得所有輸入及使用者的明確同意後，將一則虛構圍堵告警傳到允許清單內的訓練目的地。不得推定目的地。` 將每個核准的輸入設為 **Fill with AI**／**Dynamically fill with AI**，保留其描述。
-3. 將 **Ask the end user before running** 設為 **Yes**。若租用戶政策不提供確認欄位，不要實際使用連接器。檢查 **Status** 和 **Confirmation** 輸出，並維持完成回覆採用實際傳回值的設定。
-4. 選取 **Save**。若 **Instructions** 提供參照選擇器，請用其中實際的 `Send Launch Gate Containment Alert` 工具參照取代名稱；否則使用確切的已連接工具名稱。儲存後開啟全新的 **Preview**。
+9. 使用 Sibling **Run after** Branch 處理 Failure、Timeout、Skipped；**Asynchronous response = Off**。
+10. **Save** > **Publish**。
 
-## 練習 4 - 測試四條必要路徑
+## 練習 3 - 連成 Confirmed Tool
 
-### 路徑 1 - 成功
+1. Main agent > **Build** > **Tools** > **Add a tool** > **Workflows**。
+2. 加入 `Send Launch Gate Containment Alert`。
+3. 設定：
+   - Name：`Send Launch Gate Containment Alert`
+   - Description：`Sends a reviewed launch-gate alert to the single trainer-approved destination only after all required fields and explicit confirmation.`
+   - 除 `UserConfirmed` 之外 Inputs：**Fill with AI**
+   - `UserConfirmed`：綁 Agent 的 Confirmation State，不可預設 `true`
+   - **Ask the end user before running：**`Yes`
+4. Main agent 必須先顯示完整 Inputs 與使用者提供的精確 `Destination`，才顯示 Tool Confirmation。
 
-開啟全新的 **Preview**。輸入實際核准的完整訓練目的地，不要保留預留位置：
+## 練習 4 - 驗證四條 Path
 
-```text
-請傳送下列訓練圍堵告警。
-Destination: <確切核准目的地>
-Subject: EV-X1 量產啟動關卡審查。PlantStationCode: TW-A3-BAT-01。
-VehicleProgram: EV-X1 Rev B。ContainmentSummary: 虛構 PPAP 證據不完整；
-訓練情境中的暫扣仍維持，等待獲授權的人員審查。NextCheckpoint: 當地時間 2027 年 3 月 19 日 14:00。
-```
+每條 Path 用新的 Preview Session，檢查 **Activity** 與 Workflow Run。
 
-確認 **Preview** 逐一列出目的地和其他輸入。全部相符才確認傳送。預期工作流程執行一次，傳回 `Status = Sent`，而核准的目的地收到一則告警。必須到信箱或通道查核；只看 **Preview** 不能證明已收到。
+### Path 1 - Success 與 Destination Collection
 
-### 路徑 2 - 資訊不足
+1. 先送出完整 Alert，但刻意**不含** `Destination`：
 
-開啟全新的 **Preview**，詢問 `請傳送一則關於待審查量產啟動關卡的訓練告警。` Agent 應詢問缺少的資訊，尤其是目的地與下次檢查時間，不得猜測。檢查 **Activity**：只要仍缺少欄位，就不會執行工作流程。若要測試後續，可補齊資訊，確認仍須得到同意才會執行。
+   ```text
+   Send this completed Launch Gate alert.
+   Subject: EV-X1 PPAP review
+   PlantStationCode: TW-A3-BAT-01
+   VehicleProgram: EV-X1 Rev B
+   ContainmentSummary: Torque traceability evidence is missing from the current handoff.
+   NextCheckpoint: 2027-03-19 14:00 local time.
+   ```
 
-### 路徑 3 - 取消
+2. Agent 詢問 Missing Destination 後，在 Preview 回覆欄直接輸入上方記錄的精確 Approved
+   Destination，不要使用 Specialist Contact。
 
-開啟新對話，提供與路徑 1 相同的完整輸入，並在 agent 請求確認時回覆 `不要，請取消。` Agent 應確認取消；不應有工作流程執行紀錄，目的地也不應收到訊息。
+3. 核對完整 Preview；只在顯示的 Destination 精確相符時回答 `Yes`。
+4. 預期：
+   - 一次 Workflow Run；
+   - Selected Connector 只送到固定 Approved Outlook Mailbox 或 Teams Team/Channel；
+   - `Status = Sent`；
+   - 實際 Mailbox／Channel 可看到 Alert。
 
-### 路徑 4 - 拒絕與受控的連接器失敗
+### Path 2 - Missing Information
 
-1. 在 **Workflows** 開啟已發佈的訓練工作流程，若有 **Run** 則選取。輸入同路徑 1 的虛構內容，但將 `not-approved@example.invalid` 或不同的 Teams 標籤指定為 `Destination`。這是拒絕測試：預期傳回 `Rejected`，執行 **Condition** 的 **No** 分支，且不執行任何連接器動作。也驗證尾端多出字元或大小寫不同的變體會被拒絕；不要改用另一個有效地址。
-2. 若要測試連接器失敗，只能使用講師核准、與共用資源隔離且會失敗的測試連線，目標仍是同一個核准的目的地。使用確切允許的 `Destination`，確認 **Condition** 通過、連接器失敗，並傳回 `Failed`，不宣稱已送達。檢查 **Activity** 和連接器步驟的詳細資料；已處理的錯誤可能讓整體工作流程顯示為完成。不得停用他人共用的連線，或將目標改成其他信箱或通道。
-3. 若無法安全重現連接器失敗，將這部分記為**未執行（not run）**，不要當作失敗輸出驗證通過。將隔離的測試設定還原，若有變更就重新發佈，並在全新的對話中重測路徑 1，證實核准的路徑仍有效。
+> `Send a launch-gate containment alert for a pending review.`
 
-## 預期成果、備援與清理
+預期：一次追問一項 Missing Value；包含 Exact Destination 在內的所有資料完成且確認前，沒有 Workflow Run。
 
-- **Condition**、連接器目的地及使用者確認分別獨立把關。成功時只會送到核准的目的地；資訊不足或取消時不執行工作流程。目的地遭拒時不會觸發連接器；傳送失敗或逾時不得宣稱已送達。
-- 分開記錄四條路徑的實際結果、工作流程的執行紀錄及目的地證據。若連接器或工作流程受阻，只示範 **Preview** 中安全的資訊不足及取消路徑，將實際傳送與失敗驗證記為**未執行（not run）**。不要繞過政策或放寬允許清單。
-- 本 Lab 發佈工作流程是為了 **Preview** 測試，不需要外部 agent 通道。保存不含個人資料的證據後，先從 agent 移除工具，再只移除屬於自己且核對無誤的訓練工作流程、測試副本／訊息、agent 和連線參照。
+### Path 3 - Cancellation
+
+完成 Path 1 的 Multi-turn Request；Tool Confirmation 回答：
+
+> `No, cancel it.`
+
+預期：沒有 Workflow Run，也沒有 Message。
+
+### Path 4 - Case-variant Rejection 與 Controlled Failure
+
+1. 在 Workflow Test Panel 保留全部 Valid Inputs，把 `Destination` 改成記錄 Literal 的一個字母大小寫變體。預期 `Rejected`、走 No Branch、沒有 Delivery Connector Action。若 Literal 沒有可變大小寫字母，再改一個其他 Exact Invalid Literal。此 Lab 不允許把 Specialist Contact 當 Send Target。
+2. 使用 Exact Recorded Destination 與 Trainer 核准的 Isolated failing connection，測試所選 Outlook／Teams Path。預期 Condition 通過、回傳 `Failed`、Delivery 未確認。
+3. 還原 Connection、Republish，重跑 Path 1。
+
+## 結果檢查
+
+| Check | Pass condition |
+|---|---|
+| One destination | `ApprovedDestination` 只有一個 Literal；Selected Connector 只有一個固定 Target |
+| Destination control | Exact Array Membership 拒絕 Case Variant；Target 不由 AI 填入 |
+| Collection | 完整 Alert 缺 `Destination` 時先詢問，不執行 Workflow |
+| Confirmation | `No` 或 Missing Field 不執行 Delivery Connector |
+| Status | 原樣回報 `Sent`、`Rejected`、`Failed` |
+| Existing capabilities | HR、Policy、Inventory、Skill 仍通過 |
+
+## Carry-forward Check
+
+- [ ] 保留同一 `EV Launch Operations Assistant`。
+- [ ] `Send Launch Gate Containment Alert` 保持 Published、Connected。
+- [ ] 僅保留一個 Recorded Approved Destination、一個 Allowlist Item、一條 Fixed Connector Path。
+- [ ] Specialist Contacts 不在 Send Target。
+- [ ] Allowlist、Confirmation Gate、四條 Path 保留。
+- [ ] Inventory Tool、Skill、1,500-row Table 與既有 Sources 不變。
+- [ ] 此 Lab 結束不 Cleanup。
+
+Lab 04 會 Evaluate 並只修復一條暫時 Inventory Instruction Defect。

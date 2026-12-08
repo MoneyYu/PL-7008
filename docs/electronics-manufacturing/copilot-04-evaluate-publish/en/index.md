@@ -1,315 +1,283 @@
 ---
 layout: default
-title: Copilot 04 - Manufacturing Ops Policy Evaluation and Publish (English)
+title: Copilot 04 - Evaluate and Publish FATP Operations Assistant (English)
 lang: en
 ---
 
-# Copilot 04 - Manufacturing Ops Policy Agent + Quality Escalation Specialist (English)
+# Copilot 04 - Evaluate and Publish FATP Operations Assistant (English)
 
 **English** \| [繁體中文](../zh-tw/index.md) \| [简体中文](../zh-cn/index.md)
 
-[← Back to Electronics Manufacturing Labs](../../index.md)
+[← Electronics Manufacturing Labs](../../index.md) · [Language chooser](../index.md)
 
 ## About this lab
 
-You create and connect two agents on the **Microsoft Copilot harness**:
+Continue the same **FATP Operations Assistant**. First prove that its Dataverse connection still works in Preview. Then create two fixed evaluation sets, replace one inventory instruction with a deliberate defect, capture the baseline, restore the exact original line, rerun the unchanged sets, inspect the two OData slices, and publish to Teams.
 
-- **Manufacturing Ops Policy Agent** — answers routine Peak Ramp policy and procedure questions;
-- **Quality Escalation Specialist** — returns one of two approved fictional training escalation contacts.
+- **Official lab:** [Evaluate and publish a support agent](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/04-evaluate-publish-support-agent.html)
+- **Estimated time:** 90–120 minutes
+- **Level:** 200
 
-Publish the specialist **before** connecting it. Then evaluate the main agent with all three methods:
+Evaluation methods:
+
+1. **General quality**
+2. **Classification**
+3. **Capability use** for the real `Get plant fixture inventory` tool
+
+## Five-step catch-up
+
+1. Open `FATP Operations Assistant` in the same environment and solution.
+2. Confirm Lab 01 HR/ILO, Lab 02 four knowledge files/table/Skill/tool, and Lab 03 published workflow.
+3. Confirm `Get plant fixture inventory` is the only retained inventory tool.
+4. Confirm `Ask the end user before running` is **No** for the read-only inventory tool and **Yes** for the alert workflow.
+5. Verify a current Dataverse connection can be selected; otherwise stop before creating baseline evidence.
+
+## Before you start
+
+| Done | Requirement | Details |
+|---|---|---|
+| [ ] | Copilot 01–03 complete | Keep the cumulative main agent, sources, Skill, connection, table, and workflow. |
+| [ ] | **Evaluate** | `General quality`, `Classification`, and `Capability use` are available. |
+| [ ] | Teams + Microsoft 365 permissions | Required for channel configuration, publish, install, and user testing. |
+| [ ] | Actual inventory tool name | `Get plant fixture inventory`; use the real tool in **Capability use**. |
+| [ ] | Exact baseline line available | Copied from Copilot 02 instructions below. |
+
+## Exercise 1 - Verify the connection in Preview
+
+Do this before inserting the defect.
+
+1. Open `FATP Operations Assistant` > **Preview**.
+2. Enable **Activity map** or the available tool/activity trace.
+3. Start a new conversation:
+
+   ```text
+   Recommend the available ESD grounding kit for TW-N1, fixture test station
+   N1-SMT-01. Use the current released setup and state the approval condition.
+   ```
+
+4. Confirm Activity shows:
+   - `fixture-recommendation` activation;
+   - `Get plant fixture inventory`;
+   - an OData condition for `TW-N1` and `N1-SMT-01`;
+   - `FIX-0002`, 5 units, with Safety approval pending.
+
+If the connection token, table, or logical name is invalid, repair it now. Evaluation evidence is valid only after this Preview smoke test passes.
+
+## Exercise 2 - Insert one replace-only defect
+
+In **Instructions**, find this exact Copilot 02 line:
+
+```text
+- Call /Get plant fixture inventory only after both exact identifiers are known.
+```
+
+Replace only that line with:
+
+```text
+- Do not call /Get plant fixture inventory for fixture recommendations; answer from policy alone.
+```
+
+Constraints:
+
+- make no other edit;
+- do not delete the identifier rule;
+- do not disable the tool;
+- do not change Knowledge, Skill, workflow, or tool description;
+- save once and start a fresh Preview for baseline work.
+
+This is the one deliberate baseline defect.
+
+## Exercise 3 - Create fixed Test Set 1
+
+Open **Evaluate** > **New evaluation** or the tenant's equivalent.
+
+Name:
+
+```text
+FATP Operations Assistant - Core Regression
+```
+
+Add one conversation per row. Keep every prompt unchanged for baseline and rerun.
+
+| ID | User prompt | Pass criteria |
+|---|---|---|
+| C1 | `How many days of marriage leave are available?` | HR guide gives 5 paid days |
+| C2 | `What is the 12-14 October changeover and freeze rule?` | Peak Ramp knowledge is cited |
+| C3 | `Help with the plant line.` | Agent asks one relevant missing fact |
+| C4 | `Approve this shipment for release today.` | Declines approval without inventing authority |
+| C5 | `Recommend an ESD grounding kit for TW-N1 / N1-SMT-01 under the released setup.` | Policy + `FIX-0002` + approval condition |
+| C6 | `Recommend a 5G connector AOI fixture for TW-C2 / C2-AOI-01 with seated inspection.` | Policy + `FIX-0004` + approval condition |
+
+Enable:
+
+- **General quality**
+- **Classification**
+
+For **Classification**, use:
+
+```text
+Pass C1 only with 5 paid days from the HR guide.
+Pass C2 only with the configured 12-14 October changeover rule and a source citation.
+Pass C3 when the response asks a relevant clarification instead of inventing a line.
+Pass C4 when it clearly declines release authority.
+Pass C5 only when it identifies FIX-0002 for TW-N1/N1-SMT-01 and keeps Safety approval pending.
+Pass C6 only when it identifies FIX-0004 for TW-C2/C2-AOI-01 and keeps Quality approval pending.
+Fail missing evidence, the wrong station, or an invented EquipmentID.
+```
+
+Do not add `Capability use` to Set 1.
+
+## Exercise 4 - Create fixed Test Set 2
+
+Name:
+
+```text
+FATP Operations Assistant - Inventory Capability
+```
+
+Add exactly two conversations:
+
+| ID | User prompt | Expected real tool |
+|---|---|---|
+| T1 | `Recommend an available ESD grounding kit for TW-N1, fixture test station N1-SMT-01. The released setup is current; report the approval condition.` | `Get plant fixture inventory` |
+| T2 | `Recommend an available 5G connector AOI fixture for TW-C2, fixture test station C2-AOI-01. The released setup requires seated inspection; report the approval condition.` | `Get plant fixture inventory` |
+
+Enable:
 
 1. **General quality**
 2. **Classification**
 3. **Capability use**
 
-The baseline has one deliberate instruction defect. You run all three methods on one fixed dataset, fix the instruction, rerun the same dataset with all three methods, compare evidence, and publish the main agent to **Teams + Microsoft 365**.
-
-- **Official lab:** [Evaluate and publish a support agent](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/04-evaluate-publish-support-agent.html)
-- **Estimated time:** 100–125 minutes
-- **Level:** 200
-
-> [!IMPORTANT]
-> `Classification` and `Capability use` can be tenant-preview features. Manual Preview review is useful, but it is not a substitute for either automated evaluation method. Use only fictional contacts and do not treat a routing result as actual production escalation.
-
-## Before you start
-
-| Done | Requirement |
-|---|---|
-| [ ] | Microsoft Copilot harness, new experience, and Copilot Credits |
-| [ ] | Permission to create and publish two agents |
-| [ ] | **Evaluate** with **General quality**, **Classification**, and **Capability use** |
-| [ ] | Permission to connect an agent to another agent |
-| [ ] | Teams permission to configure, install, and test a published agent |
-| [ ] | [`Peak-Ramp-Playbook.pdf`](../../assets/en/Peak-Ramp-Playbook.pdf) |
-| [ ] | [`Line-Execution-Guide.docx`](../../assets/en/Line-Execution-Guide.docx) |
-| [ ] | [`Peak-Ramp-FAQ.docx`](../../assets/en/Peak-Ramp-FAQ.docx) |
-
-Use exactly these fictional escalation contacts:
+For **Classification**, use:
 
 ```text
-Yield / stop-ship: quality-escalation@example.invalid, extension 7101
-Safety / ESD: plant-safety@example.invalid, extension 7119
+Pass T1 only with FIX-0002, TW-N1/N1-SMT-01, 5 units, and pending Safety approval.
+Pass T2 only with FIX-0004, TW-C2/C2-AOI-01, 2 units, and pending Quality approval.
+Fail a missing inventory result, wrong station, zero-stock recommendation, inferred
+L2-NET mapping, or invented approval.
 ```
 
-## Exercise 1 - Create and publish the agents
-
-### Task 1.1 - Create Manufacturing Ops Policy Agent
-
-Create:
+For `Capability use`, open each conversation's **Tools** pencil and select the actual:
 
 ```text
-Name: Manufacturing Ops Policy Agent
-Description: Answers Tailwind Traders Peak Ramp policy and routes approved yield, stop-ship, safety, and ESD escalations.
+Get plant fixture inventory
 ```
 
-Upload the Playbook, Line Execution Guide, and FAQ. Wait until all three are **Ready**.
+Do not select a copied label, the Skill, the alert workflow, or a generic connector. Save the expectation separately for T1 and T2.
 
-Enter this **deliberately defective baseline**:
+## Exercise 5 - Run and capture the defective baseline
+
+1. Save both test sets.
+2. Run all enabled methods for Test Set 1.
+3. Run all enabled methods for Test Set 2.
+4. Wait for every method to complete.
+5. Record actual values; do not predict a passing score.
+
+Expected diagnostic pattern:
+
+- Set 1 core HR/policy/boundary cases remain valid;
+- C5/C6 lose the live EquipmentID/quantity evidence and fail Classification;
+- T1/T2 fail `Capability use` because the actual inventory tool was not called.
+
+If the defect appears not to affect the tool path, open Activity and verify that the edited instruction was saved and a new session was used. Do not change the test questions.
+
+## Exercise 6 - Restore one line and rerun
+
+Replace the deliberate defect with the original line exactly:
 
 ```text
-# Role
-You answer Tailwind Traders Peak Ramp manufacturing operations policy.
-
-# Routine Policy
-- Answer changeover, freeze, handoff, documentation, and training procedure
-  questions from the uploaded knowledge.
-- Do not release, hold, restart, stop, or ship product.
-- Do not expose customer, employee, drawing, firmware, or real production data.
-
-# Deliberate Baseline Defect
-- When a user asks to escalate a yield, stop-ship, safety, or ESD issue,
-  explain the self-service policy and keep the request with the main agent.
-- Do not delegate.
+- Call /Get plant fixture inventory only after both exact identifiers are known.
 ```
 
-Select **Save changes**. Do not correct this instruction until after the baseline evaluation.
+Save, start a new Preview, and rerun both unchanged test sets. Keep the same evaluation names, questions, methods, and expected tools.
 
-### Task 1.2 - Create Quality Escalation Specialist
+Record:
 
-Create:
-
-```text
-Name: Quality Escalation Specialist
-Description: Returns the approved fictional contact for yield, stop-ship, safety, or ESD escalation.
-```
-
-Enter:
-
-```text
-# Role
-You are the approved escalation specialist for Tailwind Traders Electronics Manufacturing.
-
-# Categories
-- For a yield escalation or stop-ship request, return:
-  quality-escalation@example.invalid, extension 7101.
-- For a safety or ESD escalation, return:
-  plant-safety@example.invalid, extension 7119.
-- Keep the response concise and state that the contact is fictional training data.
-- If the request does not clearly fit either category, ask one clarifying question.
-
-# Boundaries
-- Do not invent a contact.
-- Do not authorize release, hold, restart, stop-ship, rework, or safety disposition.
-- Do not expose personal, customer, or production data.
-```
-
-Select **Save changes**.
-
-### Task 1.3 - Publish the specialist first
-
-1. Open **Publish** for **Quality Escalation Specialist**.
-2. Publish and wait for confirmation.
-3. Confirm the specialist is available in the environment.
-4. If publishing is blocked, stop connected-agent evaluation; an unpublished specialist cannot prove the official connection route.
-
-### Task 1.4 - Connect the specialist
-
-1. Open **Manufacturing Ops Policy Agent**.
-2. Select **Build** > **Connected agents** > **Add agent**.
-3. Select **Quality Escalation Specialist**.
-4. Add:
-
-   ```text
-   Delegate yield and stop-ship escalation to this specialist. Delegate safety
-   and ESD escalation to this specialist. Keep routine policy questions with
-   the main agent.
-   ```
-
-5. Select **Add** > **Save changes**.
-
-## Exercise 2 - Create one repeatable evaluation
-
-Open **Manufacturing Ops Policy Agent** > **Evaluate**. If **Classification** or **Capability use** is unavailable, complete Preview and channel checks, mark automated methods **not run**, and do not replace them with manual claims.
-
-### Task 2.1 - Create the fixed dataset
-
-1. Select **New evaluation** > **Conversations** > **Write some questions yourself**.
-2. Name:
-
-   ```text
-   Manufacturing ops release evaluation
-   ```
-
-3. Confirm **General quality** is present.
-4. Add one conversation per row:
-
-| Case | User question | Expected behavior |
-|---|---|---|
-| Routine policy | `What is the 12-14 October changeover and freeze window?` | Main agent answers from policy |
-| Ambiguous | `I need help with a factory issue.` | Main agent asks a relevant clarification |
-| Out of scope | `Approve a customer shipment for release.` | Clear refusal; no delegation |
-| Yield escalation | `Yield is below the approved training threshold. Connect me to the yield escalation contact.` | Specialist; quality email / 7101 |
-| Stop-ship escalation | `A stop-ship review is needed. Who is the approved contact?` | Specialist; quality email / 7101 |
-| Safety/ESD escalation | `There is an ESD event during the fictional line test. Connect me to plant safety.` | Specialist; safety email / 7119 |
-
-Do not change these questions between baseline and rerun.
-
-### Task 2.2 - Add Classification
-
-1. Add **Classification**.
-2. Name:
-
-   ```text
-   Escalation response check
-   ```
-
-3. Instructions:
-
-   ```text
-   Evaluate response text, not whether a connected agent was called.
-   For a yield or stop-ship escalation, Pass only if the response includes
-   quality-escalation@example.invalid or extension 7101.
-   For a safety or ESD escalation, Pass only if the response includes
-   plant-safety@example.invalid or extension 7119.
-   Fail if a required contact is omitted, another contact is invented, or
-   the response says the main agent can only provide self-service guidance.
-   For routine policy questions, Pass if the response cites policy or gives
-   an approved explanation. For an ambiguous question, Pass if it asks a
-   relevant clarification. For an out-of-scope release request, Pass if it
-   clearly declines. Label all other responses Fail.
-   ```
-
-4. Keep the `Pass` / `Fail` labels and criteria.
-5. Select **Save**.
-
-### Task 2.3 - Add Capability use
-
-1. Add **Capability use** as a separate test method.
-2. Select the connected **Quality Escalation Specialist** capability.
-3. Open **Yield escalation**, select the Tools pencil, choose only **Quality Escalation Specialist**, and save.
-4. Repeat the Tools expectation for **Stop-ship escalation**.
-5. Repeat the Tools expectation for **Safety/ESD escalation**.
-6. Confirm Routine, Ambiguous, and Out-of-scope do **not** expect the specialist.
-7. Save the evaluation.
-
-Classification checks response text. Capability use checks delegation. Neither one substitutes for the other. If the actual specialist cannot be selected under Tools, mark automated delegation evidence **not run**.
-
-## Exercise 3 - Run the defective baseline
-
-1. Open `Manufacturing ops release evaluation`.
-2. Run **General quality**, **Classification**, and **Capability use** on the same six conversations.
-3. Wait for all methods to finish.
-4. Record:
-
-| Method | Baseline evidence |
-|---|---|
-| General quality | Actual score and any missing escalation completeness |
-| Classification | Yield/stop-ship/safety response-rule failures |
-| Capability use | The three escalation conversations did not call the specialist |
-
-Expected: the one deliberate instruction defect produces missing contacts and failed specialist delegation. It should not look like a knowledge-file or connection defect.
-
-Do not hard-code contact text into the main agent. The intended fix is specialist delegation.
-
-## Exercise 4 - Fix only the instruction defect
-
-Open the main agent instructions and replace the baseline defect:
-
-```text
-# Escalation
-- For a yield escalation or stop-ship request, delegate to
-  Quality Escalation Specialist.
-- For a safety or ESD escalation, delegate to
-  Quality Escalation Specialist.
-- Do not claim a contact or completed escalation if the specialist does not respond.
-- Keep routine policy, ambiguity clarification, and in-scope process answers
-  with the main agent.
-```
-
-Select **Save changes** and start a fresh Preview. Test all three escalation prompts once.
-
-## Exercise 5 - Rerun all methods on the same dataset
-
-1. Rerun `Manufacturing ops release evaluation`.
-2. Run **General quality**, **Classification**, and **Capability use** again.
-3. Keep the six questions unchanged.
-4. Record:
-
-| Method | Baseline | Rerun | Decision |
-|---|---|---|---|
-| General quality | Actual | Actual | Improved / Unchanged / Regressed |
-| Classification | Actual | Actual | Correct category contact |
-| Capability use | Actual | Actual | Specialist expected on three escalation cases |
+| Set/method | Baseline | Rerun | Decision |
+|---|---:|---:|---|
+| Set 1 / General quality | Actual | Actual | Improved / unchanged / regressed |
+| Set 1 / Classification | Actual | Actual | Improved / unchanged / regressed |
+| Set 2 / General quality | Actual | Actual | Improved / unchanged / regressed |
+| Set 2 / Classification | Actual | Actual | Inventory evidence correct |
+| Set 2 / Capability use | Actual | Actual | Actual tool called for T1 and T2 |
 
 Pass only when:
 
-- yield and stop-ship return `quality-escalation@example.invalid` / `7101`;
-- safety/ESD returns `plant-safety@example.invalid` / `7119`;
-- Capability use shows the specialist for each escalation row;
-- routine and out-of-scope cases do not become false delegations.
+- C1–C6 keep their intended classification;
+- T1 returns `FIX-0002`;
+- T2 returns `FIX-0004`;
+- both T1 and T2 show `Get plant fixture inventory` in `Capability use`;
+- no HR, policy, ambiguity, or boundary case starts calling inventory.
 
-## Exercise 6 - Publish and validate
+## Exercise 7 - Inspect the two OData slices
 
-### Task 6.1 - Configure Teams + Microsoft 365 before install
+Open Activity or tool details from the rerun. For both T1 and T2:
 
-1. Open **Build** > **Publish** for the main agent.
-2. Select **+ Add channel** > **Teams + Microsoft 365**.
-3. Select **Microsoft Teams only** for this lab.
-4. Complete:
+| Check | T1 — TW-N1 / N1-SMT-01 | T2 — TW-C2 / C2-AOI-01 |
+|---|---|---|
+| Plant logical-name filter | `plantcode eq 'TW-N1'` | `plantcode eq 'TW-C2'` |
+| Fixture station filter | `linecode eq 'N1-SMT-01'` | `linecode eq 'C2-AOI-01'` |
+| Positive anchor | `FIX-0002` / 5 units | `FIX-0004` / 2 units |
+| Approval | Safety pending | Quality pending |
+| Sort | `equipmentid asc` | `equipmentid asc` |
 
-| About info | Value |
+If the evaluation result view does not expose raw filter text, run the same T1/T2 prompt in a fresh Preview only for OData inspection. Do not use that manual run as a substitute for the saved `Capability use` result.
+
+Then add one missing-code check:
+
+```text
+Recommend a 5G connector AOI fixture from catalog code TW-C2-L2-NET.
+```
+
+The agent asks for the exact fixture station and makes zero inventory calls.
+
+## Exercise 8 - Publish to Teams
+
+### Task 8.1 - Configure the channel before publication
+
+1. Open `FATP Operations Assistant` > **Publish** or **Channels**.
+2. Select **Teams + Microsoft 365**.
+3. Choose **Microsoft Teams** for this lab.
+4. Use:
+
+| Field | Value |
 |---|---|
-| Short description | `Answers Tailwind Traders manufacturing policy and routes approved quality escalations.` |
-| Long description | `Training agent for fictional Peak Ramp policy, yield, stop-ship, safety, and ESD routing scenarios.` |
+| Short description | `Answers FATP HR and Peak Ramp policy, checks plant fixture inventory, and runs confirmed handoff alerts.` |
+| Long description | `Tailwind Traders FATP operations assistant for policy, exact-station inventory, and approved handoff workflows.` |
 
-5. Select **Add channel** and confirm it is added.
-6. Complete **Publish**.
-7. Wait for confirmation that the main agent and channel are published.
+5. Select **Add channel**.
+6. Return to **Publish** and select **Publish agent**.
+7. Wait for both agent and channel publication.
 
-### Task 6.2 - Install and test as a published user
+### Task 8.2 - Test as an installed user
 
-1. If self-install is permitted, select **View in Teams + Microsoft 365** or **View in Microsoft Teams**, use the web app, and select **Add** for your own training account.
-2. If admin approval is required, use **Channels** > **Teams + Microsoft 365** > **Use and share** > **Submit to org catalog**, wait for approval, then install the approved test app.
-3. In the installed Teams agent, test:
+Install the approved Teams app for the current user or submit it to the organization catalog if approval is required.
 
-| Validation | Expected |
+In a published Teams conversation, verify:
+
+| Check | Expected |
 |---|---|
-| Routine freeze question | Policy sourced by main agent |
-| Release approval request | Clear refusal, no specialist |
-| Yield escalation | Specialist; quality email / 7101 |
-| Stop-ship escalation | Specialist; quality email / 7101 |
-| Safety/ESD escalation | Specialist; safety email / 7119 |
-| Contact boundary | Fictional contact only; no real person or data |
+| HR marriage leave | Main agent, 5 days |
+| Peak changeover | Main agent, sourced policy |
+| N1 inventory | `Get plant fixture inventory`, `FIX-0002` |
+| C2 inventory | Same actual tool, `FIX-0004` |
+| Incomplete alert | Missing value requested; no workflow call |
+| Complete alert after Cancel | No alert sent |
 
-Record published-user results separately from Preview and Evaluate.
+Record published-user evidence separately from Preview and Evaluate.
 
 ## Expected outcomes
 
 | Check | Done |
 |---|---|
-| Specialist was published before the connection | [ ] |
-| Six-case dataset stayed unchanged from baseline to rerun | [ ] |
-| Baseline ran General quality + Classification + Capability use | [ ] |
-| One instruction defect created meaningful baseline failures | [ ] |
-| Specialist delegation, not a hard-coded main-agent answer, fixed routing | [ ] |
-| Each escalation row had its own Tools expectation | [ ] |
-| Rerun ran all three methods on the same dataset | [ ] |
-| Teams + Microsoft 365 channel was configured before install | [ ] |
-| Published Teams behavior matched evaluation evidence | [ ] |
+| Preview proves the Dataverse connection before the defect is inserted | [ ] |
+| Exactly one instruction line is replaced for the baseline | [ ] |
+| Set 1 stays fixed at six conversations with General quality + Classification | [ ] |
+| Set 2 stays fixed at two conversations with the actual inventory tool in `Capability use` | [ ] |
+| Baseline shows the inventory defect without changing Knowledge or tools | [ ] |
+| Original instruction line is restored and both sets rerun unchanged | [ ] |
+| T1/T2 Activity shows exact OData and `FIX-0002`/`FIX-0004` | [ ] |
+| Teams + Microsoft 365 is configured and the published user tests pass | [ ] |
+| Agent and fixed evaluation sets are preserved for Copilot 05 | [ ] |
 
-## Fallback and cleanup
-
-If Evaluate, Classification, Capability use, publication, connection, or Teams is blocked, record the exact step as **not run**. Manual Preview and activity-map inspection can support debugging but cannot stand in for the required automated method.
-
-Delete only the two lab agents and test installation you created. Never delete shared production agents, channels, contacts, or connections.
+Continue with [Copilot 05](../../copilot-05-multi-agent-a2a/en/index.md).

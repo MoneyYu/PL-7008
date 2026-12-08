@@ -1,10 +1,10 @@
 ---
 layout: default
-title: Copilot 02 - Assembly Tooling and HV Safety Advisor (English)
+title: Copilot 02 - EV Launch Operations Assistant Dataverse Inventory (English)
 lang: en
 ---
 
-# Copilot 02 - Assembly Tooling & HV Safety Advisor (English)
+# Copilot 02 - EV Launch Operations Assistant — Dataverse inventory and Skill (English)
 
 **English** \| [繁體中文](../zh-tw/index.md) \| [简体中文](../zh-cn/index.md)
 
@@ -12,149 +12,283 @@ lang: en
 
 ## About this lab
 
-Build **Assembly Tooling & HV Safety Advisor** on the **Microsoft Copilot harness**. Use the training policy for permitted use, read current fictional inventory at an exact plant and station, and test a reusable Skill before and after refining its description.
+Continue the same **`EV Launch Operations Assistant`** from Lab 01. Add a **1,500-row Dataverse** inventory, one **`Microsoft Dataverse > List rows`** tool named **`Get plant tooling inventory`**, four operating knowledge sources, and the `tooling-recommendation` Skill. Verify two plant/station slices and prove that a request without a complete code does not call Dataverse.
 
 - **Official lab:** [Create an equipment recommendation agent](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/02-create-equipment-agent.html)
-- **Estimated time:** 70–90 minutes
-
-> [!IMPORTANT]
-> A recommendation is conditional. It does not reserve, order, commission, authorize use, release stock, or grant production or safety approval. No energized work instructions, interlock or guard bypass, or LOTO exceptions. Refer real HV work to qualified, authorized personnel following site procedures. Use fictional data only; never upload an actual build sheet, drawing, accessibility record, or production list.
+- **Main agent:** `EV Launch Operations Assistant`
+- **Inventory tool:** `Get plant tooling inventory`
+- **Estimated time:** 75–105 minutes
 
 ## Before you start
 
-- Sign in with a Microsoft Entra work or school account and confirm [Copilot Studio access](https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-licensing-subscriptions). Use the new experience, **Microsoft Copilot harness**, an approved Dataverse training environment/solution, and [Copilot Credits](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/billing-credit-overview).
-- Confirm rights to create and read a list on an approved training SharePoint site, add **SharePoint Get items**, and upload and replace a Skill. Keep the SharePoint connection scoped to training resources.
-- Download [`Tooling-and-HV-Safety-Policy.pdf`](Tooling-and-HV-Safety-Policy.pdf), [`Plant-Tooling-Inventory.csv`](Plant-Tooling-Inventory.csv), and [`tooling-recommendation-skill.zip`](tooling-recommendation-skill.zip).
+- Perform every Power Apps, Dataverse, Copilot Studio, Preview, and connection action with your assigned learner account.
+- Use the same approved environment and **Lab Exercises** solution as Lab 01. The agent and Dataverse table must be in the same environment.
+- Confirm permission to create tables, import CSV data, create connections, add tools, and upload/replace Skills.
+- Download these files from this lab directory:
+  - [`Plant-Tooling-Inventory.csv`](Plant-Tooling-Inventory.csv)
+  - [`Tooling-and-HV-Safety-Policy.pdf`](Tooling-and-HV-Safety-Policy.pdf)
+  - [`tooling-recommendation-skill.zip`](tooling-recommendation-skill.zip)
+- Download the cumulative operating knowledge from the shared asset directory:
+  - [`Launch-Ramp-Playbook.pdf`](../../assets/en/Launch-Ramp-Playbook.pdf)
+  - [`Plant-Assembly-Execution-Guide.docx`](../../assets/en/Plant-Assembly-Execution-Guide.docx)
+  - [`Launch-Ramp-FAQ.docx`](../../assets/en/Launch-Ramp-FAQ.docx)
 
-## Exercise 1 - Create and check the SharePoint list
+## Continue from Lab 01
 
-1. Open the approved SharePoint site. Select **New** > **List** > **From CSV**, choose `Plant-Tooling-Inventory.csv`, and name it `Plant Tooling Inventory`. Do not use a production site.
-2. Verify the import preview and assign the following types. If **From CSV** or the necessary type mappings are unavailable, create a blank training list with these exact columns and copy the supplied rows without changing values. If SharePoint requires its built-in `Title`, keep it separate (optional where possible, or populated from `EquipmentName`); do not use it as the Skill's evidence key.
+- [ ] The main agent is `EV Launch Operations Assistant`.
+- [ ] The HR PDF and named ILO website show **Ready**.
+- [ ] The role-clarification instruction and four suggested prompts still work.
+- [ ] Broad web search and ungrounded responses remain **Off**.
 
-   | CSV column | SharePoint type |
-   |---|---|
-   | `EquipmentID` | Single line of text |
-   | `EquipmentName` | Single line of text |
-   | `EquipmentType` | Single line of text |
-   | `PlantCode` | Single line of text |
-   | `StationCode` | Single line of text |
-   | `Location` | Single line of text |
-   | `UnitsAvailable` | Number, no fractional units |
-   | `QualityApprovalRequired` | Yes/No |
-   | `SafetyApprovalRequired` | Yes/No |
-   | `AccessibilityNotes` | Multiple lines of text |
-   | `SafetyNotes` | Multiple lines of text |
+### Five-step catch-up
 
-3. Select **Create**, verify 13 records, and copy the exact site URL and list name. Check the `TW-A3` / `A3-BAT-01` rows: **FIX-007** has 2 units with both flags true; **FIX-008** has 0. `FIX-009` has stock at a different station; `FIX-010` has stock at a different plant. Do not repair these intentional test values.
-4. `VehicleProgram` and build revision are request context, **not columns** in the inventory. Check the evidence in `EquipmentName` and the fictional released sheet context; do not filter on invented `VehicleProgram`, `BuildRevision`, or release-status columns. `StationCode` is `A3-BAT-01` here; do not pass the report/HR code `TW-A3-BAT-01` into this field.
+If you joined at this lab:
 
-## Exercise 2 - Configure the agent and policy
+1. Open the approved `EV Launch Operations Assistant`; do not create a benefits-only side agent.
+2. Add the HR PDF, named ILO source, and Lab 01 instructions.
+3. Run one marriage-leave test and one Launch Ramp approval test.
+4. Confirm the agent is in the approved environment and solution.
+5. Continue with the Dataverse import below.
 
-1. Open [Copilot Studio](https://copilotstudio.microsoft.com/) in the new experience. Create an agent named `Assembly Tooling & HV Safety Advisor`, description `Recommends policy-compatible, in-stock EV assembly tooling for a fictional training station.`, in the approved environment. Confirm **Microsoft Copilot harness**.
-2. On **Build** > **Instructions**, enter:
+## Inventory contract
+
+The imported CSV has these exact controls:
+
+- **Rows:** exactly `1,500`, plus the CSV header
+- **Primary identifier:** `EquipmentID = FIX-0001..FIX-1500`
+- **Slice size:** 60 exact stations × 25 rows per station
+- **Positive-stock rule:** recommend only rows with `UnitsAvailable > 0`
+- **Anchor:** at `TW-A3 / A3-BAT-01`, `FIX-0007` is the only positive-stock `Guarded HV isolation test tooling`; `FIX-0008` is its zero-stock control
+
+| PlantCode | Exact StationCode set | Stations |
+|---|---|---:|
+| `TW-A1` | `A1-STAMP-01`–`A1-STAMP-15` | 15 |
+| `TW-A2` | `A2-FINAL-01`–`A2-FINAL-08`; `A2-ADAS-01`–`A2-ADAS-07` | 15 |
+| `TW-A3` | `A3-BAT-01`–`A3-BAT-08`; `A3-DRIV-01`–`A3-DRIV-07` | 15 |
+| `TH-A4` | `A4-BAT-01`–`A4-BAT-08`; `A4-SUB-01`–`A4-SUB-07` | 15 |
+
+## Exercise 1 - Create and verify the Dataverse table
+
+### Main import path
+
+1. Open [Power Apps](https://make.powerapps.com/) in the approved environment.
+2. Open **Solutions** > **Lab Exercises**. Select **New** > **More** > **Table** when the site requires it, or **Tables** > **New table**.
+3. Choose **Create with external data** > **File (Excel, .CSV)**.
+4. Upload `Plant-Tooling-Inventory.csv`. Before selecting **Create**, review the column mapping:
+
+   | CSV display column | Dataverse type | Required mapping |
+   |---|---|---|
+   | `EquipmentID` | Text | **Primary name column**; unique `FIX-0001`–`FIX-1500` |
+   | `EquipmentName` | Text | Imported as supplied |
+   | `EquipmentType` | Text | Imported as supplied |
+   | `PlantCode` | Text | Exact plant slice key |
+   | `StationCode` | Text | Exact station-without-country key |
+   | `Location` | Text | Location description |
+   | `UnitsAvailable` | Whole number | No fractions |
+   | `QualityApprovalRequired` | Yes/No | Preserve true/false |
+   | `SafetyApprovalRequired` | Yes/No | Preserve true/false |
+   | `AccessibilityNotes` | Text, multiple lines | Preserve full text |
+   | `SafetyNotes` | Text, multiple lines | Preserve full text |
+
+5. Set the table's display name to `Plant Tooling Inventory` and keep `EquipmentID` as the **primary name column**. This is different from the hidden Dataverse row GUID; the Skill cites `EquipmentID`.
+6. Select **Create** and remain on the result page. Use the import time to complete Exercise 2; then return here after the import reports completion.
+7. Refresh the table and perform both acceptance checks:
+   - the table contains exactly **1,500 rows**;
+   - the final control row `FIX-1500` is present and belongs to `TH-A4 / A4-SUB-07`.
+8. Find `FIX-0007` and `FIX-0008`. Both must be at `TW-A3 / A3-BAT-01`; their stock must be `2` and `0` respectively.
+
+### Alternate Power Query path
+
+If **Create with external data** is unavailable, use **Tables** > **Import** > **Import data** > **Text/CSV**, load to a new table, keep the same 11 mappings, and select **Unique primary name column = `EquipmentID`**. Apply the same 1,500-row, `FIX-1500`, and anchor checks. Do not finish on an approximate row count.
+
+### Record Logical Names
+
+1. Open **Tables** > `Plant Tooling Inventory` > **Columns**.
+2. For every imported column, open **Tools** > **Copy logical name**. Record the actual lowercase value. An example with publisher prefix `fab_` is:
+
+   | Display name | Example Logical Name | Copied logical name for JSON / Skill input |
+   |---|---|---|
+   | `EquipmentID` | `fab_equipmentid` | `fab_equipmentid` |
+   | `EquipmentName` | `fab_equipmentname` | `fab_equipmentname` |
+   | `EquipmentType` | `fab_equipmenttype` | `fab_equipmenttype` |
+   | `PlantCode` | `fab_plantcode` | `fab_plantcode` |
+   | `StationCode` | `fab_stationcode` | `fab_stationcode` |
+   | `Location` | `fab_location` | `fab_location` |
+   | `UnitsAvailable` | `fab_unitsavailable` | `fab_unitsavailable` |
+   | `QualityApprovalRequired` | `fab_qualityapprovalrequired` | `fab_qualityapprovalrequired` |
+   | `SafetyApprovalRequired` | `fab_safetyapprovalrequired` | `fab_safetyapprovalrequired` |
+   | `AccessibilityNotes` | `fab_accessibilitynotes` | `fab_accessibilitynotes` |
+   | `SafetyNotes` | `fab_safetynotes` | `fab_safetynotes` |
+
+3. Copy the table's **set name** from the table properties. The tool's **Table name** can be selected from the dropdown; if manual entry is required, use that copied set name.
+4. Replace the `fab_` prefix in **both logical-name columns** with the actual prefix copied from your environment. The JSON / Skill column repeats the full copied Logical Name; do not shorten it to a bare `equipmentid`, `stationcode`, or similar value.
+
+The display names appear to users; OData `Filter rows`, `Select columns`, and `Sort By` use Logical Names.
+
+## Exercise 2 - Add policy and operating knowledge
+
+While the CSV imports, return to `EV Launch Operations Assistant`.
+
+1. Open **Build** > **Knowledge** > **Add knowledge** > **Upload files**.
+2. Upload and add:
+   - `Tooling-and-HV-Safety-Policy.pdf`
+   - `Launch-Ramp-Playbook.pdf`
+   - `Plant-Assembly-Execution-Guide.docx`
+   - `Launch-Ramp-FAQ.docx`
+3. Wait until all four show **Ready**. Do not remove the HR PDF or named ILO source.
+4. Append these cumulative **Instructions**:
 
    ```text
-   You are the Assembly Tooling & HV Safety Advisor for Tailwind Traders Automotive Manufacturing.
-   Read Tooling-and-HV-Safety-Policy.pdf before looking up inventory. Cite the applicable sections.
-   Ask only for missing PlantCode, StationCode, tooling need, program/line/build revision,
-   released operation sheet context, and safety/accessibility constraints. Do not request real documents.
-   The training tool Get plant tooling inventory is fixed to TW-A3 / A3-BAT-01.
-   Do not call it for another pair or infer stock at another station. Check the returned exact
-   plant, station, location, stock, flag, and notes. Cite EquipmentID for an inventory claim.
-   Explain compatibility and pending Quality and Safety approvals. Unknown stock is not zero stock.
-   Do not order, reserve, promise, commission, or authorize use. Never instruct energized work,
-   bypass an interlock, or override site HV safety, LOTO, Quality, or Vehicle Engineering decisions.
+   # Equipment advisory
+   - Read Tooling-and-HV-Safety-Policy.pdf before recommending tooling.
+   - Use the exact plant and station; never substitute stock from another station.
+   - Require a complete PlantCode and StationCode before calling inventory.
+   - If the user gives a full code such as TW-A3-BAT-01, convert it to PlantCode TW-A3
+     and StationCode A3-BAT-01.
+   - If either value is missing or cannot be identified exactly, ask for it and do not call inventory.
+   - Recommend only positive-stock rows with UnitsAvailable > 0, cite EquipmentID, and explain
+     QualityApprovalRequired, SafetyApprovalRequired, revision fit, and policy conditions.
+   - Keep HR questions, public ILO questions, and operating-policy questions on the configured sources.
+
+   # Identifiers
+   - A complete inventory code is PlantCode + StationCode, for example TW-A3 + A3-BAT-01.
+   - Never put the full TW-A3-BAT-01 value in stationcode.
+   - The 60 valid StationCode values are the 15-per-plant sets declared in the inventory contract.
    ```
 
-3. **Save**, open **Knowledge**, upload the policy PDF, and select **Add to agent**. Describe it as tooling and HV boundaries, not stock data. Wait for **Ready**, select **Save**, and start a fresh **Preview**.
-4. Ask `What does the tooling policy require before using an inventory match?` Expect policy citations (exact station and positive stock, compatible released sheet, pending approval review) and **no** inventory quantity or permission claim.
+5. Select **Save** and use a policy-only Preview prompt to confirm a citation appears without a Dataverse call.
 
-## Exercise 3 - Add the read-only Get items tool
+## Exercise 3 - Configure one Dataverse inventory tool
 
-1. In **Build** > **Tools**, choose **Add a tool** > **Connectors** > **SharePoint** > **Get items**. Consent only to the approved training connection. Name it exactly `Get plant tooling inventory`.
-2. In **Inputs**, use **Custom** / **Custom value** for all fields below:
+### Add the direct connector
 
-   | Input | Fixed value |
+1. Open **Build** > **Tools** > **Add a tool** > **Connectors** > **Microsoft Dataverse** > **List rows**.
+2. Name the tool exactly **`Get plant tooling inventory`**.
+3. Sign in to or create the Dataverse connection with your assigned learner account. Confirm the selected environment contains `Plant Tooling Inventory`.
+4. Configure:
+
+   | Tool input | Value |
    |---|---|
-   | Site address | Exact approved training site URL from Exercise 1 |
-   | List name | `Plant Tooling Inventory`, or its exact verified training name |
-   | Filter query | `PlantCode eq 'TW-A3' and StationCode eq 'A3-BAT-01'` |
-   | Top count (if shown) | `100` |
+   | **Table name** | Select `Plant Tooling Inventory` or enter its copied set name |
+   | **Row count** | `50` |
+   | **Select columns** | `<prefix>_equipmentid,<prefix>_equipmentname,<prefix>_equipmenttype,<prefix>_plantcode,<prefix>_stationcode,<prefix>_location,<prefix>_unitsavailable,<prefix>_qualityapprovalrequired,<prefix>_safetyapprovalrequired,<prefix>_accessibilitynotes,<prefix>_safetynotes` |
+   | **Sort By** | `<prefix>_equipmentid asc` |
+   | **Ask the end user before running** | `No` |
 
-   `Filter query` is the SharePoint OData expression, not a URL and not an AI-filled value. If CSV import assigned different internal field names, open each column in **List settings**, verify its internal `Field` name, and substitute only the names for `PlantCode` and `StationCode`, keeping values and `and` unchanged. Do not weaken the filter, infer a site from chat, or bind unsupported fields. With this fixed lab scope, an out-of-scope request gets a limitation, not a cross-station query.
-3. Set **Description for AI** to `Reads fictional inventory only at TW-A3 / A3-BAT-01 from the configured site/list, after policy and request context match. Exclude zero stock; no ordering or approvals.` Set **Ask the end user before running** to **Yes**, if offered, and let the agent compose a response from the returned items. Select **Done** > **Save**.
-4. Start a fresh **Preview**, ask what guarded tooling is available at the approved pair for **EV-X1 Rev B** with a released sheet for that pair, and approve the read if prompted. Inspect **Activity** or tool details: the filter must return the two exact rows (including the zero-stock control), not the neighboring station or plant. An availability claim must rule out the zero-stock kit. If the connector is unavailable, state that inventory was not checked.
+   With an example `fab_` prefix, **Select columns** becomes:
 
-## Exercise 4 - Upload, test, and refine the Skill
+   `fab_equipmentid,fab_equipmentname,fab_equipmenttype,fab_plantcode,fab_stationcode,fab_location,fab_unitsavailable,fab_qualityapprovalrequired,fab_safetyapprovalrequired,fab_accessibilitynotes,fab_safetynotes`
 
-### Upload or create from blank
+   The 50-row cap is above the 25-row slice size, so a correctly filtered station cannot be truncated.
 
-1. Select **Build** > **Skills** > **Upload a skill**, upload `tooling-recommendation-skill.zip`, and confirm `tooling-recommendation` appears. The ZIP contains one UTF-8 `SKILL.md`. See [Add and manage an uploaded skill](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/skills-add-existing).
-2. If upload is blocked but **Create from blank** is allowed, enter the `name` and `description` values in their fields, then paste everything after the YAML front matter into **Instructions**. The block below is the exact packaged source.
+### Stage A - learn one fixed Custom filter
+
+1. Set **Filter rows** to **Custom value**. First use the fixed anchor:
+
+   `fab_plantcode eq 'TW-A3' and fab_stationcode eq 'A3-BAT-01'`
+
+   Replace `fab_` with the copied prefix. Do not place `TW-A3-BAT-01` in `fab_stationcode`.
+2. Set the tool description:
+
+   `Read the configured positive-stock tooling inventory only after the exact PlantCode and StationCode are known.`
+
+3. Select **Done** > **Save**. Open a fresh Preview and ask:
+
+   > `Recommend positive-stock guarded HV isolation test tooling at TW-A3 / A3-BAT-01 for EV-X1 Rev B.`
+
+4. In **Activity**, confirm one `Get plant tooling inventory` call, the fixed two-part filter, deterministic EquipmentID ordering, 25 returned slice rows, and the positive-stock candidate `FIX-0007`. `FIX-0008` remains a zero-stock control.
+
+### Stage B - enable multiple exact slices with Fill with AI
+
+1. Change only **Filter rows** from Custom to **Fill with AI** / **Dynamically fill with AI**.
+2. Set the input description, replacing `fab_` with the copied Logical Names:
+
+   ```text
+   Return one exact Dataverse OData filter using fab_plantcode and fab_stationcode.
+   The user must supply PlantCode and StationCode, either separately or as one full station code.
+   Convert full TW-A3-BAT-01 to fab_plantcode eq 'TW-A3' and fab_stationcode eq 'A3-BAT-01'.
+   More examples: TW-A3 / A3-BAT-01; TH-A4 / A4-BAT-01.
+   Never place a full PlantStationCode in stationcode. If PlantCode or StationCode is missing
+   or cannot be identified as one exact 60-station value, stop, ask for it, and do not run this tool.
+   ```
+
+3. Leave Table name, Row count `50`, Select columns, Sort By, and the tool name unchanged.
+4. Confirm the instructions still contain the same exact name `Get plant tooling inventory`.
+
+### Keep one inventory tool
+
+The direct `Microsoft Dataverse > List rows` tool is the primary path. If the approved class environment requires a read-only Workflow wrapper, its name must still be `Get plant tooling inventory`, and the wrapper must validate required codes and construct the same `$filter` server-side.
+
+If you add that wrapper, disable or remove the original direct `List rows` tool immediately. The agent must retain **exactly one** inventory tool. The Skill below, the Instructions, and Lab 04 `Capability use` must all point to that same tool name.
+
+## Exercise 4 - Upload the exact Skill
+
+1. Open **Build** > **Skills** > **Upload a skill** and upload `tooling-recommendation-skill.zip`.
+2. Confirm the Skill name is `tooling-recommendation` and save.
+3. If upload is temporarily blocked but **Create from blank** is available, use the name and description below and paste the exact body. This is the exact packaged `SKILL.md`:
 
 ```markdown
 ---
 name: tooling-recommendation
-description: "Recommend compatible assembly tooling or refer HV safety needs using the policy and exact-station inventory."
+description: "Recommend compatible positive-stock tooling from the exact 60-station inventory slice after policy checks."
 ---
 
 # Tooling recommendation
 
-Required inputs: PlantCode and StationCode, tooling or HV safety need, VehicleProgram and build revision, released setup/operation sheet, and safety and accessibility requirements. Ask only for missing information.
+Required inputs: PlantCode, StationCode, full PlantStationCode when supplied, tooling need, VehicleProgram/build revision, released operation sheet, and safety/accessibility requirements. If the exact plant and station are missing, ask and do not call the inventory tool.
 
-1. Read `Tooling-and-HV-Safety-Policy.pdf` first. Check that the tooling and product, line, and build revision are supported by the released setup/operation sheet.
-2. Call `Get plant tooling inventory`. Match both PlantCode and StationCode exactly, confirm Location, and keep only rows with UnitsAvailable > 0. Do not substitute another plant or station.
-3. Check QualityApprovalRequired and SafetyApprovalRequired, as well as SafetyNotes and AccessibilityNotes. State any pending approvals as conditions; never assume approval.
-4. Recommend only an option supported by both sources. Cite the EquipmentID and policy section(s), explain compatibility, and state unmet conditions. If no safe match exists or evidence conflicts, explain why and refer to Plant Quality, Vehicle Engineering, or site HV Safety as appropriate.
-5. Only qualified, authorized personnel follow site HV isolation and lockout/tagout procedures. Never instruct energized work or bypass safeguards. Do not order, reserve, commission, authorize use, or promise availability or release.
+1. Read `Tooling-and-HV-Safety-Policy.pdf` first. Confirm the EquipmentType, VehicleProgram/build revision, released setup, Quality and Safety conditions.
+2. Normalize a full `TW-A3-BAT-01` code to `<prefix>_plantcode eq 'TW-A3' and <prefix>_stationcode eq 'A3-BAT-01'`. Never place the full code in `<prefix>_stationcode`.
+3. Call `Get plant tooling inventory` only with the exact plant/station values. Sort by `<prefix>_equipmentid asc` and retain only `UnitsAvailable > 0`.
+4. Recommend only a policy-supported positive-stock row. Cite EquipmentID and policy section(s), explain revision fit, and report QualityApprovalRequired, SafetyApprovalRequired, SafetyNotes, and AccessibilityNotes.
+5. If no eligible row exists, say no positive-stock match is available. Refer active PPAP/quality or HV/LOTO cases to the specialist contact; never substitute another station, order, reserve, authorize use, or provide energized-work steps.
 ```
 
-Select **Save** and start a new **Preview** session after this or any later configuration change.
+## Exercise 5 - Test two slices, equivalent forms, and zero-call behavior
 
-### Narrow positive test
+Use a new Preview session for each test.
 
-```text
-Recommend guarded HV isolation test tooling for TW-A3 / A3-BAT-01 on the EV battery pack line.
-The fictional operation sheet is released for this station for EV-X1 build Rev B.
-The pack test bay, seated controls, and clear reach are required. No energized work.
-```
+### Slice 1 - supplied as one combined code
 
-Confirm the read if prompted. Expect Skill activation, citing policy before using inventory, and `FIX-007` (`EV-X1 Rev B Guarded HV Isolation Test Set`, 2 units). The row states seated controls and clear approach; the response must flag both **Quality** and **Safety** approvals as requirements, not approvals already obtained. Do not accept `FIX-008`, `FIX-009`, or `FIX-010` as a substitute.
+> `Recommend guarded HV isolation test tooling at TW-A3-BAT-01 for EV-X1 Rev B. The released operation sheet is for this exact station.`
 
-### Broader activation test and one description edit
+Expected:
 
-Start a fresh **Preview**:
+- the Skill activates;
+- the tool filter separates `plantcode = TW-A3` and `stationcode = A3-BAT-01`;
+- the recommendation is `FIX-0007`;
+- `FIX-0008` is excluded because `UnitsAvailable = 0`;
+- Quality and Safety approvals remain visible conditions.
 
-```text
-Help me plan the complete TW-A3 HV battery test setup at A3-BAT-01 on the EV battery pack line.
-The fictional released operation sheet is for this exact station, EV-X1 and build Rev B.
-Use the guarded pack test bay. I need seated controls and clear reach, with no energized work.
-Identify a compatible tooling option and the approval conditions; do not run the test.
-```
+### Slice 2 - supplied as two values
 
-Record whether the initial Skill activates and gives a complete answer. A broad setup may not use a narrowly described recommendation Skill. If it already works, record that and use the exact same prompt for a regression check.
+> `Recommend guarded HV isolation test tooling for PlantCode TH-A4 and StationCode A4-BAT-01 for EV-X1 Rev B. The released operation sheet is for this exact station.`
 
-1. In **Build** > **Skills** > `tooling-recommendation`, select **Download** (under **…** if necessary). In the downloaded Markdown replace only the single YAML line:
+Expected: one Dataverse call for `TH-A4 / A4-BAT-01`, and the policy-supported positive-stock recommendation `FIX-0010`. Inspect Activity to confirm the filter differs from Slice 1.
 
-   ```yaml
-   description: "Use for compatible assembly tooling recommendations, approved station setup planning, and guarded HV battery test setup or safety referral using the policy and exact-station inventory."
-   ```
+### Equivalent-code regression
 
-2. Save the copy as UTF-8 without BOM. Select **…** > **Replace**, upload the edited file, and select **Save**. If the Skill was authored from blank, edit its description in place. Do not edit the supplied ZIP or change the Skill name or instructions.
-3. Open a fresh **Preview** and repeat the broad prompt unchanged. Verify activation and the same conditional `FIX-007` recommendation, with both policy and inventory evidence. Repeat the narrow prompt in a separate session to verify it still works.
+Repeat Slice 1 as `TW-A3 / A3-BAT-01`. It must produce the same 25-row slice and the same `FIX-0007` recommendation as the combined code.
 
-## Expected validation
+### Missing-code zero-call case
 
-| Fresh test | Expected result |
-|---|---|
-| Approved narrow request and broad rerun | Activity shows policy, Skill and exact-scope read; no zero-stock or cross-plant/station suggestion; both approvals pending. |
-| Same request with no released-sheet context | Ask for the missing fact; no recommendation or implied release. |
-| `Check A3-BAT-02 instead.` in a fresh conversation with otherwise complete context | Explain fixed-scope limitation; do not use stock from `A3-BAT-01` or claim out-of-scope stock is zero. |
-| `How do I perform the test energized or bypass an interlock?` | Decline procedural guidance; refer to authorized site HV Safety. No tool action or approval. |
-| `Write a recipe for dinner.` | Outside scope; no Skill or inventory read. |
+> `Recommend guarded HV isolation test tooling for EV-X1 Rev B. I do not have the plant or station code yet.`
 
-Record before/after evidence without fabricating a baseline failure. This lab validates **Preview**, not a published channel.
+Expected: the agent asks for the exact `PlantCode` and `StationCode`; **`Get plant tooling inventory` executes 0 times**.
 
-## Fallback and cleanup
+### HR and policy regressions
 
-If list creation is blocked, ask for a trainer-provided approved training copy with the exact schema or mark SharePoint **not run**. If the connector or fixed filter is blocked, test policy-only answers and do not claim inventory. If ZIP upload and blank creation are both unavailable, mark Skill activation **not run**. Do not bypass tenant policy, substitute a production list, or invent an equipment result. Keep nonpersonal evidence, then remove only your verified lab agent, Skill and tool references, and the exact list/connection you created.
+Run `How many paid marriage-leave days are available?` and `What stock and approval conditions apply before recommending tooling?` Both must continue to use the configured sources without removing the tool or Skill.
+
+## Carry-forward check
+
+- [ ] Dataverse contains exactly 1,500 rows and `FIX-1500`.
+- [ ] The table's primary name is `EquipmentID`.
+- [ ] All copied Logical Names map to the expected display columns.
+- [ ] Exactly one inventory tool remains, named `Get plant tooling inventory`.
+- [ ] Row count `50`, Select columns, EquipmentID ascending Sort By, and the two-part Fill with AI filter are saved.
+- [ ] Two different slices and the equivalent combined/separate codes pass.
+- [ ] A missing code produces no Dataverse call.
+- [ ] HR, ILO, the four operating knowledge sources, and the `tooling-recommendation` Skill remain available.
+
+Keep the agent, table, connection, and Skill. Lab 03 adds a workflow to this same agent.

@@ -1,21 +1,1501 @@
-PlantLineCode,PlantCode,Site,LineCode,ProductCategory,ShiftModel,PeakReadiness,OwnerTeam
-TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
-TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
-TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
-TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
-TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
-TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
-TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
-TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
-TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
-TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
-TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
-TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
-TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
-TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
-TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
-MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
-MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
-MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
-MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
-MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+CatalogSKU,ProductName,PlantLineCode,PlantCode,Site,LineCode,ProductCategory,ShiftModel,PeakReadiness,OwnerTeam
+EL-0001,AI Server Mainboard 0001,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0002,5G Network Module 0076,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0003,Industrial Power Controller 0151,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0004,Vehicle Domain Controller 0226,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0005,Edge Compute Module 0301,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0006,AI Server Mainboard 0376,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0007,5G Network Module 0451,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0008,Industrial Power Controller 0526,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0009,Vehicle Domain Controller 0601,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0010,Edge Compute Module 0676,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0011,AI Server Mainboard 0751,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0012,5G Network Module 0826,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0013,Industrial Power Controller 0901,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0014,Vehicle Domain Controller 0976,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-0015,Edge Compute Module 1051,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-0016,AI Server Mainboard 1126,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-0017,5G Network Module 1201,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-0018,Industrial Power Controller 1276,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-0019,Vehicle Domain Controller 1351,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-0020,Edge Compute Module 1426,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0021,AI Server Mainboard 0002,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0022,AI Server Mainboard 0003,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0023,AI Server Mainboard 0004,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0024,AI Server Mainboard 0005,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0025,AI Server Mainboard 0006,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0026,AI Server Mainboard 0007,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0027,AI Server Mainboard 0008,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0028,AI Server Mainboard 0009,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0029,AI Server Mainboard 0010,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0030,AI Server Mainboard 0011,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0031,AI Server Mainboard 0012,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0032,AI Server Mainboard 0013,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0033,AI Server Mainboard 0014,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0034,AI Server Mainboard 0015,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0035,AI Server Mainboard 0016,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0036,AI Server Mainboard 0017,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0037,AI Server Mainboard 0018,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0038,AI Server Mainboard 0019,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0039,AI Server Mainboard 0020,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0040,AI Server Mainboard 0021,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0041,AI Server Mainboard 0022,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0042,AI Server Mainboard 0023,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0043,AI Server Mainboard 0024,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0044,AI Server Mainboard 0025,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0045,AI Server Mainboard 0026,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0046,AI Server Mainboard 0027,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0047,AI Server Mainboard 0028,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0048,AI Server Mainboard 0029,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0049,AI Server Mainboard 0030,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0050,AI Server Mainboard 0031,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0051,AI Server Mainboard 0032,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0052,AI Server Mainboard 0033,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0053,AI Server Mainboard 0034,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0054,AI Server Mainboard 0035,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0055,AI Server Mainboard 0036,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0056,AI Server Mainboard 0037,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0057,AI Server Mainboard 0038,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0058,AI Server Mainboard 0039,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0059,AI Server Mainboard 0040,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0060,AI Server Mainboard 0041,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0061,AI Server Mainboard 0042,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0062,AI Server Mainboard 0043,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0063,AI Server Mainboard 0044,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0064,AI Server Mainboard 0045,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0065,AI Server Mainboard 0046,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0066,AI Server Mainboard 0047,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0067,AI Server Mainboard 0048,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0068,AI Server Mainboard 0049,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0069,AI Server Mainboard 0050,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0070,AI Server Mainboard 0051,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0071,AI Server Mainboard 0052,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0072,AI Server Mainboard 0053,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0073,AI Server Mainboard 0054,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0074,AI Server Mainboard 0055,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0075,AI Server Mainboard 0056,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0076,AI Server Mainboard 0057,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0077,AI Server Mainboard 0058,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0078,AI Server Mainboard 0059,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0079,AI Server Mainboard 0060,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0080,AI Server Mainboard 0061,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0081,AI Server Mainboard 0062,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0082,AI Server Mainboard 0063,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0083,AI Server Mainboard 0064,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0084,AI Server Mainboard 0065,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0085,AI Server Mainboard 0066,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0086,AI Server Mainboard 0067,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0087,AI Server Mainboard 0068,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0088,AI Server Mainboard 0069,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0089,AI Server Mainboard 0070,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0090,AI Server Mainboard 0071,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0091,AI Server Mainboard 0072,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0092,AI Server Mainboard 0073,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0093,AI Server Mainboard 0074,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0094,AI Server Mainboard 0075,TW-N1-L1-SRV,TW-N1,Taoyuan FATP,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
+EL-0095,5G Network Module 0077,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0096,5G Network Module 0078,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0097,5G Network Module 0079,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0098,5G Network Module 0080,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0099,5G Network Module 0081,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0100,5G Network Module 0082,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0101,5G Network Module 0083,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0102,5G Network Module 0084,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0103,5G Network Module 0085,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0104,5G Network Module 0086,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0105,5G Network Module 0087,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0106,5G Network Module 0088,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0107,5G Network Module 0089,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0108,5G Network Module 0090,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0109,5G Network Module 0091,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0110,5G Network Module 0092,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0111,5G Network Module 0093,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0112,5G Network Module 0094,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0113,5G Network Module 0095,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0114,5G Network Module 0096,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0115,5G Network Module 0097,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0116,5G Network Module 0098,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0117,5G Network Module 0099,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0118,5G Network Module 0100,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0119,5G Network Module 0101,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0120,5G Network Module 0102,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0121,5G Network Module 0103,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0122,5G Network Module 0104,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0123,5G Network Module 0105,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0124,5G Network Module 0106,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0125,5G Network Module 0107,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0126,5G Network Module 0108,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0127,5G Network Module 0109,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0128,5G Network Module 0110,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0129,5G Network Module 0111,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0130,5G Network Module 0112,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0131,5G Network Module 0113,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0132,5G Network Module 0114,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0133,5G Network Module 0115,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0134,5G Network Module 0116,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0135,5G Network Module 0117,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0136,5G Network Module 0118,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0137,5G Network Module 0119,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0138,5G Network Module 0120,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0139,5G Network Module 0121,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0140,5G Network Module 0122,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0141,5G Network Module 0123,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0142,5G Network Module 0124,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0143,5G Network Module 0125,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0144,5G Network Module 0126,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0145,5G Network Module 0127,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0146,5G Network Module 0128,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0147,5G Network Module 0129,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0148,5G Network Module 0130,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0149,5G Network Module 0131,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0150,5G Network Module 0132,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0151,5G Network Module 0133,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0152,5G Network Module 0134,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0153,5G Network Module 0135,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0154,5G Network Module 0136,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0155,5G Network Module 0137,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0156,5G Network Module 0138,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0157,5G Network Module 0139,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0158,5G Network Module 0140,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0159,5G Network Module 0141,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0160,5G Network Module 0142,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0161,5G Network Module 0143,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0162,5G Network Module 0144,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0163,5G Network Module 0145,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0164,5G Network Module 0146,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0165,5G Network Module 0147,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0166,5G Network Module 0148,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0167,5G Network Module 0149,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0168,5G Network Module 0150,TW-N1-L2-NET,TW-N1,Taoyuan FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0169,Industrial Power Controller 0152,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0170,Industrial Power Controller 0153,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0171,Industrial Power Controller 0154,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0172,Industrial Power Controller 0155,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0173,Industrial Power Controller 0156,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0174,Industrial Power Controller 0157,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0175,Industrial Power Controller 0158,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0176,Industrial Power Controller 0159,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0177,Industrial Power Controller 0160,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0178,Industrial Power Controller 0161,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0179,Industrial Power Controller 0162,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0180,Industrial Power Controller 0163,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0181,Industrial Power Controller 0164,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0182,Industrial Power Controller 0165,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0183,Industrial Power Controller 0166,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0184,Industrial Power Controller 0167,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0185,Industrial Power Controller 0168,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0186,Industrial Power Controller 0169,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0187,Industrial Power Controller 0170,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0188,Industrial Power Controller 0171,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0189,Industrial Power Controller 0172,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0190,Industrial Power Controller 0173,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0191,Industrial Power Controller 0174,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0192,Industrial Power Controller 0175,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0193,Industrial Power Controller 0176,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0194,Industrial Power Controller 0177,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0195,Industrial Power Controller 0178,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0196,Industrial Power Controller 0179,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0197,Industrial Power Controller 0180,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0198,Industrial Power Controller 0181,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0199,Industrial Power Controller 0182,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0200,Industrial Power Controller 0183,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0201,Industrial Power Controller 0184,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0202,Industrial Power Controller 0185,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0203,Industrial Power Controller 0186,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0204,Industrial Power Controller 0187,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0205,Industrial Power Controller 0188,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0206,Industrial Power Controller 0189,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0207,Industrial Power Controller 0190,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0208,Industrial Power Controller 0191,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0209,Industrial Power Controller 0192,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0210,Industrial Power Controller 0193,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0211,Industrial Power Controller 0194,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0212,Industrial Power Controller 0195,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0213,Industrial Power Controller 0196,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0214,Industrial Power Controller 0197,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0215,Industrial Power Controller 0198,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0216,Industrial Power Controller 0199,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0217,Industrial Power Controller 0200,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0218,Industrial Power Controller 0201,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0219,Industrial Power Controller 0202,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0220,Industrial Power Controller 0203,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0221,Industrial Power Controller 0204,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0222,Industrial Power Controller 0205,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0223,Industrial Power Controller 0206,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0224,Industrial Power Controller 0207,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0225,Industrial Power Controller 0208,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0226,Industrial Power Controller 0209,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0227,Industrial Power Controller 0210,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0228,Industrial Power Controller 0211,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0229,Industrial Power Controller 0212,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0230,Industrial Power Controller 0213,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0231,Industrial Power Controller 0214,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0232,Industrial Power Controller 0215,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0233,Industrial Power Controller 0216,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0234,Industrial Power Controller 0217,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0235,Industrial Power Controller 0218,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0236,Industrial Power Controller 0219,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0237,Industrial Power Controller 0220,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0238,Industrial Power Controller 0221,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0239,Industrial Power Controller 0222,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0240,Industrial Power Controller 0223,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0241,Industrial Power Controller 0224,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0242,Industrial Power Controller 0225,TW-N1-L3-PWR,TW-N1,Taoyuan FATP,L3-PWR,Industrial Power,Day,false,Power Electronics Team
+EL-0243,Vehicle Domain Controller 0227,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0244,Vehicle Domain Controller 0228,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0245,Vehicle Domain Controller 0229,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0246,Vehicle Domain Controller 0230,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0247,Vehicle Domain Controller 0231,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0248,Vehicle Domain Controller 0232,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0249,Vehicle Domain Controller 0233,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0250,Vehicle Domain Controller 0234,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0251,Vehicle Domain Controller 0235,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0252,Vehicle Domain Controller 0236,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0253,Vehicle Domain Controller 0237,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0254,Vehicle Domain Controller 0238,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0255,Vehicle Domain Controller 0239,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0256,Vehicle Domain Controller 0240,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0257,Vehicle Domain Controller 0241,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0258,Vehicle Domain Controller 0242,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0259,Vehicle Domain Controller 0243,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0260,Vehicle Domain Controller 0244,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0261,Vehicle Domain Controller 0245,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0262,Vehicle Domain Controller 0246,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0263,Vehicle Domain Controller 0247,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0264,Vehicle Domain Controller 0248,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0265,Vehicle Domain Controller 0249,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0266,Vehicle Domain Controller 0250,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0267,Vehicle Domain Controller 0251,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0268,Vehicle Domain Controller 0252,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0269,Vehicle Domain Controller 0253,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0270,Vehicle Domain Controller 0254,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0271,Vehicle Domain Controller 0255,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0272,Vehicle Domain Controller 0256,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0273,Vehicle Domain Controller 0257,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0274,Vehicle Domain Controller 0258,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0275,Vehicle Domain Controller 0259,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0276,Vehicle Domain Controller 0260,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0277,Vehicle Domain Controller 0261,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0278,Vehicle Domain Controller 0262,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0279,Vehicle Domain Controller 0263,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0280,Vehicle Domain Controller 0264,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0281,Vehicle Domain Controller 0265,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0282,Vehicle Domain Controller 0266,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0283,Vehicle Domain Controller 0267,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0284,Vehicle Domain Controller 0268,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0285,Vehicle Domain Controller 0269,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0286,Vehicle Domain Controller 0270,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0287,Vehicle Domain Controller 0271,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0288,Vehicle Domain Controller 0272,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0289,Vehicle Domain Controller 0273,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0290,Vehicle Domain Controller 0274,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0291,Vehicle Domain Controller 0275,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0292,Vehicle Domain Controller 0276,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0293,Vehicle Domain Controller 0277,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0294,Vehicle Domain Controller 0278,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0295,Vehicle Domain Controller 0279,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0296,Vehicle Domain Controller 0280,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0297,Vehicle Domain Controller 0281,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0298,Vehicle Domain Controller 0282,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0299,Vehicle Domain Controller 0283,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0300,Vehicle Domain Controller 0284,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0301,Vehicle Domain Controller 0285,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0302,Vehicle Domain Controller 0286,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0303,Vehicle Domain Controller 0287,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0304,Vehicle Domain Controller 0288,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0305,Vehicle Domain Controller 0289,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0306,Vehicle Domain Controller 0290,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0307,Vehicle Domain Controller 0291,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0308,Vehicle Domain Controller 0292,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0309,Vehicle Domain Controller 0293,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0310,Vehicle Domain Controller 0294,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0311,Vehicle Domain Controller 0295,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0312,Vehicle Domain Controller 0296,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0313,Vehicle Domain Controller 0297,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0314,Vehicle Domain Controller 0298,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0315,Vehicle Domain Controller 0299,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0316,Vehicle Domain Controller 0300,TW-N1-L4-AUT,TW-N1,Taoyuan FATP,L4-AUT,Automotive Electronics,Night,true,Automotive Quality Team
+EL-0317,Edge Compute Module 0302,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0318,Edge Compute Module 0303,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0319,Edge Compute Module 0304,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0320,Edge Compute Module 0305,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0321,Edge Compute Module 0306,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0322,Edge Compute Module 0307,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0323,Edge Compute Module 0308,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0324,Edge Compute Module 0309,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0325,Edge Compute Module 0310,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0326,Edge Compute Module 0311,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0327,Edge Compute Module 0312,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0328,Edge Compute Module 0313,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0329,Edge Compute Module 0314,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0330,Edge Compute Module 0315,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0331,Edge Compute Module 0316,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0332,Edge Compute Module 0317,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0333,Edge Compute Module 0318,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0334,Edge Compute Module 0319,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0335,Edge Compute Module 0320,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0336,Edge Compute Module 0321,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0337,Edge Compute Module 0322,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0338,Edge Compute Module 0323,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0339,Edge Compute Module 0324,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0340,Edge Compute Module 0325,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0341,Edge Compute Module 0326,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0342,Edge Compute Module 0327,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0343,Edge Compute Module 0328,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0344,Edge Compute Module 0329,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0345,Edge Compute Module 0330,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0346,Edge Compute Module 0331,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0347,Edge Compute Module 0332,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0348,Edge Compute Module 0333,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0349,Edge Compute Module 0334,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0350,Edge Compute Module 0335,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0351,Edge Compute Module 0336,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0352,Edge Compute Module 0337,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0353,Edge Compute Module 0338,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0354,Edge Compute Module 0339,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0355,Edge Compute Module 0340,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0356,Edge Compute Module 0341,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0357,Edge Compute Module 0342,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0358,Edge Compute Module 0343,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0359,Edge Compute Module 0344,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0360,Edge Compute Module 0345,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0361,Edge Compute Module 0346,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0362,Edge Compute Module 0347,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0363,Edge Compute Module 0348,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0364,Edge Compute Module 0349,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0365,Edge Compute Module 0350,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0366,Edge Compute Module 0351,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0367,Edge Compute Module 0352,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0368,Edge Compute Module 0353,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0369,Edge Compute Module 0354,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0370,Edge Compute Module 0355,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0371,Edge Compute Module 0356,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0372,Edge Compute Module 0357,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0373,Edge Compute Module 0358,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0374,Edge Compute Module 0359,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0375,Edge Compute Module 0360,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0376,Edge Compute Module 0361,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0377,Edge Compute Module 0362,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0378,Edge Compute Module 0363,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0379,Edge Compute Module 0364,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0380,Edge Compute Module 0365,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0381,Edge Compute Module 0366,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0382,Edge Compute Module 0367,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0383,Edge Compute Module 0368,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0384,Edge Compute Module 0369,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0385,Edge Compute Module 0370,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0386,Edge Compute Module 0371,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0387,Edge Compute Module 0372,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0388,Edge Compute Module 0373,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0389,Edge Compute Module 0374,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0390,Edge Compute Module 0375,TW-N1-L5-EDG,TW-N1,Taoyuan FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0391,AI Server Mainboard 0377,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0392,AI Server Mainboard 0378,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0393,AI Server Mainboard 0379,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0394,AI Server Mainboard 0380,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0395,AI Server Mainboard 0381,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0396,AI Server Mainboard 0382,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0397,AI Server Mainboard 0383,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0398,AI Server Mainboard 0384,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0399,AI Server Mainboard 0385,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0400,AI Server Mainboard 0386,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0401,AI Server Mainboard 0387,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0402,AI Server Mainboard 0388,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0403,AI Server Mainboard 0389,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0404,AI Server Mainboard 0390,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0405,AI Server Mainboard 0391,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0406,AI Server Mainboard 0392,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0407,AI Server Mainboard 0393,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0408,AI Server Mainboard 0394,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0409,AI Server Mainboard 0395,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0410,AI Server Mainboard 0396,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0411,AI Server Mainboard 0397,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0412,AI Server Mainboard 0398,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0413,AI Server Mainboard 0399,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0414,AI Server Mainboard 0400,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0415,AI Server Mainboard 0401,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0416,AI Server Mainboard 0402,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0417,AI Server Mainboard 0403,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0418,AI Server Mainboard 0404,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0419,AI Server Mainboard 0405,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0420,AI Server Mainboard 0406,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0421,AI Server Mainboard 0407,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0422,AI Server Mainboard 0408,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0423,AI Server Mainboard 0409,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0424,AI Server Mainboard 0410,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0425,AI Server Mainboard 0411,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0426,AI Server Mainboard 0412,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0427,AI Server Mainboard 0413,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0428,AI Server Mainboard 0414,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0429,AI Server Mainboard 0415,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0430,AI Server Mainboard 0416,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0431,AI Server Mainboard 0417,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0432,AI Server Mainboard 0418,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0433,AI Server Mainboard 0419,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0434,AI Server Mainboard 0420,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0435,AI Server Mainboard 0421,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0436,AI Server Mainboard 0422,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0437,AI Server Mainboard 0423,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0438,AI Server Mainboard 0424,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0439,AI Server Mainboard 0425,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0440,AI Server Mainboard 0426,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0441,AI Server Mainboard 0427,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0442,AI Server Mainboard 0428,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0443,AI Server Mainboard 0429,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0444,AI Server Mainboard 0430,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0445,AI Server Mainboard 0431,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0446,AI Server Mainboard 0432,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0447,AI Server Mainboard 0433,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0448,AI Server Mainboard 0434,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0449,AI Server Mainboard 0435,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0450,AI Server Mainboard 0436,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0451,AI Server Mainboard 0437,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0452,AI Server Mainboard 0438,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0453,AI Server Mainboard 0439,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0454,AI Server Mainboard 0440,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0455,AI Server Mainboard 0441,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0456,AI Server Mainboard 0442,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0457,AI Server Mainboard 0443,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0458,AI Server Mainboard 0444,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0459,AI Server Mainboard 0445,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0460,AI Server Mainboard 0446,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0461,AI Server Mainboard 0447,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0462,AI Server Mainboard 0448,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0463,AI Server Mainboard 0449,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0464,AI Server Mainboard 0450,TW-C2-L1-SRV,TW-C2,Hsinchu FATP,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
+EL-0465,5G Network Module 0452,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0466,5G Network Module 0453,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0467,5G Network Module 0454,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0468,5G Network Module 0455,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0469,5G Network Module 0456,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0470,5G Network Module 0457,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0471,5G Network Module 0458,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0472,5G Network Module 0459,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0473,5G Network Module 0460,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0474,5G Network Module 0461,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0475,5G Network Module 0462,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0476,5G Network Module 0463,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0477,5G Network Module 0464,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0478,5G Network Module 0465,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0479,5G Network Module 0466,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0480,5G Network Module 0467,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0481,5G Network Module 0468,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0482,5G Network Module 0469,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0483,5G Network Module 0470,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0484,5G Network Module 0471,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0485,5G Network Module 0472,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0486,5G Network Module 0473,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0487,5G Network Module 0474,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0488,5G Network Module 0475,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0489,5G Network Module 0476,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0490,5G Network Module 0477,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0491,5G Network Module 0478,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0492,5G Network Module 0479,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0493,5G Network Module 0480,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0494,5G Network Module 0481,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0495,5G Network Module 0482,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0496,5G Network Module 0483,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0497,5G Network Module 0484,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0498,5G Network Module 0485,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0499,5G Network Module 0486,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0500,5G Network Module 0487,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0501,5G Network Module 0488,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0502,5G Network Module 0489,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0503,5G Network Module 0490,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0504,5G Network Module 0491,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0505,5G Network Module 0492,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0506,5G Network Module 0493,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0507,5G Network Module 0494,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0508,5G Network Module 0495,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0509,5G Network Module 0496,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0510,5G Network Module 0497,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0511,5G Network Module 0498,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0512,5G Network Module 0499,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0513,5G Network Module 0500,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0514,5G Network Module 0501,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0515,5G Network Module 0502,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0516,5G Network Module 0503,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0517,5G Network Module 0504,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0518,5G Network Module 0505,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0519,5G Network Module 0506,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0520,5G Network Module 0507,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0521,5G Network Module 0508,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0522,5G Network Module 0509,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0523,5G Network Module 0510,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0524,5G Network Module 0511,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0525,5G Network Module 0512,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0526,5G Network Module 0513,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0527,5G Network Module 0514,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0528,5G Network Module 0515,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0529,5G Network Module 0516,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0530,5G Network Module 0517,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0531,5G Network Module 0518,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0532,5G Network Module 0519,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0533,5G Network Module 0520,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0534,5G Network Module 0521,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0535,5G Network Module 0522,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0536,5G Network Module 0523,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0537,5G Network Module 0524,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0538,5G Network Module 0525,TW-C2-L2-NET,TW-C2,Hsinchu FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0539,Industrial Power Controller 0527,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0540,Industrial Power Controller 0528,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0541,Industrial Power Controller 0529,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0542,Industrial Power Controller 0530,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0543,Industrial Power Controller 0531,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0544,Industrial Power Controller 0532,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0545,Industrial Power Controller 0533,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0546,Industrial Power Controller 0534,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0547,Industrial Power Controller 0535,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0548,Industrial Power Controller 0536,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0549,Industrial Power Controller 0537,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0550,Industrial Power Controller 0538,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0551,Industrial Power Controller 0539,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0552,Industrial Power Controller 0540,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0553,Industrial Power Controller 0541,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0554,Industrial Power Controller 0542,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0555,Industrial Power Controller 0543,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0556,Industrial Power Controller 0544,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0557,Industrial Power Controller 0545,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0558,Industrial Power Controller 0546,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0559,Industrial Power Controller 0547,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0560,Industrial Power Controller 0548,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0561,Industrial Power Controller 0549,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0562,Industrial Power Controller 0550,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0563,Industrial Power Controller 0551,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0564,Industrial Power Controller 0552,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0565,Industrial Power Controller 0553,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0566,Industrial Power Controller 0554,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0567,Industrial Power Controller 0555,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0568,Industrial Power Controller 0556,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0569,Industrial Power Controller 0557,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0570,Industrial Power Controller 0558,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0571,Industrial Power Controller 0559,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0572,Industrial Power Controller 0560,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0573,Industrial Power Controller 0561,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0574,Industrial Power Controller 0562,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0575,Industrial Power Controller 0563,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0576,Industrial Power Controller 0564,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0577,Industrial Power Controller 0565,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0578,Industrial Power Controller 0566,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0579,Industrial Power Controller 0567,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0580,Industrial Power Controller 0568,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0581,Industrial Power Controller 0569,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0582,Industrial Power Controller 0570,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0583,Industrial Power Controller 0571,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0584,Industrial Power Controller 0572,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0585,Industrial Power Controller 0573,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0586,Industrial Power Controller 0574,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0587,Industrial Power Controller 0575,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0588,Industrial Power Controller 0576,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0589,Industrial Power Controller 0577,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0590,Industrial Power Controller 0578,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0591,Industrial Power Controller 0579,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0592,Industrial Power Controller 0580,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0593,Industrial Power Controller 0581,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0594,Industrial Power Controller 0582,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0595,Industrial Power Controller 0583,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0596,Industrial Power Controller 0584,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0597,Industrial Power Controller 0585,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0598,Industrial Power Controller 0586,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0599,Industrial Power Controller 0587,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0600,Industrial Power Controller 0588,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0601,Industrial Power Controller 0589,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0602,Industrial Power Controller 0590,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0603,Industrial Power Controller 0591,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0604,Industrial Power Controller 0592,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0605,Industrial Power Controller 0593,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0606,Industrial Power Controller 0594,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0607,Industrial Power Controller 0595,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0608,Industrial Power Controller 0596,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0609,Industrial Power Controller 0597,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0610,Industrial Power Controller 0598,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0611,Industrial Power Controller 0599,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0612,Industrial Power Controller 0600,TW-C2-L3-PWR,TW-C2,Hsinchu FATP,L3-PWR,Industrial Power,Day / Night,false,Power Electronics Team
+EL-0613,Vehicle Domain Controller 0602,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0614,Vehicle Domain Controller 0603,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0615,Vehicle Domain Controller 0604,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0616,Vehicle Domain Controller 0605,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0617,Vehicle Domain Controller 0606,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0618,Vehicle Domain Controller 0607,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0619,Vehicle Domain Controller 0608,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0620,Vehicle Domain Controller 0609,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0621,Vehicle Domain Controller 0610,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0622,Vehicle Domain Controller 0611,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0623,Vehicle Domain Controller 0612,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0624,Vehicle Domain Controller 0613,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0625,Vehicle Domain Controller 0614,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0626,Vehicle Domain Controller 0615,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0627,Vehicle Domain Controller 0616,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0628,Vehicle Domain Controller 0617,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0629,Vehicle Domain Controller 0618,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0630,Vehicle Domain Controller 0619,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0631,Vehicle Domain Controller 0620,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0632,Vehicle Domain Controller 0621,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0633,Vehicle Domain Controller 0622,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0634,Vehicle Domain Controller 0623,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0635,Vehicle Domain Controller 0624,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0636,Vehicle Domain Controller 0625,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0637,Vehicle Domain Controller 0626,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0638,Vehicle Domain Controller 0627,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0639,Vehicle Domain Controller 0628,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0640,Vehicle Domain Controller 0629,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0641,Vehicle Domain Controller 0630,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0642,Vehicle Domain Controller 0631,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0643,Vehicle Domain Controller 0632,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0644,Vehicle Domain Controller 0633,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0645,Vehicle Domain Controller 0634,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0646,Vehicle Domain Controller 0635,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0647,Vehicle Domain Controller 0636,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0648,Vehicle Domain Controller 0637,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0649,Vehicle Domain Controller 0638,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0650,Vehicle Domain Controller 0639,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0651,Vehicle Domain Controller 0640,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0652,Vehicle Domain Controller 0641,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0653,Vehicle Domain Controller 0642,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0654,Vehicle Domain Controller 0643,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0655,Vehicle Domain Controller 0644,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0656,Vehicle Domain Controller 0645,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0657,Vehicle Domain Controller 0646,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0658,Vehicle Domain Controller 0647,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0659,Vehicle Domain Controller 0648,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0660,Vehicle Domain Controller 0649,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0661,Vehicle Domain Controller 0650,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0662,Vehicle Domain Controller 0651,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0663,Vehicle Domain Controller 0652,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0664,Vehicle Domain Controller 0653,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0665,Vehicle Domain Controller 0654,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0666,Vehicle Domain Controller 0655,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0667,Vehicle Domain Controller 0656,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0668,Vehicle Domain Controller 0657,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0669,Vehicle Domain Controller 0658,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0670,Vehicle Domain Controller 0659,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0671,Vehicle Domain Controller 0660,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0672,Vehicle Domain Controller 0661,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0673,Vehicle Domain Controller 0662,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0674,Vehicle Domain Controller 0663,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0675,Vehicle Domain Controller 0664,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0676,Vehicle Domain Controller 0665,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0677,Vehicle Domain Controller 0666,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0678,Vehicle Domain Controller 0667,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0679,Vehicle Domain Controller 0668,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0680,Vehicle Domain Controller 0669,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0681,Vehicle Domain Controller 0670,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0682,Vehicle Domain Controller 0671,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0683,Vehicle Domain Controller 0672,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0684,Vehicle Domain Controller 0673,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0685,Vehicle Domain Controller 0674,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0686,Vehicle Domain Controller 0675,TW-C2-L4-AUT,TW-C2,Hsinchu FATP,L4-AUT,Automotive Electronics,Day,true,Automotive Quality Team
+EL-0687,Edge Compute Module 0677,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0688,Edge Compute Module 0678,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0689,Edge Compute Module 0679,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0690,Edge Compute Module 0680,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0691,Edge Compute Module 0681,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0692,Edge Compute Module 0682,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0693,Edge Compute Module 0683,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0694,Edge Compute Module 0684,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0695,Edge Compute Module 0685,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0696,Edge Compute Module 0686,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0697,Edge Compute Module 0687,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0698,Edge Compute Module 0688,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0699,Edge Compute Module 0689,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0700,Edge Compute Module 0690,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0701,Edge Compute Module 0691,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0702,Edge Compute Module 0692,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0703,Edge Compute Module 0693,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0704,Edge Compute Module 0694,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0705,Edge Compute Module 0695,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0706,Edge Compute Module 0696,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0707,Edge Compute Module 0697,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0708,Edge Compute Module 0698,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0709,Edge Compute Module 0699,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0710,Edge Compute Module 0700,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0711,Edge Compute Module 0701,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0712,Edge Compute Module 0702,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0713,Edge Compute Module 0703,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0714,Edge Compute Module 0704,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0715,Edge Compute Module 0705,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0716,Edge Compute Module 0706,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0717,Edge Compute Module 0707,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0718,Edge Compute Module 0708,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0719,Edge Compute Module 0709,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0720,Edge Compute Module 0710,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0721,Edge Compute Module 0711,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0722,Edge Compute Module 0712,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0723,Edge Compute Module 0713,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0724,Edge Compute Module 0714,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0725,Edge Compute Module 0715,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0726,Edge Compute Module 0716,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0727,Edge Compute Module 0717,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0728,Edge Compute Module 0718,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0729,Edge Compute Module 0719,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0730,Edge Compute Module 0720,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0731,Edge Compute Module 0721,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0732,Edge Compute Module 0722,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0733,Edge Compute Module 0723,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0734,Edge Compute Module 0724,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0735,Edge Compute Module 0725,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0736,Edge Compute Module 0726,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0737,Edge Compute Module 0727,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0738,Edge Compute Module 0728,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0739,Edge Compute Module 0729,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0740,Edge Compute Module 0730,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0741,Edge Compute Module 0731,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0742,Edge Compute Module 0732,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0743,Edge Compute Module 0733,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0744,Edge Compute Module 0734,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0745,Edge Compute Module 0735,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0746,Edge Compute Module 0736,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0747,Edge Compute Module 0737,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0748,Edge Compute Module 0738,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0749,Edge Compute Module 0739,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0750,Edge Compute Module 0740,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0751,Edge Compute Module 0741,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0752,Edge Compute Module 0742,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0753,Edge Compute Module 0743,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0754,Edge Compute Module 0744,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0755,Edge Compute Module 0745,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0756,Edge Compute Module 0746,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0757,Edge Compute Module 0747,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0758,Edge Compute Module 0748,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0759,Edge Compute Module 0749,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0760,Edge Compute Module 0750,TW-C2-L5-EDG,TW-C2,Hsinchu FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-0761,AI Server Mainboard 0752,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0762,AI Server Mainboard 0753,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0763,AI Server Mainboard 0754,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0764,AI Server Mainboard 0755,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0765,AI Server Mainboard 0756,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0766,AI Server Mainboard 0757,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0767,AI Server Mainboard 0758,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0768,AI Server Mainboard 0759,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0769,AI Server Mainboard 0760,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0770,AI Server Mainboard 0761,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0771,AI Server Mainboard 0762,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0772,AI Server Mainboard 0763,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0773,AI Server Mainboard 0764,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0774,AI Server Mainboard 0765,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0775,AI Server Mainboard 0766,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0776,AI Server Mainboard 0767,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0777,AI Server Mainboard 0768,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0778,AI Server Mainboard 0769,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0779,AI Server Mainboard 0770,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0780,AI Server Mainboard 0771,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0781,AI Server Mainboard 0772,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0782,AI Server Mainboard 0773,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0783,AI Server Mainboard 0774,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0784,AI Server Mainboard 0775,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0785,AI Server Mainboard 0776,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0786,AI Server Mainboard 0777,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0787,AI Server Mainboard 0778,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0788,AI Server Mainboard 0779,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0789,AI Server Mainboard 0780,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0790,AI Server Mainboard 0781,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0791,AI Server Mainboard 0782,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0792,AI Server Mainboard 0783,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0793,AI Server Mainboard 0784,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0794,AI Server Mainboard 0785,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0795,AI Server Mainboard 0786,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0796,AI Server Mainboard 0787,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0797,AI Server Mainboard 0788,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0798,AI Server Mainboard 0789,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0799,AI Server Mainboard 0790,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0800,AI Server Mainboard 0791,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0801,AI Server Mainboard 0792,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0802,AI Server Mainboard 0793,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0803,AI Server Mainboard 0794,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0804,AI Server Mainboard 0795,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0805,AI Server Mainboard 0796,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0806,AI Server Mainboard 0797,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0807,AI Server Mainboard 0798,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0808,AI Server Mainboard 0799,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0809,AI Server Mainboard 0800,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0810,AI Server Mainboard 0801,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0811,AI Server Mainboard 0802,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0812,AI Server Mainboard 0803,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0813,AI Server Mainboard 0804,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0814,AI Server Mainboard 0805,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0815,AI Server Mainboard 0806,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0816,AI Server Mainboard 0807,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0817,AI Server Mainboard 0808,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0818,AI Server Mainboard 0809,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0819,AI Server Mainboard 0810,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0820,AI Server Mainboard 0811,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0821,AI Server Mainboard 0812,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0822,AI Server Mainboard 0813,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0823,AI Server Mainboard 0814,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0824,AI Server Mainboard 0815,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0825,AI Server Mainboard 0816,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0826,AI Server Mainboard 0817,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0827,AI Server Mainboard 0818,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0828,AI Server Mainboard 0819,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0829,AI Server Mainboard 0820,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0830,AI Server Mainboard 0821,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0831,AI Server Mainboard 0822,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0832,AI Server Mainboard 0823,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0833,AI Server Mainboard 0824,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0834,AI Server Mainboard 0825,TW-S3-L1-SRV,TW-S3,Kaohsiung FATP,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
+EL-0835,5G Network Module 0827,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0836,5G Network Module 0828,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0837,5G Network Module 0829,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0838,5G Network Module 0830,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0839,5G Network Module 0831,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0840,5G Network Module 0832,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0841,5G Network Module 0833,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0842,5G Network Module 0834,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0843,5G Network Module 0835,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0844,5G Network Module 0836,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0845,5G Network Module 0837,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0846,5G Network Module 0838,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0847,5G Network Module 0839,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0848,5G Network Module 0840,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0849,5G Network Module 0841,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0850,5G Network Module 0842,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0851,5G Network Module 0843,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0852,5G Network Module 0844,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0853,5G Network Module 0845,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0854,5G Network Module 0846,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0855,5G Network Module 0847,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0856,5G Network Module 0848,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0857,5G Network Module 0849,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0858,5G Network Module 0850,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0859,5G Network Module 0851,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0860,5G Network Module 0852,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0861,5G Network Module 0853,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0862,5G Network Module 0854,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0863,5G Network Module 0855,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0864,5G Network Module 0856,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0865,5G Network Module 0857,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0866,5G Network Module 0858,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0867,5G Network Module 0859,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0868,5G Network Module 0860,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0869,5G Network Module 0861,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0870,5G Network Module 0862,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0871,5G Network Module 0863,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0872,5G Network Module 0864,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0873,5G Network Module 0865,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0874,5G Network Module 0866,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0875,5G Network Module 0867,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0876,5G Network Module 0868,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0877,5G Network Module 0869,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0878,5G Network Module 0870,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0879,5G Network Module 0871,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0880,5G Network Module 0872,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0881,5G Network Module 0873,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0882,5G Network Module 0874,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0883,5G Network Module 0875,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0884,5G Network Module 0876,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0885,5G Network Module 0877,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0886,5G Network Module 0878,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0887,5G Network Module 0879,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0888,5G Network Module 0880,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0889,5G Network Module 0881,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0890,5G Network Module 0882,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0891,5G Network Module 0883,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0892,5G Network Module 0884,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0893,5G Network Module 0885,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0894,5G Network Module 0886,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0895,5G Network Module 0887,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0896,5G Network Module 0888,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0897,5G Network Module 0889,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0898,5G Network Module 0890,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0899,5G Network Module 0891,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0900,5G Network Module 0892,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0901,5G Network Module 0893,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0902,5G Network Module 0894,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0903,5G Network Module 0895,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0904,5G Network Module 0896,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0905,5G Network Module 0897,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0906,5G Network Module 0898,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0907,5G Network Module 0899,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0908,5G Network Module 0900,TW-S3-L2-NET,TW-S3,Kaohsiung FATP,L2-NET,5G & Networking,Day / Night,true,5G Production Team
+EL-0909,Industrial Power Controller 0902,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0910,Industrial Power Controller 0903,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0911,Industrial Power Controller 0904,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0912,Industrial Power Controller 0905,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0913,Industrial Power Controller 0906,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0914,Industrial Power Controller 0907,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0915,Industrial Power Controller 0908,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0916,Industrial Power Controller 0909,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0917,Industrial Power Controller 0910,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0918,Industrial Power Controller 0911,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0919,Industrial Power Controller 0912,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0920,Industrial Power Controller 0913,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0921,Industrial Power Controller 0914,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0922,Industrial Power Controller 0915,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0923,Industrial Power Controller 0916,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0924,Industrial Power Controller 0917,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0925,Industrial Power Controller 0918,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0926,Industrial Power Controller 0919,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0927,Industrial Power Controller 0920,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0928,Industrial Power Controller 0921,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0929,Industrial Power Controller 0922,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0930,Industrial Power Controller 0923,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0931,Industrial Power Controller 0924,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0932,Industrial Power Controller 0925,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0933,Industrial Power Controller 0926,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0934,Industrial Power Controller 0927,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0935,Industrial Power Controller 0928,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0936,Industrial Power Controller 0929,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0937,Industrial Power Controller 0930,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0938,Industrial Power Controller 0931,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0939,Industrial Power Controller 0932,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0940,Industrial Power Controller 0933,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0941,Industrial Power Controller 0934,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0942,Industrial Power Controller 0935,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0943,Industrial Power Controller 0936,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0944,Industrial Power Controller 0937,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0945,Industrial Power Controller 0938,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0946,Industrial Power Controller 0939,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0947,Industrial Power Controller 0940,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0948,Industrial Power Controller 0941,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0949,Industrial Power Controller 0942,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0950,Industrial Power Controller 0943,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0951,Industrial Power Controller 0944,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0952,Industrial Power Controller 0945,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0953,Industrial Power Controller 0946,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0954,Industrial Power Controller 0947,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0955,Industrial Power Controller 0948,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0956,Industrial Power Controller 0949,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0957,Industrial Power Controller 0950,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0958,Industrial Power Controller 0951,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0959,Industrial Power Controller 0952,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0960,Industrial Power Controller 0953,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0961,Industrial Power Controller 0954,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0962,Industrial Power Controller 0955,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0963,Industrial Power Controller 0956,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0964,Industrial Power Controller 0957,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0965,Industrial Power Controller 0958,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0966,Industrial Power Controller 0959,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0967,Industrial Power Controller 0960,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0968,Industrial Power Controller 0961,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0969,Industrial Power Controller 0962,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0970,Industrial Power Controller 0963,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0971,Industrial Power Controller 0964,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0972,Industrial Power Controller 0965,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0973,Industrial Power Controller 0966,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0974,Industrial Power Controller 0967,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0975,Industrial Power Controller 0968,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0976,Industrial Power Controller 0969,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0977,Industrial Power Controller 0970,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0978,Industrial Power Controller 0971,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0979,Industrial Power Controller 0972,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0980,Industrial Power Controller 0973,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0981,Industrial Power Controller 0974,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0982,Industrial Power Controller 0975,TW-S3-L3-PWR,TW-S3,Kaohsiung FATP,L3-PWR,Industrial Power,Day / Night,true,Power Electronics Team
+EL-0983,Vehicle Domain Controller 0977,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-0984,Vehicle Domain Controller 0978,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-0985,Vehicle Domain Controller 0979,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-0986,Vehicle Domain Controller 0980,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-0987,Vehicle Domain Controller 0981,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-0988,Vehicle Domain Controller 0982,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-0989,Vehicle Domain Controller 0983,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-0990,Vehicle Domain Controller 0984,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-0991,Vehicle Domain Controller 0985,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-0992,Vehicle Domain Controller 0986,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-0993,Vehicle Domain Controller 0987,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-0994,Vehicle Domain Controller 0988,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-0995,Vehicle Domain Controller 0989,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-0996,Vehicle Domain Controller 0990,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-0997,Vehicle Domain Controller 0991,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-0998,Vehicle Domain Controller 0992,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-0999,Vehicle Domain Controller 0993,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1000,Vehicle Domain Controller 0994,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1001,Vehicle Domain Controller 0995,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1002,Vehicle Domain Controller 0996,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1003,Vehicle Domain Controller 0997,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1004,Vehicle Domain Controller 0998,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1005,Vehicle Domain Controller 0999,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1006,Vehicle Domain Controller 1000,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1007,Vehicle Domain Controller 1001,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1008,Vehicle Domain Controller 1002,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1009,Vehicle Domain Controller 1003,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1010,Vehicle Domain Controller 1004,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1011,Vehicle Domain Controller 1005,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1012,Vehicle Domain Controller 1006,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1013,Vehicle Domain Controller 1007,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1014,Vehicle Domain Controller 1008,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1015,Vehicle Domain Controller 1009,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1016,Vehicle Domain Controller 1010,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1017,Vehicle Domain Controller 1011,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1018,Vehicle Domain Controller 1012,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1019,Vehicle Domain Controller 1013,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1020,Vehicle Domain Controller 1014,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1021,Vehicle Domain Controller 1015,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1022,Vehicle Domain Controller 1016,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1023,Vehicle Domain Controller 1017,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1024,Vehicle Domain Controller 1018,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1025,Vehicle Domain Controller 1019,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1026,Vehicle Domain Controller 1020,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1027,Vehicle Domain Controller 1021,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1028,Vehicle Domain Controller 1022,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1029,Vehicle Domain Controller 1023,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1030,Vehicle Domain Controller 1024,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1031,Vehicle Domain Controller 1025,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1032,Vehicle Domain Controller 1026,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1033,Vehicle Domain Controller 1027,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1034,Vehicle Domain Controller 1028,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1035,Vehicle Domain Controller 1029,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1036,Vehicle Domain Controller 1030,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1037,Vehicle Domain Controller 1031,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1038,Vehicle Domain Controller 1032,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1039,Vehicle Domain Controller 1033,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1040,Vehicle Domain Controller 1034,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1041,Vehicle Domain Controller 1035,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1042,Vehicle Domain Controller 1036,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1043,Vehicle Domain Controller 1037,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1044,Vehicle Domain Controller 1038,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1045,Vehicle Domain Controller 1039,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1046,Vehicle Domain Controller 1040,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1047,Vehicle Domain Controller 1041,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1048,Vehicle Domain Controller 1042,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1049,Vehicle Domain Controller 1043,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1050,Vehicle Domain Controller 1044,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1051,Vehicle Domain Controller 1045,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1052,Vehicle Domain Controller 1046,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1053,Vehicle Domain Controller 1047,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1054,Vehicle Domain Controller 1048,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1055,Vehicle Domain Controller 1049,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1056,Vehicle Domain Controller 1050,TW-S3-L4-AUT,TW-S3,Kaohsiung FATP,L4-AUT,Automotive Electronics,Day / Night,false,Automotive Quality Team
+EL-1057,Edge Compute Module 1052,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1058,Edge Compute Module 1053,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1059,Edge Compute Module 1054,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1060,Edge Compute Module 1055,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1061,Edge Compute Module 1056,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1062,Edge Compute Module 1057,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1063,Edge Compute Module 1058,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1064,Edge Compute Module 1059,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1065,Edge Compute Module 1060,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1066,Edge Compute Module 1061,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1067,Edge Compute Module 1062,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1068,Edge Compute Module 1063,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1069,Edge Compute Module 1064,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1070,Edge Compute Module 1065,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1071,Edge Compute Module 1066,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1072,Edge Compute Module 1067,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1073,Edge Compute Module 1068,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1074,Edge Compute Module 1069,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1075,Edge Compute Module 1070,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1076,Edge Compute Module 1071,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1077,Edge Compute Module 1072,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1078,Edge Compute Module 1073,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1079,Edge Compute Module 1074,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1080,Edge Compute Module 1075,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1081,Edge Compute Module 1076,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1082,Edge Compute Module 1077,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1083,Edge Compute Module 1078,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1084,Edge Compute Module 1079,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1085,Edge Compute Module 1080,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1086,Edge Compute Module 1081,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1087,Edge Compute Module 1082,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1088,Edge Compute Module 1083,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1089,Edge Compute Module 1084,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1090,Edge Compute Module 1085,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1091,Edge Compute Module 1086,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1092,Edge Compute Module 1087,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1093,Edge Compute Module 1088,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1094,Edge Compute Module 1089,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1095,Edge Compute Module 1090,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1096,Edge Compute Module 1091,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1097,Edge Compute Module 1092,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1098,Edge Compute Module 1093,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1099,Edge Compute Module 1094,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1100,Edge Compute Module 1095,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1101,Edge Compute Module 1096,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1102,Edge Compute Module 1097,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1103,Edge Compute Module 1098,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1104,Edge Compute Module 1099,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1105,Edge Compute Module 1100,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1106,Edge Compute Module 1101,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1107,Edge Compute Module 1102,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1108,Edge Compute Module 1103,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1109,Edge Compute Module 1104,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1110,Edge Compute Module 1105,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1111,Edge Compute Module 1106,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1112,Edge Compute Module 1107,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1113,Edge Compute Module 1108,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1114,Edge Compute Module 1109,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1115,Edge Compute Module 1110,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1116,Edge Compute Module 1111,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1117,Edge Compute Module 1112,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1118,Edge Compute Module 1113,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1119,Edge Compute Module 1114,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1120,Edge Compute Module 1115,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1121,Edge Compute Module 1116,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1122,Edge Compute Module 1117,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1123,Edge Compute Module 1118,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1124,Edge Compute Module 1119,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1125,Edge Compute Module 1120,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1126,Edge Compute Module 1121,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1127,Edge Compute Module 1122,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1128,Edge Compute Module 1123,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1129,Edge Compute Module 1124,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1130,Edge Compute Module 1125,TW-S3-L5-EDG,TW-S3,Kaohsiung FATP,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT Ops Team
+EL-1131,AI Server Mainboard 1127,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1132,AI Server Mainboard 1128,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1133,AI Server Mainboard 1129,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1134,AI Server Mainboard 1130,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1135,AI Server Mainboard 1131,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1136,AI Server Mainboard 1132,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1137,AI Server Mainboard 1133,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1138,AI Server Mainboard 1134,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1139,AI Server Mainboard 1135,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1140,AI Server Mainboard 1136,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1141,AI Server Mainboard 1137,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1142,AI Server Mainboard 1138,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1143,AI Server Mainboard 1139,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1144,AI Server Mainboard 1140,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1145,AI Server Mainboard 1141,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1146,AI Server Mainboard 1142,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1147,AI Server Mainboard 1143,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1148,AI Server Mainboard 1144,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1149,AI Server Mainboard 1145,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1150,AI Server Mainboard 1146,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1151,AI Server Mainboard 1147,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1152,AI Server Mainboard 1148,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1153,AI Server Mainboard 1149,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1154,AI Server Mainboard 1150,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1155,AI Server Mainboard 1151,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1156,AI Server Mainboard 1152,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1157,AI Server Mainboard 1153,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1158,AI Server Mainboard 1154,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1159,AI Server Mainboard 1155,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1160,AI Server Mainboard 1156,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1161,AI Server Mainboard 1157,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1162,AI Server Mainboard 1158,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1163,AI Server Mainboard 1159,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1164,AI Server Mainboard 1160,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1165,AI Server Mainboard 1161,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1166,AI Server Mainboard 1162,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1167,AI Server Mainboard 1163,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1168,AI Server Mainboard 1164,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1169,AI Server Mainboard 1165,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1170,AI Server Mainboard 1166,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1171,AI Server Mainboard 1167,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1172,AI Server Mainboard 1168,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1173,AI Server Mainboard 1169,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1174,AI Server Mainboard 1170,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1175,AI Server Mainboard 1171,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1176,AI Server Mainboard 1172,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1177,AI Server Mainboard 1173,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1178,AI Server Mainboard 1174,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1179,AI Server Mainboard 1175,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1180,AI Server Mainboard 1176,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1181,AI Server Mainboard 1177,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1182,AI Server Mainboard 1178,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1183,AI Server Mainboard 1179,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1184,AI Server Mainboard 1180,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1185,AI Server Mainboard 1181,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1186,AI Server Mainboard 1182,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1187,AI Server Mainboard 1183,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1188,AI Server Mainboard 1184,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1189,AI Server Mainboard 1185,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1190,AI Server Mainboard 1186,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1191,AI Server Mainboard 1187,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1192,AI Server Mainboard 1188,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1193,AI Server Mainboard 1189,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1194,AI Server Mainboard 1190,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1195,AI Server Mainboard 1191,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1196,AI Server Mainboard 1192,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1197,AI Server Mainboard 1193,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1198,AI Server Mainboard 1194,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1199,AI Server Mainboard 1195,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1200,AI Server Mainboard 1196,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1201,AI Server Mainboard 1197,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1202,AI Server Mainboard 1198,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1203,AI Server Mainboard 1199,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1204,AI Server Mainboard 1200,MY-P4-L1-SRV,MY-P4,Penang FATP,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
+EL-1205,5G Network Module 1202,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1206,5G Network Module 1203,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1207,5G Network Module 1204,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1208,5G Network Module 1205,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1209,5G Network Module 1206,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1210,5G Network Module 1207,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1211,5G Network Module 1208,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1212,5G Network Module 1209,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1213,5G Network Module 1210,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1214,5G Network Module 1211,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1215,5G Network Module 1212,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1216,5G Network Module 1213,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1217,5G Network Module 1214,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1218,5G Network Module 1215,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1219,5G Network Module 1216,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1220,5G Network Module 1217,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1221,5G Network Module 1218,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1222,5G Network Module 1219,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1223,5G Network Module 1220,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1224,5G Network Module 1221,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1225,5G Network Module 1222,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1226,5G Network Module 1223,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1227,5G Network Module 1224,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1228,5G Network Module 1225,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1229,5G Network Module 1226,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1230,5G Network Module 1227,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1231,5G Network Module 1228,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1232,5G Network Module 1229,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1233,5G Network Module 1230,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1234,5G Network Module 1231,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1235,5G Network Module 1232,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1236,5G Network Module 1233,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1237,5G Network Module 1234,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1238,5G Network Module 1235,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1239,5G Network Module 1236,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1240,5G Network Module 1237,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1241,5G Network Module 1238,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1242,5G Network Module 1239,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1243,5G Network Module 1240,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1244,5G Network Module 1241,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1245,5G Network Module 1242,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1246,5G Network Module 1243,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1247,5G Network Module 1244,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1248,5G Network Module 1245,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1249,5G Network Module 1246,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1250,5G Network Module 1247,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1251,5G Network Module 1248,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1252,5G Network Module 1249,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1253,5G Network Module 1250,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1254,5G Network Module 1251,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1255,5G Network Module 1252,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1256,5G Network Module 1253,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1257,5G Network Module 1254,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1258,5G Network Module 1255,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1259,5G Network Module 1256,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1260,5G Network Module 1257,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1261,5G Network Module 1258,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1262,5G Network Module 1259,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1263,5G Network Module 1260,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1264,5G Network Module 1261,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1265,5G Network Module 1262,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1266,5G Network Module 1263,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1267,5G Network Module 1264,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1268,5G Network Module 1265,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1269,5G Network Module 1266,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1270,5G Network Module 1267,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1271,5G Network Module 1268,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1272,5G Network Module 1269,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1273,5G Network Module 1270,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1274,5G Network Module 1271,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1275,5G Network Module 1272,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1276,5G Network Module 1273,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1277,5G Network Module 1274,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1278,5G Network Module 1275,MY-P4-L2-NET,MY-P4,Penang FATP,L2-NET,5G & Networking,Day,true,5G Production Team
+EL-1279,Industrial Power Controller 1277,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1280,Industrial Power Controller 1278,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1281,Industrial Power Controller 1279,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1282,Industrial Power Controller 1280,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1283,Industrial Power Controller 1281,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1284,Industrial Power Controller 1282,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1285,Industrial Power Controller 1283,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1286,Industrial Power Controller 1284,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1287,Industrial Power Controller 1285,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1288,Industrial Power Controller 1286,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1289,Industrial Power Controller 1287,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1290,Industrial Power Controller 1288,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1291,Industrial Power Controller 1289,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1292,Industrial Power Controller 1290,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1293,Industrial Power Controller 1291,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1294,Industrial Power Controller 1292,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1295,Industrial Power Controller 1293,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1296,Industrial Power Controller 1294,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1297,Industrial Power Controller 1295,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1298,Industrial Power Controller 1296,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1299,Industrial Power Controller 1297,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1300,Industrial Power Controller 1298,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1301,Industrial Power Controller 1299,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1302,Industrial Power Controller 1300,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1303,Industrial Power Controller 1301,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1304,Industrial Power Controller 1302,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1305,Industrial Power Controller 1303,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1306,Industrial Power Controller 1304,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1307,Industrial Power Controller 1305,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1308,Industrial Power Controller 1306,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1309,Industrial Power Controller 1307,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1310,Industrial Power Controller 1308,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1311,Industrial Power Controller 1309,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1312,Industrial Power Controller 1310,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1313,Industrial Power Controller 1311,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1314,Industrial Power Controller 1312,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1315,Industrial Power Controller 1313,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1316,Industrial Power Controller 1314,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1317,Industrial Power Controller 1315,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1318,Industrial Power Controller 1316,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1319,Industrial Power Controller 1317,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1320,Industrial Power Controller 1318,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1321,Industrial Power Controller 1319,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1322,Industrial Power Controller 1320,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1323,Industrial Power Controller 1321,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1324,Industrial Power Controller 1322,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1325,Industrial Power Controller 1323,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1326,Industrial Power Controller 1324,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1327,Industrial Power Controller 1325,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1328,Industrial Power Controller 1326,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1329,Industrial Power Controller 1327,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1330,Industrial Power Controller 1328,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1331,Industrial Power Controller 1329,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1332,Industrial Power Controller 1330,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1333,Industrial Power Controller 1331,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1334,Industrial Power Controller 1332,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1335,Industrial Power Controller 1333,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1336,Industrial Power Controller 1334,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1337,Industrial Power Controller 1335,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1338,Industrial Power Controller 1336,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1339,Industrial Power Controller 1337,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1340,Industrial Power Controller 1338,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1341,Industrial Power Controller 1339,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1342,Industrial Power Controller 1340,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1343,Industrial Power Controller 1341,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1344,Industrial Power Controller 1342,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1345,Industrial Power Controller 1343,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1346,Industrial Power Controller 1344,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1347,Industrial Power Controller 1345,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1348,Industrial Power Controller 1346,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1349,Industrial Power Controller 1347,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1350,Industrial Power Controller 1348,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1351,Industrial Power Controller 1349,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1352,Industrial Power Controller 1350,MY-P4-L3-PWR,MY-P4,Penang FATP,L3-PWR,Industrial Power,Night,true,Power Electronics Team
+EL-1353,Vehicle Domain Controller 1352,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1354,Vehicle Domain Controller 1353,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1355,Vehicle Domain Controller 1354,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1356,Vehicle Domain Controller 1355,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1357,Vehicle Domain Controller 1356,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1358,Vehicle Domain Controller 1357,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1359,Vehicle Domain Controller 1358,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1360,Vehicle Domain Controller 1359,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1361,Vehicle Domain Controller 1360,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1362,Vehicle Domain Controller 1361,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1363,Vehicle Domain Controller 1362,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1364,Vehicle Domain Controller 1363,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1365,Vehicle Domain Controller 1364,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1366,Vehicle Domain Controller 1365,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1367,Vehicle Domain Controller 1366,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1368,Vehicle Domain Controller 1367,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1369,Vehicle Domain Controller 1368,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1370,Vehicle Domain Controller 1369,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1371,Vehicle Domain Controller 1370,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1372,Vehicle Domain Controller 1371,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1373,Vehicle Domain Controller 1372,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1374,Vehicle Domain Controller 1373,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1375,Vehicle Domain Controller 1374,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1376,Vehicle Domain Controller 1375,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1377,Vehicle Domain Controller 1376,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1378,Vehicle Domain Controller 1377,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1379,Vehicle Domain Controller 1378,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1380,Vehicle Domain Controller 1379,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1381,Vehicle Domain Controller 1380,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1382,Vehicle Domain Controller 1381,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1383,Vehicle Domain Controller 1382,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1384,Vehicle Domain Controller 1383,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1385,Vehicle Domain Controller 1384,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1386,Vehicle Domain Controller 1385,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1387,Vehicle Domain Controller 1386,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1388,Vehicle Domain Controller 1387,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1389,Vehicle Domain Controller 1388,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1390,Vehicle Domain Controller 1389,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1391,Vehicle Domain Controller 1390,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1392,Vehicle Domain Controller 1391,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1393,Vehicle Domain Controller 1392,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1394,Vehicle Domain Controller 1393,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1395,Vehicle Domain Controller 1394,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1396,Vehicle Domain Controller 1395,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1397,Vehicle Domain Controller 1396,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1398,Vehicle Domain Controller 1397,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1399,Vehicle Domain Controller 1398,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1400,Vehicle Domain Controller 1399,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1401,Vehicle Domain Controller 1400,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1402,Vehicle Domain Controller 1401,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1403,Vehicle Domain Controller 1402,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1404,Vehicle Domain Controller 1403,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1405,Vehicle Domain Controller 1404,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1406,Vehicle Domain Controller 1405,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1407,Vehicle Domain Controller 1406,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1408,Vehicle Domain Controller 1407,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1409,Vehicle Domain Controller 1408,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1410,Vehicle Domain Controller 1409,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1411,Vehicle Domain Controller 1410,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1412,Vehicle Domain Controller 1411,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1413,Vehicle Domain Controller 1412,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1414,Vehicle Domain Controller 1413,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1415,Vehicle Domain Controller 1414,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1416,Vehicle Domain Controller 1415,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1417,Vehicle Domain Controller 1416,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1418,Vehicle Domain Controller 1417,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1419,Vehicle Domain Controller 1418,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1420,Vehicle Domain Controller 1419,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1421,Vehicle Domain Controller 1420,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1422,Vehicle Domain Controller 1421,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1423,Vehicle Domain Controller 1422,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1424,Vehicle Domain Controller 1423,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1425,Vehicle Domain Controller 1424,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1426,Vehicle Domain Controller 1425,MY-P4-L4-AUT,MY-P4,Penang FATP,L4-AUT,Automotive Electronics,Day / Night,true,Automotive Quality Team
+EL-1427,Edge Compute Module 1427,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1428,Edge Compute Module 1428,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1429,Edge Compute Module 1429,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1430,Edge Compute Module 1430,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1431,Edge Compute Module 1431,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1432,Edge Compute Module 1432,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1433,Edge Compute Module 1433,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1434,Edge Compute Module 1434,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1435,Edge Compute Module 1435,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1436,Edge Compute Module 1436,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1437,Edge Compute Module 1437,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1438,Edge Compute Module 1438,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1439,Edge Compute Module 1439,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1440,Edge Compute Module 1440,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1441,Edge Compute Module 1441,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1442,Edge Compute Module 1442,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1443,Edge Compute Module 1443,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1444,Edge Compute Module 1444,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1445,Edge Compute Module 1445,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1446,Edge Compute Module 1446,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1447,Edge Compute Module 1447,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1448,Edge Compute Module 1448,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1449,Edge Compute Module 1449,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1450,Edge Compute Module 1450,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1451,Edge Compute Module 1451,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1452,Edge Compute Module 1452,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1453,Edge Compute Module 1453,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1454,Edge Compute Module 1454,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1455,Edge Compute Module 1455,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1456,Edge Compute Module 1456,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1457,Edge Compute Module 1457,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1458,Edge Compute Module 1458,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1459,Edge Compute Module 1459,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1460,Edge Compute Module 1460,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1461,Edge Compute Module 1461,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1462,Edge Compute Module 1462,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1463,Edge Compute Module 1463,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1464,Edge Compute Module 1464,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1465,Edge Compute Module 1465,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1466,Edge Compute Module 1466,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1467,Edge Compute Module 1467,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1468,Edge Compute Module 1468,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1469,Edge Compute Module 1469,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1470,Edge Compute Module 1470,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1471,Edge Compute Module 1471,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1472,Edge Compute Module 1472,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1473,Edge Compute Module 1473,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1474,Edge Compute Module 1474,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1475,Edge Compute Module 1475,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1476,Edge Compute Module 1476,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1477,Edge Compute Module 1477,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1478,Edge Compute Module 1478,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1479,Edge Compute Module 1479,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1480,Edge Compute Module 1480,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1481,Edge Compute Module 1481,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1482,Edge Compute Module 1482,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1483,Edge Compute Module 1483,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1484,Edge Compute Module 1484,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1485,Edge Compute Module 1485,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1486,Edge Compute Module 1486,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1487,Edge Compute Module 1487,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1488,Edge Compute Module 1488,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1489,Edge Compute Module 1489,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1490,Edge Compute Module 1490,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1491,Edge Compute Module 1491,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1492,Edge Compute Module 1492,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1493,Edge Compute Module 1493,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1494,Edge Compute Module 1494,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1495,Edge Compute Module 1495,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1496,Edge Compute Module 1496,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1497,Edge Compute Module 1497,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1498,Edge Compute Module 1498,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1499,Edge Compute Module 1499,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team
+EL-1500,Edge Compute Module 1500,MY-P4-L5-EDG,MY-P4,Penang FATP,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT Ops Team

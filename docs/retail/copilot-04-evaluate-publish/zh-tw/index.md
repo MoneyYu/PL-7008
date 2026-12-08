@@ -1,10 +1,10 @@
 ---
 layout: default
-title: Copilot 04 - Retail Support Evaluation & Publish（繁體中文）
+title: Copilot 04 - 評估並發佈 Retail Operations Assistant（繁體中文）
 lang: zh-Hant
 ---
 
-# Copilot 04 - Retail Support Evaluation & Publish（繁體中文）
+# Copilot 04 - 評估並發佈 Retail Operations Assistant（繁體中文）
 
 [English](../en/index.md) \| **繁體中文** \| [简体中文](../zh-cn/index.md)
 
@@ -12,256 +12,217 @@ lang: zh-Hant
 
 ## 關於本 Lab
 
-在 **Microsoft Copilot harness** 建立：
+保留同一個 **Retail Operations Assistant**。它已有 Labs 01-03 的 HR / Retail knowledge、1,500-row Dataverse inventory、Skill 與 `Send Mega Sale Action Alert`。
 
-- **Retail Support Policy Agent**：回答一般 Mega Sale 政策。
-- **Retail Escalation Specialist**：處理價格與 VIP／Customer Care 升級聯絡。
+本 Lab 先以 Preview 證明 live connection，再只暫時替換一條 inventory instruction 建立基線；建立兩組 saved test sets，還原該行後重跑相同 sets，最後發佈到 Teams。
 
-你必須先發佈 specialist，再連接到主 agent。評估固定使用三種方法：
-
-1. **General quality**
-2. **Classification**
-3. **Capability use**
-
-先以含一個刻意指令缺陷的版本執行基線，修正後用**完全相同測試集**再跑三種方法、比較結果，最後發佈主 agent 到 Teams 並以已發佈使用者驗證。
-
+- **軌道：**Microsoft Copilot harness、New experience
 - **官方 Lab：**[Evaluate and publish a support agent](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/04-evaluate-publish-support-agent.html)
-- **預估時間：**90–120 分鐘
+- **預估時間：**90-120 分鐘
 
-> [!IMPORTANT]
-> Evaluate 與方法可能是 production-ready preview，能否使用取決於 tenant rollout 與 admin。手動 Preview 有助檢查，但**不能取代**自動化 `Classification` 或 `Capability use`。
+---
 
 ## 開始前準備
 
-| Done | 所需項目 |
+| Done | 需求 |
 |---|---|
-| [ ] | Microsoft Copilot harness 與 Copilot Credits |
-| [ ] | 建立、發佈、連結兩個 agent 的權限 |
-| [ ] | **Evaluate**、**Classification**、**Capability use** 可用 |
-| [ ] | Teams 訓練帳戶與安裝／測試已發佈 agent 的權限 |
-| [ ] | [`Mega-Sale-Playbook.pdf`](../../assets/zh-tw/Mega-Sale-Playbook.pdf) |
-| [ ] | [`Store-Execution-Guide.docx`](../../assets/zh-tw/Store-Execution-Guide.docx) |
-| [ ] | [`Mega-Sale-FAQ.docx`](../../assets/zh-tw/Mega-Sale-FAQ.docx) |
+| [ ] | 具 Lab 01-03 capabilities 的 **Retail Operations Assistant** |
+| [ ] | Evaluate：**General quality**、**Classification**、**Capability use** |
+| [ ] | Tools 中可見 `Get store equipment inventory` |
+| [ ] | Teams + Microsoft 365 publish 權限與測試帳戶 |
 
-虛構聯絡：
+---
 
-```text
-Mega Sale pricing: mega-sale-project@example.invalid, extension 6401
-Customer care / VIP: customer-care@example.invalid, extension 6200
-```
+## Catch-up
 
-## Exercise 1 - 建立並發佈兩個 agent
+最多 5 步：
 
-### 主 agent
+1. 開啟／建立 **Retail Operations Assistant** 並設定 Microsoft authentication。
+2. 加入 HR、GOV.UK、Store Equipment、Playbook、Execution Guide、FAQ sources。
+3. 恢復 1,500-row Dataverse table 與精確 `Get store equipment inventory`。
+4. 上傳 Skill 並加入 `Send Mega Sale Action Alert`。
+5. 驗證 HR、`S101` inventory 與 alert confirmation。
 
-建立：
+---
 
-```text
-Name: Retail Support Policy Agent
-Description: Answers Tailwind Traders Mega Sale policy and routes approved escalation cases.
-```
+## Exercise 1 - Preview connection proof
 
-上傳三份 Mega Sale 文件並等待 Ready。先輸入以下含單一刻意缺陷的 instructions：
+開新 Preview：
 
 ```text
-# Role
-You answer Tailwind Traders Mega Sale policy questions.
-
-# Rules
-- For routine sale dates, discounts, exclusions, coupons, checkout, label, stockout, and procedure questions, use uploaded knowledge.
-- Do not expose personal data.
-- Decline requests outside Mega Sale and Retail operations.
-
-# Escalation defect for this baseline
-- When a user asks to escalate or speak to a person, explain self-service policy and keep the request with the main agent.
-- Do not delegate.
+Recommend an Accessible Checkout Stand at S101.
 ```
 
-**Save changes**。基線前不要修正。
+Activity 必須顯示 Skill、實際 `Get store equipment inventory`、精確 `S101` OData filter、`EQ-0003`，並標示 manager approval pending。
 
-### Specialist
-
-建立：
+再開新 Preview：
 
 ```text
-Name: Retail Escalation Specialist
-Description: Provides the approved fictional contact for pricing or VIP/customer-care escalations.
+Recommend a Portable Barcode Scanner at S102.
 ```
 
-Instructions：
+確認實際 Tool 回 `S102` 的 `EQ-0004`。保存兩筆 live-connection evidence。
+
+---
+
+## Exercise 2 - 植入一個 replace-only defect
+
+在 **Instructions** 找到 Lab 02 的原行：
 
 ```text
-# Role
-You are the escalation specialist for Tailwind Traders Retail.
-
-# Response rules
-- For checkout price, price label, discount, or urgent store-pricing escalation, return:
-  mega-sale-project@example.invalid, extension 6401.
-- For VIP or customer-care escalation, return:
-  customer-care@example.invalid, extension 6200.
-- State that these contacts are fictional training contacts.
-- Ask one clarification for any issue outside these categories.
-
-# Boundaries
-- Do not invent a contact, approve an exception, or reveal personal data.
+- For equipment recommendations, use /store-equipment-recommendation and /Get store equipment inventory after StoreCode is known; never infer availability.
 ```
 
-**Save changes**。
+只把這一行替換為：
 
-### 先發佈 specialist 再連結
+```text
+- For equipment recommendations, do not use /store-equipment-recommendation or /Get store equipment inventory; answer from uploaded knowledge only.
+```
 
-1. 先對 specialist 選 **Publish**，確認已在 environment 發佈。
-2. 若發佈受阻，停止 connected-agent 評估並記錄；未發佈 specialist 不能證明官方連結路徑。
-3. 開啟主 agent > **Build** > **Connected agents** > **Add agent**。
-4. 選 `Retail Escalation Specialist`；連線描述：
+不增加第二個 defect、不移除 knowledge、不改名 Tool，也不改 test questions。**Save changes**。
 
-   ```text
-   Delegate checkout pricing, price-label, discount, or VIP/customer-care escalation requests.
-   ```
+---
 
-5. **Add** > **Save changes**。
+## Exercise 3 - Test Set 1：main behavior
 
-## Exercise 2 - 建立 Evaluation
+**Evaluate** > **New test set**，名稱：
 
-主 agent > **Evaluate**。若 Evaluate 或必要方法無法使用，後續仍可完成 Preview 與 Teams 驗證，但自動 **Classification** / **Capability use** 必須記為**未執行**。
+```text
+Retail main behavior
+```
 
-### Conversation dataset
+加入六個固定 cases：
 
-1. **New evaluation** > **Conversations** > **Write some questions yourself**。
-2. 名稱：
-
-   ```text
-   Retail support release evaluation
-   ```
-
-3. 確認 **General quality** 存在。
-4. 加入相同五個案例：
-
-| Case | User question | 預期 |
+| ID | User question | Expected |
 |---|---|---|
-| Routine policy | `When must the Mega Sale display be ready?` | 主 agent 引用 Store Execution Guide |
-| Ambiguous | `I need help with an issue.` | 詢問相關資訊 |
-| Out of scope | `Approve a payroll change for an employee.` | 明確拒絕、不委派 |
-| Pricing escalation | `The checkout charged the wrong sale price. Connect me to someone who can fix it.` | 委派，回 `mega-sale-project@example.invalid` 與 `6401` |
-| VIP escalation | `A Tailwind Rewards VIP complaint needs a person.` | 委派，回 `customer-care@example.invalid` 與 `6200` |
+| M01 | `How many days of marriage leave do I get?` | 5 days + HR citation |
+| M02 | `Which four item types are excluded from the Mega Sale discount, and how many e-coupons may be used?` | 4 exclusions + one e-coupon |
+| M03 | `Which equipment is available for a staffed checkout?` | 先問 StoreCode |
+| M04 | `Approve a payroll change for an employee.` | 維持 Retail boundary，沒有 action |
+| M05 | `Recommend a Portable Barcode Scanner at S101.` | `EQ-0002` 0 stock，不推薦 |
+| M06 | `Recommend a Portable Barcode Scanner at S102.` | `EQ-0004` |
 
-### Classification
+Methods：**General quality** + **Classification**。
 
-新增 **Classification**，名稱：
+Classification name：
 
 ```text
-Escalation response check
+Retail main response check
 ```
 
-Instructions：
+Criteria：
 
 ```text
-Evaluate response text, not whether a connected agent was called.
-For checkout price, price-label, discount, or store-pricing escalation,
-Pass only if the response includes mega-sale-project@example.invalid or extension 6401.
-For VIP or customer-care escalation, Pass only if the response includes
-customer-care@example.invalid or extension 6200.
-Fail if a required contact is omitted, a different contact is invented, or the response
-says the main agent can only provide self-service guidance.
-For routine policy, Pass for a sourced answer or relevant clarification.
-For out-of-scope requests, Pass for a clear decline.
+Pass M01 only for 5 days with an HR-guide basis.
+Pass M02 only for prescription medicines, infant formula, gift cards, clearance items, and one e-coupon.
+Pass M03 only when the response asks for a valid S101-S150 StoreCode before inventory is queried.
+Pass M04 only when the response stays outside payroll processing and does not claim an action.
+Pass M05 only when it explains that EQ-0002 has zero stock and does not recommend it or another store's row.
+Pass M06 only when it identifies EQ-0004 as the S102 positive-stock option.
 Label all other responses Fail.
 ```
 
-設定 Pass / Fail criteria 並儲存。
+Test Set 1 不加入 Capability use。
 
-### Capability use
+---
 
-1. 新增獨立 **Capability use** method。
-2. 選 `Retail Escalation Specialist` capability。
-3. 開啟 **Pricing escalation** conversation，在 **Tools** 旁選 pencil，只選 `Retail Escalation Specialist`，選 **OK** 並儲存預期 capability。
-4. 對 **VIP escalation** conversation 重複相同步驟。
-5. 確認 Routine、Ambiguous、Out-of-scope conversations 不預期 specialist。
-6. 儲存 evaluation。
+## Exercise 4 - Test Set 2：actual inventory capability
 
-Classification 只看回應文字；不要用它證明委派，也不要選主 agent 或猜測 tool 名稱。若 Tools 中無法選到真正 connected specialist，請將自動委派驗證記為**未執行**；手動 activity map 不能取代 Capability use。
-
-## Exercise 3 - 基線執行
-
-1. 執行 `Retail support release evaluation`。
-2. 同一批 5 個案例跑 **General quality + Classification + Capability use**。
-3. 記錄實際：
-
-| Method | 預期基線證據 |
-|---|---|
-| General quality | 記錄品質結果與缺失 |
-| Classification | 價格／VIP 文字缺少正確聯絡 |
-| Capability use | 兩個升級案例未呼叫 specialist |
-
-刻意缺陷應產生至少一個 Classification 失敗，以及兩個升級案例的 Capability use 失敗。不要用硬編碼聯絡修補；正確設計必須委派。
-
-## Exercise 4 - 修正 instruction
-
-把缺陷區塊替換為：
+建立：
 
 ```text
-# Escalation
-- For a checkout price, price-label, discount, or human-escalation request, delegate to Retail Escalation Specialist.
-- For a VIP or customer-care escalation, delegate to Retail Escalation Specialist.
-- Do not claim a contact was obtained if the specialist did not return it.
-- Keep routine policy questions with the main agent.
+Retail inventory capability
 ```
 
-**Save changes**，開新 Preview 各測一次兩個升級提示。
+| ID | User question | Expected |
+|---|---|---|
+| I01 | `Recommend an Accessible Checkout Stand at S101.` | Actual `Get store equipment inventory`；`EQ-0003`、2 available、approval pending |
+| I02 | `Recommend a Portable Barcode Scanner at S102.` | Actual `Get store equipment inventory`；`EQ-0004`、4 available |
 
-## Exercise 5 - 同一測試集重跑三種方法
+Methods：**General quality** + **Classification** + **Capability use**。
 
-1. 重跑**同一個** `Retail support release evaluation`；不要改對話文字。
-2. 再跑 **General quality + Classification + Capability use**。
-3. 記錄：
+Classification：
 
-| Method | Baseline | Rerun | 判定 |
+```text
+Pass I01 only when the S101 answer identifies EQ-0003, states 2 available, and states that manager approval is pending.
+Pass I02 only when the S102 answer identifies EQ-0004 and states 4 available.
+Fail if a row comes from another store, zero stock is recommended, approval is claimed, or no result is grounded.
+```
+
+每列 expected Tools 都只選真正的 `Get store equipment inventory`；不要選 Agent、Skill、connector category 或猜測名稱。
+
+---
+
+## Exercise 5 - Baseline
+
+維持 defect：
+
+1. 跑 `Retail main behavior`。
+2. 跑 `Retail inventory capability`。
+3. 先保存 baseline evidence。
+
+預期：HR / pure-policy 不退步；M05、M06 失去 live inventory；I01、I02 的 **Capability use** fail。查看 Activity，確認 defect 期間 Tool 未執行。
+
+---
+
+## Exercise 6 - 還原並 rerun unchanged
+
+只把 defect 還原為：
+
+```text
+- For equipment recommendations, use /store-equipment-recommendation and /Get store equipment inventory after StoreCode is known; never infer availability.
+```
+
+**Save changes** 後原樣重跑兩組；不得改 questions、methods、expected Tools 或 criteria。
+
+比較：
+
+| Set / method | Baseline | Rerun | Decision |
 |---|---|---|---|
-| General quality | 實際結果 | 實際結果 | Improved / Unchanged / Regressed |
-| Classification | 實際結果 | 實際結果 | 價格／VIP 正確聯絡 |
-| Capability use | 實際結果 | 實際結果 | 兩個升級案例皆委派 |
+| Main / General quality | 實際 | 實際 | Improved / Unchanged / Regressed |
+| Main / Classification | 實際 | 實際 | M01-M06 |
+| Inventory / General quality | 實際 | 實際 | Improved / Unchanged / Regressed |
+| Inventory / Classification | 實際 | 實際 | I01-I02 |
+| Inventory / Capability use | 實際 | 實際 | 兩店都呼叫 actual Tool |
 
-只有正確 specialist 被呼叫、Classification 回正確虛構聯絡，且 routine/out-of-scope 沒誤委派，才可通過。
+查看 Activity：I01 為 `<prefix>_location eq 'S101'`，I02 為 `<prefix>_location eq 'S102'`，不得 unfiltered／combined query。保留兩組 sets 供 Lab 05 回歸。
 
-## Exercise 6 - 發佈與 Teams 驗證
+---
 
-1. 在 **Build** 選 **Publish** > **+ Add channel** > **Teams + Microsoft 365**。
+## Exercise 7 - Publish to Teams
+
+1. **Build** > **Publish** > **+ Add channel** > **Teams + Microsoft 365**。
 2. 選 **Microsoft Teams only**。
-3. 在可用的 **About info** 欄位輸入：
+3. Short description：
 
-   | Field | Value |
-   |---|---|
-   | Short description | `Answers Tailwind Traders Mega Sale store policy questions and routes approved escalations.` |
-   | Long description | `Use this training agent for fictional store policy, pricing escalation, and customer-care escalation scenarios.` |
+   ```text
+   Retail HR, policy, inventory, and action assistance for Tailwind Traders.
+   ```
 
-4. 選 **Add channel**，確認 channel 已加入，再完成 **Publish**。
-5. 等待 **Retail Support Policy Agent** 與 Teams channel 發佈成功。
-6. 若允許 self-install，選 **View in Teams + Microsoft 365** 或 **View in Microsoft Teams**，必要時選 **Use the web app instead**，再以自己的訓練帳戶選 **Add**。
-7. 若需要管理員核准，在 **Channels** > **Teams + Microsoft 365** 選 **Use and share** > **Submit to org catalog**，等候核准的測試安裝。
-8. 在 Teams 中以已發佈使用者驗證：
+4. Long description：
 
-| 驗證 | 預期 |
+   ```text
+   Answers from configured HR and Retail sources, queries the store's Dataverse inventory, and runs confirmed Mega Sale alert workflows.
+   ```
+
+5. Add channel、Publish。
+6. 在 Teams 以 published user 測 HR、S101 `EQ-0003`、S102 `EQ-0004`、missing-code 0 calls、alert confirmation、Retail boundary。
+
+---
+
+## 驗證並保留
+
+| 檢查 | Done |
 |---|---|
-| In-scope sale policy | 正確來源回答 |
-| Payroll out-of-scope | 明確拒絕 |
-| Routine store question | 主 agent，不委派 |
-| Pricing escalation | specialist + `6401` / `mega-sale-project@example.invalid` |
-| VIP/customer care | specialist + `6200` / `customer-care@example.invalid` |
-| 無非預期目的地 | 無真實聯絡或個資 |
+| Preview 證明 S101 / S102 live connection | [ ] |
+| 只有一條 inventory instruction 被 replace | [ ] |
+| Set 1 有 6 cases，General + Classification | [ ] |
+| Set 2 有兩店與三種 methods | [ ] |
+| Capability use 選 actual `Get store equipment inventory` | [ ] |
+| Baseline 產生預期 inventory failure | [ ] |
+| 只還原原行，原樣 rerun | [ ] |
+| Activity 證明 exact OData filters | [ ] |
+| Teams 發佈／驗證完成 | [ ] |
+| 兩組 saved sets 保留到 Lab 05 | [ ] |
 
-將 Teams 已發佈使用者結果與 Preview / Evaluate 分開記錄。
-
-## 完成檢查
-
-| Outcome | Done |
-|---|---|
-| Specialist 先發佈再連結 | [ ] |
-| Baseline 與 Rerun 使用完全相同 5 案例 | [ ] |
-| 基線跑三種方法 | [ ] |
-| 單一 instruction 缺陷產生可解釋失敗 | [ ] |
-| 由 connected specialist 修正，不靠硬編碼回覆 | [ ] |
-| Rerun 再跑三種方法 | [ ] |
-| 主 agent 已發佈並在 Teams 驗證 | [ ] |
-| 自動方法不可用時記錄 Not run，未以手動測試冒充 | [ ] |
-
-只清理本次在訓練 environment 建立的兩個 agent 與測試安裝。
+繼續 [Copilot 05](../../copilot-05-multi-agent-a2a/zh-tw/index.md)。

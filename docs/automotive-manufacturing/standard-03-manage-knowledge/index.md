@@ -1,16 +1,18 @@
 ---
 layout: default
-title: Standard 03 - EV Launch Knowledge Agent
+title: Standard 03 - EV Launch Operations Agent Knowledge
 lang: en
 ---
 
-# Standard 03 - EV Launch Knowledge Agent
+# Standard 03 - EV Launch Operations Agent — Catalog and policy knowledge
 
 **M03 · Standard harness · classic experience**
 
-Import a fictional plant-line catalog into Dataverse, ground launch answers in approved sources, and verify authenticated access in Microsoft Teams.
+Continue **EV Launch Operations Agent** with a 1,500-row Dataverse parts catalog, three operating policy documents, selected-source Conversational boosting, and an authenticated Microsoft Teams publish.
 
-Choose a language for the full lab, including licensing and prerequisites, or return to the Automotive Manufacturing hub in the same language.
+**Main agent:** `EV Launch Operations Agent` · **Schema:** `evlaunchops`
+
+Choose the full lab language or return to the Automotive Manufacturing hub.
 
 | Language / 語言 / 语言 | Lab | Automotive Manufacturing hub |
 |---|---|---|

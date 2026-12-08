@@ -1,16 +1,16 @@
 ---
 layout: default
-title: Copilot 04 - Plant Quality Policy and IATF Escalation
+title: Copilot 04 - EV Launch Operations Assistant Evaluate and Publish
 lang: en
 ---
 
-# Copilot 04 - Plant Quality Policy Agent + IATF Escalation Specialist
+# Copilot 04 - EV Launch Operations Assistant — Evaluate, repair, and publish
 
 **Lab 04 · Microsoft Copilot harness · new Copilot Studio experience**
 
-Connect a published specialist, evaluate policy and escalation routing before and after an instruction fix, and verify the main agent in Microsoft Teams.
+Prove the Dataverse connection, evaluate two fixed test sets before and after one instruction repair, inspect actual OData calls, and publish the same main agent to Teams.
 
-Choose a language for the full lab, including licensing and prerequisites, or return to the Automotive Manufacturing hub in the same language.
+Choose a language for the full lab or return to the Automotive Manufacturing hub.
 
 | Language / 語言 / 语言 | Lab | Automotive Manufacturing hub |
 |---|---|---|

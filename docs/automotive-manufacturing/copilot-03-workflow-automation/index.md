@@ -1,16 +1,16 @@
 ---
 layout: default
-title: Copilot 03 - Launch Gate Containment Alert Agent
+title: Copilot 03 - EV Launch Operations Assistant Workflow
 lang: en
 ---
 
-# Copilot 03 - Launch Gate Containment Alert Agent
+# Copilot 03 - EV Launch Operations Assistant — Containment alert workflow
 
 **Lab 03 · Microsoft Copilot harness · new Copilot Studio experience**
 
-Build a confirmed containment-alert workflow with one fixed destination and test success, missing information, cancellation, and failure.
+Add `Send Launch Gate Containment Alert` to the same main agent, enforce a destination allowlist and explicit confirmation, and test all four outcome paths.
 
-Choose a language for the full lab, including licensing and prerequisites, or return to the Automotive Manufacturing hub in the same language.
+Choose a language for the full lab or return to the Automotive Manufacturing hub.
 
 | Language / 語言 / 语言 | Lab | Automotive Manufacturing hub |
 |---|---|---|

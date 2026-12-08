@@ -22,7 +22,7 @@
   核心技能，也適用於在 Copilot Studio 中日常建立 agent 的工作。
 - **課程長度：** 設計為**一整天**（含 labs），實際節奏依學員興趣與提問狀況而定。
 
-## 2. 目前的 4 個模組地圖
+## 2. 目前的 4 個模組地圖與自訂 Lab 05 capstone
 
 | # | Module | Lab(s) |
 | - | --- | --- |
@@ -31,10 +31,15 @@
 | M02 | Design agent conversations using topics | Standard：`standard-02-manage-topics`；Microsoft Copilot：`02-create-equipment-agent` |
 | M03 | Build intelligent agents in Microsoft Copilot Studio | Standard：`standard-03-knowledge`；Microsoft Copilot：`03-create-task-notification-agent` |
 | M04 | Add structured automation to agents in Microsoft Copilot Studio | Standard：`standard-04-workflow-tools`；Microsoft Copilot：`04-evaluate-publish-support-agent` |
+| Custom Lab 05 | A2A connected-agents capstone | 僅限 PL-7008 自訂 sequence：`standard-05-multi-agent-a2a` 與 `copilot-05-multi-agent-a2a` |
 
-Repository 也提供對應同一組 M01–M04 順序的 Tailwind Traders 自訂 labs，涵蓋 Retail、Electronics
-Manufacturing 與 Automotive Manufacturing。每個 BU 的每個模組都有一個 Standard harness lab 與一個
-Microsoft Copilot harness lab，並提供 English、Traditional Chinese 與 Simplified Chinese。
+官方 Microsoft Learn labs 仍是**彼此獨立的練習**。Tailwind Traders 自訂 labs 則是不同的授課選項：
+每個 BU、每個 harness 都使用一個 persistent environment，並將同一個 main agent 漸進擴充至 5 個
+labs。Lab 05 會把兩個 specialist agents 連到該 main agent，並比較 Copilot Studio
+**Connected Agents** 與 external A2A。Standard main agents 為 `Mega Sale Operations Agent`、
+`FATP Operations Agent` 與 `EV Launch Operations Agent`；Microsoft Copilot main agents 為
+`Retail Operations Assistant`、`FATP Operations Assistant` 與
+`EV Launch Operations Assistant`。
 
 | Module | Official Standard lab | Official Microsoft Copilot lab | Retail custom labs | Electronics custom labs | Automotive custom labs |
 | --- | --- | --- | --- | --- | --- |
@@ -42,6 +47,7 @@ Microsoft Copilot harness lab，並提供 English、Traditional Chinese 與 Simp
 | M02 | [standard-02](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-02-manage-topics.html) | [02 — Equipment agent](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/02-create-equipment-agent.html) | [Standard](retail/standard-02-manage-topics/zh-tw/index.md) · [Microsoft Copilot](retail/copilot-02-knowledge-tools-skills/zh-tw/index.md) | [Standard](electronics-manufacturing/standard-02-manage-topics/zh-tw/index.md) · [Microsoft Copilot](electronics-manufacturing/copilot-02-knowledge-tools-skills/zh-tw/index.md) | [Standard](automotive-manufacturing/standard-02-manage-topics/zh-tw/index.md) · [Microsoft Copilot](automotive-manufacturing/copilot-02-knowledge-tools-skills/zh-tw/index.md) |
 | M03 | [standard-03](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-03-knowledge.html) | [03 — Task notification agent](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/03-create-task-notification-agent.html) | [Standard](retail/standard-03-manage-knowledge/zh-tw/index.md) · [Microsoft Copilot](retail/copilot-03-workflow-automation/zh-tw/index.md) | [Standard](electronics-manufacturing/standard-03-manage-knowledge/zh-tw/index.md) · [Microsoft Copilot](electronics-manufacturing/copilot-03-workflow-automation/zh-tw/index.md) | [Standard](automotive-manufacturing/standard-03-manage-knowledge/zh-tw/index.md) · [Microsoft Copilot](automotive-manufacturing/copilot-03-workflow-automation/zh-tw/index.md) |
 | M04 | [standard-04](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-04-workflow-tools.html) | [04 — Evaluate and publish](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/04-evaluate-publish-support-agent.html) | [Standard](retail/standard-04-workflow-tools/zh-tw/index.md) · [Microsoft Copilot](retail/copilot-04-evaluate-publish/zh-tw/index.md) | [Standard](electronics-manufacturing/standard-04-workflow-tools/zh-tw/index.md) · [Microsoft Copilot](electronics-manufacturing/copilot-04-evaluate-publish/zh-tw/index.md) | [Standard](automotive-manufacturing/standard-04-workflow-tools/zh-tw/index.md) · [Microsoft Copilot](automotive-manufacturing/copilot-04-evaluate-publish/zh-tw/index.md) |
+| Lab 05 | — | — | [Standard](retail/standard-05-multi-agent-a2a/zh-tw/index.md) · [Microsoft Copilot](retail/copilot-05-multi-agent-a2a/zh-tw/index.md) | [Standard](electronics-manufacturing/standard-05-multi-agent-a2a/zh-tw/index.md) · [Microsoft Copilot](electronics-manufacturing/copilot-05-multi-agent-a2a/zh-tw/index.md) | [Standard](automotive-manufacturing/standard-05-multi-agent-a2a/zh-tw/index.md) · [Microsoft Copilot](automotive-manufacturing/copilot-05-multi-agent-a2a/zh-tw/index.md) |
 
 ## 3. 建議議程與時間分配
 
@@ -69,17 +75,37 @@ Microsoft Copilot harness lab，並提供 English、Traditional Chinese 與 Simp
 
 請依照你自己的課堂活動（臨時 demo、討論、遊戲——這些不在投影片內）自行調整。
 
-若以 Microsoft Copilot harness 為主，應保留完整一天完成 Labs 01–04，不能把它們壓進
-Standard track 的 recap。建議配置：setup／briefing 30 分鐘、Lab 01 45 分鐘、Lab 02 90 分鐘、
-Lab 03 75 分鐘、Lab 04 120 分鐘，再加上休息、午餐與 debrief。Mixed workshop 必須安排**兩個完整
-工作日**：Day 1 完成 Standard M01–M04 基礎與一組自訂 industry lab；Day 2 完成 Microsoft
-Copilot 01–04 sequence。除非課前已明確把部分 lab 標記為 prework 或 demo，否則不要把兩條
-track 壓進一天，並承諾完整 hands-on 體驗。
+採用 PL-7008 自訂 labs 時，請為**同一個 harness 的 5 個 labs**保留一整天。最低保護時段為：
+setup 30 分鐘、依表操作 Labs 01–04（Copilot Lab 02 至少 90 分鐘、Copilot Lab 04 至少 120
+分鐘），以及 **Lab 05 固定 60 分鐘**。Lab 05 的 60 分鐘不可移作備案，因為學員必須連接、
+測試、publish 並驗證 specialist routing。混合 Standard + Microsoft Copilot workshop 因此需要
+**兩個完整工作日**；不要把 A2A capstone 塞進選做的當日結尾 recap。
+
+Copilot Lab 02 刻意分成以下三段：
+
+| 部分 | 授課狀態 | 必要結果 |
+| --- | --- | --- |
+| Phase A — 固定 `Custom value` OData lesson | **必要的現場教學** | 匯入表格必須以 1,500 rows 驗收；使用抄錄的 Logical Names、`Row count = 50`、`Select columns`、`Sort By`，成功執行一個固定且可稽核的 `List rows` query。 |
+| Phase B — `Fill with AI` 跨 slices | 可省略 live build 的截斷點 | 保留的 inventory tool 在 Lab 04 前仍必須對**兩個不同核准 slices**各執行成功。 |
+| 包裝 Dataverse `List rows` 的 read-only Workflow wrapper | 可省略 live build 的截斷點 | 若採用，必須成為唯一保留的 inventory tool，並停用或移除 direct `List rows` tool；相同的 two-slice 與 zero-call 檢查仍適用。 |
+
+明確的 catch-up 規則如下：完成必要的 Phase A 後，可以停止 Phase B 或 wrapper 的建立以搶回時間，
+但**不可降低驗收結果**。進入 Lab 04 前，每位學員必須：(1) 只保留一個 inventory tool，
+(2) 分別執行兩個不同 slice 的 prompts，並在 Activity 檢查實際 OData filter 與回傳 rows，
+(3) 執行缺少或模糊 location code 的 prompt，確認 tool **0 次呼叫**。若課前已來不及，可由講師
+提供核准的 preconfigured tool，並在下一次休息或 Lab 04 前保留 15–20 分鐘完成以上檢查。只要
+two-slice 與 zero-call 結果尚未呈現，就把 Lab 04 記為 **not completed**；單一 Phase A query
+不能取代這段 catch-up。
 
 ## 4. 貫穿全課的核心觀念
 
 請儘早介紹以下觀念，並在各模組中反覆強化：
 
+- **自訂 labs 的漸進式延續與 real-scale 資料。** 在 Tailwind Traders 自訂 sequence 中，每個
+  harness 都從 Lab 01 到 Lab 05 使用同一個 main agent；學員會逐步加入 knowledge、topics、tools、
+  workflows、evaluation 與 connected agents，而不是每次重建。提供的 catalog、inventory 與 tracker
+  assets 每個檔案都恰好有 **1,500 rows**；驗收時必須確認實際匯入筆數與文件化的最後 control row，
+  不可只用經過時間判斷完成。
 - **Standard harness vs Microsoft Copilot harness。** Harness 是決定何時呼叫模型、傳送哪些內容、
   呼叫哪些工具的執行期。Standard harness = 你撰寫 topics/triggers/nodes，agent 依照你建立的路徑
   執行（可預期、規則導向）。Microsoft Copilot harness（原稱 GitHub Copilot harness）= 你撰寫
@@ -326,8 +352,11 @@ track 壓進一天，並承諾完整 hands-on 體驗。
 - **「這門課有證書嗎？」** 課程本身不發放 skill-based 證書——完成課程可讓你在 Microsoft Learn
   profile 上兌換 **achievement code**。**Applied Skills** 證照（*Build an agent in Microsoft
   Copilot Studio*）是另一個獨立報名、獨立計分的評測，本課程為此做準備，但不包含在課程內。
-- **「我在 Lab 2 建的 agent 會延續到 Lab 3 嗎？」** 不會——每個 lab 都是獨立的；每個 lab 都要建立
-  全新的 environment 與 solution。
+- **「我在 Lab 2 建的 agent 會延續到 Lab 3 嗎？」** 取決於所使用的 sequence。官方 Microsoft
+  Learn labs 是彼此獨立的，可能建立不同 agent 或 environment。PL-7008 Tailwind Traders 自訂
+  sequence 的答案則是**會**：Labs 01–05 持續保留同一個 main agent、environment、connections、
+  Dataverse tables，以及（若有採用）workbook。Standard 與 Microsoft Copilot tracks 仍會各自使用
+  不同 harness 的 main agent。
 - **「Lab 截圖跟我看到的 UI 不一樣，怎麼辦？」** Copilot Studio 的 UI 變動頻繁；請先自行嘗試釐清
   細微差異（這也是真實雲端產品工作的一部分），真的卡住才問講師。如果發現真正的落差，應回報到
   課程的 GitHub repository，讓 Microsoft 更新 lab 說明。
@@ -340,12 +369,36 @@ track 壓進一天，並承諾完整 hands-on 體驗。
   harness，而不是依 UI 外觀選。兩者沒有 in-place switch；preview copy-based upgrade 可由
   Standard 建立 Microsoft Copilot harness copy，但 knowledge sources、Power Fx expressions 與
   child agents 不會被遷移。學員必須在依賴該 copy 前逐一檢查並重建這些元件。
+- **「自訂 Lab 05 會建立 external A2A endpoint 嗎？」** 不會。必要 capstone 採用同一個 environment
+  與 harness 內的 Copilot Studio **Connected Agents**：將兩個已 publish 的 specialists 連到保留的
+  main agent，再測試正確 delegation 與零 regression。Lab 會拿此方式與 open external
+  Agent2Agent protocol 做比較，但不要求建立 A2A host、public agent card、Entra app registration
+  或 endpoint deployment。
 
 ## 7. 課前準備清單（開課前 1–2 天）
 
 - 確認 **Skillable** training key 兌換與登入仍正常（只需兌換一次；效期 6 個月）。
-- 確認環境已備妥：具備 Copilot Studio 存取權／授權的 Power Platform environment（若使用沒有
-  授權的 ALH lab environment，請先啟動 Copilot Studio trial）。
+- 先決定 delivery sequence。官方 Microsoft Learn labs 可以使用各自隔離的 setup，但 Tailwind
+  Traders 自訂 sequence 要求每位學員／每條 track 具備一個**可持續保留**的 Power Platform
+  environment，足以讓同一個 main agent、Dataverse tables、connections、workflows 與 tests 從
+  Lab 01 保留到 Lab 05。
+- 以完整規模準備 generated data。確認所選 BU/language 的每個 Catalog/Inventory CSV 都恰好有
+  **1,500 rows**，並存在文件化的最後 control key；另外開啟對應的 1,500-row Excel tracker，
+  確認 named table 完整。自訂 catalog/inventory 必須匯入 Dataverse CSV；Standard Lab 04 tracker
+  step 必須具備 OneDrive for Business 與 **Excel Online (Business)**。
+- 預檢 licensing 與 governance。確認 Copilot Studio 存取、Premium-connector entitlement，以及
+  target tenant 的 DLP classifications 允許使用 **Microsoft Dataverse**、workflows、Outlook、
+  Teams、**Excel Online (Business)** 與其他核准的 Skill/tool connections。遇到 connector
+  被阻擋時不可繞過。確認 [Copilot Credits](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/billing-credit-overview)
+  足以供 Preview、Dataverse tool calls、workflows、connected agents 與 **Evaluate** 使用。
+- 確認 Microsoft Teams publication 與明確核准的 channel。另以學員會使用的 account model 測試
+  sign-in 與 publishing，不只用 administrator 測試。
+- 使用一般 attendee account 完成 **target-tenant delivery sign-off**：(1) 匯入 1,500-row CSV
+  並確認最後 control key；(2) 只保留一個 Dataverse inventory tool，證明兩個不同核准 slices
+  回傳預期 rows，而缺少 location code 時 tool 呼叫次數為 0；(3) 執行 `Capability use`，確認
+  它會選中並執行同一工具；(4) 驗證 Lab 05 的兩個 specialists 都正確 delegation，且一般
+  policy query 留在 main agent。只通過本機 scripts 或 repository validators 不等於完成這項
+  sign-off。
 - 開課前重新驗證連結：`.venv/` 與 `.superpowers/` 底下的任何 SDD ledger 都是本機／未受版控的
   檔案，**在全新 clone 中並不存在**。請先建立一次性的 venv（`python -m venv .venv`），再從已
   提交的 `README.md` 與 `docs/*.md` 擷取所有連結、產生一份**當下、暫時性**的 `label | url`
@@ -369,11 +422,16 @@ track 壓進一天，並承諾完整 hands-on 體驗。
   準備時間，且內容已經過驗證（見 [`docs/demo-environment.zh-TW.md`](demo-environment.zh-TW.md)）。
 - **時間搶救：** 超過 50% 的課堂時間是動手做 labs——不要講太多而壓縮 lab 時間。如果進度落後，
   可以把知識檢查問題穿插進講解內容，而不是另外安排時間逐題複習，或挪到隔天一開始做簡短複習。
+  採用自訂 Microsoft Copilot track 時，必須保護 Phase A 固定 OData lesson 與完整 Lab 05
+  capstone；只能截斷 Phase B 或 Workflow-wrapper 建置，再於 Lab 04 前完成明確的 two-slice
+  catch-up。
 - **Standard vs Microsoft Copilot harness 的 UI 差異：** 官方課程現在將兩條 track 分開。
-  Standard `standard-01`–`standard-04` 用於 deterministic topic 與 workflow labs；Microsoft
-  Copilot `01`–`04` 使用單一 Build/Preview/Evaluate/Monitor experience，處理
-  instruction、knowledge、tool、workflow、evaluation 與 publish。請讓學員留在相符的 track，
-  不要把預期的 UI 差異誤當成操作失敗來排除。
+  官方 labs 仍是 `standard-01`–`standard-04` 與 `01`–`04`；Tailwind Traders 自訂 sequence
+  則在兩條 track 各增加第五個 capstone。Standard `standard-01`–`standard-05` 處理
+  deterministic topic/workflow 與 Connected Agents；Microsoft Copilot
+  `copilot-01`–`copilot-05` 則在單一 Build/Preview/Evaluate/Monitor experience 中處理
+  instruction、knowledge、tool、workflow、evaluation、publish 與 connected-agent work。請讓學員留在
+  相符的 track，不要把預期的 UI 差異誤當成操作失敗來排除。
 - Agent-building labs（以及 Copilot 撰寫的 topics/內容）的結果，在不同班級之間、甚至同一班級的
   不同學員之間，都可能有明顯差異——請事先設好這個期待。
 
@@ -383,9 +441,12 @@ track 壓進一天，並承諾完整 hands-on 體驗。
 - Lab setup：[00 — ILT setup](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/00-ILT-setup.html)
 - Standard harness labs：[standard-01](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-01-create-agents.html) · [standard-02](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-02-manage-topics.html) · [standard-03](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-03-knowledge.html) · [standard-04](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-04-workflow-tools.html)
 - Microsoft Copilot harness labs：[01](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/01-create-benefits-agent.html) · [02](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/02-create-equipment-agent.html) · [03](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/03-create-task-notification-agent.html) · [04](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/04-evaluate-publish-support-agent.html)
-- 自訂 Tailwind Traders labs：[course hub](index.md) · [Retail](retail/index.md) · [Electronics Manufacturing](electronics-manufacturing/index.md) · [Automotive Manufacturing](automotive-manufacturing/index.md)
+- 自訂 Tailwind Traders labs：[course hub](index.md) · [Retail](retail/index.md) · [Electronics Manufacturing](electronics-manufacturing/index.md) · [Automotive Manufacturing](automotive-manufacturing/index.md)——每個 harness 有 5 個漸進式 labs，Lab 05 是 connected-agents capstone。
 - Lab repo 壓縮檔：[mslearn-copilotstudio (main.zip)](https://github.com/MicrosoftLearning/mslearn-copilotstudio/archive/refs/heads/main.zip)
 - Harness 指引：[Upgrade an agent from Standard to Microsoft Copilot harness](https://learn.microsoft.com/en-us/microsoft-copilot-studio/upgrade-to-microsoft-copilot-from-standard-harness)
+- Connected-agent 指引：[Connect to an existing Copilot Studio agent](https://learn.microsoft.com/en-us/microsoft-copilot-studio/add-agent-copilot-studio-agent) · [Microsoft Copilot connected agents](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/add-agent-connected)
+- A2A 比較：[Connect to an agent over A2A](https://learn.microsoft.com/en-us/microsoft-copilot-studio/add-agent-agent-to-agent)
+- Evaluation：[Evaluate an agent (Microsoft Copilot)](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/analytics-agent-evaluation-intro)
 - Applied Skills 證照：[Build an agent in Microsoft Copilot Studio](https://learn.microsoft.com/en-us/credentials/applied-skills/build-an-agent-in-microsoft-copilot-studio/)
 - 本課程其他講師文件：[`docs/demo-environment.zh-TW.md`](demo-environment.zh-TW.md)；面向學員的
   `README.md`（講師備課請勿修改此檔）。

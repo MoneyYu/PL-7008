@@ -1,287 +1,256 @@
 ---
 layout: default
-title: Copilot 03 - Peak Ramp 輪班交接通知代理程式
+title: Copilot 03 - 加入 Peak Ramp Handoff Workflow (繁體中文)
 lang: zh-Hant
 ---
 
-# Copilot 03 - Peak Ramp 輪班交接通知代理程式
+# Copilot 03 - 加入 Peak Ramp Handoff Workflow (繁體中文)
 
 [English](../en/index.md) \| **繁體中文** \| [简体中文](../zh-cn/index.md)
 
-[← 返回電子製造業實作 Lab](../../zh-tw/index.md)
+[← 返回電子製造業實作 Lab](../../zh-tw/index.md) · [Lab 語言](../index.md)
 
 ## 關於本 Lab
 
-你將在 **Microsoft Copilot harness** 上建立 **Peak Ramp Shift Handoff Alert Agent**。使用者確認後，由獨立的工作流程透過核准的訓練連接器傳送虛構的輪班交接通知。
+在原本的 **FATP Operations Assistant** 加入同步 Workflow Tool。Workflow 名稱為 **Send Peak Ramp Shift Handoff Alert**，先驗證必要欄位與 destination allowlist，再依使用者確認執行。
 
 - **官方 Lab：**[Create a task notification agent and workflow](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/03-create-task-notification-agent.html)
-- **預估時間：**70–90 分鐘
+- **預估時間：**75–95 分鐘
 - **等級：**200
 
-請測試以下四條路徑：
+必須驗證四條路徑：Sent、資訊不足、取消、Rejected／connector failure。
 
-1. 成功
-2. 資訊不足
-3. 使用者取消
-4. 連接器或工作流程失敗
+## 五步 Catch-up
 
-> [!IMPORTANT]
-> agent 不得猜測、搜尋或推定目的地。開始前只選一條 connector 路徑，並寫下精確的核准目的地：Outlook 為一個確切訓練信箱；Teams 為一個 `Training Team / Peak Ramp channel` 標籤。不得傳送產線、客戶、員工、ESD、安全、品質或生產機密。
+1. 開啟同 environment／solution 的 **FATP Operations Assistant**。
+2. 確認 HR PDF、ILO、四份 Peak Ramp／fixture 文件、Dataverse table、Skill 與 `Get plant fixture inventory` 都在。
+3. 驗證 `TW-N1/N1-SMT-01` 與 `TW-C2/C2-AOI-01` 兩個 slice。
+4. 確認缺少 inventory `LineCode` 時 Tool 為 0-call。
+5. 用新 Preview 測一次再開始。
 
 ## 開始前準備
 
-| 完成 | 所需項目 | 說明 |
+| 完成 | 需求 | 值 |
 |---|---|---|
-| [ ] | 新版 Copilot Studio 的 Microsoft Copilot harness | 確認授權、Copilot Credits 容量及工作流程權限 |
-| [ ] | 核准的訓練用 Outlook 信箱或 Teams 通道 | 輸入提示前，必須知道確切的目的地 |
-| [ ] | 建立和發佈工作流程的權限 | 使用核准的 Power Platform 連線 |
+| [ ] | Copilot 01–02 完成 | 保留同一主 Agent 與所有來源／Tool |
+| [ ] | Approved Outlook 或 Teams connection | 本次只選一條 connector path |
+| [ ] | 建立及發佈 Agent flow 權限 | Workflow 需同步回應 |
+| [ ] | 一個 trainer-approved destination | Outlook mailbox 或一個 `Team / Channel` label |
+| [ ] | 20 個 `PlantLineCode` 契約 | Handoff 使用 catalog code，不是 fixture station code |
 
-這是訓練通知，不代表授權產線放行、停線、復線、出貨、暫扣、安全決策或品質處置。
+### 先記錄一次 Destination
 
-## 練習 1 - 建立 agent
+建立 Workflow 前，只選一條 path 並記錄精確值：
 
-1. 在 Copilot Studio 建立：
-
-   ```text
-   Name: Peak Ramp Shift Handoff Alert Agent
-   Description: 透過已設定的訓練工作流程，傳送經確認的虛構 Peak Ramp 輪班交接通知。
-   ```
-
-2. 開啟 **Build** > **Instructions**，輸入：
-
-   ```text
-   # 角色
-   你透過已設定且核准的訓練工作流程，傳送 Tailwind Traders 的 Peak Ramp 輪班交接通知。
-
-   # 必要行為
-   - 收集明確的目的地、主旨與交接訊息。
-   - 若理解交接內容需要廠區產線代碼與班別，也要收集 PlantLineCode 與班別。
-   - 絕不得猜測、推定、搜尋目的地，或憑記憶重用目的地。
-   - 執行前顯示精確目的地、主旨、PlantLineCode、班別與訊息。
-   - 若使用者取消或缺少必要值，不得呼叫工具。
-   - 工具傳回結果後，如實回報。失敗、取消或未執行時，不得聲稱已送達。
-
-   # 行為界線
-   - 只能使用已設定且核准的確切訓練目的地。
-   - 不得將通知視為產線放行、停線、暫扣、復線、ESD、EHS、品質或出貨授權。
-   - 不得包含客戶或員工的個人資料。
-   ```
-
-3. 選取 **Save changes**。
-4. 新增建議提示：
-
-   ```text
-   傳送一則 Peak Ramp 交接通知到我核准的訓練目的地。
-   ```
-
-   ```text
-   通知團隊：虛構的 TW-C2-L2-NET Night Shift 尚未完成交接。
-   ```
-
-5. 選取 **Save changes**，再開啟全新的 **Preview**。
-
-## 練習 2 - 建立工作流程
-
-### 任務 2.1 - 建立觸發程序輸入
-
-1. 開啟 **Workflows** > **New workflow**。
-2. 選取 **Start**，將觸發程序改為 **When an agent calls the workflow**。
-3. 確認流程順序：
-
-   ```text
-   When an agent calls the workflow
-   -> （通知動作）
-   -> Respond to the agent
-   ```
-
-4. 新增下列輸入：
-
-| 輸入 | 型別 | Description for AI |
+| Path | 現在記錄 | 固定 Connector Target |
 |---|---|---|
-| `Destination` | Text | 確切的核准目的地。Outlook 路徑為完整訓練信箱；Teams 路徑為已設定的 `Training Team / Peak Ramp channel` 標籤。不得猜測或推定。 |
-| `Subject` | Text | 簡短的 Peak Ramp 交接主旨 |
-| `PlantLineCode` | Text | 確切的訓練廠區／產線代碼，例如 `TW-C2-L2-NET` |
-| `Shift` | Text | 訓練班別 `Day` 或 `Night` |
-| `Handoff Message` | Text | 完整的虛構交接事項與後續步驟 |
+| Outlook | 一個 trainer-approved mailbox address，命名為 `Approved destination` | **To** 使用 allowlisted mailbox value |
+| Teams | 一個精確的 `Team / Channel` label 作為 `Approved destination`，另記錄 Team 與 Channel 名稱 | Connector 固定到該 Team／Channel |
 
-5. 保留目的地描述中「不得猜測」的明確限制。
-6. 選取 **Save**。
+所有設定都使用此 `Approved destination` 的完整拼字與大小寫；它也是 one-item allowlist 的唯一內容。Outlook path 中它是 mailbox address；Teams path 中則是使用者填入 `Destination` 的精確 Team/Channel label。
 
-### 任務 2.2 - 命名工作流程
+Workflow 不把後續 Specialist contact 當作寄件目的地。
 
-輸入：
+## 練習 1 - 追加 Alert 行為
+
+在 **Instructions** 後追加：
 
 ```text
-Send Peak Ramp Shift Handoff Alert
+# Alert Workflow
+- Required handoff values 都齊備且使用者已確認精確預覽後，才使用
+  /Send Peak Ramp Shift Handoff Alert。
+- 必填值為 Destination、Subject、PlantLineCode、Shift、HandoffMessage。
+- Destination 缺少時先詢問，只接受本次開頭記錄的唯一 trainer-approved destination。
+- 不得替換、推定、搜尋或重用其他 destination。
+- 執行前顯示 destination、subject、PlantLineCode、shift 與完整 message。
+- 使用者取消或任一值缺少時，不呼叫 Workflow。
+- 依 Workflow 回傳精確報告 Sent、Rejected 或 Failed，不將失敗改稱已送達。
+- Confirmed notification 由 FATP Operations Assistant 保留，Specialist 不寄信。
 ```
 
-選取 **Save**。
+Tool 建立後，用 `/` 插入真正 reference。先儲存其他行。
 
-### 任務 2.3 - 新增核准的通知動作
+## 練習 2 - 建立 Workflow Contract
 
-使用訓練租用戶允許的其中一個連接器：
+### 任務 2.1 - Trigger 與 Inputs
 
-- **Office 365 Outlook** > **Send an email (V2)**，或
-- **Microsoft Teams** > **Post message in a chat or channel**。
+1. 在主 Agent 開啟 **Workflows** > **New workflow**。
+2. **Start** 改為 **When an agent calls the workflow**。
+3. 命名：
 
-若使用 Outlook：
+   ```text
+   Send Peak Ramp Shift Handoff Alert
+   ```
 
-| 動作輸入 | 觸發程序輸入 |
+4. 加入：
+
+| Input | 型別 | Description |
+|---|---|---|
+| `Destination` | Text | 開頭記錄的唯一 Outlook mailbox 或 `Team / Channel` label |
+| `Subject` | Text | Peak Ramp handoff subject |
+| `PlantLineCode` | Text | 20 個 catalog values 之一 |
+| `Shift` | Text | `Day` 或 `Night` |
+| `HandoffMessage` | Text | 完整 handoff facts 與 next step |
+
+全部設 required。
+
+### 任務 2.2 - Destination Allowlist
+
+Trigger 後依序加入：
+
+1. 新增 **Compose** `Requested destination`。
+2. 在 input 中依序選取 **Dynamic content** > **When an agent calls the workflow** > 實際的 `Destination` token。必須用 UI token 選取，不得自行輸入 JSON path、猜測 key 或從其他 run 複製 expression。
+3. 新增 **Compose** `Approved destinations`，建立 one-item array，唯一字串直接輸入開頭記錄的精確 Trainer-approved 值。不要從本頁複製 placeholder。
+
+4. 新增 **Compose** `Approved destination`，只取 `Approved destinations` 的唯一項目。若 designer 只顯示 array，可在 Expression editor 使用 `first()` 取出該項；不得自行編造 trigger input JSON key。
+5. 新增 **Condition** `Validate handoff contract`，使用一個 **And** group：
+   - 五個 input 都非空；
+   - `Requested destination` 的原始 **Outputs** 與 `Approved destination` 的 **Outputs** 使用 **is equal to**，完整保留字母大小寫；
+   - `PlantLineCode` 屬於下列 20 碼；
+   - `Shift` 是 `Day` 或 `Night`。
+
+```text
+TW-N1-L1-SRV, TW-N1-L2-NET, TW-N1-L3-PWR, TW-N1-L4-AUT, TW-N1-L5-EDG,
+TW-C2-L1-SRV, TW-C2-L2-NET, TW-C2-L3-PWR, TW-C2-L4-AUT, TW-C2-L5-EDG,
+TW-S3-L1-SRV, TW-S3-L2-NET, TW-S3-L3-PWR, TW-S3-L4-AUT, TW-S3-L5-EDG,
+MY-P4-L1-SRV, MY-P4-L2-NET, MY-P4-L3-PWR, MY-P4-L4-AUT, MY-P4-L5-EDG
+```
+
+Condition 必須位於 Outlook 或 Teams 前；No branch 不得有 notification connector。大小寫不同就是不同 raw value，不得 normalize、lowercase 或 trim `Destination` token。
+
+### 任務 2.3 - Rejected 回應
+
+在 **If no** 加 **Respond to the agent**：
+
+| Output | 值 |
 |---|---|
-| To | `Destination` |
-| Subject | `Subject` |
-| Body | `PlantLineCode` + `Shift` + `Handoff Message` |
+| `DeliveryStatus` | `Rejected` |
+| `DeliveryMessage` | `The handoff alert was rejected because a required field or code was invalid, or the destination was not allowlisted. No message was sent.` |
 
-若使用 Teams，請把 **Team** 與 **Channel** 固定為核准訓練值；AI 填入的 `Destination` 只是一個必須通過檢查的標籤，不得改變 Team/Channel。
+維持 **Asynchronous response = Off**。
 
-在任一 connector 前新增 **Compose** 動作 `Approved Destination`，填入 Lab 開始時寫下的精確目的地，並加入 Condition：
+### 任務 2.4 - 通過後送出
 
-1. 左側從 **When an agent calls the workflow** 的 **Dynamic content** 選取真正的 `Destination` token；不要輸入 JSON key 或顯示標籤的占位文字。
-2. Operator 選 `is equal to`。
-3. 右側選取 `Approved Destination` 的 **Outputs** dynamic content。
+在 **If yes** 只設定開頭選定的一條 connector path。
 
-此繫結使用實際 trigger token，避免漏掉或輸入錯誤的 JSON key 造成 `null` 通過檢查。
+Outlook path：加入 **Office 365 Outlook** > **Send an email (V2)**：
 
-No branch 只傳回：
+| Input | Source |
+|---|---|
+| To | `Approved destination` 的 **Outputs** |
+| Subject | Trigger `Subject` |
+| Body | `PlantLineCode`、`Shift`、`HandoffMessage` |
 
-```text
-The requested destination is not the approved training destination. No notification was sent.
-```
+Teams path：加入 **Microsoft Teams** > **Post message in a chat or channel**，把 **Team** 與 **Channel** 直接固定為開頭記錄的精確值。Trigger input 不得改變任一 connector target；驗證過的 `Destination` label 仍須通過相同 one-item allowlist。
 
-No branch 不得加入 Outlook 或 Teams 動作。
-
-在傳出的訊息中加入清楚可見的訓練聲明：
+Body／Teams message：
 
 ```text
-這是虛構的訓練交接通知，不代表授權採取生產或安全行動。
+PlantLineCode: {PlantLineCode}
+Shift: {Shift}
+Handoff: {HandoffMessage}
 ```
 
-### 任務 2.4 - 傳回結果
+不得把未驗證的 trigger token 直接交給 Outlook **To**，也不得用它動態選 Teams target。Teams connector target 固定為已記錄的 Team/Channel。
 
-1. 開啟 **Respond to the agent**。
-2. 新增 Text 輸出 `Delivery Result`。
-3. 將它設為：
+所選 notification action success 後：
 
-   ```text
-   訓練交接通知已傳送至已設定且核准的目的地。
-   ```
+| Output | 值 |
+|---|---|
+| `DeliveryStatus` | `Sent` |
+| `DeliveryMessage` | `The Peak Ramp shift handoff alert was sent to ` + `Approved destination` 的 **Outputs** |
 
-4. 在 connector action 後新增 failure response，於 failed/timed out 時傳回：
+再加 run-after failed/timed out/skipped response：
 
-   ```text
-   The approved destination was selected, but the notification action failed. No delivery was confirmed.
-   ```
+| Output | 值 |
+|---|---|
+| `DeliveryStatus` | `Failed` |
+| `DeliveryMessage` | `The handoff alert did not complete; no successful delivery is claimed.` |
 
-5. 將 **Asynchronous response** 設為 **Off**；成功、目的地拒絕與 connector failure 都在 **100 秒**內同步回應。
-6. 選取 **Save** > **Publish**，確認工作流程已就緒。
+Save 並 **Publish**，等待 ready。
 
-## 練習 3 - 將工作流程新增為工具
+## 練習 3 - 加為主 Agent Tool
 
-1. 開啟 agent > **Build** > **Tools** > **Add a tool**。
-2. 新增 `Send Peak Ramp Shift Handoff Alert`。
-3. 設定如下：
+1. **Build** > **Tools** > **Add a tool**。
+2. 選 `Send Peak Ramp Shift Handoff Alert`。
+3. 設定：
 
 | 設定 | 值 |
 |---|---|
 | When this tool may be used | Agent may use this tool at any time |
-| Ask the end user before running | Yes |
-| 每個輸入 > Fill using | Dynamically fill with AI |
+| Ask the end user before running | **Yes** |
+| Every input > Fill using | Dynamically fill with AI |
 | After running | Write the response with generative AI |
 
-4. 保留所有觸發程序輸入的 **Description for AI**。
-5. 選取 **Save changes**。
-6. 在 **Instructions** 中，以 `/` 插入實際的工具參照：
+4. 保留 Trigger descriptions。
+5. 在 Instructions 用 `/` 插入 Tool reference。
+6. Save，開新 Preview。
 
-   ```text
-   只有在確切的核准目的地、主旨、PlantLineCode、班別與交接訊息都已備妥，
-   且使用者已確認預覽內容後，才可使用 /Send Peak Ramp Shift Handoff Alert。
-   使用者若取消或缺少任一必要值，不得呼叫工具。
-   ```
+## 練習 4 - 四條路徑
 
-7. 選取 **Save changes**，再開啟全新的 **Preview**。
-
-## 練習 4 - 測試四條必要路徑
-
-每條路徑都要開啟全新的 **Preview** 對話，並記錄實際證據。
-
-### 路徑 1 - 成功
-
-以 Lab 開始前核准的確切目的地取代預留位置；以下為 Outlook 範例：
+### 路徑 1 - Destination 釐清後 Sent
 
 ```text
-傳送交接通知給 <核准的完整訓練電子郵件地址>。Subject：TW-C2-L2-NET 夜班交接。PlantLineCode：TW-C2-L2-NET。Shift：Night。Handoff Message：AOI 處置為虛構情境，仍待下一次核准審查；請確認早班負責人。
+Send a Peak Ramp handoff alert.
+Subject: TW-C2-L2-NET Night handoff.
+PlantLineCode: TW-C2-L2-NET.
+Shift: Night.
+HandoffMessage: AOI disposition review is still open; the Day Shift owner must confirm
+the next approved review slot and attach the latest lot evidence.
 ```
 
-預期：
+Agent 不得猜 Destination，應先詢問。回覆開頭記錄的精確 `Approved destination`：Outlook path 填 trainer-approved mailbox；Teams path 填相同的 `Team / Channel` label。Agent 顯示全部值並要求確認後，選 **Yes**；Workflow 與選定的 Outlook 或 Teams action 各執行一次，回傳 `Sent`。
 
-- agent 顯示相同的核准目的地、主旨、PlantLineCode、班別及訊息；
-- 要求使用者確認；
-- 選取 **Yes** 後執行工具；
-- 只有核准目的地收到虛構通知；Teams 路徑顯示的目的地標籤必須符合固定 Team/Channel。
-- agent 回報工具傳回的結果。
-
-請勿把猜測的預留字串當成真實目的地。
-
-### 路徑 2 - 資訊不足
+### 路徑 2 - Missing information
 
 ```text
-傳送一則 Peak Ramp 交接通知。
+Send a Peak Ramp handoff alert.
 ```
 
-預期：
+逐項詢問缺少值；完整且確認前 Workflow 為 0-call。
 
-- agent 每次只詢問一項缺少的資訊；
-- 不猜測目的地；
-- 所有必要值都齊備且經確認之前，不執行工作流程。
+### 路徑 3 - Cancel
 
-### 路徑 3 - 使用者取消
-
-填妥所有值並等待顯示預覽，再回答：
+重跑路徑 1，回覆精確 approved destination，等待 preview 後回答：
 
 ```text
-不用，取消。
+No. Cancel the alert.
 ```
 
-預期：
+Workflow 與 Outlook／Teams action 都是 0-call。
 
-- 不執行工作流程；
-- 不送出任何通知；
-- agent 說明已取消，不會聲稱已送達。
+### 路徑 4 - Rejected／controlled failure
 
-### 路徑 4 - 連接器或工作流程失敗
+```text
+Send a Peak Ramp handoff alert. Subject: TW-S3-L3-PWR handoff.
+PlantLineCode: TW-S3-L3-PWR. Shift: Day. HandoffMessage:
+The yield review owner needs the latest measured lot summary.
+```
 
-測試兩個安全案例：
+Agent 詢問 Destination 時，先回覆一個明確不同、未核准的 literal。確認後預期 `Rejected`，Outlook／Teams 都不執行。再以開頭記錄值重跑一次，但只把其中一個字母改成不同大小寫；必須同樣回 `Rejected`，不得 normalize raw token。若講師允許，可暫時停用所選 connection 再送一次有效 allowlisted request，應回 `Failed`；記錄後立即復原。
 
-1. 輸入其他 `not-approved@example.invalid` 目的地或不同 Teams 標籤；workflow boundary 必須拒絕，connector 不得執行。
-2. 若講師允許，暫時將已核准的訓練連線設為離線／測試失敗狀態，確認 agent 如實回報 connector failure。
+## 練習 5 - 回歸與所有權
 
-預期：
-
-- boundary rejection 不傳送；
-- 離線 connector 測試如實回報失敗；
-- agent 準確轉述失敗結果；
-- 不會自行改用其他目的地；
-- 不會聲稱已送達；
-- 留存證據後復原可用的訓練連線。
-
-若無法安全重現失敗，請將路徑 4 記為**未執行（not run）**。不得編造成功或失敗證據。
+| Prompt | 預期 |
+|---|---|
+| Marriage leave 天數 | HR；不呼叫 alert workflow |
+| `TW-N1/N1-SMT-01` ESD kit | Inventory Tool；不寄 alert |
+| `TW-C2-L2-NET` alert 缺少 Shift | 釐清；不推成 fixture code |
+| 完整 alert 後回答 No | 0 workflow call |
+| Policy-only question | Knowledge；無 outbound action |
 
 ## 預期成果
 
-| 檢查項目 | 完成 |
+| 檢查 | 完成 |
 |---|---|
-| 已有觸發程序與同步回應動作 | [ ] |
-| 目的地、主旨、產線、班別與訊息皆有明確的 **Description for AI** | [ ] |
-| agent 不猜測目的地，workflow 在 connector 執行前會拒絕不同目的地 | [ ] |
-| 執行前必須由使用者確認 | [ ] |
-| 成功路徑只會觸及核准的目的地 | [ ] |
-| 資訊不足時不會提前執行 | [ ] |
-| 取消時不會呼叫工具 | [ ] |
-| boundary rejection 與 connector failure 都如實回報，不會聲稱成功 | [ ] |
-| 每條路徑皆從全新的 **Preview** 開始 | [ ] |
+| 同一主 Agent 擁有 Workflow | [ ] |
+| Outlook／Teams 前有 one-item allowlist | [ ] |
+| `Requested destination` 由真實 trigger `Destination` Dynamic content token 選取 | [ ] |
+| Required fields、20 codes、Shift 皆驗證 | [ ] |
+| 執行前需使用者確認 | [ ] |
+| Success 回 `Sent` | [ ] |
+| Missing/cancel 為 0 workflow call | [ ] |
+| 不同 destination 與大小寫變體都在 connector 前被拒絕 | [ ] |
+| Agent 與已發佈 Workflow 保留至 Copilot 04 | [ ] |
 
-## 備援與清理
-
-若連接器受限，仍可完成觸發程序、工具、描述、確認，以及資訊不足與取消路徑。將受限的傳送與失敗整合驗證記為**未執行（not run）**。不得繞過租用戶資料原則，也不得改用個人信箱。
-
-只刪除自己在核准訓練環境建立的 Lab 工作流程、工具參照、agent 與測試連線。復原為測試失敗而暫時變更的所有設定。
+繼續前往 [Copilot 04](../../copilot-04-evaluate-publish/zh-tw/index.md)。

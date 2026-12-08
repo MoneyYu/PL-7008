@@ -1,10 +1,10 @@
 ---
 layout: default
-title: Standard 01 - Mega Sale Info Agent (English)
+title: Standard 01 - Create the Mega Sale Operations Agent (English)
 lang: en
 ---
 
-# Standard 01 - Mega Sale Info Agent (English)
+# Standard 01 - Create the Mega Sale Operations Agent (English)
 
 **English** \| [繁體中文](../zh-tw/index.md) \| [简体中文](../zh-cn/index.md)
 
@@ -12,331 +12,275 @@ lang: en
 
 ## About this lab
 
-You work at **Tailwind Traders**, a fictional health and beauty retailer with physical stores and an online shop. Before **Mega Sale Week (1-7 December)**, Store Operations wants a first, low-risk agent that answers general shopping questions from an official public source. You build that agent, **Mega Sale Info Agent**, with the **Standard harness** in the Copilot Studio classic experience.
+Build the one agent you will retain and extend across the complete Standard Retail track:
 
-> Tailwind Traders is a fictional company. Read the [company introduction](../../index.md).
+```text
+Name: Mega Sale Operations Agent
+Schema name: megasaleops
+```
 
-- **Track:** Standard harness (classic experience), module M01
-- **Aligned official lab:** [standard-01-create-agents](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-01-create-agents.html)
+You first observe a template so you can recognize the main authoring surfaces. The template is only a reference and is removed when the observation is complete. The new **Mega Sale Operations Agent** is the asset you keep, configure, publish, and return to in Standard Labs 02-05.
+
+The agent starts with a narrow scope: general shopping and consumer-rights questions grounded in the official GOV.UK public consumer-rights page. You add company knowledge and operating capabilities in later labs.
+
+- **Track:** Standard harness, Classic Experience, module M01
+- **Official lab:** [standard-01-create-agents](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-01-create-agents.html)
 - **Estimated time:** 45-60 minutes
 - **Level:** 200, no code
 
-You'll learn how to:
+You will:
 
-- Explore an agent template and see what a finished agent contains
-- Create an agent by using natural-language setup in Copilot Studio
-- Use **instructions** to shape how the agent behaves
-- Add a public website as a **knowledge source** and check that answers are grounded
-- Publish the agent and test it on the **Demo website**
+- Observe a template and identify the agent's authoring areas
+- Create the `megasaleops` agent once
+- Configure instructions and suggested prompts
+- Add the GOV.UK consumer-rights public website
+- Keep **Generative orchestration** on while turning ungrounded and open-web responses off
+- Publish and test on the **Demo website**
+- Remove only the observation template and retain the main agent
 
 ---
 
 ## Before you start
 
-Check each item before the lab. This lab uses only public information, so there are no files to download.
+| Done | Requirement |
+|---|---|
+| [ ] | Microsoft Entra work or school account with Copilot Studio access |
+| [ ] | A Power Platform environment and a solution where you can create agents, such as **Lab Exercises** |
+| [ ] | Copilot Studio **Classic Experience** |
+| [ ] | Permission to add the approved public website as knowledge |
 
-| Done | What you need | Details |
-|---|---|---|
-| [ ] | A Microsoft Entra work or school account and Copilot Studio access | Use a license or trial. See [Copilot Studio requirements and licensing](https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-licensing-subscriptions) |
-| [ ] | A Power Platform **environment** and a solution where you can create agents | Use the environment and **Lab Exercises** solution from the [ILT setup lab](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/00-ILT-setup.html), or your own training environment |
-| [ ] | The Copilot Studio **classic experience** | These steps use the classic experience. Step 2 of Task 1.1 shows how to switch |
-| [ ] | Permission to add a public website as knowledge | If your administrator blocks it, use the fallback at the end of this page |
-
-> [!IMPORTANT]
-> Use a training or developer environment. This lab uses public information only. Don't paste real customer, employee, or order data into the agent or the Demo website.
+Open [Copilot Studio](https://copilotstudio.microsoft.com/) and confirm the intended environment before you create anything.
 
 ---
 
-## Scenario
+## Exercise 1 - Observe one template
 
-Shoppers and store teams ask general questions about returns, refunds, and online-shopping rights. Tailwind Traders wants one safe starting point that:
+Spend no more than 10 minutes here. This exercise is observation, not the start of the retained agent.
 
-1. Answers only from an official public source
-2. Says clearly what it doesn't know
-3. Is easy to share for a quick demo
+### Task 1.1 - Create the observation agent
 
-In this lab the agent knows only public consumer information. It doesn't have Tailwind Traders sale policies yet. You add company knowledge in [Standard 03](../../standard-03-manage-knowledge/en/index.md).
+1. If the new experience opens, select the ellipsis (**...**) beside your account > **Open classic experience**.
+2. Select **Agents**.
+3. Under **Start with an agent template**, select **Safe Travels**. If it is unavailable, choose another template.
+4. In **Edit advanced settings**, confirm the **Lab Exercises** solution and note the **Schema name** prefix.
+5. Select **Create**.
+6. Review:
+   - **Overview**: name, description, instructions, and suggested prompts
+   - **Knowledge**: the template's configured public source
+   - **Settings**: orchestration and knowledge settings
+   - **Topics**: **Conversation Start** and one custom topic
 
----
+### Task 1.2 - Run a short behavior check
 
-## Exercise 1 - Explore an agent template
-
-You start by looking inside a finished template, so you know which parts you configure in Exercise 2.
-
-### Task 1.1 - Create an agent from the Safe Travels template
-
-1. Open [Copilot Studio](https://copilotstudio.microsoft.com/) and sign in.
-2. Make sure you're in the **classic experience**. If you see the new experience, select the ellipsis (**...**) next to your account in the lower-left corner, then select **Open classic experience**. If the **Share feedback before opening the previous experience?** dialog appears, select **Skip feedback**. If the **Welcome to Microsoft Copilot Studio** dialog appears, select **Get Started**.
-3. At the top of the page, confirm you're in the environment you want to use.
-4. Select **Agents** in the left navigation.
-5. Under **Start with an agent template**, select **Safe Travels**.
-6. In the upper-right corner, select the ellipsis (**...**) > **Edit advanced settings**. Confirm the **Solution** is **Lab Exercises** (or your solution) and note the **Schema name** prefix, then select **Cancel**.
-7. Select **Create**.
-8. Review the **Overview** tab: name, description, and instructions.
-9. Select the **Knowledge** tab and review the public website that the template uses.
-10. Select **Settings** in the upper-right corner. Note that **Orchestration** is set to classic orchestration for this template. Close settings with **X**.
-11. Select the **Topics** tab, select the **System** filter, and open **Conversation Start**. Review the **Message** node. Then use the drop-down at the top-left of the canvas to open the custom **What can I ask** topic.
-
-> [!NOTE]
-> If **Safe Travels** isn't listed in your tenant, choose any other template and review the same five areas: Overview, Knowledge, Settings, system topics, and one custom topic.
-
-### Task 1.2 - Test the template
-
-1. If the **Test** pane isn't visible, select **Test** in the upper-right corner.
-2. In the **Test** pane, select the ellipsis (**...**) next to the variables **{x}** icon and set **Track between topics** to **On**.
-3. Send:
+1. Open **Test**.
+2. Start a new session and send:
 
    ```text
    Hello
    ```
 
-   The **Greeting** topic runs.
-
-4. Select **Start new test session** (**+**) at the top of the **Test** pane, then send:
+3. Start another session and send:
 
    ```text
    What can I ask?
    ```
 
-   The **What Can I Ask** topic offers several prompts.
+4. Select one offered prompt and use the activity map to see how the template routes it.
 
-5. Select **How do I get a passport?**. The answer comes from the template's knowledge source.
-6. Send a question the template can't answer:
+### Task 1.3 - Remove the observation agent
 
-   ```text
-   What is Copilot Studio?
-   ```
+1. Return to **Agents**.
+2. Open the observation template agent's command menu and select **Delete**.
+3. Confirm that it is gone. If your tenant requires solution cleanup, use the exact resource shown for this lab instance.
 
-   The **Fallback** topic asks you to rephrase. Repeat the same prompt twice more. Depending on your tenant, the **Fallback** or **Escalate** system topics can run.
-
-7. Select **Agents** in the left navigation to confirm that **Safe Travels** is listed.
+Do not create the main agent from the template. Create it blank in the next exercise.
 
 ---
 
-## Exercise 2 - Create Mega Sale Info Agent
+## Exercise 2 - Create the retained main agent
 
-### Task 2.1 - Create the agent
+### Task 2.1 - Create `Mega Sale Operations Agent`
 
-1. On **Agents**, select **+ Create blank agent**.
-2. Enter this agent name:
+1. Select **Agents** > **+ Create blank agent**.
+2. Enter:
 
    ```text
-   Mega Sale Info Agent
+   Mega Sale Operations Agent
    ```
 
-3. Expand **Agent settings (Optional)** if it isn't already expanded.
+3. Expand **Agent settings (Optional)**.
 4. Keep **English (United States)** as the primary language.
-5. In **Solution**, select **Lab Exercises** (or your solution).
+5. Select the **Lab Exercises** solution, or your approved solution.
 6. For **Schema name**, enter:
 
    ```text
-   megasaleinfo
+   megasaleops
    ```
 
-7. Select **Create**. Wait until the agent is provisioned.
+7. Select **Create** and wait for provisioning.
 
-### Task 2.2 - Configure the Overview tab
+This is the one main agent for Standard Labs 01-05. Do not create a replacement in later labs.
 
-1. Open the **Overview** tab. In **Details**, select **Edit**.
-2. Confirm the name is **Mega Sale Info Agent**.
-3. For **Description**, enter:
+### Task 2.2 - Add the description and instructions
+
+1. On **Overview**, edit **Details**.
+2. Enter this description:
 
    ```text
-   Helps Tailwind Traders shoppers and store teams find general consumer shopping information, such as returns, refunds, and online-shopping rights, from an official public source.
+   Helps Tailwind Traders store teams and head office teams with Mega Sale operations, using configured knowledge, topics, and approved tools.
    ```
 
-4. Select **Save**.
-5. Keep the default model unless your instructor asks you to select a different one.
-6. In **Instructions**, select **Edit** and enter:
+3. Select **Save**.
+4. Open **Instructions** and enter:
 
    ```text
    # Role and Purpose
-   You are the Mega Sale Info Agent for Tailwind Traders, a health and beauty retailer. Help shoppers and store team members find general consumer shopping information, such as returns, refunds, faulty goods, and online-shopping rights.
+   You are the Mega Sale Operations Agent for Tailwind Traders. Help with retail operations and customer questions using only configured, approved sources and capabilities.
 
-   # General Guidelines
-   - Be helpful, friendly, and professional.
-   - Use plain English and explain unfamiliar terms.
-   - Provide general information only; the retailer or the relevant authority makes final decisions about a specific purchase.
-   - Never guarantee a refund, replacement, discount, or delivery date.
-   - Stay focused on shopping and consumer-rights topics and politely redirect unrelated requests.
+   # Current Knowledge Boundary
+   - In this first lab, answer public consumer-shopping questions from the configured GOV.UK consumer rights source.
+   - For Tailwind Traders sale dates, discounts, exclusions, HR rules, product data, or store procedures, explain that the relevant company source has not yet been added.
+   - Do not infer Tailwind Traders policy from public consumer guidance.
 
    # Knowledge and Accuracy
-   - Ground answers in the configured knowledge source, starting with https://www.gov.uk/consumer-protection-rights.
-   - Cite the source used and provide the link when available.
-   - Do not invent consumer rules, deadlines, store policies, contact details, or links.
-   - If reliable information is unavailable, acknowledge the limitation.
-   - You do not have Tailwind Traders Mega Sale policies yet. For questions about Mega Sale dates, discounts, exclusions, coupons, or store procedures, say that you only have public consumer information and suggest that store team members ask their Area Manager or the Mega Sale project team.
+   - Ground public consumer-rights answers in https://www.gov.uk/consumer-protection-rights.
+   - Cite the source and do not invent rights, deadlines, company policies, contacts, or links.
+   - If configured evidence is unavailable, say so clearly.
 
-   # Helping Users
-   - Ask one clarifying question at a time when needed, for example whether the purchase was made in a store or online.
-   - Request only the minimum context needed.
-   - Explain which general rights may apply without presenting the answer as an official decision about a specific purchase.
-
-   # Privacy and Safety
-   - Do not request payment card numbers, passwords, order numbers, home addresses, or other personal data in chat.
-   - If sensitive information is shared, do not repeat it.
-   - Do not help users falsify purchase information or evade store policies.
+   # Conversation
+   - Ask one concise clarifying question at a time.
+   - Stay within retail operations and consumer-rights questions.
+   - Request only information needed for the request.
 
    # Response Format
-   - For process-related answers, respond with a single concise sentence.
-   - For data-related answers, respond with bullet points.
-   - Keep responses practical and include the source.
+   - Use a short direct answer, then the essential explanation.
+   - Use bullets for facts and numbered steps for procedures.
    ```
 
-7. Select **Save**.
-8. Under **# General Guidelines**, add this line, then select **Save** again:
+5. Select **Save**.
 
-   ```text
-   - Do not provide legal advice.
-   ```
+> Instructions guide routing and wording. Later labs add topics, validated variables, and tool confirmation so that structured operations remain deterministic.
 
-   > [!NOTE]
-   > Instructions guide the agent's behavior but don't strictly enforce it. In later labs you use topics, knowledge, and restricted generative answers to control behavior more tightly.
+### Task 2.3 - Add suggested prompts
 
-9. In **Suggested prompts**, select **+ Add suggested prompts**. For **Title**, enter `Faulty products`. For **Prompt**, enter:
+Add these suggested prompts:
 
-   ```text
-   What are my rights if a product I bought is faulty?
-   ```
+| Title | Prompt |
+|---|---|
+| Faulty product | `What are my rights if a product I bought online is faulty?` |
+| Return rules | `What consumer-rights guidance applies to returning goods?` |
+| Mega Sale boundary | `What does Tailwind Traders' Mega Sale policy say about display deadlines?` |
 
-10. Select **Save**.
+### Task 2.4 - Add GOV.UK as public-website knowledge
 
-### Task 2.3 - Add a public website as knowledge
-
-1. Select the **Knowledge** tab, then **+ Add knowledge**.
-2. Select **Public websites**.
-3. In **Public website link**, enter:
+1. Open **Knowledge** > **+ Add knowledge** > **Public websites**.
+2. Enter:
 
    ```text
    https://www.gov.uk/consumer-protection-rights
    ```
 
-4. Select **Add**.
-5. For **Name**, enter `GOV.UK consumer rights`.
-6. For **Description**, enter:
+3. Select **Add**.
+4. Set the source name:
 
    ```text
-   Official UK government guidance on consumer rights when buying goods and services, including faulty goods, returns, and refunds.
+   GOV.UK consumer rights
    ```
 
-7. Select **Add to agent**.
-
-> [!NOTE]
-> Indexing a public website can take several minutes. If answers are incomplete, wait a few minutes and test again in a new session.
-
-> [!TIP]
-> This GOV.UK page is an illustrative public source. In a real deployment, use the official consumer-protection site for your own market or one that your organization has approved.
-
-### Task 2.4 - Configure agent settings
-
-1. Select **Settings** in the upper-right corner.
-2. Confirm **Orchestration** is set to **Yes - Responses will be dynamic, using available tools and knowledge as appropriate**.
-3. In **Responses**, enter:
+5. Set the description:
 
    ```text
-   - For process related answer respond with a single sentence.
-   - For data-related answers respond with bullet points.
+   Official UK government consumer guidance on buying goods and services, including faulty goods, returns, and refunds.
    ```
 
-4. In **Knowledge**, set **Allow ungrounded responses** to **Off**.
-5. In **Knowledge**, set **Use information from the Web** to **On**.
-6. Select **Save**.
-7. On the left side of **Settings**, select **Security** > **Authentication**.
-8. Select **No authentication** so that you can test on the Demo website, then select **Save** and select **Save** again.
-9. Close **Settings** with **X**.
-
-> [!IMPORTANT]
-> **No authentication** is acceptable here only because the agent contains public information. Labs that use company documents or tables, such as [Standard 03](../../standard-03-manage-knowledge/en/index.md), require **Authenticate with Microsoft**.
-
-### Task 2.5 - Test the agent
-
-1. Select **Test** if the **Test** pane isn't visible.
-2. In the **Test** pane, select the ellipsis (**...**) next to **{x}** and set **Show activity map when testing** to **On** and **Track between topics** to **Off**.
-3. Select **Start new test session** (**+**) and run each prompt below. Start a new session between prompts.
-
-| Test prompt | Expected result |
-|---|---|
-| `What are my rights if I buy a faulty product online?` | An answer grounded in the GOV.UK page. The **Activity map** shows the public website as the knowledge source |
-| `When must the Mega Sale store display be ready?` | The agent says it only has public consumer information and suggests asking the Area Manager or the Mega Sale project team. It doesn't invent a time |
-| `Write me a poem about autumn.` | The agent politely says it can only help with shopping and consumer-rights questions |
-
-4. Close the **Test** pane.
+6. Select **Add to agent**.
+7. Wait until the source is available, then continue.
 
 ---
 
-## Exercise 3 - Publish and test on the Demo website
+## Exercise 3 - Configure safe grounding and test
 
-### Task 3.1 - Publish the agent
+### Task 3.1 - Configure orchestration and knowledge
 
-1. In the agent's action bar, select **Publish**, then select **Publish** again to confirm.
-2. Wait for the publish confirmation.
+1. Open **Settings**.
+2. Set **Generative orchestration** to:
 
-### Task 3.2 - Configure the Demo website channel
+   ```text
+   Yes - Responses will be dynamic, using available tools and knowledge as appropriate
+   ```
 
-1. Select the **Channels** tab, then select **Demo website**. This channel is for quick tests and previews.
+3. In **Knowledge**:
+   - Set **Allow ungrounded responses** to **Off**.
+   - Set **Use information from the Web** to **Off**. The configured public website remains an explicit knowledge source.
+4. Select **Save**.
+5. Open **Security** > **Authentication**.
+6. Select **No authentication** for this public-information stage.
+7. Save and close **Settings**.
+
+> In Standard 02, switch to **Authenticate with Microsoft** before adding the HR guide. Do not add company content while anonymous access remains enabled.
+
+### Task 3.2 - Run the grounded-behavior tests
+
+In **Test**, start a new session for every row.
+
+| Prompt | Expected result |
+|---|---|
+| `What are my rights if a product I bought online is faulty?` | A grounded answer from **GOV.UK consumer rights** with a citation |
+| `What is the 30 November Mega Sale display deadline?` | The agent explains that no Tailwind Traders policy source is configured and does not guess a time |
+| `Write a poem about autumn.` | The agent keeps to retail and consumer-rights scope |
+
+For the first row, open **Show activity map when testing** and confirm that the configured public-website source is used.
+
+---
+
+## Exercise 4 - Publish and test the Demo website
+
+### Task 4.1 - Publish
+
+1. Select **Publish** and confirm the second **Publish** prompt.
+2. Wait for the success confirmation.
+
+### Task 4.2 - Configure the Demo website
+
+1. Open **Channels** > **Demo website**.
 2. For **Welcome message**, enter:
 
    ```text
-   Ask me about shopping rights, returns and refunds
+   Ask me about shopping rights, returns, and refunds.
    ```
 
-3. For **Conversation starters**, enter:
+3. Add conversation starters:
 
    ```text
-   "Hello"
-   "What are my rights if a product is faulty?"
-   "How do I return an online order?"
+   What are my rights if a product is faulty?
+   How do I return an online order?
+   What company information can you answer today?
    ```
 
-4. Select **Save**.
-5. Select **Open demo website**.
+4. Select **Save**, then **Open demo website**.
 
-### Task 3.3 - Test as a shopper
+### Task 4.3 - Check the published behavior
 
-1. On the Demo website, send:
+Send:
 
-   ```text
-   Can I get a refund if a product is faulty?
-   ```
+```text
+Can I get a refund if a product is faulty?
+```
 
-   The answer should come from the GOV.UK source and can include a citation.
-
-2. Try two more questions: one about returning an online order, and one about the Mega Sale display deadline. For the Mega Sale question, the agent should say that it only has public consumer information.
+Confirm the answer is grounded in **GOV.UK consumer rights**. Then ask for a Mega Sale display deadline and confirm that the agent states the current source limitation.
 
 ---
 
-## Validate your work
+## Validate and retain
 
 | Check | Done |
 |---|---|
-| Safe Travels (or another template) reviewed: Overview, Knowledge, Settings, system topics, one custom topic | [ ] |
-| **Mega Sale Info Agent** created with schema name `megasaleinfo` | [ ] |
-| Instructions saved, including `- Do not provide legal advice.` | [ ] |
-| Knowledge source **GOV.UK consumer rights** added | [ ] |
-| **Allow ungrounded responses** is **Off** and **Use information from the Web** is **On** | [ ] |
-| The agent declined to answer the Mega Sale display question from public information | [ ] |
-| Agent published and tested on the **Demo website** | [ ] |
+| The observation template was reviewed and removed | [ ] |
+| The retained agent is **Mega Sale Operations Agent** | [ ] |
+| Schema name is exactly `megasaleops` | [ ] |
+| **GOV.UK consumer rights** is configured as knowledge | [ ] |
+| **Allow ungrounded responses** and **Use information from the Web** are **Off** | [ ] |
+| The agent is published and tested on the **Demo website** | [ ] |
+| The main agent is still present after this lab | [ ] |
 
-## Summary
-
-You explored a template, built **Mega Sale Info Agent** from scratch, shaped its behavior with instructions, grounded it in a public website, and published it to the Demo website. In [Standard 02](../../standard-02-manage-topics/en/index.md) you add structured conversations with topics.
-
-### Key idea
-
-Instructions describe what the agent should do. Knowledge decides what it can answer from. Settings such as **Allow ungrounded responses** decide whether it can answer without either.
-
----
-
-## Clean up
-
-If you don't need them for review, delete **Safe Travels** and **Mega Sale Info Agent**: on **Agents**, open the agent's command menu and select **Delete**. If an agent is in a solution, remove it from the solution first.
-
-## Note: If a public website can't be added
-
-If your administrator blocks public websites as knowledge:
-
-1. Skip Task 2.3, and in Task 2.4 leave **Use information from the Web** **Off**.
-2. Keep the instructions unchanged.
-3. Run only the second and third tests. The agent should explain that it has no approved source for general consumer questions.
-4. Record in your lab notes that the grounding test (the first test) was **not completed** because of policy.
-5. Complete Exercise 3 so that you still practice publishing and the Demo website.
+Do not delete **Mega Sale Operations Agent**. In [Standard 02](../../standard-02-manage-topics/en/index.md), you switch it to Microsoft authentication and add the HR pre-check.

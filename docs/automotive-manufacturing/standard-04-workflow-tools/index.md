@@ -1,16 +1,18 @@
 ---
 layout: default
-title: Standard 04 - Andon and Quality Escalation Agent
+title: Standard 04 - EV Launch Operations Agent Workflows
 lang: en
 ---
 
-# Standard 04 - Andon & Quality Escalation Agent
+# Standard 04 - EV Launch Operations Agent — Quality reporting and workflows
 
 **M04 · Standard harness · classic experience**
 
-Collect a fictional quality-stop report, compute priority, then compare a confirmed Outlook action, a notification agent flow, and a topic-only tracker flow.
+Continue **EV Launch Operations Agent** with a quality-stop topic, confirmed Outlook comparison, a validated notification agent flow, and a 1,500-row Excel issue tracker in OneDrive.
 
-Choose a language for the full lab, including licensing and prerequisites, or return to the Automotive Manufacturing hub in the same language.
+**Main agent:** `EV Launch Operations Agent` · **Schema:** `evlaunchops`
+
+Choose the full lab language or return to the Automotive Manufacturing hub.
 
 | Language / 語言 / 语言 | Lab | Automotive Manufacturing hub |
 |---|---|---|

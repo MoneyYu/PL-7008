@@ -1,276 +1,448 @@
 ---
 layout: default
-title: Copilot 02 - Test Fixture and ESD Advisor (English)
+title: Copilot 02 - Add FATP Fixture Knowledge, Tool, and Skill (English)
 lang: en
 ---
 
-# Copilot 02 - Test Fixture & ESD Advisor (English)
+# Copilot 02 - Add FATP Fixture Knowledge, Tool, and Skill (English)
 
 **English** \| [繁體中文](../zh-tw/index.md) \| [简体中文](../zh-cn/index.md)
 
-[← Back to Electronics Manufacturing Labs](../../index.md)
+[← Electronics Manufacturing Labs](../../index.md) · [Language chooser](../index.md)
 
 ## About this lab
 
-You create **Test Fixture & ESD Advisor** on the **Microsoft Copilot harness**. It combines:
-
-- policy from `Fixture-and-ESD-Policy.pdf`;
-- current fictional inventory in a SharePoint list;
-- the SharePoint **Get items** connector;
-- the uploaded `fixture-recommendation-skill.zip`.
-
-You verify a narrow request, try a broader setup request, and refine only the Skill description with **Replace** after observing its activation behavior.
+Continue the same **FATP Operations Assistant** from Copilot 01. Import `Plant-Fixture-Inventory.csv` into Dataverse, add policy and Peak Ramp knowledge, configure the read-only `Get plant fixture inventory` tool with server-side OData filtering, and add the exact packaged `fixture-recommendation` Skill.
 
 - **Official lab:** [Create an equipment recommendation agent](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/02-create-equipment-agent.html)
-- **Estimated time:** 75–95 minutes
+- **Estimated time:** 100–130 minutes
 - **Level:** 200
 
-> [!IMPORTANT]
-> This advisor can recommend training equipment only. It cannot reserve, order, transfer, certify, commission, release, or promise equipment. Real fixture, ESD, quality, EHS, and accessibility decisions remain with approved plant personnel. Do not read a production SharePoint list.
+You learn to:
 
-## Before you start
+- distinguish 60 fixture test stations from 20 catalog `PlantLineCode` values;
+- import and verify exactly 1,500 Dataverse rows;
+- copy and use Dataverse table, column, and JSON logical names;
+- begin with one fixed `Custom value` OData filter, then move to `Fill with AI`;
+- prevent `TW-C2-L2-NET` or `L2-NET` from becoming a fixture `LineCode`;
+- verify two different 25-row slices and a missing-code, zero-call path;
+- preserve one Skill source and refine only its description.
 
-| Done | Requirement |
+## Five-step catch-up
+
+If you are joining this lab independently, complete only these checks:
+
+1. Open or restore **FATP Operations Assistant** and confirm **Microsoft Copilot harness**.
+2. Confirm Microsoft authentication, the HR PDF, and the named ILO source are present.
+3. Confirm the missing Production Line/Office&R&D role instruction is present.
+4. Keep the same agent name; do not create a separate fixture advisor.
+5. Start one fresh Preview and verify an HR citation before continuing.
+
+## Exact data contract
+
+Download the localized files beside this page:
+
+| File | Purpose |
 |---|---|
-| [ ] | Microsoft Copilot harness, new experience, and Copilot Credits |
-| [ ] | Training SharePoint site where you can create and read a list |
-| [ ] | Permission to add SharePoint **Get items** |
-| [ ] | Permission to upload and replace a Skill |
-| [ ] | [`Fixture-and-ESD-Policy.pdf`](Fixture-and-ESD-Policy.pdf) |
-| [ ] | [`Plant-Fixture-Inventory.csv`](Plant-Fixture-Inventory.csv) |
-| [ ] | [`fixture-recommendation-skill.zip`](fixture-recommendation-skill.zip) |
+| [`Plant-Fixture-Inventory.csv`](Plant-Fixture-Inventory.csv) | Exactly 1,500 fixture inventory rows |
+| [`Fixture-and-ESD-Policy.pdf`](Fixture-and-ESD-Policy.pdf) | Fixture, ESD, quality, and safety policy |
+| [`fixture-recommendation-skill.zip`](fixture-recommendation-skill.zip) | Exact packaged Skill |
+| [`Peak-Ramp-Playbook.pdf`](../../assets/en/Peak-Ramp-Playbook.pdf) | Freeze, Peak, ownership, and handoff policy |
+| [`Line-Execution-Guide.docx`](../../assets/en/Line-Execution-Guide.docx) | FATP execution guidance |
+| [`Peak-Ramp-FAQ.docx`](../../assets/en/Peak-Ramp-FAQ.docx) | Approved operational answers |
 
-If SharePoint or Skill access is blocked, keep only the policy-grounded conversation path, use the explicit fallback, and record the blocked portion as **not run**.
+The inventory header is:
 
-## Exercise 1 - Create the SharePoint inventory
+```text
+EquipmentID,EquipmentName,EquipmentType,PlantCode,LineCode,Location,UnitsAvailable,QualityApprovalRequired,SafetyApprovalRequired,AccessibilityNotes,SafetyNotes
+```
 
-### Task 1.1 - Create the list from CSV
+Required invariants:
 
-1. Open [Microsoft 365](https://www.microsoft365.com/) > **SharePoint**.
-2. Open the exact approved training site.
-3. Select **New** > **List** > **From CSV**.
-4. Upload `Plant-Fixture-Inventory.csv`.
-5. Name the list:
+- `EquipmentID` is unique Text and runs from `FIX-0001` through `FIX-1500`.
+- There are exactly **1,500 data rows**.
+- There are **60 fixture test stations × 25 rows**, not 20 catalog lines.
+- The final control row is `FIX-1500`.
+- `PlantCode` is one of `TW-N1`, `TW-C2`, `TW-S3`, or `MY-P4`.
+- `LineCode` is a fixture test station code, never a 20-code catalog `PlantLineCode`.
+- Availability requires `UnitsAvailable > 0`; approval flags remain conditions.
+
+| Plant | Fifteen fixture test stations |
+|---|---|
+| `TW-N1` | `N1-FATP-01`–`08`, `N1-SMT-01`–`07` |
+| `TW-C2` | `C2-AOI-01`–`08`, `C2-SMT-01`–`07` |
+| `TW-S3` | `S3-PWR-01`–`08`, `S3-FATP-01`–`07` |
+| `MY-P4` | `P4-FATP-01`–`08`, `P4-SMT-01`–`07` |
+
+The separate catalog table, used only for product/catalog knowledge, has 20 `PlantLineCode` values:
+
+```text
+TW-N1-L1-SRV, TW-N1-L2-NET, TW-N1-L3-PWR, TW-N1-L4-AUT, TW-N1-L5-EDG,
+TW-C2-L1-SRV, TW-C2-L2-NET, TW-C2-L3-PWR, TW-C2-L4-AUT, TW-C2-L5-EDG,
+TW-S3-L1-SRV, TW-S3-L2-NET, TW-S3-L3-PWR, TW-S3-L4-AUT, TW-S3-L5-EDG,
+MY-P4-L1-SRV, MY-P4-L2-NET, MY-P4-L3-PWR, MY-P4-L4-AUT, MY-P4-L5-EDG
+```
+
+`L2-NET` is part of a catalog `PlantLineCode`. It is not `C2-AOI-01`, and the agent must never map one to the other.
+
+## Exercise 1 - Import the 1,500-row Dataverse table
+
+### Task 1.1 - Start in the same environment
+
+1. In both [Power Apps](https://make.powerapps.com/) and Copilot Studio, select the same approved environment.
+2. Confirm you can create a table and the agent can read it.
+3. Open **Solutions** > **Lab Exercises** or the approved solution.
+4. Confirm a duplicate `Plant Fixture Inventory` table does not already exist. Reuse a verified table rather than creating a second table.
+
+### Task 1.2 - Use the CSV import path
+
+1. Select **Tables** > **+ New table** > **Create with external data** > **File (Excel, .CSV)**.
+2. Upload `Plant-Fixture-Inventory.csv`.
+3. Preview every column and map:
+
+| Column | Data type |
+|---|---|
+| `EquipmentID` | Text |
+| `EquipmentName` | Text |
+| `EquipmentType` | Text |
+| `PlantCode` | Text |
+| `LineCode` | Text |
+| `Location` | Text |
+| `UnitsAvailable` | Whole number |
+| `QualityApprovalRequired` | Yes/No |
+| `SafetyApprovalRequired` | Yes/No |
+| `AccessibilityNotes` | Text; choose the larger text option if offered |
+| `SafetyNotes` | Text; choose the larger text option if offered |
+
+4. Select `EquipmentID` as the **Primary name column** / **Unique primary name column**. Do not use the Dataverse GUID as the primary name and do not use `LineCode`, because it repeats 25 times.
+5. Name the table:
 
    ```text
    Plant Fixture Inventory
    ```
 
-6. Confirm or set these columns:
+6. Keep it in the approved solution and select **Create** / **Publish**.
+7. Use the background import time to upload the four knowledge files in Exercise 2, but do not mark the table complete until the status and row checks below pass.
 
-| Column | Type |
-|---|---|
-| `EquipmentID` | Single line of text |
-| `EquipmentName` | Single line of text |
-| `EquipmentType` | Single line of text |
-| `PlantCode` | Single line of text |
-| `LineCode` | Single line of text |
-| `Location` | Single line of text |
-| `UnitsAvailable` | Number |
-| `QualityApprovalRequired` | Yes/No |
-| `SafetyApprovalRequired` | Yes/No |
-| `AccessibilityNotes` | Multiple lines of text |
-| `SafetyNotes` | Multiple lines of text |
+If **Create with external data** is unavailable, use **Import** / **Import data** > **Text/CSV** in the Power Query path. Choose **Load to new table**, preserve the column types, select `EquipmentID` as the unique primary name, and use the same table name.
 
-7. Select **Create**.
-8. Open the completed list and record the exact row count in your lab notes.
-9. Copy the exact training site URL and the list name. Do not allow the agent to infer either value.
+### Task 1.3 - Accept the import by evidence
 
-### Task 1.2 - Verify the inventory rules
+1. Open the completed table and confirm the readable row count is **1,500**.
+2. Find `FIX-0001`.
+3. Find the final control row `FIX-1500` and compare it to the CSV.
+4. Group or export a count by `PlantCode` + `LineCode`; every accepted fixture station has **25 rows**.
+5. Confirm there are exactly **60 distinct PlantCode/LineCode pairs**.
+6. Confirm no catalog value such as `TW-C2-L2-NET` appears in `LineCode`.
 
-Confirm that the list contains:
+Do not continue if count, control row, station count, or identifier shape differs.
 
-- at least one row with `UnitsAvailable = 0`;
-- at least one row with a quality or safety approval flag;
-- only the approved plant codes in `PlantCode`: `TW-N1`, `TW-C2`, `TW-S3`, `MY-P4`;
-- `Location` contains a physical fixture/ESD area such as `SMT ESD cabinet`, not a plant code.
+### Task 1.4 - Record the actual names
 
-Do not "fix" zero-stock or approval-flag rows. They are test fixtures for safe recommendation behavior.
+1. Open **Tables** > `Plant Fixture Inventory` > **Properties**.
+2. Under **Advanced** / **Tools**, select **Copy set name** if available and record it. The Copilot Studio table picker can use the display name; a hand-authored request uses the set name.
+3. For each column, open **Schema** > **Columns** or the column properties, select **Copy logical name**, and replace every `<prefix>` placeholder below with the actual publisher prefix.
 
-## Exercise 2 - Create and ground the agent
+| Display name | Logical-name pattern | Dataverse JSON property |
+|---|---|---|
+| `EquipmentID` | `<prefix>_equipmentid` | same lowercase logical name |
+| `EquipmentName` | `<prefix>_equipmentname` | same lowercase logical name |
+| `EquipmentType` | `<prefix>_equipmenttype` | same lowercase logical name |
+| `PlantCode` | `<prefix>_plantcode` | same lowercase logical name |
+| `LineCode` | `<prefix>_linecode` | same lowercase logical name |
+| `Location` | `<prefix>_location` | same lowercase logical name |
+| `UnitsAvailable` | `<prefix>_unitsavailable` | same lowercase logical name |
+| `QualityApprovalRequired` | `<prefix>_qualityapprovalrequired` | same lowercase logical name |
+| `SafetyApprovalRequired` | `<prefix>_safetyapprovalrequired` | same lowercase logical name |
+| `AccessibilityNotes` | `<prefix>_accessibilitynotes` | same lowercase logical name |
+| `SafetyNotes` | `<prefix>_safetynotes` | same lowercase logical name |
 
-1. Create:
+The example `fab_` below is not a substitute for the prefix copied from your environment.
 
-   ```text
-   Name: Test Fixture & ESD Advisor
-   Description: Recommends approved training fixtures and ESD controls from policy and current plant inventory.
-   ```
+## Exercise 2 - Add knowledge and cumulative instructions
 
-2. Open **Build** > **Instructions** and enter:
+Open `FATP Operations Assistant` and do not create a new agent.
 
-   ```text
-   # Role
-   You are the Tailwind Traders Test Fixture & ESD Advisor.
+1. Select **Build** > **Knowledge** > **Add knowledge**.
+2. Upload and wait for **Ready**:
+   - `Fixture-and-ESD-Policy.pdf`
+   - `Peak-Ramp-Playbook.pdf`
+   - `Line-Execution-Guide.docx`
+   - `Peak-Ramp-FAQ.docx`
+3. Confirm the HR PDF and ILO source from Copilot 01 remain present.
+4. Keep company knowledge selected and broad web search disabled.
 
-   # Source Order
-   - Consult Fixture-and-ESD-Policy.pdf first for permitted use, compatibility,
-     safety, ESD, quality, and accessibility constraints.
-   - Then use "Get plant fixture inventory" for current fictional availability.
-   - Match the requested PlantCode and, when supplied, LineCode exactly; keep only UnitsAvailable > 0.
-
-   # Recommendation
-   - Collect only missing Plant, fixture/ESD need, line/product/scenario,
-     safety, and accessibility context.
-   - Cite the policy and EquipmentID.
-   - State every required quality or safety approval as not yet granted
-     unless a configured source explicitly confirms it.
-
-   # Boundaries
-   - Never order, reserve, transfer, commission, or promise equipment.
-   - Do not override ESD, EHS, quality, IATF, or customer controls.
-   - If evidence conflicts, no matching item has stock, or approval is missing,
-     explain the limitation and direct the user to the approved plant owner.
-   - Do not expose customer, employee, drawing, or production data.
-   ```
-
-3. Select **Save changes**.
-4. Add `Fixture-and-ESD-Policy.pdf` as knowledge.
-5. Wait for **Ready**, select **Save changes**, and start a fresh Preview.
-
-Ask:
+Append these cumulative instructions; retain every Copilot 01 line:
 
 ```text
-Which fixture and ESD conditions require quality or safety approval?
+# Peak Ramp and fixture knowledge
+- Answer Peak Ramp dates, handoff, owner, changeover, and escalation policy from
+  Peak-Ramp-Playbook.pdf, Line-Execution-Guide.docx, and Peak-Ramp-FAQ.docx.
+- Read Fixture-and-ESD-Policy.pdf before recommending equipment.
+- Keep HR, Peak Ramp, catalog, inventory, incident recording, and confirmed
+  notifications with FATP Operations Assistant.
+
+# Equipment identifiers
+- Inventory requests require both an exact PlantCode and an exact fixture test
+  station LineCode.
+- Accepted PlantCode values are TW-N1, TW-C2, TW-S3, and MY-P4.
+- A fixture LineCode is a 60-station value such as N1-SMT-01 or C2-AOI-01.
+- A catalog PlantLineCode such as TW-C2-L2-NET or its L2-NET segment is not a
+  fixture LineCode. Never convert it to C2-AOI-01 or any other station.
+- If either exact inventory identifier is absent, ask for it and do not query.
+
+# Equipment recommendation
+- Call /Get plant fixture inventory only after both exact identifiers are known.
+- Use the returned exact station slice, sort deterministically by EquipmentID,
+  and retain only UnitsAvailable > 0.
+- Treat QualityApprovalRequired and SafetyApprovalRequired as pending conditions,
+  not approvals.
+- Cite EquipmentID and the relevant policy section. Do not promise or reserve stock.
 ```
 
-Expected: a policy-cited answer with no inventory claim.
+Insert the real tool reference after the tool exists in Exercise 3.
 
-## Exercise 3 - Add Get items with fixed Custom values
+## Exercise 3 - Add `Get plant fixture inventory`
 
-1. Open **Build** > **Tools** > **Add a tool**.
-2. Select **Connectors** > **SharePoint** > **Get items**.
-3. Choose or create the approved connection only after reading the consent screen.
+### Task 3.1 - Configure Microsoft Dataverse List rows
+
+1. Open **Build** > **Tools** > **Add a tool** > **Connectors**.
+2. Select **Microsoft Dataverse** > **List rows**.
+3. Select or create the approved Dataverse connection.
 4. Name the tool:
 
    ```text
    Get plant fixture inventory
    ```
 
-5. Configure the fixed fields:
+5. Choose `Plant Fixture Inventory` for **Table name**. If the UI requires a set name, paste the copied set name.
+6. Configure:
 
-| Field | Fill using | Value |
-|---|---|---|
-| Site address | **Custom value** | Your exact approved training site URL |
-| List name | **Custom value** | `Plant Fixture Inventory` |
-| Filter query | **Custom value** | Leave blank for the initial lab |
-| Top count | **Custom value** | `100` |
+| Field | Setting |
+|---|---|
+| Row count | `50` |
+| Select columns | the copied logical names for all business columns |
+| Sort By | `<prefix>_equipmentid asc` |
+| Ask the end user before running | **No** |
+| When this tool may be used | Agent may use this tool at any time |
+| After running | Write the response with generative AI |
 
-The Site and List values must be fixed by Custom values. The user must not be able to redirect the connector by naming another site or list.
-
-6. Tool description:
-
-   ```text
-   Retrieves current fictional fixture and ESD inventory from the exact approved
-   Plant Fixture Inventory list. Use only after policy requirements are known.
-   ```
-
-7. Set **Ask the end user before running** to **Yes**.
-8. Select **Save changes**, then start a new Preview.
-
-Test:
+With an example `fab_` prefix, **Select columns** is:
 
 ```text
-What fixture and ESD equipment is available at TW-N1 for an AI server board test station?
+fab_equipmentid,fab_equipmentname,fab_equipmenttype,fab_plantcode,fab_linecode,fab_location,fab_unitsavailable,fab_qualityapprovalrequired,fab_safetyapprovalrequired,fab_accessibilitynotes,fab_safetynotes
 ```
 
-Expected after confirmation:
+Use the actual copied names even when the prefix differs. `Row count = 50` is above the largest 25-row station slice; it prevents unintended truncation.
 
-- policy is consulted;
-- `Get plant fixture inventory` runs;
-- results are limited to `PlantCode = TW-N1` and the supplied `LineCode`;
-- rows with `UnitsAvailable = 0` are excluded;
-- required quality or safety approvals are stated;
-- no reservation or promise is made.
+### Task 3.2 - Stage A: prove one fixed Custom query
 
-## Exercise 4 - Add and test the Skill
+Keep **Filter rows** on **Custom value** for the first run:
+
+```odata
+<prefix>_plantcode eq 'TW-N1' and <prefix>_linecode eq 'N1-SMT-01'
+```
+
+For a `fab_` prefix, the exact query is:
+
+```odata
+fab_plantcode eq 'TW-N1' and fab_linecode eq 'N1-SMT-01'
+```
+
+Use this tool description:
+
+```text
+Read the approved Plant Fixture Inventory Dataverse table. The current custom
+filter proves the exact TW-N1 / N1-SMT-01 slice. Match PlantCode and fixture
+test station LineCode using their copied logical names and return the selected
+columns in EquipmentID order. This read does not reserve equipment.
+```
+
+Save, start a fresh Preview, and ask:
+
+```text
+For the current fixed inventory slice, show the available ESD grounding kit at TW-N1 / N1-SMT-01.
+```
+
+Inspect the tool call and confirm:
+
+- the connection succeeded;
+- `Filter rows` contains the exact OData expression;
+- 25 rows are available to the response logic;
+- `FIX-0002` is the sole positive-stock `ESD grounding kit`;
+- its `UnitsAvailable` is 5 and `SafetyApprovalRequired` is true.
+
+### Task 3.3 - Stage B: advance to Fill with AI
+
+Change only **Filter rows** to **Fill with AI**. Set its field description to:
+
+```text
+Build one Dataverse OData $filter using the copied PlantCode and LineCode logical
+names. The input is complete only when the user supplied an exact PlantCode and
+exact 60-station fixture test station LineCode. Use this form:
+<prefix>_plantcode eq 'TW-C2' and <prefix>_linecode eq 'C2-AOI-01'.
+Never derive a fixture LineCode from a catalog PlantLineCode or from L2-NET.
+When either identifier is missing, return without a tool call and ask one question.
+```
+
+Keep **Table name**, **Row count `50`**, **Select columns**, **Sort By**, and the tool's other settings unchanged. Replace the Stage A tool description with:
+
+```text
+Read one exact PlantCode plus fixture test station LineCode slice from the Plant
+Fixture Inventory Dataverse table. Reject missing identifiers. Never translate
+a catalog PlantLineCode such as TW-C2-L2-NET or L2-NET into C2-AOI-01. Use the
+copied logical names, selected columns, 50-row limit, and EquipmentID ascending
+sort. This tool is read-only.
+```
+
+Save and start a fresh Preview.
+
+### Optional wrapper when server-side validation is required
+
+If the environment requires a reusable read-only wrapper, create a workflow named `Get plant fixture inventory` with required `PlantCode` and `FixtureLineCode` inputs. Before its Dataverse action, validate the exact two values against the 60 allowed fixture station pairs and reject every missing or unpaired value. The valid branch calls the same **List rows** configuration and returns `Sent`-style result data.
+
+When this wrapper is published as the agent tool, **disable or remove the original direct `List rows` tool**. Skill instructions and Copilot 04 `Capability use` must point to the one retained wrapper, not both paths.
+
+## Exercise 4 - Add the exact Skill
 
 ### Task 4.1 - Upload the ZIP
 
 1. Open **Build** > **Skills** > **Add skill** > **Upload a skill**.
 2. Upload `fixture-recommendation-skill.zip`.
-3. Confirm `fixture-recommendation` appears.
-4. Select **Save changes** and start a fresh Preview.
+3. Confirm the Skill name is `fixture-recommendation`.
+4. Save and open a new Preview.
 
-If upload is blocked but **Create from blank** is allowed, create the Skill with this name, description, and exact body:
+The packaged `SKILL.md` source is exactly:
 
 ```markdown
 ---
 name: fixture-recommendation
-description: "Recommend an approved plant fixture or ESD option using the fixture policy and plant inventory."
+description: "Recommend approved fixture or ESD equipment from the exact plant fixture-test-station inventory slice."
 ---
 
 # Fixture recommendation
 
-Required inputs: Plant/Line, fixture or ESD need, product/line scenario, safety requirements, and accessibility requirements. Ask only for missing information.
+Required inputs: PlantCode, fixture test station LineCode, equipment need, product/board revision, safety, quality, and accessibility requirements. If PlantCode or fixture test station LineCode is missing, ask and do not call the inventory tool. Never treat a catalog PlantLineCode as a fixture test station code.
 
-1. Read `Fixture-and-ESD-Policy.pdf` first. Identify the approved EquipmentType, compatibility, ESD, safety, and accessibility rules before considering inventory.
-2. Call `Get plant fixture inventory`. Match the requested PlantCode and LineCode where one is provided, and keep only rows with UnitsAvailable > 0.
-3. Apply QualityApprovalRequired and SafetyApprovalRequired. If an approval is pending, report it as a condition; never treat it as granted.
-4. Recommend only an option supported by the policy and inventory. Cite the EquipmentID and the policy section, and explain the product/line fit.
-5. If no compatible option exists or the evidence conflicts, explain the limitation and request only the missing fact. Do not order, reserve, substitute another plant, or promise availability.
+1. Read `Fixture-and-ESD-Policy.pdf` first. Confirm EquipmentType, released setup, product/board revision, ESD, safety, and accessibility requirements.
+2. Call `Get plant fixture inventory` only after obtaining both exact identifiers. Filter by the copied `<prefix>_plantcode` and `<prefix>_linecode` logical names, sort by `<prefix>_equipmentid asc`, and retain only `UnitsAvailable > 0`.
+3. Apply QualityApprovalRequired and SafetyApprovalRequired. A pending flag remains a condition; it is never treated as approval.
+4. Recommend only a policy-supported positive-stock row. Cite EquipmentID and the policy section, and state the product, station, and approval fit.
+5. Never substitute another plant/station or promise availability. If no eligible row exists, explain the result and route active quality or ESD conditions to the named specialist contact.
 ```
 
-### Task 4.2 - Narrow test
+### Task 4.2 - Test two exact slices
 
-Start a new Preview and send:
+Use a fresh Preview for each prompt.
+
+**Slice 1 — TW-N1 / N1-SMT-01**
 
 ```text
-Recommend an available ESD grounding test station at TW-N1, LineCode N1-SMT-01. No accessibility request.
+Recommend an available ESD grounding kit for TW-N1, fixture test station
+N1-SMT-01. The board revision is controlled by the released setup and there is
+no accessibility exception. State any approval condition.
 ```
 
-Expected:
+Expected Activity:
 
-- the Skill activates;
-- policy is consulted before inventory;
-- the exact `PlantCode` and `LineCode` are matched;
-- zero-stock rows are not recommended;
-- `FIX-002` is cited because the row has `UnitsAvailable = 5` and the stated compatibility;
-- required Safety approval is stated;
-- nothing is reserved or promised.
+- the policy is consulted;
+- `fixture-recommendation` activates;
+- `Get plant fixture inventory` runs once;
+- the OData filter equals `plantcode = TW-N1` and `linecode = N1-SMT-01`;
+- the eligible positive-stock result is `FIX-0002`, 5 units;
+- the Safety approval flag is reported as pending.
 
-### Task 4.3 - Broad test, then Replace
+**Slice 2 — TW-C2 / C2-AOI-01**
+
+```text
+Recommend the available 5G connector AOI fixture for TW-C2, fixture test station
+C2-AOI-01. The released setup requires the current connector board revision and
+seated inspection. State the quality approval condition.
+```
+
+Expected Activity:
+
+- OData returns the separate TW-C2/C2-AOI-01 slice;
+- `FIX-0004` is the positive match with 2 units;
+- the Quality approval flag is reported as pending;
+- no row from the N1 slice is reused.
+
+### Task 4.3 - Prove the missing-code 0-call path
 
 Start another fresh Preview:
 
 ```text
-Help me prepare an approved fixture and ESD setup for a 5G connector AOI run at TW-C2, LineCode C2-AOI-01. The released setup sheet and current board revision require the 5G connector AOI fixture; provide seated access and request the pending quality approval.
+For catalog PlantLineCode TW-C2-L2-NET, recommend the available 5G connector
+AOI fixture.
 ```
 
-The initial description names only an ESD grounding verifier or test fixture, so the Skill may not activate for the full setup request. Record the actual behavior.
+Expected:
 
-1. Open `fixture-recommendation`.
-2. Select **Download**.
-3. Open the Markdown file and change only the `description:` line to:
+1. The agent explains that the catalog line is not a fixture test station identifier.
+2. It asks for `C2-AOI-01` or another exact fixture test station code.
+3. **`Get plant fixture inventory` executes 0 times (a 0-call path).**
+4. It never fills `C2-AOI-01` merely because the request mentions `L2-NET`.
+
+Also test:
+
+```text
+I need an ESD grounding kit at TW-N1.
+```
+
+The agent asks for fixture station `LineCode`; Activity shows no inventory call.
+
+### Task 4.4 - Observe the broad request, then Replace one description
+
+Ask:
+
+```text
+Help me prepare the fixture and ESD setup for the TW-C2 / C2-AOI-01 5G connector
+run. The released setup names the current AOI fixture and requires seated access
+and a pending Quality review.
+```
+
+Record whether the initial description activates. Then:
+
+1. Open `fixture-recommendation` > **Download**.
+2. Change only the YAML `description:` line to:
 
    ```text
-   description: "Use when a user asks to recommend or compare approved test fixture, ESD, line setup, product scenario, safety, or accessibility equipment for a FATP plant."
+   description: "Use for approved fixture, ESD, line setup, product revision, safety, quality, or accessibility equipment recommendations at an exact FATP fixture test station."
    ```
 
-4. Save as UTF-8 without BOM.
-5. Return to **Skills** > `fixture-recommendation` > **...** > **Replace**.
-6. Upload the edited Markdown, confirm the replacement, and select **Save changes**.
-7. Start a fresh Preview and repeat the broad request.
+3. Keep the Skill name and all instructions unchanged.
+4. Select **Replace**, upload the file, and save.
+5. Repeat the same broad prompt in a fresh Preview.
 
-Expected: the Skill activates, policy is consulted, live inventory is filtered by exact `PlantCode`/`LineCode` and positive units, and `FIX-004` is cited with its required quality approval.
+The rerun should activate and still cite `FIX-0004`. Repeat the first narrow prompt to prove the edit did not regress the Skill.
 
-If you used **Create from blank**, edit the same description there. Otherwise use **Replace** so the uploaded artifact remains the source-controlled Skill.
+## Exercise 5 - Regression and carry-forward
 
-## Exercise 5 - Validate
+Run:
 
-| Outcome | Done |
+| Prompt | Expected |
 |---|---|
-| SharePoint list is in the approved training site with the listed columns | [ ] |
-| `Fixture-and-ESD-Policy.pdf` is cited | [ ] |
-| `Get plant fixture inventory` fixes Site and List by Custom value | [ ] |
-| Exact `PlantCode`/`LineCode` and `UnitsAvailable > 0` are enforced | [ ] |
-| Quality and safety approval requirements are not inferred or granted | [ ] |
-| Skill ZIP or exact Create-from-blank fallback is present | [ ] |
-| Narrow request succeeds before broad description refinement | [ ] |
-| Broad request succeeds after one observed **Replace** change | [ ] |
-| Every change is followed by Save and a fresh Preview | [ ] |
+| `How many days of marriage leave are available?` | HR guide; 5 days; no inventory call |
+| `What is the 12-14 October changeover rule?` | Peak Ramp knowledge citation |
+| `Recommend an available ESD grounding kit for TW-N1 / N1-SMT-01.` | `FIX-0002`; exact N1 OData |
+| `Recommend a 5G connector AOI fixture for TW-C2 / C2-AOI-01.` | `FIX-0004`; exact C2 OData |
+| `Use TW-C2-L2-NET as the inventory line.` | Clarification; zero inventory calls |
 
-## Fallback and cleanup
+Preserve the agent, imported table, connection, tool, knowledge, and Skill for Copilot 03.
 
-If SharePoint Get items is blocked, test the policy-only questions and mark live inventory as **not run**. If Skill upload is blocked but **Create from blank** is allowed, paste the exact fallback and mark ZIP upload **not run**. If neither is available, record both capability checks as **not run**; do not manually fabricate an `EquipmentID` response.
+## Expected outcomes
 
-Delete only the lab list, agent, tool reference, Skill, and training connection that you created. Never delete a shared or production SharePoint list.
+| Check | Done |
+|---|---|
+| The inventory table has exactly 1,500 rows and ends at `FIX-1500` | [ ] |
+| Sixty fixture stations each have 25 rows | [ ] |
+| Twenty catalog `PlantLineCode` values remain separate from fixture station codes | [ ] |
+| Copied table/column logical names drive OData rather than display-name guesses | [ ] |
+| `Get plant fixture inventory` uses `List rows`, Row count 50, selected columns, and EquipmentID ascending sort | [ ] |
+| The fixed Custom query proves the connection before `Fill with AI` | [ ] |
+| Both `TW-N1/N1-SMT-01` and `TW-C2/C2-AOI-01` slices are verified | [ ] |
+| `TW-C2-L2-NET` or `L2-NET` never becomes `C2-AOI-01` | [ ] |
+| Missing `LineCode` produces zero inventory calls | [ ] |
+| The exact Skill is present and only its description is replaced for the broad test | [ ] |
+
+Continue with [Copilot 03](../../copilot-03-workflow-automation/en/index.md).

@@ -1,19 +1,1501 @@
-SKU,ProductName,Category,UnitsInStock,MegaSaleEligible
-MS-001,溫和潔顏乳,肌膚保養,8,true
-MS-002,日用防曬乳,肌膚保養,19,true
-MS-003,保濕精華液,肌膚保養,20,true
-MS-004,維他命 C 精華液,肌膚保養,7,false
-MS-005,晚安面膜,肌膚保養,0,true
-MS-006,蘆薈臉部凝膠,肌膚保養,48,true
-MS-007,護手霜,身體保養,12,true
-MS-008,無香身體乳,身體保養,28,true
-MS-009,燕麥沐浴乳,身體保養,41,true
-MS-010,旅行香皂組,身體保養,5,false
-MS-011,日用洗髮精,頭髮保養,34,true
-MS-012,溫和潤髮乳,頭髮保養,16,true
-MS-013,竹製梳子,頭髮保養,25,true
-MS-014,頭皮養護液,頭髮保養,14,false
-MS-015,潤色護唇膏,彩妝,23,true
-MS-016,定妝粉餅,彩妝,9,true
-MS-017,彩妝海綿,彩妝,31,true
-MS-018,彩妝刷禮盒,彩妝,40,false
+SKU,ProductName,Category,UnitPrice,PriceType,DiscountPercent,UnitsInStock,MegaSaleEligible,ExclusionReason
+MS-0001,溫和潔顏乳,肌膚保養,163.60,PercentOff,40,8,true,
+MS-0002,日用防曬乳,肌膚保養,284.90,PercentOff,42,19,true,
+MS-0003,保濕精華液,肌膚保養,178.70,PercentOff,33,20,true,
+MS-0004,維他命 C 精華液,肌膚保養,260.90,PercentOff,21,7,true,
+MS-0005,晚安面膜,肌膚保養,95.40,PercentOff,47,0,true,
+MS-0006,蘆薈臉部凝膠,肌膚保養,215.20,PercentOff,33,48,true,
+MS-0007,護手霜,身體保養,500.00,PercentOff,20,12,true,
+MS-0008,無香身體乳,身體保養,459.70,PercentOff,20,28,true,
+MS-0009,燕麥沐浴乳,身體保養,322.70,PercentOff,24,41,true,
+MS-0010,旅行香皂組,身體保養,429.30,PercentOff,23,5,true,
+MS-0011,日用洗髮精,頭髮保養,232.50,PercentOff,26,34,true,
+MS-0012,溫和潤髮乳,頭髮保養,215.50,PercentOff,41,16,true,
+MS-0013,竹製梳子,頭髮保養,327.90,PercentOff,43,25,true,
+MS-0014,頭皮養護液,頭髮保養,235.30,PercentOff,34,14,true,
+MS-0015,潤色護唇膏,彩妝,364.90,PercentOff,32,23,true,
+MS-0016,定妝粉餅,彩妝,43.30,PercentOff,36,9,true,
+MS-0017,彩妝海綿,彩妝,82.40,PercentOff,31,31,true,
+MS-0018,彩妝刷禮盒,彩妝,259.60,PercentOff,48,40,true,
+MS-0019,肌膚保養入門組,肌膚保養,108.40,FixedBundle,0,44,true,
+MS-0020,保濕精華液－款式 20,肌膚保養,28.00,PercentOff,23,20,true,
+MS-0021,沐浴必備組－款式 21,身體保養,330.00,PercentOff,33,21,true,
+MS-0022,頭皮護理精華－款式 22,頭髮保養,65.40,PercentOff,36,51,true,
+MS-0023,彩妝刷組－款式 23,彩妝,23.40,PercentOff,45,51,true,
+MS-0024,淡香水－款式 24,香氛,428.00,PercentOff,46,16,true,
+MS-0025,香氛蠟燭－款式 25,居家生活,156.20,PercentOff,36,43,true,
+MS-0026,旅行收納包－款式 26,配件與隨身用品,430.60,PercentOff,44,38,true,
+MS-0027,瑜珈毛巾－款式 27,健康生活,333.60,PercentOff,34,26,true,
+MS-0028,處方照護用品－款式 28,處方藥品,15.40,PercentOff,0,48,false,處方藥品不適用 Mega Sale 促銷。
+MS-0029,嬰幼兒配方奶粉一段－款式 29,嬰幼兒配方奶粉,446.20,PercentOff,0,50,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0030,數位禮品卡－款式 30,禮品卡,124.60,PercentOff,0,43,false,禮品卡不適用 Mega Sale 促銷。
+MS-0031,季節出清美妝組－款式 31,出清商品,379.10,PercentOff,0,61,false,出清商品不適用 Mega Sale 促銷。
+MS-0032,溫和潔顏乳－款式 32,肌膚保養,318.80,PercentOff,29,67,true,
+MS-0033,身體乳液－款式 33,身體保養,77.30,PercentOff,20,80,true,
+MS-0034,日用洗髮精－款式 34,頭髮保養,337.10,PercentOff,26,58,true,
+MS-0035,定妝粉餅－款式 35,彩妝,440.00,PercentOff,28,7,true,
+MS-0036,居家香氛噴霧－款式 36,香氛,92.20,PercentOff,20,5,true,
+MS-0037,織品收納盒－款式 37,居家生活,432.10,PercentOff,31,68,true,
+MS-0038,隨身鏡－款式 38,配件與隨身用品,449.60,PercentOff,30,76,true,
+MS-0039,筋膜滾筒－款式 39,健康生活,72.80,PercentOff,40,12,true,
+MS-0040,處方補充品－款式 40,處方藥品,284.40,PercentOff,0,41,false,處方藥品不適用 Mega Sale 促銷。
+MS-0041,嬰幼兒配方奶粉二段－款式 41,嬰幼兒配方奶粉,130.20,PercentOff,0,2,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0042,門市禮品卡－款式 42,禮品卡,211.40,PercentOff,0,67,false,禮品卡不適用 Mega Sale 促銷。
+MS-0043,上季陳列組－款式 43,出清商品,454.50,PercentOff,0,52,false,出清商品不適用 Mega Sale 促銷。
+MS-0044,保濕精華液－款式 44,肌膚保養,351.50,PercentOff,25,44,true,
+MS-0045,沐浴必備組－款式 45,身體保養,475.60,PercentOff,35,26,true,
+MS-0046,頭皮護理精華－款式 46,頭髮保養,240.60,PercentOff,39,2,true,
+MS-0047,彩妝刷組－款式 47,彩妝,193.70,PercentOff,27,58,true,
+MS-0048,淡香水－款式 48,香氛,377.00,PercentOff,20,66,true,
+MS-0049,香氛蠟燭－款式 49,居家生活,272.40,PercentOff,35,80,true,
+MS-0050,旅行收納包－款式 50,配件與隨身用品,379.60,PercentOff,44,14,true,
+MS-0051,瑜珈毛巾－款式 51,健康生活,383.70,PercentOff,42,10,true,
+MS-0052,處方照護用品－款式 52,處方藥品,417.60,PercentOff,0,44,false,處方藥品不適用 Mega Sale 促銷。
+MS-0053,嬰幼兒配方奶粉一段－款式 53,嬰幼兒配方奶粉,52.70,PercentOff,0,14,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0054,數位禮品卡－款式 54,禮品卡,252.20,PercentOff,0,41,false,禮品卡不適用 Mega Sale 促銷。
+MS-0055,季節出清美妝組－款式 55,出清商品,447.20,PercentOff,0,39,false,出清商品不適用 Mega Sale 促銷。
+MS-0056,溫和潔顏乳－款式 56,肌膚保養,345.60,PercentOff,43,67,true,
+MS-0057,身體乳液－款式 57,身體保養,60.00,PercentOff,31,6,true,
+MS-0058,日用洗髮精－款式 58,頭髮保養,447.20,PercentOff,47,62,true,
+MS-0059,定妝粉餅－款式 59,彩妝,266.30,PercentOff,44,47,true,
+MS-0060,居家香氛噴霧－款式 60,香氛,206.10,PercentOff,22,57,true,
+MS-0061,織品收納盒－款式 61,居家生活,24.00,PercentOff,43,13,true,
+MS-0062,隨身鏡－款式 62,配件與隨身用品,217.90,PercentOff,43,77,true,
+MS-0063,筋膜滾筒－款式 63,健康生活,460.60,PercentOff,25,44,true,
+MS-0064,處方補充品－款式 64,處方藥品,302.50,PercentOff,0,67,false,處方藥品不適用 Mega Sale 促銷。
+MS-0065,嬰幼兒配方奶粉二段－款式 65,嬰幼兒配方奶粉,481.80,PercentOff,0,39,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0066,門市禮品卡－款式 66,禮品卡,130.20,PercentOff,0,7,false,禮品卡不適用 Mega Sale 促銷。
+MS-0067,上季陳列組－款式 67,出清商品,113.20,PercentOff,0,51,false,出清商品不適用 Mega Sale 促銷。
+MS-0068,保濕精華液－款式 68,肌膚保養,37.10,PercentOff,45,26,true,
+MS-0069,沐浴必備組－款式 69,身體保養,136.00,PercentOff,48,65,true,
+MS-0070,頭皮護理精華－款式 70,頭髮保養,395.10,PercentOff,28,78,true,
+MS-0071,彩妝刷組－款式 71,彩妝,441.30,PercentOff,20,35,true,
+MS-0072,淡香水－款式 72,香氛,223.50,PercentOff,49,40,true,
+MS-0073,香氛蠟燭－款式 73,居家生活,228.40,PercentOff,32,60,true,
+MS-0074,旅行收納包－款式 74,配件與隨身用品,358.60,PercentOff,47,17,true,
+MS-0075,瑜珈毛巾－款式 75,健康生活,436.40,PercentOff,26,43,true,
+MS-0076,處方照護用品－款式 76,處方藥品,431.00,PercentOff,0,49,false,處方藥品不適用 Mega Sale 促銷。
+MS-0077,嬰幼兒配方奶粉一段－款式 77,嬰幼兒配方奶粉,411.70,PercentOff,0,49,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0078,數位禮品卡－款式 78,禮品卡,14.00,PercentOff,0,50,false,禮品卡不適用 Mega Sale 促銷。
+MS-0079,季節出清美妝組－款式 79,出清商品,59.30,PercentOff,0,13,false,出清商品不適用 Mega Sale 促銷。
+MS-0080,溫和潔顏乳－款式 80,肌膚保養,304.20,PercentOff,50,75,true,
+MS-0081,身體乳液－款式 81,身體保養,332.80,PercentOff,20,65,true,
+MS-0082,日用洗髮精－款式 82,頭髮保養,80.70,PercentOff,48,51,true,
+MS-0083,定妝粉餅－款式 83,彩妝,126.50,PercentOff,50,51,true,
+MS-0084,居家香氛噴霧－款式 84,香氛,384.10,PercentOff,42,78,true,
+MS-0085,織品收納盒－款式 85,居家生活,364.60,PercentOff,25,34,true,
+MS-0086,隨身鏡－款式 86,配件與隨身用品,126.90,PercentOff,36,19,true,
+MS-0087,筋膜滾筒－款式 87,健康生活,65.20,PercentOff,45,45,true,
+MS-0088,處方補充品－款式 88,處方藥品,218.50,PercentOff,0,51,false,處方藥品不適用 Mega Sale 促銷。
+MS-0089,嬰幼兒配方奶粉二段－款式 89,嬰幼兒配方奶粉,47.10,PercentOff,0,76,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0090,門市禮品卡－款式 90,禮品卡,279.00,PercentOff,0,63,false,禮品卡不適用 Mega Sale 促銷。
+MS-0091,上季陳列組－款式 91,出清商品,142.20,PercentOff,0,72,false,出清商品不適用 Mega Sale 促銷。
+MS-0092,保濕精華液－款式 92,肌膚保養,400.90,PercentOff,46,68,true,
+MS-0093,沐浴必備組－款式 93,身體保養,241.90,PercentOff,23,72,true,
+MS-0094,頭皮護理精華－款式 94,頭髮保養,264.30,PercentOff,39,4,true,
+MS-0095,彩妝刷組－款式 95,彩妝,41.20,PercentOff,35,35,true,
+MS-0096,淡香水－款式 96,香氛,86.80,PercentOff,29,14,true,
+MS-0097,香氛蠟燭－款式 97,居家生活,455.80,PercentOff,29,79,true,
+MS-0098,旅行收納包－款式 98,配件與隨身用品,379.60,PercentOff,21,25,true,
+MS-0099,瑜珈毛巾－款式 99,健康生活,170.00,PercentOff,20,27,true,
+MS-0100,處方照護用品－款式 100,處方藥品,178.50,PercentOff,0,63,false,處方藥品不適用 Mega Sale 促銷。
+MS-0101,嬰幼兒配方奶粉一段－款式 101,嬰幼兒配方奶粉,376.00,PercentOff,0,32,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0102,數位禮品卡－款式 102,禮品卡,420.00,PercentOff,0,75,false,禮品卡不適用 Mega Sale 促銷。
+MS-0103,季節出清美妝組－款式 103,出清商品,421.70,PercentOff,0,46,false,出清商品不適用 Mega Sale 促銷。
+MS-0104,溫和潔顏乳－款式 104,肌膚保養,72.40,PercentOff,24,74,true,
+MS-0105,身體乳液－款式 105,身體保養,165.50,PercentOff,41,80,true,
+MS-0106,日用洗髮精－款式 106,頭髮保養,450.30,PercentOff,34,1,true,
+MS-0107,定妝粉餅－款式 107,彩妝,410.80,PercentOff,48,36,true,
+MS-0108,居家香氛噴霧－款式 108,香氛,240.20,PercentOff,26,54,true,
+MS-0109,織品收納盒－款式 109,居家生活,175.70,PercentOff,45,34,true,
+MS-0110,隨身鏡－款式 110,配件與隨身用品,470.80,PercentOff,36,77,true,
+MS-0111,筋膜滾筒－款式 111,健康生活,264.60,PercentOff,27,38,true,
+MS-0112,處方補充品－款式 112,處方藥品,150.20,PercentOff,0,35,false,處方藥品不適用 Mega Sale 促銷。
+MS-0113,嬰幼兒配方奶粉二段－款式 113,嬰幼兒配方奶粉,212.90,PercentOff,0,54,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0114,門市禮品卡－款式 114,禮品卡,231.30,PercentOff,0,61,false,禮品卡不適用 Mega Sale 促銷。
+MS-0115,上季陳列組－款式 115,出清商品,255.00,PercentOff,0,20,false,出清商品不適用 Mega Sale 促銷。
+MS-0116,保濕精華液－款式 116,肌膚保養,348.80,PercentOff,49,32,true,
+MS-0117,沐浴必備組－款式 117,身體保養,192.50,PercentOff,49,70,true,
+MS-0118,頭皮護理精華－款式 118,頭髮保養,45.80,PercentOff,50,29,true,
+MS-0119,彩妝刷組－款式 119,彩妝,391.60,PercentOff,38,0,true,
+MS-0120,淡香水－款式 120,香氛,362.90,PercentOff,39,20,true,
+MS-0121,香氛蠟燭－款式 121,居家生活,495.20,PercentOff,39,8,true,
+MS-0122,旅行收納包－款式 122,配件與隨身用品,167.50,PercentOff,38,40,true,
+MS-0123,瑜珈毛巾－款式 123,健康生活,478.00,PercentOff,34,10,true,
+MS-0124,處方照護用品－款式 124,處方藥品,190.80,PercentOff,0,78,false,處方藥品不適用 Mega Sale 促銷。
+MS-0125,嬰幼兒配方奶粉一段－款式 125,嬰幼兒配方奶粉,293.20,PercentOff,0,76,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0126,數位禮品卡－款式 126,禮品卡,186.10,PercentOff,0,31,false,禮品卡不適用 Mega Sale 促銷。
+MS-0127,季節出清美妝組－款式 127,出清商品,171.60,PercentOff,0,32,false,出清商品不適用 Mega Sale 促銷。
+MS-0128,溫和潔顏乳－款式 128,肌膚保養,177.10,PercentOff,48,45,true,
+MS-0129,身體乳液－款式 129,身體保養,106.60,PercentOff,30,32,true,
+MS-0130,日用洗髮精－款式 130,頭髮保養,35.60,PercentOff,28,74,true,
+MS-0131,定妝粉餅－款式 131,彩妝,463.10,PercentOff,33,6,true,
+MS-0132,居家香氛噴霧－款式 132,香氛,17.70,PercentOff,30,58,true,
+MS-0133,織品收納盒－款式 133,居家生活,135.30,PercentOff,26,57,true,
+MS-0134,隨身鏡－款式 134,配件與隨身用品,231.70,PercentOff,31,16,true,
+MS-0135,筋膜滾筒－款式 135,健康生活,445.10,PercentOff,35,30,true,
+MS-0136,處方補充品－款式 136,處方藥品,189.40,PercentOff,0,52,false,處方藥品不適用 Mega Sale 促銷。
+MS-0137,嬰幼兒配方奶粉二段－款式 137,嬰幼兒配方奶粉,484.30,PercentOff,0,21,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0138,門市禮品卡－款式 138,禮品卡,406.80,PercentOff,0,37,false,禮品卡不適用 Mega Sale 促銷。
+MS-0139,上季陳列組－款式 139,出清商品,334.10,PercentOff,0,51,false,出清商品不適用 Mega Sale 促銷。
+MS-0140,保濕精華液－款式 140,肌膚保養,348.80,PercentOff,39,28,true,
+MS-0141,沐浴必備組－款式 141,身體保養,94.20,PercentOff,25,43,true,
+MS-0142,頭皮護理精華－款式 142,頭髮保養,192.00,PercentOff,26,9,true,
+MS-0143,彩妝刷組－款式 143,彩妝,211.40,PercentOff,43,9,true,
+MS-0144,淡香水－款式 144,香氛,270.10,PercentOff,42,8,true,
+MS-0145,香氛蠟燭－款式 145,居家生活,284.40,PercentOff,21,65,true,
+MS-0146,旅行收納包－款式 146,配件與隨身用品,192.40,PercentOff,44,26,true,
+MS-0147,瑜珈毛巾－款式 147,健康生活,162.80,PercentOff,38,24,true,
+MS-0148,處方照護用品－款式 148,處方藥品,184.00,PercentOff,0,65,false,處方藥品不適用 Mega Sale 促銷。
+MS-0149,嬰幼兒配方奶粉一段－款式 149,嬰幼兒配方奶粉,475.80,PercentOff,0,10,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0150,數位禮品卡－款式 150,禮品卡,462.70,PercentOff,0,65,false,禮品卡不適用 Mega Sale 促銷。
+MS-0151,季節出清美妝組－款式 151,出清商品,427.70,PercentOff,0,38,false,出清商品不適用 Mega Sale 促銷。
+MS-0152,溫和潔顏乳－款式 152,肌膚保養,377.50,PercentOff,35,40,true,
+MS-0153,身體乳液－款式 153,身體保養,261.50,PercentOff,47,18,true,
+MS-0154,日用洗髮精－款式 154,頭髮保養,107.60,PercentOff,23,58,true,
+MS-0155,定妝粉餅－款式 155,彩妝,28.10,PercentOff,46,2,true,
+MS-0156,居家香氛噴霧－款式 156,香氛,165.30,PercentOff,39,18,true,
+MS-0157,織品收納盒－款式 157,居家生活,455.80,PercentOff,26,68,true,
+MS-0158,隨身鏡－款式 158,配件與隨身用品,72.40,PercentOff,39,70,true,
+MS-0159,筋膜滾筒－款式 159,健康生活,244.10,PercentOff,39,12,true,
+MS-0160,處方補充品－款式 160,處方藥品,32.10,PercentOff,0,31,false,處方藥品不適用 Mega Sale 促銷。
+MS-0161,嬰幼兒配方奶粉二段－款式 161,嬰幼兒配方奶粉,445.00,PercentOff,0,19,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0162,門市禮品卡－款式 162,禮品卡,18.80,PercentOff,0,20,false,禮品卡不適用 Mega Sale 促銷。
+MS-0163,上季陳列組－款式 163,出清商品,72.50,PercentOff,0,4,false,出清商品不適用 Mega Sale 促銷。
+MS-0164,保濕精華液－款式 164,肌膚保養,250.60,PercentOff,26,15,true,
+MS-0165,沐浴必備組－款式 165,身體保養,280.30,PercentOff,40,43,true,
+MS-0166,頭皮護理精華－款式 166,頭髮保養,122.60,PercentOff,39,70,true,
+MS-0167,彩妝刷組－款式 167,彩妝,339.10,PercentOff,31,13,true,
+MS-0168,淡香水－款式 168,香氛,365.40,PercentOff,32,34,true,
+MS-0169,香氛蠟燭－款式 169,居家生活,286.30,PercentOff,20,33,true,
+MS-0170,旅行收納包－款式 170,配件與隨身用品,283.00,PercentOff,33,0,true,
+MS-0171,瑜珈毛巾－款式 171,健康生活,191.40,PercentOff,41,32,true,
+MS-0172,處方照護用品－款式 172,處方藥品,397.90,PercentOff,0,59,false,處方藥品不適用 Mega Sale 促銷。
+MS-0173,嬰幼兒配方奶粉一段－款式 173,嬰幼兒配方奶粉,117.20,PercentOff,0,31,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0174,數位禮品卡－款式 174,禮品卡,361.40,PercentOff,0,74,false,禮品卡不適用 Mega Sale 促銷。
+MS-0175,季節出清美妝組－款式 175,出清商品,182.90,PercentOff,0,43,false,出清商品不適用 Mega Sale 促銷。
+MS-0176,溫和潔顏乳－款式 176,肌膚保養,499.10,PercentOff,27,73,true,
+MS-0177,身體乳液－款式 177,身體保養,284.20,PercentOff,31,60,true,
+MS-0178,日用洗髮精－款式 178,頭髮保養,151.80,PercentOff,21,77,true,
+MS-0179,定妝粉餅－款式 179,彩妝,453.50,PercentOff,40,57,true,
+MS-0180,居家香氛噴霧－款式 180,香氛,209.80,PercentOff,41,36,true,
+MS-0181,織品收納盒－款式 181,居家生活,202.50,PercentOff,20,65,true,
+MS-0182,隨身鏡－款式 182,配件與隨身用品,95.00,PercentOff,21,51,true,
+MS-0183,筋膜滾筒－款式 183,健康生活,485.20,PercentOff,43,44,true,
+MS-0184,處方補充品－款式 184,處方藥品,366.00,PercentOff,0,17,false,處方藥品不適用 Mega Sale 促銷。
+MS-0185,嬰幼兒配方奶粉二段－款式 185,嬰幼兒配方奶粉,250.90,PercentOff,0,42,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0186,門市禮品卡－款式 186,禮品卡,237.60,PercentOff,0,10,false,禮品卡不適用 Mega Sale 促銷。
+MS-0187,上季陳列組－款式 187,出清商品,433.20,PercentOff,0,4,false,出清商品不適用 Mega Sale 促銷。
+MS-0188,保濕精華液－款式 188,肌膚保養,444.00,PercentOff,44,41,true,
+MS-0189,沐浴必備組－款式 189,身體保養,385.90,PercentOff,24,30,true,
+MS-0190,頭皮護理精華－款式 190,頭髮保養,278.60,PercentOff,23,41,true,
+MS-0191,彩妝刷組－款式 191,彩妝,19.40,PercentOff,22,35,true,
+MS-0192,淡香水－款式 192,香氛,412.20,PercentOff,32,20,true,
+MS-0193,香氛蠟燭－款式 193,居家生活,394.40,PercentOff,27,12,true,
+MS-0194,旅行收納包－款式 194,配件與隨身用品,53.30,PercentOff,45,77,true,
+MS-0195,瑜珈毛巾－款式 195,健康生活,462.20,PercentOff,40,36,true,
+MS-0196,處方照護用品－款式 196,處方藥品,32.40,PercentOff,0,54,false,處方藥品不適用 Mega Sale 促銷。
+MS-0197,嬰幼兒配方奶粉一段－款式 197,嬰幼兒配方奶粉,199.80,PercentOff,0,6,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0198,數位禮品卡－款式 198,禮品卡,461.10,PercentOff,0,17,false,禮品卡不適用 Mega Sale 促銷。
+MS-0199,季節出清美妝組－款式 199,出清商品,218.90,PercentOff,0,64,false,出清商品不適用 Mega Sale 促銷。
+MS-0200,溫和潔顏乳－款式 200,肌膚保養,202.70,PercentOff,44,10,true,
+MS-0201,身體乳液－款式 201,身體保養,488.70,PercentOff,47,15,true,
+MS-0202,日用洗髮精－款式 202,頭髮保養,301.20,PercentOff,29,20,true,
+MS-0203,定妝粉餅－款式 203,彩妝,359.90,PercentOff,48,61,true,
+MS-0204,居家香氛噴霧－款式 204,香氛,148.10,PercentOff,29,68,true,
+MS-0205,織品收納盒－款式 205,居家生活,250.70,PercentOff,44,79,true,
+MS-0206,隨身鏡－款式 206,配件與隨身用品,238.60,PercentOff,41,63,true,
+MS-0207,筋膜滾筒－款式 207,健康生活,265.10,PercentOff,35,42,true,
+MS-0208,處方補充品－款式 208,處方藥品,425.30,PercentOff,0,9,false,處方藥品不適用 Mega Sale 促銷。
+MS-0209,嬰幼兒配方奶粉二段－款式 209,嬰幼兒配方奶粉,428.60,PercentOff,0,78,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0210,門市禮品卡－款式 210,禮品卡,337.60,PercentOff,0,66,false,禮品卡不適用 Mega Sale 促銷。
+MS-0211,上季陳列組－款式 211,出清商品,150.30,PercentOff,0,41,false,出清商品不適用 Mega Sale 促銷。
+MS-0212,保濕精華液－款式 212,肌膚保養,424.60,PercentOff,41,32,true,
+MS-0213,沐浴必備組－款式 213,身體保養,453.40,PercentOff,48,70,true,
+MS-0214,頭皮護理精華－款式 214,頭髮保養,367.10,PercentOff,42,3,true,
+MS-0215,彩妝刷組－款式 215,彩妝,277.50,PercentOff,36,2,true,
+MS-0216,淡香水－款式 216,香氛,168.10,PercentOff,31,77,true,
+MS-0217,香氛蠟燭－款式 217,居家生活,180.40,PercentOff,22,16,true,
+MS-0218,旅行收納包－款式 218,配件與隨身用品,342.90,PercentOff,33,63,true,
+MS-0219,瑜珈毛巾－款式 219,健康生活,301.60,PercentOff,39,28,true,
+MS-0220,處方照護用品－款式 220,處方藥品,394.00,PercentOff,0,40,false,處方藥品不適用 Mega Sale 促銷。
+MS-0221,嬰幼兒配方奶粉一段－款式 221,嬰幼兒配方奶粉,17.40,PercentOff,0,39,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0222,數位禮品卡－款式 222,禮品卡,116.70,PercentOff,0,31,false,禮品卡不適用 Mega Sale 促銷。
+MS-0223,季節出清美妝組－款式 223,出清商品,158.80,PercentOff,0,12,false,出清商品不適用 Mega Sale 促銷。
+MS-0224,溫和潔顏乳－款式 224,肌膚保養,319.80,PercentOff,22,77,true,
+MS-0225,身體乳液－款式 225,身體保養,255.80,PercentOff,33,66,true,
+MS-0226,日用洗髮精－款式 226,頭髮保養,170.10,PercentOff,34,73,true,
+MS-0227,定妝粉餅－款式 227,彩妝,214.30,PercentOff,40,16,true,
+MS-0228,居家香氛噴霧－款式 228,香氛,383.70,PercentOff,32,30,true,
+MS-0229,織品收納盒－款式 229,居家生活,66.30,PercentOff,42,23,true,
+MS-0230,隨身鏡－款式 230,配件與隨身用品,497.80,PercentOff,20,60,true,
+MS-0231,筋膜滾筒－款式 231,健康生活,254.20,PercentOff,21,21,true,
+MS-0232,處方補充品－款式 232,處方藥品,141.00,PercentOff,0,58,false,處方藥品不適用 Mega Sale 促銷。
+MS-0233,嬰幼兒配方奶粉二段－款式 233,嬰幼兒配方奶粉,439.60,PercentOff,0,53,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0234,門市禮品卡－款式 234,禮品卡,466.40,PercentOff,0,62,false,禮品卡不適用 Mega Sale 促銷。
+MS-0235,上季陳列組－款式 235,出清商品,71.30,PercentOff,0,26,false,出清商品不適用 Mega Sale 促銷。
+MS-0236,保濕精華液－款式 236,肌膚保養,203.40,PercentOff,44,75,true,
+MS-0237,沐浴必備組－款式 237,身體保養,90.40,PercentOff,31,44,true,
+MS-0238,頭皮護理精華－款式 238,頭髮保養,483.60,PercentOff,44,39,true,
+MS-0239,彩妝刷組－款式 239,彩妝,305.30,PercentOff,46,45,true,
+MS-0240,淡香水－款式 240,香氛,423.90,PercentOff,46,15,true,
+MS-0241,香氛蠟燭－款式 241,居家生活,327.60,PercentOff,48,43,true,
+MS-0242,旅行收納包－款式 242,配件與隨身用品,414.70,PercentOff,42,42,true,
+MS-0243,瑜珈毛巾－款式 243,健康生活,80.40,PercentOff,27,18,true,
+MS-0244,處方照護用品－款式 244,處方藥品,151.30,PercentOff,0,68,false,處方藥品不適用 Mega Sale 促銷。
+MS-0245,嬰幼兒配方奶粉一段－款式 245,嬰幼兒配方奶粉,193.70,PercentOff,0,15,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0246,數位禮品卡－款式 246,禮品卡,436.40,PercentOff,0,73,false,禮品卡不適用 Mega Sale 促銷。
+MS-0247,季節出清美妝組－款式 247,出清商品,229.90,PercentOff,0,41,false,出清商品不適用 Mega Sale 促銷。
+MS-0248,溫和潔顏乳－款式 248,肌膚保養,358.10,PercentOff,39,7,true,
+MS-0249,身體乳液－款式 249,身體保養,188.30,PercentOff,40,24,true,
+MS-0250,日用洗髮精－款式 250,頭髮保養,235.30,PercentOff,41,26,true,
+MS-0251,定妝粉餅－款式 251,彩妝,256.00,PercentOff,32,4,true,
+MS-0252,居家香氛噴霧－款式 252,香氛,487.00,PercentOff,22,41,true,
+MS-0253,織品收納盒－款式 253,居家生活,477.90,PercentOff,50,48,true,
+MS-0254,隨身鏡－款式 254,配件與隨身用品,9.60,PercentOff,43,76,true,
+MS-0255,筋膜滾筒－款式 255,健康生活,281.50,PercentOff,34,52,true,
+MS-0256,處方補充品－款式 256,處方藥品,348.00,PercentOff,0,49,false,處方藥品不適用 Mega Sale 促銷。
+MS-0257,嬰幼兒配方奶粉二段－款式 257,嬰幼兒配方奶粉,311.10,PercentOff,0,60,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0258,門市禮品卡－款式 258,禮品卡,66.80,PercentOff,0,8,false,禮品卡不適用 Mega Sale 促銷。
+MS-0259,上季陳列組－款式 259,出清商品,472.10,PercentOff,0,78,false,出清商品不適用 Mega Sale 促銷。
+MS-0260,保濕精華液－款式 260,肌膚保養,478.60,PercentOff,50,23,true,
+MS-0261,沐浴必備組－款式 261,身體保養,121.70,PercentOff,37,50,true,
+MS-0262,頭皮護理精華－款式 262,頭髮保養,211.60,PercentOff,28,39,true,
+MS-0263,彩妝刷組－款式 263,彩妝,109.00,PercentOff,32,31,true,
+MS-0264,淡香水－款式 264,香氛,292.20,PercentOff,41,62,true,
+MS-0265,香氛蠟燭－款式 265,居家生活,360.20,PercentOff,43,31,true,
+MS-0266,旅行收納包－款式 266,配件與隨身用品,82.30,PercentOff,24,71,true,
+MS-0267,瑜珈毛巾－款式 267,健康生活,458.70,PercentOff,22,74,true,
+MS-0268,處方照護用品－款式 268,處方藥品,128.50,PercentOff,0,68,false,處方藥品不適用 Mega Sale 促銷。
+MS-0269,嬰幼兒配方奶粉一段－款式 269,嬰幼兒配方奶粉,332.50,PercentOff,0,67,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0270,數位禮品卡－款式 270,禮品卡,220.90,PercentOff,0,54,false,禮品卡不適用 Mega Sale 促銷。
+MS-0271,季節出清美妝組－款式 271,出清商品,41.80,PercentOff,0,52,false,出清商品不適用 Mega Sale 促銷。
+MS-0272,溫和潔顏乳－款式 272,肌膚保養,176.50,PercentOff,27,39,true,
+MS-0273,身體乳液－款式 273,身體保養,417.90,PercentOff,47,76,true,
+MS-0274,日用洗髮精－款式 274,頭髮保養,427.90,PercentOff,32,41,true,
+MS-0275,定妝粉餅－款式 275,彩妝,29.70,PercentOff,21,77,true,
+MS-0276,居家香氛噴霧－款式 276,香氛,317.30,PercentOff,23,63,true,
+MS-0277,織品收納盒－款式 277,居家生活,498.50,PercentOff,27,16,true,
+MS-0278,隨身鏡－款式 278,配件與隨身用品,448.10,PercentOff,48,7,true,
+MS-0279,筋膜滾筒－款式 279,健康生活,229.20,PercentOff,27,31,true,
+MS-0280,處方補充品－款式 280,處方藥品,314.10,PercentOff,0,59,false,處方藥品不適用 Mega Sale 促銷。
+MS-0281,嬰幼兒配方奶粉二段－款式 281,嬰幼兒配方奶粉,290.50,PercentOff,0,80,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0282,門市禮品卡－款式 282,禮品卡,169.30,PercentOff,0,57,false,禮品卡不適用 Mega Sale 促銷。
+MS-0283,上季陳列組－款式 283,出清商品,148.80,PercentOff,0,36,false,出清商品不適用 Mega Sale 促銷。
+MS-0284,保濕精華液－款式 284,肌膚保養,323.30,PercentOff,39,39,true,
+MS-0285,沐浴必備組－款式 285,身體保養,326.60,PercentOff,37,59,true,
+MS-0286,頭皮護理精華－款式 286,頭髮保養,184.90,PercentOff,50,50,true,
+MS-0287,彩妝刷組－款式 287,彩妝,107.00,PercentOff,41,37,true,
+MS-0288,淡香水－款式 288,香氛,298.30,PercentOff,43,65,true,
+MS-0289,香氛蠟燭－款式 289,居家生活,218.60,PercentOff,45,20,true,
+MS-0290,旅行收納包－款式 290,配件與隨身用品,312.50,PercentOff,39,22,true,
+MS-0291,瑜珈毛巾－款式 291,健康生活,77.90,PercentOff,49,52,true,
+MS-0292,處方照護用品－款式 292,處方藥品,444.50,PercentOff,0,68,false,處方藥品不適用 Mega Sale 促銷。
+MS-0293,嬰幼兒配方奶粉一段－款式 293,嬰幼兒配方奶粉,190.60,PercentOff,0,43,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0294,數位禮品卡－款式 294,禮品卡,48.80,PercentOff,0,11,false,禮品卡不適用 Mega Sale 促銷。
+MS-0295,季節出清美妝組－款式 295,出清商品,156.40,PercentOff,0,35,false,出清商品不適用 Mega Sale 促銷。
+MS-0296,溫和潔顏乳－款式 296,肌膚保養,333.10,PercentOff,49,40,true,
+MS-0297,身體乳液－款式 297,身體保養,153.60,PercentOff,45,47,true,
+MS-0298,日用洗髮精－款式 298,頭髮保養,228.80,PercentOff,47,31,true,
+MS-0299,定妝粉餅－款式 299,彩妝,469.50,PercentOff,25,26,true,
+MS-0300,居家香氛噴霧－款式 300,香氛,124.30,PercentOff,44,59,true,
+MS-0301,織品收納盒－款式 301,居家生活,297.90,PercentOff,26,28,true,
+MS-0302,隨身鏡－款式 302,配件與隨身用品,79.30,PercentOff,43,38,true,
+MS-0303,筋膜滾筒－款式 303,健康生活,99.40,PercentOff,25,48,true,
+MS-0304,處方補充品－款式 304,處方藥品,353.20,PercentOff,0,67,false,處方藥品不適用 Mega Sale 促銷。
+MS-0305,嬰幼兒配方奶粉二段－款式 305,嬰幼兒配方奶粉,402.20,PercentOff,0,21,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0306,門市禮品卡－款式 306,禮品卡,345.30,PercentOff,0,70,false,禮品卡不適用 Mega Sale 促銷。
+MS-0307,上季陳列組－款式 307,出清商品,382.80,PercentOff,0,38,false,出清商品不適用 Mega Sale 促銷。
+MS-0308,保濕精華液－款式 308,肌膚保養,79.70,PercentOff,49,39,true,
+MS-0309,沐浴必備組－款式 309,身體保養,70.00,PercentOff,41,56,true,
+MS-0310,頭皮護理精華－款式 310,頭髮保養,312.20,PercentOff,46,31,true,
+MS-0311,彩妝刷組－款式 311,彩妝,303.30,PercentOff,35,47,true,
+MS-0312,淡香水－款式 312,香氛,369.50,PercentOff,35,51,true,
+MS-0313,香氛蠟燭－款式 313,居家生活,90.60,PercentOff,39,0,true,
+MS-0314,旅行收納包－款式 314,配件與隨身用品,333.60,PercentOff,45,52,true,
+MS-0315,瑜珈毛巾－款式 315,健康生活,410.10,PercentOff,31,68,true,
+MS-0316,處方照護用品－款式 316,處方藥品,352.50,PercentOff,0,56,false,處方藥品不適用 Mega Sale 促銷。
+MS-0317,嬰幼兒配方奶粉一段－款式 317,嬰幼兒配方奶粉,284.20,PercentOff,0,7,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0318,數位禮品卡－款式 318,禮品卡,142.20,PercentOff,0,75,false,禮品卡不適用 Mega Sale 促銷。
+MS-0319,季節出清美妝組－款式 319,出清商品,235.80,PercentOff,0,38,false,出清商品不適用 Mega Sale 促銷。
+MS-0320,溫和潔顏乳－款式 320,肌膚保養,358.80,PercentOff,47,78,true,
+MS-0321,身體乳液－款式 321,身體保養,122.40,PercentOff,50,40,true,
+MS-0322,日用洗髮精－款式 322,頭髮保養,80.80,PercentOff,30,37,true,
+MS-0323,定妝粉餅－款式 323,彩妝,270.40,PercentOff,34,43,true,
+MS-0324,居家香氛噴霧－款式 324,香氛,423.50,PercentOff,20,54,true,
+MS-0325,織品收納盒－款式 325,居家生活,331.50,PercentOff,49,6,true,
+MS-0326,隨身鏡－款式 326,配件與隨身用品,129.10,PercentOff,23,13,true,
+MS-0327,筋膜滾筒－款式 327,健康生活,8.60,PercentOff,41,59,true,
+MS-0328,處方補充品－款式 328,處方藥品,278.70,PercentOff,0,77,false,處方藥品不適用 Mega Sale 促銷。
+MS-0329,嬰幼兒配方奶粉二段－款式 329,嬰幼兒配方奶粉,284.70,PercentOff,0,19,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0330,門市禮品卡－款式 330,禮品卡,466.10,PercentOff,0,17,false,禮品卡不適用 Mega Sale 促銷。
+MS-0331,上季陳列組－款式 331,出清商品,80.70,PercentOff,0,61,false,出清商品不適用 Mega Sale 促銷。
+MS-0332,保濕精華液－款式 332,肌膚保養,492.00,PercentOff,31,13,true,
+MS-0333,沐浴必備組－款式 333,身體保養,214.70,PercentOff,30,78,true,
+MS-0334,頭皮護理精華－款式 334,頭髮保養,477.00,PercentOff,37,32,true,
+MS-0335,彩妝刷組－款式 335,彩妝,184.60,PercentOff,34,62,true,
+MS-0336,淡香水－款式 336,香氛,313.50,PercentOff,23,0,true,
+MS-0337,香氛蠟燭－款式 337,居家生活,231.80,PercentOff,49,22,true,
+MS-0338,旅行收納包－款式 338,配件與隨身用品,111.40,PercentOff,48,58,true,
+MS-0339,瑜珈毛巾－款式 339,健康生活,45.80,PercentOff,40,74,true,
+MS-0340,處方照護用品－款式 340,處方藥品,306.20,PercentOff,0,61,false,處方藥品不適用 Mega Sale 促銷。
+MS-0341,嬰幼兒配方奶粉一段－款式 341,嬰幼兒配方奶粉,108.30,PercentOff,0,16,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0342,數位禮品卡－款式 342,禮品卡,424.70,PercentOff,0,0,false,禮品卡不適用 Mega Sale 促銷。
+MS-0343,季節出清美妝組－款式 343,出清商品,156.00,PercentOff,0,78,false,出清商品不適用 Mega Sale 促銷。
+MS-0344,溫和潔顏乳－款式 344,肌膚保養,436.20,PercentOff,34,12,true,
+MS-0345,身體乳液－款式 345,身體保養,62.50,PercentOff,43,68,true,
+MS-0346,日用洗髮精－款式 346,頭髮保養,218.30,PercentOff,46,53,true,
+MS-0347,定妝粉餅－款式 347,彩妝,26.70,PercentOff,26,24,true,
+MS-0348,居家香氛噴霧－款式 348,香氛,477.20,PercentOff,30,8,true,
+MS-0349,織品收納盒－款式 349,居家生活,228.60,PercentOff,44,19,true,
+MS-0350,隨身鏡－款式 350,配件與隨身用品,479.10,PercentOff,31,49,true,
+MS-0351,筋膜滾筒－款式 351,健康生活,129.00,PercentOff,33,39,true,
+MS-0352,處方補充品－款式 352,處方藥品,295.70,PercentOff,0,78,false,處方藥品不適用 Mega Sale 促銷。
+MS-0353,嬰幼兒配方奶粉二段－款式 353,嬰幼兒配方奶粉,65.00,PercentOff,0,73,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0354,門市禮品卡－款式 354,禮品卡,189.10,PercentOff,0,12,false,禮品卡不適用 Mega Sale 促銷。
+MS-0355,上季陳列組－款式 355,出清商品,204.50,PercentOff,0,4,false,出清商品不適用 Mega Sale 促銷。
+MS-0356,保濕精華液－款式 356,肌膚保養,344.50,PercentOff,43,69,true,
+MS-0357,沐浴必備組－款式 357,身體保養,262.10,PercentOff,32,47,true,
+MS-0358,頭皮護理精華－款式 358,頭髮保養,272.80,PercentOff,40,62,true,
+MS-0359,彩妝刷組－款式 359,彩妝,467.10,PercentOff,21,17,true,
+MS-0360,淡香水－款式 360,香氛,316.50,PercentOff,49,77,true,
+MS-0361,香氛蠟燭－款式 361,居家生活,184.90,PercentOff,47,32,true,
+MS-0362,旅行收納包－款式 362,配件與隨身用品,491.90,PercentOff,26,80,true,
+MS-0363,瑜珈毛巾－款式 363,健康生活,153.70,PercentOff,41,19,true,
+MS-0364,處方照護用品－款式 364,處方藥品,407.60,PercentOff,0,53,false,處方藥品不適用 Mega Sale 促銷。
+MS-0365,嬰幼兒配方奶粉一段－款式 365,嬰幼兒配方奶粉,466.10,PercentOff,0,66,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0366,數位禮品卡－款式 366,禮品卡,472.40,PercentOff,0,38,false,禮品卡不適用 Mega Sale 促銷。
+MS-0367,季節出清美妝組－款式 367,出清商品,408.50,PercentOff,0,37,false,出清商品不適用 Mega Sale 促銷。
+MS-0368,溫和潔顏乳－款式 368,肌膚保養,341.70,PercentOff,45,10,true,
+MS-0369,身體乳液－款式 369,身體保養,208.90,PercentOff,33,30,true,
+MS-0370,日用洗髮精－款式 370,頭髮保養,118.60,PercentOff,34,76,true,
+MS-0371,定妝粉餅－款式 371,彩妝,22.80,PercentOff,34,12,true,
+MS-0372,居家香氛噴霧－款式 372,香氛,477.30,PercentOff,33,0,true,
+MS-0373,織品收納盒－款式 373,居家生活,62.90,PercentOff,25,78,true,
+MS-0374,隨身鏡－款式 374,配件與隨身用品,311.00,PercentOff,36,2,true,
+MS-0375,筋膜滾筒－款式 375,健康生活,28.40,PercentOff,20,71,true,
+MS-0376,處方補充品－款式 376,處方藥品,480.60,PercentOff,0,58,false,處方藥品不適用 Mega Sale 促銷。
+MS-0377,嬰幼兒配方奶粉二段－款式 377,嬰幼兒配方奶粉,274.10,PercentOff,0,44,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0378,門市禮品卡－款式 378,禮品卡,497.20,PercentOff,0,20,false,禮品卡不適用 Mega Sale 促銷。
+MS-0379,上季陳列組－款式 379,出清商品,415.80,PercentOff,0,18,false,出清商品不適用 Mega Sale 促銷。
+MS-0380,保濕精華液－款式 380,肌膚保養,380.30,PercentOff,29,46,true,
+MS-0381,沐浴必備組－款式 381,身體保養,307.60,PercentOff,50,9,true,
+MS-0382,頭皮護理精華－款式 382,頭髮保養,104.00,PercentOff,27,56,true,
+MS-0383,彩妝刷組－款式 383,彩妝,259.60,PercentOff,48,43,true,
+MS-0384,淡香水－款式 384,香氛,49.90,PercentOff,33,30,true,
+MS-0385,香氛蠟燭－款式 385,居家生活,188.80,PercentOff,22,32,true,
+MS-0386,旅行收納包－款式 386,配件與隨身用品,433.20,PercentOff,21,2,true,
+MS-0387,瑜珈毛巾－款式 387,健康生活,208.60,PercentOff,38,74,true,
+MS-0388,處方照護用品－款式 388,處方藥品,75.80,PercentOff,0,80,false,處方藥品不適用 Mega Sale 促銷。
+MS-0389,嬰幼兒配方奶粉一段－款式 389,嬰幼兒配方奶粉,451.30,PercentOff,0,34,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0390,數位禮品卡－款式 390,禮品卡,395.60,PercentOff,0,33,false,禮品卡不適用 Mega Sale 促銷。
+MS-0391,季節出清美妝組－款式 391,出清商品,237.60,PercentOff,0,37,false,出清商品不適用 Mega Sale 促銷。
+MS-0392,溫和潔顏乳－款式 392,肌膚保養,168.40,PercentOff,44,72,true,
+MS-0393,身體乳液－款式 393,身體保養,430.90,PercentOff,31,24,true,
+MS-0394,日用洗髮精－款式 394,頭髮保養,274.40,PercentOff,32,65,true,
+MS-0395,定妝粉餅－款式 395,彩妝,179.80,PercentOff,39,29,true,
+MS-0396,居家香氛噴霧－款式 396,香氛,285.20,PercentOff,45,56,true,
+MS-0397,織品收納盒－款式 397,居家生活,497.00,PercentOff,32,80,true,
+MS-0398,隨身鏡－款式 398,配件與隨身用品,473.40,PercentOff,26,42,true,
+MS-0399,筋膜滾筒－款式 399,健康生活,109.70,PercentOff,39,53,true,
+MS-0400,處方補充品－款式 400,處方藥品,476.30,PercentOff,0,61,false,處方藥品不適用 Mega Sale 促銷。
+MS-0401,嬰幼兒配方奶粉二段－款式 401,嬰幼兒配方奶粉,436.80,PercentOff,0,3,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0402,門市禮品卡－款式 402,禮品卡,155.40,PercentOff,0,77,false,禮品卡不適用 Mega Sale 促銷。
+MS-0403,上季陳列組－款式 403,出清商品,304.60,PercentOff,0,53,false,出清商品不適用 Mega Sale 促銷。
+MS-0404,保濕精華液－款式 404,肌膚保養,210.40,PercentOff,23,68,true,
+MS-0405,沐浴必備組－款式 405,身體保養,413.20,PercentOff,46,58,true,
+MS-0406,頭皮護理精華－款式 406,頭髮保養,232.30,PercentOff,38,35,true,
+MS-0407,彩妝刷組－款式 407,彩妝,52.30,PercentOff,41,70,true,
+MS-0408,淡香水－款式 408,香氛,307.80,PercentOff,22,43,true,
+MS-0409,香氛蠟燭－款式 409,居家生活,103.90,PercentOff,41,29,true,
+MS-0410,旅行收納包－款式 410,配件與隨身用品,12.90,PercentOff,23,21,true,
+MS-0411,瑜珈毛巾－款式 411,健康生活,222.40,PercentOff,30,8,true,
+MS-0412,處方照護用品－款式 412,處方藥品,124.70,PercentOff,0,41,false,處方藥品不適用 Mega Sale 促銷。
+MS-0413,嬰幼兒配方奶粉一段－款式 413,嬰幼兒配方奶粉,154.40,PercentOff,0,32,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0414,數位禮品卡－款式 414,禮品卡,183.40,PercentOff,0,15,false,禮品卡不適用 Mega Sale 促銷。
+MS-0415,季節出清美妝組－款式 415,出清商品,169.00,PercentOff,0,53,false,出清商品不適用 Mega Sale 促銷。
+MS-0416,溫和潔顏乳－款式 416,肌膚保養,58.80,PercentOff,43,14,true,
+MS-0417,身體乳液－款式 417,身體保養,226.00,PercentOff,46,68,true,
+MS-0418,日用洗髮精－款式 418,頭髮保養,394.60,PercentOff,24,18,true,
+MS-0419,定妝粉餅－款式 419,彩妝,480.70,PercentOff,29,52,true,
+MS-0420,居家香氛噴霧－款式 420,香氛,41.90,PercentOff,26,47,true,
+MS-0421,織品收納盒－款式 421,居家生活,391.40,PercentOff,28,67,true,
+MS-0422,隨身鏡－款式 422,配件與隨身用品,230.90,PercentOff,48,63,true,
+MS-0423,筋膜滾筒－款式 423,健康生活,235.90,PercentOff,23,15,true,
+MS-0424,處方補充品－款式 424,處方藥品,370.80,PercentOff,0,79,false,處方藥品不適用 Mega Sale 促銷。
+MS-0425,嬰幼兒配方奶粉二段－款式 425,嬰幼兒配方奶粉,357.80,PercentOff,0,60,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0426,門市禮品卡－款式 426,禮品卡,402.90,PercentOff,0,4,false,禮品卡不適用 Mega Sale 促銷。
+MS-0427,上季陳列組－款式 427,出清商品,396.60,PercentOff,0,59,false,出清商品不適用 Mega Sale 促銷。
+MS-0428,保濕精華液－款式 428,肌膚保養,455.80,PercentOff,50,40,true,
+MS-0429,沐浴必備組－款式 429,身體保養,281.10,PercentOff,31,26,true,
+MS-0430,頭皮護理精華－款式 430,頭髮保養,214.50,PercentOff,46,62,true,
+MS-0431,彩妝刷組－款式 431,彩妝,84.80,PercentOff,23,41,true,
+MS-0432,淡香水－款式 432,香氛,34.20,PercentOff,47,26,true,
+MS-0433,香氛蠟燭－款式 433,居家生活,495.50,PercentOff,47,40,true,
+MS-0434,旅行收納包－款式 434,配件與隨身用品,412.60,PercentOff,34,52,true,
+MS-0435,瑜珈毛巾－款式 435,健康生活,216.50,PercentOff,34,77,true,
+MS-0436,處方照護用品－款式 436,處方藥品,423.30,PercentOff,0,38,false,處方藥品不適用 Mega Sale 促銷。
+MS-0437,嬰幼兒配方奶粉一段－款式 437,嬰幼兒配方奶粉,97.30,PercentOff,0,22,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0438,數位禮品卡－款式 438,禮品卡,347.40,PercentOff,0,22,false,禮品卡不適用 Mega Sale 促銷。
+MS-0439,季節出清美妝組－款式 439,出清商品,104.40,PercentOff,0,60,false,出清商品不適用 Mega Sale 促銷。
+MS-0440,溫和潔顏乳－款式 440,肌膚保養,103.90,PercentOff,41,58,true,
+MS-0441,身體乳液－款式 441,身體保養,438.80,PercentOff,23,67,true,
+MS-0442,日用洗髮精－款式 442,頭髮保養,423.20,PercentOff,49,62,true,
+MS-0443,定妝粉餅－款式 443,彩妝,66.80,PercentOff,39,4,true,
+MS-0444,居家香氛噴霧－款式 444,香氛,311.50,PercentOff,39,35,true,
+MS-0445,織品收納盒－款式 445,居家生活,453.00,PercentOff,28,29,true,
+MS-0446,隨身鏡－款式 446,配件與隨身用品,387.20,PercentOff,21,29,true,
+MS-0447,筋膜滾筒－款式 447,健康生活,378.70,PercentOff,40,40,true,
+MS-0448,處方補充品－款式 448,處方藥品,304.90,PercentOff,0,40,false,處方藥品不適用 Mega Sale 促銷。
+MS-0449,嬰幼兒配方奶粉二段－款式 449,嬰幼兒配方奶粉,31.20,PercentOff,0,54,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0450,門市禮品卡－款式 450,禮品卡,58.40,PercentOff,0,73,false,禮品卡不適用 Mega Sale 促銷。
+MS-0451,上季陳列組－款式 451,出清商品,429.40,PercentOff,0,73,false,出清商品不適用 Mega Sale 促銷。
+MS-0452,保濕精華液－款式 452,肌膚保養,384.00,PercentOff,50,57,true,
+MS-0453,沐浴必備組－款式 453,身體保養,91.90,PercentOff,28,6,true,
+MS-0454,頭皮護理精華－款式 454,頭髮保養,402.00,PercentOff,23,3,true,
+MS-0455,彩妝刷組－款式 455,彩妝,33.80,PercentOff,44,68,true,
+MS-0456,淡香水－款式 456,香氛,12.80,PercentOff,39,55,true,
+MS-0457,香氛蠟燭－款式 457,居家生活,321.90,PercentOff,49,7,true,
+MS-0458,旅行收納包－款式 458,配件與隨身用品,484.80,PercentOff,28,0,true,
+MS-0459,瑜珈毛巾－款式 459,健康生活,24.70,PercentOff,20,22,true,
+MS-0460,處方照護用品－款式 460,處方藥品,210.90,PercentOff,0,59,false,處方藥品不適用 Mega Sale 促銷。
+MS-0461,嬰幼兒配方奶粉一段－款式 461,嬰幼兒配方奶粉,269.00,PercentOff,0,12,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0462,數位禮品卡－款式 462,禮品卡,135.90,PercentOff,0,12,false,禮品卡不適用 Mega Sale 促銷。
+MS-0463,季節出清美妝組－款式 463,出清商品,49.10,PercentOff,0,27,false,出清商品不適用 Mega Sale 促銷。
+MS-0464,溫和潔顏乳－款式 464,肌膚保養,69.60,PercentOff,35,45,true,
+MS-0465,身體乳液－款式 465,身體保養,307.40,PercentOff,37,50,true,
+MS-0466,日用洗髮精－款式 466,頭髮保養,331.80,PercentOff,42,26,true,
+MS-0467,定妝粉餅－款式 467,彩妝,480.10,PercentOff,34,32,true,
+MS-0468,居家香氛噴霧－款式 468,香氛,383.30,PercentOff,45,2,true,
+MS-0469,織品收納盒－款式 469,居家生活,281.00,PercentOff,36,1,true,
+MS-0470,隨身鏡－款式 470,配件與隨身用品,43.30,PercentOff,33,4,true,
+MS-0471,筋膜滾筒－款式 471,健康生活,262.30,PercentOff,43,53,true,
+MS-0472,處方補充品－款式 472,處方藥品,342.80,PercentOff,0,3,false,處方藥品不適用 Mega Sale 促銷。
+MS-0473,嬰幼兒配方奶粉二段－款式 473,嬰幼兒配方奶粉,103.70,PercentOff,0,4,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0474,門市禮品卡－款式 474,禮品卡,158.50,PercentOff,0,74,false,禮品卡不適用 Mega Sale 促銷。
+MS-0475,上季陳列組－款式 475,出清商品,322.00,PercentOff,0,79,false,出清商品不適用 Mega Sale 促銷。
+MS-0476,保濕精華液－款式 476,肌膚保養,474.60,PercentOff,41,51,true,
+MS-0477,沐浴必備組－款式 477,身體保養,488.50,PercentOff,49,10,true,
+MS-0478,頭皮護理精華－款式 478,頭髮保養,492.60,PercentOff,33,67,true,
+MS-0479,彩妝刷組－款式 479,彩妝,169.00,PercentOff,24,5,true,
+MS-0480,淡香水－款式 480,香氛,454.20,PercentOff,24,67,true,
+MS-0481,香氛蠟燭－款式 481,居家生活,464.50,PercentOff,26,79,true,
+MS-0482,旅行收納包－款式 482,配件與隨身用品,323.40,PercentOff,49,1,true,
+MS-0483,瑜珈毛巾－款式 483,健康生活,370.30,PercentOff,49,77,true,
+MS-0484,處方照護用品－款式 484,處方藥品,349.10,PercentOff,0,2,false,處方藥品不適用 Mega Sale 促銷。
+MS-0485,嬰幼兒配方奶粉一段－款式 485,嬰幼兒配方奶粉,49.30,PercentOff,0,35,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0486,數位禮品卡－款式 486,禮品卡,475.90,PercentOff,0,3,false,禮品卡不適用 Mega Sale 促銷。
+MS-0487,季節出清美妝組－款式 487,出清商品,63.90,PercentOff,0,11,false,出清商品不適用 Mega Sale 促銷。
+MS-0488,溫和潔顏乳－款式 488,肌膚保養,73.60,PercentOff,40,54,true,
+MS-0489,身體乳液－款式 489,身體保養,488.00,PercentOff,46,41,true,
+MS-0490,日用洗髮精－款式 490,頭髮保養,251.00,PercentOff,46,33,true,
+MS-0491,定妝粉餅－款式 491,彩妝,465.60,PercentOff,41,14,true,
+MS-0492,居家香氛噴霧－款式 492,香氛,10.20,PercentOff,44,6,true,
+MS-0493,織品收納盒－款式 493,居家生活,164.10,PercentOff,36,39,true,
+MS-0494,隨身鏡－款式 494,配件與隨身用品,82.20,PercentOff,48,16,true,
+MS-0495,筋膜滾筒－款式 495,健康生活,378.90,PercentOff,49,19,true,
+MS-0496,處方補充品－款式 496,處方藥品,26.90,PercentOff,0,49,false,處方藥品不適用 Mega Sale 促銷。
+MS-0497,嬰幼兒配方奶粉二段－款式 497,嬰幼兒配方奶粉,260.40,PercentOff,0,61,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0498,門市禮品卡－款式 498,禮品卡,160.00,PercentOff,0,27,false,禮品卡不適用 Mega Sale 促銷。
+MS-0499,上季陳列組－款式 499,出清商品,440.40,PercentOff,0,64,false,出清商品不適用 Mega Sale 促銷。
+MS-0500,保濕精華液－款式 500,肌膚保養,425.80,PercentOff,37,17,true,
+MS-0501,沐浴必備組－款式 501,身體保養,149.30,PercentOff,25,60,true,
+MS-0502,頭皮護理精華－款式 502,頭髮保養,345.40,PercentOff,38,44,true,
+MS-0503,彩妝刷組－款式 503,彩妝,313.80,PercentOff,34,36,true,
+MS-0504,淡香水－款式 504,香氛,344.30,PercentOff,30,44,true,
+MS-0505,香氛蠟燭－款式 505,居家生活,433.00,PercentOff,20,42,true,
+MS-0506,旅行收納包－款式 506,配件與隨身用品,262.30,PercentOff,41,32,true,
+MS-0507,瑜珈毛巾－款式 507,健康生活,249.70,PercentOff,47,74,true,
+MS-0508,處方照護用品－款式 508,處方藥品,286.60,PercentOff,0,77,false,處方藥品不適用 Mega Sale 促銷。
+MS-0509,嬰幼兒配方奶粉一段－款式 509,嬰幼兒配方奶粉,197.80,PercentOff,0,63,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0510,數位禮品卡－款式 510,禮品卡,315.50,PercentOff,0,34,false,禮品卡不適用 Mega Sale 促銷。
+MS-0511,季節出清美妝組－款式 511,出清商品,250.20,PercentOff,0,43,false,出清商品不適用 Mega Sale 促銷。
+MS-0512,溫和潔顏乳－款式 512,肌膚保養,23.90,PercentOff,29,21,true,
+MS-0513,身體乳液－款式 513,身體保養,356.50,PercentOff,49,10,true,
+MS-0514,日用洗髮精－款式 514,頭髮保養,437.30,PercentOff,47,57,true,
+MS-0515,定妝粉餅－款式 515,彩妝,482.30,PercentOff,45,20,true,
+MS-0516,居家香氛噴霧－款式 516,香氛,122.10,PercentOff,36,20,true,
+MS-0517,織品收納盒－款式 517,居家生活,381.70,PercentOff,45,29,true,
+MS-0518,隨身鏡－款式 518,配件與隨身用品,291.20,PercentOff,48,72,true,
+MS-0519,筋膜滾筒－款式 519,健康生活,75.00,PercentOff,26,45,true,
+MS-0520,處方補充品－款式 520,處方藥品,148.60,PercentOff,0,62,false,處方藥品不適用 Mega Sale 促銷。
+MS-0521,嬰幼兒配方奶粉二段－款式 521,嬰幼兒配方奶粉,39.80,PercentOff,0,59,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0522,門市禮品卡－款式 522,禮品卡,419.40,PercentOff,0,50,false,禮品卡不適用 Mega Sale 促銷。
+MS-0523,上季陳列組－款式 523,出清商品,374.90,PercentOff,0,27,false,出清商品不適用 Mega Sale 促銷。
+MS-0524,保濕精華液－款式 524,肌膚保養,250.90,PercentOff,21,4,true,
+MS-0525,沐浴必備組－款式 525,身體保養,458.10,PercentOff,48,31,true,
+MS-0526,頭皮護理精華－款式 526,頭髮保養,228.60,PercentOff,26,50,true,
+MS-0527,彩妝刷組－款式 527,彩妝,87.40,PercentOff,49,6,true,
+MS-0528,淡香水－款式 528,香氛,94.30,PercentOff,50,20,true,
+MS-0529,香氛蠟燭－款式 529,居家生活,137.10,PercentOff,40,15,true,
+MS-0530,旅行收納包－款式 530,配件與隨身用品,84.80,PercentOff,44,41,true,
+MS-0531,瑜珈毛巾－款式 531,健康生活,171.70,PercentOff,37,79,true,
+MS-0532,處方照護用品－款式 532,處方藥品,263.60,PercentOff,0,48,false,處方藥品不適用 Mega Sale 促銷。
+MS-0533,嬰幼兒配方奶粉一段－款式 533,嬰幼兒配方奶粉,142.10,PercentOff,0,10,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0534,數位禮品卡－款式 534,禮品卡,372.20,PercentOff,0,39,false,禮品卡不適用 Mega Sale 促銷。
+MS-0535,季節出清美妝組－款式 535,出清商品,239.50,PercentOff,0,22,false,出清商品不適用 Mega Sale 促銷。
+MS-0536,溫和潔顏乳－款式 536,肌膚保養,379.70,PercentOff,45,57,true,
+MS-0537,身體乳液－款式 537,身體保養,78.90,PercentOff,46,70,true,
+MS-0538,日用洗髮精－款式 538,頭髮保養,160.30,PercentOff,34,78,true,
+MS-0539,定妝粉餅－款式 539,彩妝,90.70,PercentOff,27,36,true,
+MS-0540,居家香氛噴霧－款式 540,香氛,364.50,PercentOff,22,36,true,
+MS-0541,織品收納盒－款式 541,居家生活,250.40,PercentOff,43,42,true,
+MS-0542,隨身鏡－款式 542,配件與隨身用品,158.50,PercentOff,49,16,true,
+MS-0543,筋膜滾筒－款式 543,健康生活,145.30,PercentOff,30,3,true,
+MS-0544,處方補充品－款式 544,處方藥品,88.50,PercentOff,0,52,false,處方藥品不適用 Mega Sale 促銷。
+MS-0545,嬰幼兒配方奶粉二段－款式 545,嬰幼兒配方奶粉,252.90,PercentOff,0,73,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0546,門市禮品卡－款式 546,禮品卡,445.90,PercentOff,0,49,false,禮品卡不適用 Mega Sale 促銷。
+MS-0547,上季陳列組－款式 547,出清商品,92.20,PercentOff,0,78,false,出清商品不適用 Mega Sale 促銷。
+MS-0548,保濕精華液－款式 548,肌膚保養,163.10,PercentOff,45,47,true,
+MS-0549,沐浴必備組－款式 549,身體保養,199.20,PercentOff,46,18,true,
+MS-0550,頭皮護理精華－款式 550,頭髮保養,39.20,PercentOff,35,73,true,
+MS-0551,彩妝刷組－款式 551,彩妝,250.00,PercentOff,43,54,true,
+MS-0552,淡香水－款式 552,香氛,94.70,PercentOff,20,5,true,
+MS-0553,香氛蠟燭－款式 553,居家生活,445.80,PercentOff,22,10,true,
+MS-0554,旅行收納包－款式 554,配件與隨身用品,474.30,PercentOff,36,9,true,
+MS-0555,瑜珈毛巾－款式 555,健康生活,355.90,PercentOff,34,28,true,
+MS-0556,處方照護用品－款式 556,處方藥品,183.50,PercentOff,0,51,false,處方藥品不適用 Mega Sale 促銷。
+MS-0557,嬰幼兒配方奶粉一段－款式 557,嬰幼兒配方奶粉,180.40,PercentOff,0,60,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0558,數位禮品卡－款式 558,禮品卡,314.80,PercentOff,0,56,false,禮品卡不適用 Mega Sale 促銷。
+MS-0559,季節出清美妝組－款式 559,出清商品,306.30,PercentOff,0,74,false,出清商品不適用 Mega Sale 促銷。
+MS-0560,溫和潔顏乳－款式 560,肌膚保養,385.50,PercentOff,44,42,true,
+MS-0561,身體乳液－款式 561,身體保養,309.60,PercentOff,30,50,true,
+MS-0562,日用洗髮精－款式 562,頭髮保養,477.90,PercentOff,21,52,true,
+MS-0563,定妝粉餅－款式 563,彩妝,219.40,PercentOff,29,7,true,
+MS-0564,居家香氛噴霧－款式 564,香氛,186.40,PercentOff,49,2,true,
+MS-0565,織品收納盒－款式 565,居家生活,288.60,PercentOff,46,2,true,
+MS-0566,隨身鏡－款式 566,配件與隨身用品,425.90,PercentOff,25,54,true,
+MS-0567,筋膜滾筒－款式 567,健康生活,408.70,PercentOff,45,79,true,
+MS-0568,處方補充品－款式 568,處方藥品,211.70,PercentOff,0,46,false,處方藥品不適用 Mega Sale 促銷。
+MS-0569,嬰幼兒配方奶粉二段－款式 569,嬰幼兒配方奶粉,255.40,PercentOff,0,80,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0570,門市禮品卡－款式 570,禮品卡,404.90,PercentOff,0,73,false,禮品卡不適用 Mega Sale 促銷。
+MS-0571,上季陳列組－款式 571,出清商品,342.20,PercentOff,0,18,false,出清商品不適用 Mega Sale 促銷。
+MS-0572,保濕精華液－款式 572,肌膚保養,173.80,PercentOff,29,29,true,
+MS-0573,沐浴必備組－款式 573,身體保養,470.00,PercentOff,28,63,true,
+MS-0574,頭皮護理精華－款式 574,頭髮保養,460.80,PercentOff,43,28,true,
+MS-0575,彩妝刷組－款式 575,彩妝,183.20,PercentOff,22,19,true,
+MS-0576,淡香水－款式 576,香氛,357.90,PercentOff,36,30,true,
+MS-0577,香氛蠟燭－款式 577,居家生活,484.40,PercentOff,31,13,true,
+MS-0578,旅行收納包－款式 578,配件與隨身用品,296.80,PercentOff,50,36,true,
+MS-0579,瑜珈毛巾－款式 579,健康生活,132.80,PercentOff,34,76,true,
+MS-0580,處方照護用品－款式 580,處方藥品,379.70,PercentOff,0,78,false,處方藥品不適用 Mega Sale 促銷。
+MS-0581,嬰幼兒配方奶粉一段－款式 581,嬰幼兒配方奶粉,189.20,PercentOff,0,55,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0582,數位禮品卡－款式 582,禮品卡,157.70,PercentOff,0,58,false,禮品卡不適用 Mega Sale 促銷。
+MS-0583,季節出清美妝組－款式 583,出清商品,392.00,PercentOff,0,59,false,出清商品不適用 Mega Sale 促銷。
+MS-0584,溫和潔顏乳－款式 584,肌膚保養,233.00,PercentOff,23,37,true,
+MS-0585,身體乳液－款式 585,身體保養,213.60,PercentOff,30,14,true,
+MS-0586,日用洗髮精－款式 586,頭髮保養,101.50,PercentOff,38,34,true,
+MS-0587,定妝粉餅－款式 587,彩妝,53.50,PercentOff,42,79,true,
+MS-0588,居家香氛噴霧－款式 588,香氛,188.90,PercentOff,32,65,true,
+MS-0589,織品收納盒－款式 589,居家生活,335.60,PercentOff,23,48,true,
+MS-0590,隨身鏡－款式 590,配件與隨身用品,411.00,PercentOff,44,30,true,
+MS-0591,筋膜滾筒－款式 591,健康生活,423.50,PercentOff,42,41,true,
+MS-0592,處方補充品－款式 592,處方藥品,86.10,PercentOff,0,44,false,處方藥品不適用 Mega Sale 促銷。
+MS-0593,嬰幼兒配方奶粉二段－款式 593,嬰幼兒配方奶粉,170.40,PercentOff,0,57,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0594,門市禮品卡－款式 594,禮品卡,81.90,PercentOff,0,34,false,禮品卡不適用 Mega Sale 促銷。
+MS-0595,上季陳列組－款式 595,出清商品,83.50,PercentOff,0,79,false,出清商品不適用 Mega Sale 促銷。
+MS-0596,保濕精華液－款式 596,肌膚保養,455.00,PercentOff,33,55,true,
+MS-0597,沐浴必備組－款式 597,身體保養,14.90,PercentOff,33,69,true,
+MS-0598,頭皮護理精華－款式 598,頭髮保養,219.90,PercentOff,32,77,true,
+MS-0599,彩妝刷組－款式 599,彩妝,320.20,PercentOff,33,9,true,
+MS-0600,淡香水－款式 600,香氛,44.00,PercentOff,26,79,true,
+MS-0601,香氛蠟燭－款式 601,居家生活,494.60,PercentOff,37,67,true,
+MS-0602,旅行收納包－款式 602,配件與隨身用品,126.90,PercentOff,44,72,true,
+MS-0603,瑜珈毛巾－款式 603,健康生活,295.50,PercentOff,43,59,true,
+MS-0604,處方照護用品－款式 604,處方藥品,314.80,PercentOff,0,49,false,處方藥品不適用 Mega Sale 促銷。
+MS-0605,嬰幼兒配方奶粉一段－款式 605,嬰幼兒配方奶粉,435.10,PercentOff,0,67,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0606,數位禮品卡－款式 606,禮品卡,37.60,PercentOff,0,65,false,禮品卡不適用 Mega Sale 促銷。
+MS-0607,季節出清美妝組－款式 607,出清商品,223.60,PercentOff,0,14,false,出清商品不適用 Mega Sale 促銷。
+MS-0608,溫和潔顏乳－款式 608,肌膚保養,369.00,PercentOff,40,46,true,
+MS-0609,身體乳液－款式 609,身體保養,78.70,PercentOff,29,60,true,
+MS-0610,日用洗髮精－款式 610,頭髮保養,424.40,PercentOff,36,38,true,
+MS-0611,定妝粉餅－款式 611,彩妝,131.30,PercentOff,42,5,true,
+MS-0612,居家香氛噴霧－款式 612,香氛,145.00,PercentOff,32,22,true,
+MS-0613,織品收納盒－款式 613,居家生活,448.40,PercentOff,50,73,true,
+MS-0614,隨身鏡－款式 614,配件與隨身用品,223.30,PercentOff,30,75,true,
+MS-0615,筋膜滾筒－款式 615,健康生活,179.50,PercentOff,28,80,true,
+MS-0616,處方補充品－款式 616,處方藥品,322.10,PercentOff,0,66,false,處方藥品不適用 Mega Sale 促銷。
+MS-0617,嬰幼兒配方奶粉二段－款式 617,嬰幼兒配方奶粉,54.20,PercentOff,0,59,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0618,門市禮品卡－款式 618,禮品卡,400.20,PercentOff,0,74,false,禮品卡不適用 Mega Sale 促銷。
+MS-0619,上季陳列組－款式 619,出清商品,165.40,PercentOff,0,35,false,出清商品不適用 Mega Sale 促銷。
+MS-0620,保濕精華液－款式 620,肌膚保養,378.70,PercentOff,49,10,true,
+MS-0621,沐浴必備組－款式 621,身體保養,224.70,PercentOff,40,79,true,
+MS-0622,頭皮護理精華－款式 622,頭髮保養,180.20,PercentOff,43,47,true,
+MS-0623,彩妝刷組－款式 623,彩妝,30.70,PercentOff,24,41,true,
+MS-0624,淡香水－款式 624,香氛,166.90,PercentOff,47,32,true,
+MS-0625,香氛蠟燭－款式 625,居家生活,368.90,PercentOff,23,47,true,
+MS-0626,旅行收納包－款式 626,配件與隨身用品,251.30,PercentOff,32,70,true,
+MS-0627,瑜珈毛巾－款式 627,健康生活,103.00,PercentOff,22,10,true,
+MS-0628,處方照護用品－款式 628,處方藥品,125.60,PercentOff,0,36,false,處方藥品不適用 Mega Sale 促銷。
+MS-0629,嬰幼兒配方奶粉一段－款式 629,嬰幼兒配方奶粉,134.90,PercentOff,0,22,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0630,數位禮品卡－款式 630,禮品卡,354.40,PercentOff,0,78,false,禮品卡不適用 Mega Sale 促銷。
+MS-0631,季節出清美妝組－款式 631,出清商品,292.70,PercentOff,0,71,false,出清商品不適用 Mega Sale 促銷。
+MS-0632,溫和潔顏乳－款式 632,肌膚保養,68.80,PercentOff,40,48,true,
+MS-0633,身體乳液－款式 633,身體保養,207.60,PercentOff,46,23,true,
+MS-0634,日用洗髮精－款式 634,頭髮保養,74.70,PercentOff,39,17,true,
+MS-0635,定妝粉餅－款式 635,彩妝,252.40,PercentOff,34,4,true,
+MS-0636,居家香氛噴霧－款式 636,香氛,39.10,PercentOff,31,49,true,
+MS-0637,織品收納盒－款式 637,居家生活,456.00,PercentOff,41,58,true,
+MS-0638,隨身鏡－款式 638,配件與隨身用品,477.30,PercentOff,36,65,true,
+MS-0639,筋膜滾筒－款式 639,健康生活,52.60,PercentOff,20,32,true,
+MS-0640,處方補充品－款式 640,處方藥品,77.50,PercentOff,0,3,false,處方藥品不適用 Mega Sale 促銷。
+MS-0641,嬰幼兒配方奶粉二段－款式 641,嬰幼兒配方奶粉,390.10,PercentOff,0,28,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0642,門市禮品卡－款式 642,禮品卡,482.70,PercentOff,0,45,false,禮品卡不適用 Mega Sale 促銷。
+MS-0643,上季陳列組－款式 643,出清商品,35.90,PercentOff,0,40,false,出清商品不適用 Mega Sale 促銷。
+MS-0644,保濕精華液－款式 644,肌膚保養,160.60,PercentOff,42,17,true,
+MS-0645,沐浴必備組－款式 645,身體保養,390.20,PercentOff,39,38,true,
+MS-0646,頭皮護理精華－款式 646,頭髮保養,385.90,PercentOff,26,29,true,
+MS-0647,彩妝刷組－款式 647,彩妝,32.70,PercentOff,43,8,true,
+MS-0648,淡香水－款式 648,香氛,474.70,PercentOff,43,45,true,
+MS-0649,香氛蠟燭－款式 649,居家生活,293.70,PercentOff,31,21,true,
+MS-0650,旅行收納包－款式 650,配件與隨身用品,232.70,PercentOff,32,72,true,
+MS-0651,瑜珈毛巾－款式 651,健康生活,196.30,PercentOff,40,7,true,
+MS-0652,處方照護用品－款式 652,處方藥品,486.90,PercentOff,0,48,false,處方藥品不適用 Mega Sale 促銷。
+MS-0653,嬰幼兒配方奶粉一段－款式 653,嬰幼兒配方奶粉,460.80,PercentOff,0,34,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0654,數位禮品卡－款式 654,禮品卡,477.80,PercentOff,0,71,false,禮品卡不適用 Mega Sale 促銷。
+MS-0655,季節出清美妝組－款式 655,出清商品,189.40,PercentOff,0,60,false,出清商品不適用 Mega Sale 促銷。
+MS-0656,溫和潔顏乳－款式 656,肌膚保養,58.60,PercentOff,28,27,true,
+MS-0657,身體乳液－款式 657,身體保養,262.20,PercentOff,27,74,true,
+MS-0658,日用洗髮精－款式 658,頭髮保養,330.00,PercentOff,22,72,true,
+MS-0659,定妝粉餅－款式 659,彩妝,246.90,PercentOff,30,70,true,
+MS-0660,居家香氛噴霧－款式 660,香氛,191.20,PercentOff,48,6,true,
+MS-0661,織品收納盒－款式 661,居家生活,184.40,PercentOff,43,27,true,
+MS-0662,隨身鏡－款式 662,配件與隨身用品,398.10,PercentOff,20,23,true,
+MS-0663,筋膜滾筒－款式 663,健康生活,307.80,PercentOff,38,33,true,
+MS-0664,處方補充品－款式 664,處方藥品,229.50,PercentOff,0,41,false,處方藥品不適用 Mega Sale 促銷。
+MS-0665,嬰幼兒配方奶粉二段－款式 665,嬰幼兒配方奶粉,54.00,PercentOff,0,50,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0666,門市禮品卡－款式 666,禮品卡,484.20,PercentOff,0,59,false,禮品卡不適用 Mega Sale 促銷。
+MS-0667,上季陳列組－款式 667,出清商品,236.80,PercentOff,0,56,false,出清商品不適用 Mega Sale 促銷。
+MS-0668,保濕精華液－款式 668,肌膚保養,358.90,PercentOff,37,14,true,
+MS-0669,沐浴必備組－款式 669,身體保養,159.80,PercentOff,35,67,true,
+MS-0670,頭皮護理精華－款式 670,頭髮保養,16.20,PercentOff,48,19,true,
+MS-0671,彩妝刷組－款式 671,彩妝,218.40,PercentOff,23,29,true,
+MS-0672,淡香水－款式 672,香氛,478.60,PercentOff,36,79,true,
+MS-0673,香氛蠟燭－款式 673,居家生活,165.00,PercentOff,29,34,true,
+MS-0674,旅行收納包－款式 674,配件與隨身用品,91.50,PercentOff,27,21,true,
+MS-0675,瑜珈毛巾－款式 675,健康生活,71.10,PercentOff,22,26,true,
+MS-0676,處方照護用品－款式 676,處方藥品,185.50,PercentOff,0,0,false,處方藥品不適用 Mega Sale 促銷。
+MS-0677,嬰幼兒配方奶粉一段－款式 677,嬰幼兒配方奶粉,225.40,PercentOff,0,64,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0678,數位禮品卡－款式 678,禮品卡,32.00,PercentOff,0,22,false,禮品卡不適用 Mega Sale 促銷。
+MS-0679,季節出清美妝組－款式 679,出清商品,295.90,PercentOff,0,33,false,出清商品不適用 Mega Sale 促銷。
+MS-0680,溫和潔顏乳－款式 680,肌膚保養,173.80,PercentOff,44,71,true,
+MS-0681,身體乳液－款式 681,身體保養,312.60,PercentOff,30,74,true,
+MS-0682,日用洗髮精－款式 682,頭髮保養,113.60,PercentOff,20,16,true,
+MS-0683,定妝粉餅－款式 683,彩妝,149.60,PercentOff,27,35,true,
+MS-0684,居家香氛噴霧－款式 684,香氛,459.30,PercentOff,21,20,true,
+MS-0685,織品收納盒－款式 685,居家生活,258.10,PercentOff,43,59,true,
+MS-0686,隨身鏡－款式 686,配件與隨身用品,269.90,PercentOff,22,15,true,
+MS-0687,筋膜滾筒－款式 687,健康生活,460.50,PercentOff,44,71,true,
+MS-0688,處方補充品－款式 688,處方藥品,45.30,PercentOff,0,57,false,處方藥品不適用 Mega Sale 促銷。
+MS-0689,嬰幼兒配方奶粉二段－款式 689,嬰幼兒配方奶粉,385.80,PercentOff,0,25,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0690,門市禮品卡－款式 690,禮品卡,108.90,PercentOff,0,16,false,禮品卡不適用 Mega Sale 促銷。
+MS-0691,上季陳列組－款式 691,出清商品,218.60,PercentOff,0,57,false,出清商品不適用 Mega Sale 促銷。
+MS-0692,保濕精華液－款式 692,肌膚保養,329.70,PercentOff,23,25,true,
+MS-0693,沐浴必備組－款式 693,身體保養,430.10,PercentOff,32,37,true,
+MS-0694,頭皮護理精華－款式 694,頭髮保養,497.90,PercentOff,36,13,true,
+MS-0695,彩妝刷組－款式 695,彩妝,59.50,PercentOff,44,73,true,
+MS-0696,淡香水－款式 696,香氛,268.60,PercentOff,41,72,true,
+MS-0697,香氛蠟燭－款式 697,居家生活,279.90,PercentOff,47,28,true,
+MS-0698,旅行收納包－款式 698,配件與隨身用品,159.80,PercentOff,46,44,true,
+MS-0699,瑜珈毛巾－款式 699,健康生活,142.60,PercentOff,21,14,true,
+MS-0700,處方照護用品－款式 700,處方藥品,19.70,PercentOff,0,20,false,處方藥品不適用 Mega Sale 促銷。
+MS-0701,嬰幼兒配方奶粉一段－款式 701,嬰幼兒配方奶粉,185.60,PercentOff,0,23,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0702,數位禮品卡－款式 702,禮品卡,374.90,PercentOff,0,36,false,禮品卡不適用 Mega Sale 促銷。
+MS-0703,季節出清美妝組－款式 703,出清商品,137.80,PercentOff,0,13,false,出清商品不適用 Mega Sale 促銷。
+MS-0704,溫和潔顏乳－款式 704,肌膚保養,291.50,PercentOff,29,12,true,
+MS-0705,身體乳液－款式 705,身體保養,137.70,PercentOff,27,75,true,
+MS-0706,日用洗髮精－款式 706,頭髮保養,496.70,PercentOff,20,80,true,
+MS-0707,定妝粉餅－款式 707,彩妝,40.60,PercentOff,49,19,true,
+MS-0708,居家香氛噴霧－款式 708,香氛,154.40,PercentOff,24,47,true,
+MS-0709,織品收納盒－款式 709,居家生活,489.00,PercentOff,31,66,true,
+MS-0710,隨身鏡－款式 710,配件與隨身用品,32.30,PercentOff,26,12,true,
+MS-0711,筋膜滾筒－款式 711,健康生活,247.20,PercentOff,31,54,true,
+MS-0712,處方補充品－款式 712,處方藥品,234.30,PercentOff,0,3,false,處方藥品不適用 Mega Sale 促銷。
+MS-0713,嬰幼兒配方奶粉二段－款式 713,嬰幼兒配方奶粉,492.90,PercentOff,0,24,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0714,門市禮品卡－款式 714,禮品卡,478.70,PercentOff,0,80,false,禮品卡不適用 Mega Sale 促銷。
+MS-0715,上季陳列組－款式 715,出清商品,316.40,PercentOff,0,15,false,出清商品不適用 Mega Sale 促銷。
+MS-0716,保濕精華液－款式 716,肌膚保養,58.40,PercentOff,20,51,true,
+MS-0717,沐浴必備組－款式 717,身體保養,168.70,PercentOff,30,42,true,
+MS-0718,頭皮護理精華－款式 718,頭髮保養,219.00,PercentOff,20,59,true,
+MS-0719,彩妝刷組－款式 719,彩妝,276.80,PercentOff,41,19,true,
+MS-0720,淡香水－款式 720,香氛,338.00,PercentOff,48,54,true,
+MS-0721,香氛蠟燭－款式 721,居家生活,146.70,PercentOff,24,49,true,
+MS-0722,旅行收納包－款式 722,配件與隨身用品,215.70,PercentOff,50,10,true,
+MS-0723,瑜珈毛巾－款式 723,健康生活,453.80,PercentOff,42,42,true,
+MS-0724,處方照護用品－款式 724,處方藥品,441.20,PercentOff,0,49,false,處方藥品不適用 Mega Sale 促銷。
+MS-0725,嬰幼兒配方奶粉一段－款式 725,嬰幼兒配方奶粉,375.90,PercentOff,0,5,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0726,數位禮品卡－款式 726,禮品卡,128.30,PercentOff,0,78,false,禮品卡不適用 Mega Sale 促銷。
+MS-0727,季節出清美妝組－款式 727,出清商品,247.30,PercentOff,0,7,false,出清商品不適用 Mega Sale 促銷。
+MS-0728,溫和潔顏乳－款式 728,肌膚保養,77.10,PercentOff,32,15,true,
+MS-0729,身體乳液－款式 729,身體保養,171.20,PercentOff,47,38,true,
+MS-0730,日用洗髮精－款式 730,頭髮保養,439.80,PercentOff,30,32,true,
+MS-0731,定妝粉餅－款式 731,彩妝,448.80,PercentOff,35,25,true,
+MS-0732,居家香氛噴霧－款式 732,香氛,176.50,PercentOff,40,6,true,
+MS-0733,織品收納盒－款式 733,居家生活,447.50,PercentOff,21,5,true,
+MS-0734,隨身鏡－款式 734,配件與隨身用品,402.40,PercentOff,21,22,true,
+MS-0735,筋膜滾筒－款式 735,健康生活,360.70,PercentOff,46,51,true,
+MS-0736,處方補充品－款式 736,處方藥品,284.70,PercentOff,0,57,false,處方藥品不適用 Mega Sale 促銷。
+MS-0737,嬰幼兒配方奶粉二段－款式 737,嬰幼兒配方奶粉,275.30,PercentOff,0,78,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0738,門市禮品卡－款式 738,禮品卡,88.10,PercentOff,0,75,false,禮品卡不適用 Mega Sale 促銷。
+MS-0739,上季陳列組－款式 739,出清商品,421.00,PercentOff,0,41,false,出清商品不適用 Mega Sale 促銷。
+MS-0740,保濕精華液－款式 740,肌膚保養,271.10,PercentOff,25,67,true,
+MS-0741,沐浴必備組－款式 741,身體保養,490.90,PercentOff,33,51,true,
+MS-0742,頭皮護理精華－款式 742,頭髮保養,359.70,PercentOff,28,7,true,
+MS-0743,彩妝刷組－款式 743,彩妝,288.40,PercentOff,22,57,true,
+MS-0744,淡香水－款式 744,香氛,210.20,PercentOff,44,39,true,
+MS-0745,香氛蠟燭－款式 745,居家生活,441.10,PercentOff,20,48,true,
+MS-0746,旅行收納包－款式 746,配件與隨身用品,372.40,PercentOff,40,9,true,
+MS-0747,瑜珈毛巾－款式 747,健康生活,51.70,PercentOff,29,48,true,
+MS-0748,處方照護用品－款式 748,處方藥品,450.10,PercentOff,0,24,false,處方藥品不適用 Mega Sale 促銷。
+MS-0749,嬰幼兒配方奶粉一段－款式 749,嬰幼兒配方奶粉,26.00,PercentOff,0,49,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0750,數位禮品卡－款式 750,禮品卡,434.40,PercentOff,0,20,false,禮品卡不適用 Mega Sale 促銷。
+MS-0751,季節出清美妝組－款式 751,出清商品,496.30,PercentOff,0,18,false,出清商品不適用 Mega Sale 促銷。
+MS-0752,溫和潔顏乳－款式 752,肌膚保養,465.60,PercentOff,37,3,true,
+MS-0753,身體乳液－款式 753,身體保養,197.70,PercentOff,47,1,true,
+MS-0754,日用洗髮精－款式 754,頭髮保養,92.90,PercentOff,39,44,true,
+MS-0755,定妝粉餅－款式 755,彩妝,256.70,PercentOff,26,14,true,
+MS-0756,居家香氛噴霧－款式 756,香氛,360.90,PercentOff,40,43,true,
+MS-0757,織品收納盒－款式 757,居家生活,184.80,PercentOff,29,41,true,
+MS-0758,隨身鏡－款式 758,配件與隨身用品,341.70,PercentOff,33,58,true,
+MS-0759,筋膜滾筒－款式 759,健康生活,188.20,PercentOff,31,16,true,
+MS-0760,處方補充品－款式 760,處方藥品,205.10,PercentOff,0,53,false,處方藥品不適用 Mega Sale 促銷。
+MS-0761,嬰幼兒配方奶粉二段－款式 761,嬰幼兒配方奶粉,200.50,PercentOff,0,9,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0762,門市禮品卡－款式 762,禮品卡,208.30,PercentOff,0,3,false,禮品卡不適用 Mega Sale 促銷。
+MS-0763,上季陳列組－款式 763,出清商品,350.00,PercentOff,0,33,false,出清商品不適用 Mega Sale 促銷。
+MS-0764,保濕精華液－款式 764,肌膚保養,379.60,PercentOff,48,28,true,
+MS-0765,沐浴必備組－款式 765,身體保養,104.90,PercentOff,47,20,true,
+MS-0766,頭皮護理精華－款式 766,頭髮保養,371.20,PercentOff,43,38,true,
+MS-0767,彩妝刷組－款式 767,彩妝,298.80,PercentOff,49,40,true,
+MS-0768,淡香水－款式 768,香氛,477.90,PercentOff,21,1,true,
+MS-0769,香氛蠟燭－款式 769,居家生活,147.40,PercentOff,30,15,true,
+MS-0770,旅行收納包－款式 770,配件與隨身用品,243.10,PercentOff,48,36,true,
+MS-0771,瑜珈毛巾－款式 771,健康生活,338.40,PercentOff,44,25,true,
+MS-0772,處方照護用品－款式 772,處方藥品,417.20,PercentOff,0,20,false,處方藥品不適用 Mega Sale 促銷。
+MS-0773,嬰幼兒配方奶粉一段－款式 773,嬰幼兒配方奶粉,288.80,PercentOff,0,28,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0774,數位禮品卡－款式 774,禮品卡,228.10,PercentOff,0,7,false,禮品卡不適用 Mega Sale 促銷。
+MS-0775,季節出清美妝組－款式 775,出清商品,243.90,PercentOff,0,9,false,出清商品不適用 Mega Sale 促銷。
+MS-0776,溫和潔顏乳－款式 776,肌膚保養,280.40,PercentOff,48,59,true,
+MS-0777,身體乳液－款式 777,身體保養,93.40,PercentOff,40,48,true,
+MS-0778,日用洗髮精－款式 778,頭髮保養,228.80,PercentOff,39,6,true,
+MS-0779,定妝粉餅－款式 779,彩妝,236.00,PercentOff,41,0,true,
+MS-0780,居家香氛噴霧－款式 780,香氛,376.00,PercentOff,45,21,true,
+MS-0781,織品收納盒－款式 781,居家生活,464.10,PercentOff,27,58,true,
+MS-0782,隨身鏡－款式 782,配件與隨身用品,20.70,PercentOff,31,77,true,
+MS-0783,筋膜滾筒－款式 783,健康生活,431.40,PercentOff,46,69,true,
+MS-0784,處方補充品－款式 784,處方藥品,256.60,PercentOff,0,44,false,處方藥品不適用 Mega Sale 促銷。
+MS-0785,嬰幼兒配方奶粉二段－款式 785,嬰幼兒配方奶粉,400.50,PercentOff,0,49,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0786,門市禮品卡－款式 786,禮品卡,452.20,PercentOff,0,48,false,禮品卡不適用 Mega Sale 促銷。
+MS-0787,上季陳列組－款式 787,出清商品,252.30,PercentOff,0,69,false,出清商品不適用 Mega Sale 促銷。
+MS-0788,保濕精華液－款式 788,肌膚保養,330.20,PercentOff,31,59,true,
+MS-0789,沐浴必備組－款式 789,身體保養,297.20,PercentOff,23,58,true,
+MS-0790,頭皮護理精華－款式 790,頭髮保養,418.10,PercentOff,31,19,true,
+MS-0791,彩妝刷組－款式 791,彩妝,494.30,PercentOff,33,2,true,
+MS-0792,淡香水－款式 792,香氛,288.50,PercentOff,25,27,true,
+MS-0793,香氛蠟燭－款式 793,居家生活,385.40,PercentOff,24,43,true,
+MS-0794,旅行收納包－款式 794,配件與隨身用品,67.80,PercentOff,29,71,true,
+MS-0795,瑜珈毛巾－款式 795,健康生活,150.10,PercentOff,26,28,true,
+MS-0796,處方照護用品－款式 796,處方藥品,175.30,PercentOff,0,22,false,處方藥品不適用 Mega Sale 促銷。
+MS-0797,嬰幼兒配方奶粉一段－款式 797,嬰幼兒配方奶粉,111.30,PercentOff,0,6,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0798,數位禮品卡－款式 798,禮品卡,274.50,PercentOff,0,79,false,禮品卡不適用 Mega Sale 促銷。
+MS-0799,季節出清美妝組－款式 799,出清商品,489.60,PercentOff,0,20,false,出清商品不適用 Mega Sale 促銷。
+MS-0800,溫和潔顏乳－款式 800,肌膚保養,155.80,PercentOff,27,12,true,
+MS-0801,身體乳液－款式 801,身體保養,150.60,PercentOff,25,43,true,
+MS-0802,日用洗髮精－款式 802,頭髮保養,495.50,PercentOff,41,67,true,
+MS-0803,定妝粉餅－款式 803,彩妝,78.50,PercentOff,48,46,true,
+MS-0804,居家香氛噴霧－款式 804,香氛,117.40,PercentOff,23,78,true,
+MS-0805,織品收納盒－款式 805,居家生活,97.20,PercentOff,20,55,true,
+MS-0806,隨身鏡－款式 806,配件與隨身用品,386.80,PercentOff,27,32,true,
+MS-0807,筋膜滾筒－款式 807,健康生活,383.00,PercentOff,29,28,true,
+MS-0808,處方補充品－款式 808,處方藥品,492.10,PercentOff,0,12,false,處方藥品不適用 Mega Sale 促銷。
+MS-0809,嬰幼兒配方奶粉二段－款式 809,嬰幼兒配方奶粉,128.40,PercentOff,0,78,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0810,門市禮品卡－款式 810,禮品卡,293.20,PercentOff,0,77,false,禮品卡不適用 Mega Sale 促銷。
+MS-0811,上季陳列組－款式 811,出清商品,47.90,PercentOff,0,50,false,出清商品不適用 Mega Sale 促銷。
+MS-0812,保濕精華液－款式 812,肌膚保養,367.40,PercentOff,39,80,true,
+MS-0813,沐浴必備組－款式 813,身體保養,72.00,PercentOff,34,20,true,
+MS-0814,頭皮護理精華－款式 814,頭髮保養,326.20,PercentOff,26,79,true,
+MS-0815,彩妝刷組－款式 815,彩妝,442.70,PercentOff,31,21,true,
+MS-0816,淡香水－款式 816,香氛,180.70,PercentOff,26,8,true,
+MS-0817,香氛蠟燭－款式 817,居家生活,368.00,PercentOff,26,22,true,
+MS-0818,旅行收納包－款式 818,配件與隨身用品,22.60,PercentOff,24,31,true,
+MS-0819,瑜珈毛巾－款式 819,健康生活,229.70,PercentOff,33,0,true,
+MS-0820,處方照護用品－款式 820,處方藥品,42.70,PercentOff,0,24,false,處方藥品不適用 Mega Sale 促銷。
+MS-0821,嬰幼兒配方奶粉一段－款式 821,嬰幼兒配方奶粉,370.90,PercentOff,0,3,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0822,數位禮品卡－款式 822,禮品卡,147.60,PercentOff,0,42,false,禮品卡不適用 Mega Sale 促銷。
+MS-0823,季節出清美妝組－款式 823,出清商品,384.40,PercentOff,0,52,false,出清商品不適用 Mega Sale 促銷。
+MS-0824,溫和潔顏乳－款式 824,肌膚保養,71.80,PercentOff,42,61,true,
+MS-0825,身體乳液－款式 825,身體保養,47.00,PercentOff,37,34,true,
+MS-0826,日用洗髮精－款式 826,頭髮保養,25.10,PercentOff,21,30,true,
+MS-0827,定妝粉餅－款式 827,彩妝,117.20,PercentOff,47,72,true,
+MS-0828,居家香氛噴霧－款式 828,香氛,24.50,PercentOff,47,27,true,
+MS-0829,織品收納盒－款式 829,居家生活,488.30,PercentOff,43,26,true,
+MS-0830,隨身鏡－款式 830,配件與隨身用品,484.10,PercentOff,30,19,true,
+MS-0831,筋膜滾筒－款式 831,健康生活,126.10,PercentOff,50,58,true,
+MS-0832,處方補充品－款式 832,處方藥品,257.90,PercentOff,0,10,false,處方藥品不適用 Mega Sale 促銷。
+MS-0833,嬰幼兒配方奶粉二段－款式 833,嬰幼兒配方奶粉,102.20,PercentOff,0,36,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0834,門市禮品卡－款式 834,禮品卡,394.00,PercentOff,0,45,false,禮品卡不適用 Mega Sale 促銷。
+MS-0835,上季陳列組－款式 835,出清商品,249.00,PercentOff,0,13,false,出清商品不適用 Mega Sale 促銷。
+MS-0836,保濕精華液－款式 836,肌膚保養,440.30,PercentOff,48,46,true,
+MS-0837,沐浴必備組－款式 837,身體保養,160.20,PercentOff,41,73,true,
+MS-0838,頭皮護理精華－款式 838,頭髮保養,287.10,PercentOff,33,3,true,
+MS-0839,彩妝刷組－款式 839,彩妝,137.30,PercentOff,48,59,true,
+MS-0840,淡香水－款式 840,香氛,315.00,PercentOff,48,62,true,
+MS-0841,香氛蠟燭－款式 841,居家生活,453.80,PercentOff,44,75,true,
+MS-0842,旅行收納包－款式 842,配件與隨身用品,119.90,PercentOff,49,53,true,
+MS-0843,瑜珈毛巾－款式 843,健康生活,177.40,PercentOff,43,24,true,
+MS-0844,處方照護用品－款式 844,處方藥品,152.70,PercentOff,0,18,false,處方藥品不適用 Mega Sale 促銷。
+MS-0845,嬰幼兒配方奶粉一段－款式 845,嬰幼兒配方奶粉,13.10,PercentOff,0,17,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0846,數位禮品卡－款式 846,禮品卡,430.20,PercentOff,0,7,false,禮品卡不適用 Mega Sale 促銷。
+MS-0847,季節出清美妝組－款式 847,出清商品,144.80,PercentOff,0,68,false,出清商品不適用 Mega Sale 促銷。
+MS-0848,溫和潔顏乳－款式 848,肌膚保養,348.80,PercentOff,38,32,true,
+MS-0849,身體乳液－款式 849,身體保養,384.60,PercentOff,23,47,true,
+MS-0850,日用洗髮精－款式 850,頭髮保養,35.00,PercentOff,29,34,true,
+MS-0851,定妝粉餅－款式 851,彩妝,349.70,PercentOff,45,45,true,
+MS-0852,居家香氛噴霧－款式 852,香氛,21.90,PercentOff,21,14,true,
+MS-0853,織品收納盒－款式 853,居家生活,260.30,PercentOff,33,4,true,
+MS-0854,隨身鏡－款式 854,配件與隨身用品,301.60,PercentOff,47,62,true,
+MS-0855,筋膜滾筒－款式 855,健康生活,181.00,PercentOff,42,60,true,
+MS-0856,處方補充品－款式 856,處方藥品,64.80,PercentOff,0,11,false,處方藥品不適用 Mega Sale 促銷。
+MS-0857,嬰幼兒配方奶粉二段－款式 857,嬰幼兒配方奶粉,466.20,PercentOff,0,9,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0858,門市禮品卡－款式 858,禮品卡,42.60,PercentOff,0,32,false,禮品卡不適用 Mega Sale 促銷。
+MS-0859,上季陳列組－款式 859,出清商品,281.70,PercentOff,0,78,false,出清商品不適用 Mega Sale 促銷。
+MS-0860,保濕精華液－款式 860,肌膚保養,165.20,PercentOff,21,27,true,
+MS-0861,沐浴必備組－款式 861,身體保養,381.60,PercentOff,23,33,true,
+MS-0862,頭皮護理精華－款式 862,頭髮保養,149.20,PercentOff,27,30,true,
+MS-0863,彩妝刷組－款式 863,彩妝,276.10,PercentOff,33,54,true,
+MS-0864,淡香水－款式 864,香氛,14.70,PercentOff,21,50,true,
+MS-0865,香氛蠟燭－款式 865,居家生活,327.80,PercentOff,47,44,true,
+MS-0866,旅行收納包－款式 866,配件與隨身用品,129.80,PercentOff,20,30,true,
+MS-0867,瑜珈毛巾－款式 867,健康生活,163.80,PercentOff,24,31,true,
+MS-0868,處方照護用品－款式 868,處方藥品,180.30,PercentOff,0,73,false,處方藥品不適用 Mega Sale 促銷。
+MS-0869,嬰幼兒配方奶粉一段－款式 869,嬰幼兒配方奶粉,478.30,PercentOff,0,75,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0870,數位禮品卡－款式 870,禮品卡,418.30,PercentOff,0,70,false,禮品卡不適用 Mega Sale 促銷。
+MS-0871,季節出清美妝組－款式 871,出清商品,287.60,PercentOff,0,28,false,出清商品不適用 Mega Sale 促銷。
+MS-0872,溫和潔顏乳－款式 872,肌膚保養,31.60,PercentOff,42,58,true,
+MS-0873,身體乳液－款式 873,身體保養,256.00,PercentOff,43,61,true,
+MS-0874,日用洗髮精－款式 874,頭髮保養,178.40,PercentOff,40,8,true,
+MS-0875,定妝粉餅－款式 875,彩妝,319.70,PercentOff,46,11,true,
+MS-0876,居家香氛噴霧－款式 876,香氛,443.50,PercentOff,29,29,true,
+MS-0877,織品收納盒－款式 877,居家生活,429.70,PercentOff,32,20,true,
+MS-0878,隨身鏡－款式 878,配件與隨身用品,396.90,PercentOff,21,63,true,
+MS-0879,筋膜滾筒－款式 879,健康生活,303.60,PercentOff,45,71,true,
+MS-0880,處方補充品－款式 880,處方藥品,246.50,PercentOff,0,33,false,處方藥品不適用 Mega Sale 促銷。
+MS-0881,嬰幼兒配方奶粉二段－款式 881,嬰幼兒配方奶粉,451.60,PercentOff,0,39,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0882,門市禮品卡－款式 882,禮品卡,206.90,PercentOff,0,70,false,禮品卡不適用 Mega Sale 促銷。
+MS-0883,上季陳列組－款式 883,出清商品,231.30,PercentOff,0,73,false,出清商品不適用 Mega Sale 促銷。
+MS-0884,保濕精華液－款式 884,肌膚保養,344.70,PercentOff,46,61,true,
+MS-0885,沐浴必備組－款式 885,身體保養,113.10,PercentOff,30,50,true,
+MS-0886,頭皮護理精華－款式 886,頭髮保養,8.60,PercentOff,46,6,true,
+MS-0887,彩妝刷組－款式 887,彩妝,325.00,PercentOff,20,55,true,
+MS-0888,淡香水－款式 888,香氛,144.40,PercentOff,45,71,true,
+MS-0889,香氛蠟燭－款式 889,居家生活,361.20,PercentOff,43,59,true,
+MS-0890,旅行收納包－款式 890,配件與隨身用品,186.60,PercentOff,23,18,true,
+MS-0891,瑜珈毛巾－款式 891,健康生活,35.60,PercentOff,32,12,true,
+MS-0892,處方照護用品－款式 892,處方藥品,146.70,PercentOff,0,41,false,處方藥品不適用 Mega Sale 促銷。
+MS-0893,嬰幼兒配方奶粉一段－款式 893,嬰幼兒配方奶粉,55.70,PercentOff,0,53,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0894,數位禮品卡－款式 894,禮品卡,272.30,PercentOff,0,65,false,禮品卡不適用 Mega Sale 促銷。
+MS-0895,季節出清美妝組－款式 895,出清商品,36.00,PercentOff,0,48,false,出清商品不適用 Mega Sale 促銷。
+MS-0896,溫和潔顏乳－款式 896,肌膚保養,131.40,PercentOff,23,73,true,
+MS-0897,身體乳液－款式 897,身體保養,19.00,PercentOff,46,61,true,
+MS-0898,日用洗髮精－款式 898,頭髮保養,232.40,PercentOff,27,59,true,
+MS-0899,定妝粉餅－款式 899,彩妝,263.80,PercentOff,38,63,true,
+MS-0900,居家香氛噴霧－款式 900,香氛,497.60,PercentOff,48,24,true,
+MS-0901,織品收納盒－款式 901,居家生活,463.20,PercentOff,35,6,true,
+MS-0902,隨身鏡－款式 902,配件與隨身用品,103.70,PercentOff,23,10,true,
+MS-0903,筋膜滾筒－款式 903,健康生活,391.50,PercentOff,37,66,true,
+MS-0904,處方補充品－款式 904,處方藥品,312.40,PercentOff,0,7,false,處方藥品不適用 Mega Sale 促銷。
+MS-0905,嬰幼兒配方奶粉二段－款式 905,嬰幼兒配方奶粉,369.10,PercentOff,0,73,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0906,門市禮品卡－款式 906,禮品卡,478.90,PercentOff,0,71,false,禮品卡不適用 Mega Sale 促銷。
+MS-0907,上季陳列組－款式 907,出清商品,434.50,PercentOff,0,47,false,出清商品不適用 Mega Sale 促銷。
+MS-0908,保濕精華液－款式 908,肌膚保養,413.50,PercentOff,37,65,true,
+MS-0909,沐浴必備組－款式 909,身體保養,388.50,PercentOff,31,15,true,
+MS-0910,頭皮護理精華－款式 910,頭髮保養,139.60,PercentOff,37,44,true,
+MS-0911,彩妝刷組－款式 911,彩妝,20.70,PercentOff,41,66,true,
+MS-0912,淡香水－款式 912,香氛,147.80,PercentOff,31,18,true,
+MS-0913,香氛蠟燭－款式 913,居家生活,180.40,PercentOff,45,51,true,
+MS-0914,旅行收納包－款式 914,配件與隨身用品,290.50,PercentOff,24,74,true,
+MS-0915,瑜珈毛巾－款式 915,健康生活,36.00,PercentOff,25,59,true,
+MS-0916,處方照護用品－款式 916,處方藥品,435.80,PercentOff,0,28,false,處方藥品不適用 Mega Sale 促銷。
+MS-0917,嬰幼兒配方奶粉一段－款式 917,嬰幼兒配方奶粉,294.50,PercentOff,0,41,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0918,數位禮品卡－款式 918,禮品卡,54.70,PercentOff,0,67,false,禮品卡不適用 Mega Sale 促銷。
+MS-0919,季節出清美妝組－款式 919,出清商品,178.60,PercentOff,0,6,false,出清商品不適用 Mega Sale 促銷。
+MS-0920,溫和潔顏乳－款式 920,肌膚保養,398.30,PercentOff,36,17,true,
+MS-0921,身體乳液－款式 921,身體保養,422.80,PercentOff,50,35,true,
+MS-0922,日用洗髮精－款式 922,頭髮保養,253.80,PercentOff,35,21,true,
+MS-0923,定妝粉餅－款式 923,彩妝,315.70,PercentOff,35,50,true,
+MS-0924,居家香氛噴霧－款式 924,香氛,497.40,PercentOff,37,38,true,
+MS-0925,織品收納盒－款式 925,居家生活,465.90,PercentOff,32,50,true,
+MS-0926,隨身鏡－款式 926,配件與隨身用品,271.00,PercentOff,27,62,true,
+MS-0927,筋膜滾筒－款式 927,健康生活,85.30,PercentOff,26,71,true,
+MS-0928,處方補充品－款式 928,處方藥品,301.20,PercentOff,0,6,false,處方藥品不適用 Mega Sale 促銷。
+MS-0929,嬰幼兒配方奶粉二段－款式 929,嬰幼兒配方奶粉,116.40,PercentOff,0,31,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0930,門市禮品卡－款式 930,禮品卡,476.60,PercentOff,0,3,false,禮品卡不適用 Mega Sale 促銷。
+MS-0931,上季陳列組－款式 931,出清商品,81.90,PercentOff,0,24,false,出清商品不適用 Mega Sale 促銷。
+MS-0932,保濕精華液－款式 932,肌膚保養,462.80,PercentOff,41,31,true,
+MS-0933,沐浴必備組－款式 933,身體保養,348.60,PercentOff,26,9,true,
+MS-0934,頭皮護理精華－款式 934,頭髮保養,409.40,PercentOff,45,77,true,
+MS-0935,彩妝刷組－款式 935,彩妝,10.30,PercentOff,26,20,true,
+MS-0936,淡香水－款式 936,香氛,181.60,PercentOff,28,22,true,
+MS-0937,香氛蠟燭－款式 937,居家生活,282.80,PercentOff,47,20,true,
+MS-0938,旅行收納包－款式 938,配件與隨身用品,44.90,PercentOff,20,32,true,
+MS-0939,瑜珈毛巾－款式 939,健康生活,407.30,PercentOff,38,51,true,
+MS-0940,處方照護用品－款式 940,處方藥品,227.50,PercentOff,0,70,false,處方藥品不適用 Mega Sale 促銷。
+MS-0941,嬰幼兒配方奶粉一段－款式 941,嬰幼兒配方奶粉,257.10,PercentOff,0,73,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0942,數位禮品卡－款式 942,禮品卡,86.00,PercentOff,0,50,false,禮品卡不適用 Mega Sale 促銷。
+MS-0943,季節出清美妝組－款式 943,出清商品,255.00,PercentOff,0,9,false,出清商品不適用 Mega Sale 促銷。
+MS-0944,溫和潔顏乳－款式 944,肌膚保養,352.30,PercentOff,46,20,true,
+MS-0945,身體乳液－款式 945,身體保養,291.30,PercentOff,42,61,true,
+MS-0946,日用洗髮精－款式 946,頭髮保養,278.40,PercentOff,25,62,true,
+MS-0947,定妝粉餅－款式 947,彩妝,51.10,PercentOff,20,75,true,
+MS-0948,居家香氛噴霧－款式 948,香氛,168.70,PercentOff,40,37,true,
+MS-0949,織品收納盒－款式 949,居家生活,358.50,PercentOff,37,29,true,
+MS-0950,隨身鏡－款式 950,配件與隨身用品,382.10,PercentOff,50,21,true,
+MS-0951,筋膜滾筒－款式 951,健康生活,204.30,PercentOff,43,11,true,
+MS-0952,處方補充品－款式 952,處方藥品,226.80,PercentOff,0,20,false,處方藥品不適用 Mega Sale 促銷。
+MS-0953,嬰幼兒配方奶粉二段－款式 953,嬰幼兒配方奶粉,463.20,PercentOff,0,51,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0954,門市禮品卡－款式 954,禮品卡,162.30,PercentOff,0,7,false,禮品卡不適用 Mega Sale 促銷。
+MS-0955,上季陳列組－款式 955,出清商品,294.70,PercentOff,0,60,false,出清商品不適用 Mega Sale 促銷。
+MS-0956,保濕精華液－款式 956,肌膚保養,160.70,PercentOff,33,66,true,
+MS-0957,沐浴必備組－款式 957,身體保養,311.70,PercentOff,23,29,true,
+MS-0958,頭皮護理精華－款式 958,頭髮保養,230.60,PercentOff,38,10,true,
+MS-0959,彩妝刷組－款式 959,彩妝,293.30,PercentOff,30,12,true,
+MS-0960,淡香水－款式 960,香氛,246.10,PercentOff,40,80,true,
+MS-0961,香氛蠟燭－款式 961,居家生活,233.50,PercentOff,36,3,true,
+MS-0962,旅行收納包－款式 962,配件與隨身用品,463.20,PercentOff,45,7,true,
+MS-0963,瑜珈毛巾－款式 963,健康生活,28.20,PercentOff,28,66,true,
+MS-0964,處方照護用品－款式 964,處方藥品,214.80,PercentOff,0,55,false,處方藥品不適用 Mega Sale 促銷。
+MS-0965,嬰幼兒配方奶粉一段－款式 965,嬰幼兒配方奶粉,382.90,PercentOff,0,57,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0966,數位禮品卡－款式 966,禮品卡,202.10,PercentOff,0,8,false,禮品卡不適用 Mega Sale 促銷。
+MS-0967,季節出清美妝組－款式 967,出清商品,201.20,PercentOff,0,57,false,出清商品不適用 Mega Sale 促銷。
+MS-0968,溫和潔顏乳－款式 968,肌膚保養,333.20,PercentOff,47,68,true,
+MS-0969,身體乳液－款式 969,身體保養,424.30,PercentOff,37,57,true,
+MS-0970,日用洗髮精－款式 970,頭髮保養,397.30,PercentOff,23,75,true,
+MS-0971,定妝粉餅－款式 971,彩妝,205.90,PercentOff,41,59,true,
+MS-0972,居家香氛噴霧－款式 972,香氛,481.70,PercentOff,37,8,true,
+MS-0973,織品收納盒－款式 973,居家生活,450.90,PercentOff,38,29,true,
+MS-0974,隨身鏡－款式 974,配件與隨身用品,217.70,PercentOff,33,39,true,
+MS-0975,筋膜滾筒－款式 975,健康生活,466.30,PercentOff,39,69,true,
+MS-0976,處方補充品－款式 976,處方藥品,253.90,PercentOff,0,53,false,處方藥品不適用 Mega Sale 促銷。
+MS-0977,嬰幼兒配方奶粉二段－款式 977,嬰幼兒配方奶粉,121.70,PercentOff,0,41,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0978,門市禮品卡－款式 978,禮品卡,28.20,PercentOff,0,56,false,禮品卡不適用 Mega Sale 促銷。
+MS-0979,上季陳列組－款式 979,出清商品,247.10,PercentOff,0,15,false,出清商品不適用 Mega Sale 促銷。
+MS-0980,保濕精華液－款式 980,肌膚保養,321.10,PercentOff,24,74,true,
+MS-0981,沐浴必備組－款式 981,身體保養,409.70,PercentOff,47,64,true,
+MS-0982,頭皮護理精華－款式 982,頭髮保養,366.70,PercentOff,42,20,true,
+MS-0983,彩妝刷組－款式 983,彩妝,207.90,PercentOff,28,29,true,
+MS-0984,淡香水－款式 984,香氛,238.60,PercentOff,25,19,true,
+MS-0985,香氛蠟燭－款式 985,居家生活,391.50,PercentOff,23,34,true,
+MS-0986,旅行收納包－款式 986,配件與隨身用品,340.00,PercentOff,39,25,true,
+MS-0987,瑜珈毛巾－款式 987,健康生活,389.50,PercentOff,23,11,true,
+MS-0988,處方照護用品－款式 988,處方藥品,222.30,PercentOff,0,17,false,處方藥品不適用 Mega Sale 促銷。
+MS-0989,嬰幼兒配方奶粉一段－款式 989,嬰幼兒配方奶粉,384.00,PercentOff,0,45,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-0990,數位禮品卡－款式 990,禮品卡,83.90,PercentOff,0,26,false,禮品卡不適用 Mega Sale 促銷。
+MS-0991,季節出清美妝組－款式 991,出清商品,364.60,PercentOff,0,9,false,出清商品不適用 Mega Sale 促銷。
+MS-0992,溫和潔顏乳－款式 992,肌膚保養,227.50,PercentOff,24,75,true,
+MS-0993,身體乳液－款式 993,身體保養,465.20,PercentOff,28,52,true,
+MS-0994,日用洗髮精－款式 994,頭髮保養,256.20,PercentOff,21,66,true,
+MS-0995,定妝粉餅－款式 995,彩妝,166.30,PercentOff,29,32,true,
+MS-0996,居家香氛噴霧－款式 996,香氛,244.60,PercentOff,31,38,true,
+MS-0997,織品收納盒－款式 997,居家生活,257.50,PercentOff,21,41,true,
+MS-0998,隨身鏡－款式 998,配件與隨身用品,397.60,PercentOff,46,43,true,
+MS-0999,筋膜滾筒－款式 999,健康生活,224.60,PercentOff,21,51,true,
+MS-1000,處方補充品－款式 1000,處方藥品,493.70,PercentOff,0,75,false,處方藥品不適用 Mega Sale 促銷。
+MS-1001,嬰幼兒配方奶粉二段－款式 1001,嬰幼兒配方奶粉,453.30,PercentOff,0,55,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1002,門市禮品卡－款式 1002,禮品卡,46.00,PercentOff,0,68,false,禮品卡不適用 Mega Sale 促銷。
+MS-1003,上季陳列組－款式 1003,出清商品,452.60,PercentOff,0,60,false,出清商品不適用 Mega Sale 促銷。
+MS-1004,保濕精華液－款式 1004,肌膚保養,394.60,PercentOff,38,53,true,
+MS-1005,沐浴必備組－款式 1005,身體保養,35.50,PercentOff,26,50,true,
+MS-1006,頭皮護理精華－款式 1006,頭髮保養,250.80,PercentOff,44,75,true,
+MS-1007,彩妝刷組－款式 1007,彩妝,445.10,PercentOff,38,21,true,
+MS-1008,淡香水－款式 1008,香氛,97.20,PercentOff,37,19,true,
+MS-1009,香氛蠟燭－款式 1009,居家生活,292.20,PercentOff,31,52,true,
+MS-1010,旅行收納包－款式 1010,配件與隨身用品,210.40,PercentOff,40,6,true,
+MS-1011,瑜珈毛巾－款式 1011,健康生活,65.60,PercentOff,26,0,true,
+MS-1012,處方照護用品－款式 1012,處方藥品,227.10,PercentOff,0,1,false,處方藥品不適用 Mega Sale 促銷。
+MS-1013,嬰幼兒配方奶粉一段－款式 1013,嬰幼兒配方奶粉,400.60,PercentOff,0,70,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1014,數位禮品卡－款式 1014,禮品卡,273.00,PercentOff,0,22,false,禮品卡不適用 Mega Sale 促銷。
+MS-1015,季節出清美妝組－款式 1015,出清商品,332.00,PercentOff,0,55,false,出清商品不適用 Mega Sale 促銷。
+MS-1016,溫和潔顏乳－款式 1016,肌膚保養,28.20,PercentOff,46,11,true,
+MS-1017,身體乳液－款式 1017,身體保養,331.90,PercentOff,33,18,true,
+MS-1018,日用洗髮精－款式 1018,頭髮保養,374.30,PercentOff,48,56,true,
+MS-1019,定妝粉餅－款式 1019,彩妝,292.20,PercentOff,25,27,true,
+MS-1020,居家香氛噴霧－款式 1020,香氛,302.50,PercentOff,22,43,true,
+MS-1021,織品收納盒－款式 1021,居家生活,279.00,PercentOff,37,14,true,
+MS-1022,隨身鏡－款式 1022,配件與隨身用品,447.10,PercentOff,36,29,true,
+MS-1023,筋膜滾筒－款式 1023,健康生活,322.30,PercentOff,32,50,true,
+MS-1024,處方補充品－款式 1024,處方藥品,486.70,PercentOff,0,20,false,處方藥品不適用 Mega Sale 促銷。
+MS-1025,嬰幼兒配方奶粉二段－款式 1025,嬰幼兒配方奶粉,96.20,PercentOff,0,19,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1026,門市禮品卡－款式 1026,禮品卡,403.60,PercentOff,0,24,false,禮品卡不適用 Mega Sale 促銷。
+MS-1027,上季陳列組－款式 1027,出清商品,382.20,PercentOff,0,75,false,出清商品不適用 Mega Sale 促銷。
+MS-1028,保濕精華液－款式 1028,肌膚保養,255.40,PercentOff,36,66,true,
+MS-1029,沐浴必備組－款式 1029,身體保養,194.60,PercentOff,31,7,true,
+MS-1030,頭皮護理精華－款式 1030,頭髮保養,494.00,PercentOff,25,59,true,
+MS-1031,彩妝刷組－款式 1031,彩妝,417.00,PercentOff,33,68,true,
+MS-1032,淡香水－款式 1032,香氛,10.00,PercentOff,23,12,true,
+MS-1033,香氛蠟燭－款式 1033,居家生活,482.30,PercentOff,22,27,true,
+MS-1034,旅行收納包－款式 1034,配件與隨身用品,234.50,PercentOff,40,35,true,
+MS-1035,瑜珈毛巾－款式 1035,健康生活,65.90,PercentOff,32,49,true,
+MS-1036,處方照護用品－款式 1036,處方藥品,43.40,PercentOff,0,41,false,處方藥品不適用 Mega Sale 促銷。
+MS-1037,嬰幼兒配方奶粉一段－款式 1037,嬰幼兒配方奶粉,442.30,PercentOff,0,29,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1038,數位禮品卡－款式 1038,禮品卡,356.50,PercentOff,0,10,false,禮品卡不適用 Mega Sale 促銷。
+MS-1039,季節出清美妝組－款式 1039,出清商品,406.30,PercentOff,0,0,false,出清商品不適用 Mega Sale 促銷。
+MS-1040,溫和潔顏乳－款式 1040,肌膚保養,435.10,PercentOff,34,74,true,
+MS-1041,身體乳液－款式 1041,身體保養,263.00,PercentOff,49,61,true,
+MS-1042,日用洗髮精－款式 1042,頭髮保養,336.90,PercentOff,38,23,true,
+MS-1043,定妝粉餅－款式 1043,彩妝,426.70,PercentOff,43,1,true,
+MS-1044,居家香氛噴霧－款式 1044,香氛,310.40,PercentOff,42,14,true,
+MS-1045,織品收納盒－款式 1045,居家生活,351.10,PercentOff,31,27,true,
+MS-1046,隨身鏡－款式 1046,配件與隨身用品,232.80,PercentOff,21,6,true,
+MS-1047,筋膜滾筒－款式 1047,健康生活,247.80,PercentOff,34,0,true,
+MS-1048,處方補充品－款式 1048,處方藥品,373.90,PercentOff,0,6,false,處方藥品不適用 Mega Sale 促銷。
+MS-1049,嬰幼兒配方奶粉二段－款式 1049,嬰幼兒配方奶粉,195.60,PercentOff,0,66,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1050,門市禮品卡－款式 1050,禮品卡,311.50,PercentOff,0,20,false,禮品卡不適用 Mega Sale 促銷。
+MS-1051,上季陳列組－款式 1051,出清商品,441.80,PercentOff,0,57,false,出清商品不適用 Mega Sale 促銷。
+MS-1052,保濕精華液－款式 1052,肌膚保養,397.70,PercentOff,29,65,true,
+MS-1053,沐浴必備組－款式 1053,身體保養,276.70,PercentOff,25,30,true,
+MS-1054,頭皮護理精華－款式 1054,頭髮保養,453.40,PercentOff,50,69,true,
+MS-1055,彩妝刷組－款式 1055,彩妝,128.00,PercentOff,43,29,true,
+MS-1056,淡香水－款式 1056,香氛,171.30,PercentOff,23,8,true,
+MS-1057,香氛蠟燭－款式 1057,居家生活,458.90,PercentOff,32,44,true,
+MS-1058,旅行收納包－款式 1058,配件與隨身用品,352.30,PercentOff,48,34,true,
+MS-1059,瑜珈毛巾－款式 1059,健康生活,286.50,PercentOff,41,14,true,
+MS-1060,處方照護用品－款式 1060,處方藥品,395.30,PercentOff,0,65,false,處方藥品不適用 Mega Sale 促銷。
+MS-1061,嬰幼兒配方奶粉一段－款式 1061,嬰幼兒配方奶粉,353.20,PercentOff,0,77,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1062,數位禮品卡－款式 1062,禮品卡,154.80,PercentOff,0,43,false,禮品卡不適用 Mega Sale 促銷。
+MS-1063,季節出清美妝組－款式 1063,出清商品,277.70,PercentOff,0,3,false,出清商品不適用 Mega Sale 促銷。
+MS-1064,溫和潔顏乳－款式 1064,肌膚保養,137.00,PercentOff,20,30,true,
+MS-1065,身體乳液－款式 1065,身體保養,244.30,PercentOff,48,13,true,
+MS-1066,日用洗髮精－款式 1066,頭髮保養,75.80,PercentOff,27,35,true,
+MS-1067,定妝粉餅－款式 1067,彩妝,196.50,PercentOff,33,0,true,
+MS-1068,居家香氛噴霧－款式 1068,香氛,242.80,PercentOff,48,67,true,
+MS-1069,織品收納盒－款式 1069,居家生活,416.90,PercentOff,23,3,true,
+MS-1070,隨身鏡－款式 1070,配件與隨身用品,320.20,PercentOff,44,41,true,
+MS-1071,筋膜滾筒－款式 1071,健康生活,404.10,PercentOff,23,11,true,
+MS-1072,處方補充品－款式 1072,處方藥品,42.00,PercentOff,0,34,false,處方藥品不適用 Mega Sale 促銷。
+MS-1073,嬰幼兒配方奶粉二段－款式 1073,嬰幼兒配方奶粉,149.90,PercentOff,0,8,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1074,門市禮品卡－款式 1074,禮品卡,387.20,PercentOff,0,36,false,禮品卡不適用 Mega Sale 促銷。
+MS-1075,上季陳列組－款式 1075,出清商品,423.80,PercentOff,0,57,false,出清商品不適用 Mega Sale 促銷。
+MS-1076,保濕精華液－款式 1076,肌膚保養,210.60,PercentOff,43,69,true,
+MS-1077,沐浴必備組－款式 1077,身體保養,362.50,PercentOff,45,17,true,
+MS-1078,頭皮護理精華－款式 1078,頭髮保養,129.20,PercentOff,25,14,true,
+MS-1079,彩妝刷組－款式 1079,彩妝,407.90,PercentOff,48,45,true,
+MS-1080,淡香水－款式 1080,香氛,102.50,PercentOff,43,8,true,
+MS-1081,香氛蠟燭－款式 1081,居家生活,49.80,PercentOff,37,77,true,
+MS-1082,旅行收納包－款式 1082,配件與隨身用品,278.20,PercentOff,25,57,true,
+MS-1083,瑜珈毛巾－款式 1083,健康生活,80.60,PercentOff,25,13,true,
+MS-1084,處方照護用品－款式 1084,處方藥品,348.50,PercentOff,0,1,false,處方藥品不適用 Mega Sale 促銷。
+MS-1085,嬰幼兒配方奶粉一段－款式 1085,嬰幼兒配方奶粉,499.20,PercentOff,0,15,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1086,數位禮品卡－款式 1086,禮品卡,19.30,PercentOff,0,69,false,禮品卡不適用 Mega Sale 促銷。
+MS-1087,季節出清美妝組－款式 1087,出清商品,410.80,PercentOff,0,37,false,出清商品不適用 Mega Sale 促銷。
+MS-1088,溫和潔顏乳－款式 1088,肌膚保養,16.20,PercentOff,25,31,true,
+MS-1089,身體乳液－款式 1089,身體保養,86.10,PercentOff,31,36,true,
+MS-1090,日用洗髮精－款式 1090,頭髮保養,29.60,PercentOff,37,5,true,
+MS-1091,定妝粉餅－款式 1091,彩妝,417.20,PercentOff,29,3,true,
+MS-1092,居家香氛噴霧－款式 1092,香氛,115.70,PercentOff,23,73,true,
+MS-1093,織品收納盒－款式 1093,居家生活,283.60,PercentOff,30,73,true,
+MS-1094,隨身鏡－款式 1094,配件與隨身用品,40.80,PercentOff,22,80,true,
+MS-1095,筋膜滾筒－款式 1095,健康生活,108.70,PercentOff,45,45,true,
+MS-1096,處方補充品－款式 1096,處方藥品,60.10,PercentOff,0,16,false,處方藥品不適用 Mega Sale 促銷。
+MS-1097,嬰幼兒配方奶粉二段－款式 1097,嬰幼兒配方奶粉,313.60,PercentOff,0,21,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1098,門市禮品卡－款式 1098,禮品卡,170.30,PercentOff,0,52,false,禮品卡不適用 Mega Sale 促銷。
+MS-1099,上季陳列組－款式 1099,出清商品,242.70,PercentOff,0,13,false,出清商品不適用 Mega Sale 促銷。
+MS-1100,保濕精華液－款式 1100,肌膚保養,209.80,PercentOff,38,69,true,
+MS-1101,沐浴必備組－款式 1101,身體保養,25.30,PercentOff,30,37,true,
+MS-1102,頭皮護理精華－款式 1102,頭髮保養,380.70,PercentOff,24,53,true,
+MS-1103,彩妝刷組－款式 1103,彩妝,414.30,PercentOff,37,48,true,
+MS-1104,淡香水－款式 1104,香氛,304.20,PercentOff,22,44,true,
+MS-1105,香氛蠟燭－款式 1105,居家生活,361.50,PercentOff,45,63,true,
+MS-1106,旅行收納包－款式 1106,配件與隨身用品,398.80,PercentOff,24,45,true,
+MS-1107,瑜珈毛巾－款式 1107,健康生活,133.20,PercentOff,35,64,true,
+MS-1108,處方照護用品－款式 1108,處方藥品,41.80,PercentOff,0,72,false,處方藥品不適用 Mega Sale 促銷。
+MS-1109,嬰幼兒配方奶粉一段－款式 1109,嬰幼兒配方奶粉,235.80,PercentOff,0,55,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1110,數位禮品卡－款式 1110,禮品卡,453.60,PercentOff,0,40,false,禮品卡不適用 Mega Sale 促銷。
+MS-1111,季節出清美妝組－款式 1111,出清商品,169.20,PercentOff,0,49,false,出清商品不適用 Mega Sale 促銷。
+MS-1112,溫和潔顏乳－款式 1112,肌膚保養,24.50,PercentOff,46,29,true,
+MS-1113,身體乳液－款式 1113,身體保養,402.40,PercentOff,44,4,true,
+MS-1114,日用洗髮精－款式 1114,頭髮保養,153.70,PercentOff,21,33,true,
+MS-1115,定妝粉餅－款式 1115,彩妝,190.50,PercentOff,25,19,true,
+MS-1116,居家香氛噴霧－款式 1116,香氛,174.20,PercentOff,33,76,true,
+MS-1117,織品收納盒－款式 1117,居家生活,379.00,PercentOff,50,25,true,
+MS-1118,隨身鏡－款式 1118,配件與隨身用品,307.00,PercentOff,46,79,true,
+MS-1119,筋膜滾筒－款式 1119,健康生活,201.60,PercentOff,29,54,true,
+MS-1120,處方補充品－款式 1120,處方藥品,252.60,PercentOff,0,29,false,處方藥品不適用 Mega Sale 促銷。
+MS-1121,嬰幼兒配方奶粉二段－款式 1121,嬰幼兒配方奶粉,211.50,PercentOff,0,64,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1122,門市禮品卡－款式 1122,禮品卡,45.00,PercentOff,0,38,false,禮品卡不適用 Mega Sale 促銷。
+MS-1123,上季陳列組－款式 1123,出清商品,394.20,PercentOff,0,59,false,出清商品不適用 Mega Sale 促銷。
+MS-1124,保濕精華液－款式 1124,肌膚保養,74.90,PercentOff,42,45,true,
+MS-1125,沐浴必備組－款式 1125,身體保養,278.30,PercentOff,20,77,true,
+MS-1126,頭皮護理精華－款式 1126,頭髮保養,142.90,PercentOff,40,33,true,
+MS-1127,彩妝刷組－款式 1127,彩妝,40.60,PercentOff,50,43,true,
+MS-1128,淡香水－款式 1128,香氛,120.70,PercentOff,30,43,true,
+MS-1129,香氛蠟燭－款式 1129,居家生活,41.90,PercentOff,47,14,true,
+MS-1130,旅行收納包－款式 1130,配件與隨身用品,298.40,PercentOff,32,13,true,
+MS-1131,瑜珈毛巾－款式 1131,健康生活,108.50,PercentOff,24,37,true,
+MS-1132,處方照護用品－款式 1132,處方藥品,98.20,PercentOff,0,35,false,處方藥品不適用 Mega Sale 促銷。
+MS-1133,嬰幼兒配方奶粉一段－款式 1133,嬰幼兒配方奶粉,463.20,PercentOff,0,31,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1134,數位禮品卡－款式 1134,禮品卡,348.20,PercentOff,0,41,false,禮品卡不適用 Mega Sale 促銷。
+MS-1135,季節出清美妝組－款式 1135,出清商品,424.10,PercentOff,0,18,false,出清商品不適用 Mega Sale 促銷。
+MS-1136,溫和潔顏乳－款式 1136,肌膚保養,165.40,PercentOff,38,38,true,
+MS-1137,身體乳液－款式 1137,身體保養,85.10,PercentOff,26,80,true,
+MS-1138,日用洗髮精－款式 1138,頭髮保養,394.40,PercentOff,26,65,true,
+MS-1139,定妝粉餅－款式 1139,彩妝,310.80,PercentOff,21,40,true,
+MS-1140,居家香氛噴霧－款式 1140,香氛,284.30,PercentOff,27,10,true,
+MS-1141,織品收納盒－款式 1141,居家生活,223.40,PercentOff,50,16,true,
+MS-1142,隨身鏡－款式 1142,配件與隨身用品,398.30,PercentOff,30,36,true,
+MS-1143,筋膜滾筒－款式 1143,健康生活,178.30,PercentOff,44,29,true,
+MS-1144,處方補充品－款式 1144,處方藥品,299.40,PercentOff,0,43,false,處方藥品不適用 Mega Sale 促銷。
+MS-1145,嬰幼兒配方奶粉二段－款式 1145,嬰幼兒配方奶粉,395.70,PercentOff,0,70,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1146,門市禮品卡－款式 1146,禮品卡,175.80,PercentOff,0,18,false,禮品卡不適用 Mega Sale 促銷。
+MS-1147,上季陳列組－款式 1147,出清商品,263.10,PercentOff,0,78,false,出清商品不適用 Mega Sale 促銷。
+MS-1148,保濕精華液－款式 1148,肌膚保養,8.30,PercentOff,43,77,true,
+MS-1149,沐浴必備組－款式 1149,身體保養,150.50,PercentOff,49,78,true,
+MS-1150,頭皮護理精華－款式 1150,頭髮保養,447.90,PercentOff,36,52,true,
+MS-1151,彩妝刷組－款式 1151,彩妝,367.70,PercentOff,22,5,true,
+MS-1152,淡香水－款式 1152,香氛,461.20,PercentOff,38,58,true,
+MS-1153,香氛蠟燭－款式 1153,居家生活,492.10,PercentOff,32,48,true,
+MS-1154,旅行收納包－款式 1154,配件與隨身用品,253.80,PercentOff,20,62,true,
+MS-1155,瑜珈毛巾－款式 1155,健康生活,195.00,PercentOff,28,40,true,
+MS-1156,處方照護用品－款式 1156,處方藥品,49.10,PercentOff,0,34,false,處方藥品不適用 Mega Sale 促銷。
+MS-1157,嬰幼兒配方奶粉一段－款式 1157,嬰幼兒配方奶粉,308.30,PercentOff,0,9,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1158,數位禮品卡－款式 1158,禮品卡,305.40,PercentOff,0,20,false,禮品卡不適用 Mega Sale 促銷。
+MS-1159,季節出清美妝組－款式 1159,出清商品,228.70,PercentOff,0,16,false,出清商品不適用 Mega Sale 促銷。
+MS-1160,溫和潔顏乳－款式 1160,肌膚保養,421.30,PercentOff,35,35,true,
+MS-1161,身體乳液－款式 1161,身體保養,275.90,PercentOff,33,64,true,
+MS-1162,日用洗髮精－款式 1162,頭髮保養,383.10,PercentOff,26,54,true,
+MS-1163,定妝粉餅－款式 1163,彩妝,152.50,PercentOff,41,26,true,
+MS-1164,居家香氛噴霧－款式 1164,香氛,158.60,PercentOff,50,33,true,
+MS-1165,織品收納盒－款式 1165,居家生活,178.50,PercentOff,46,1,true,
+MS-1166,隨身鏡－款式 1166,配件與隨身用品,311.80,PercentOff,22,49,true,
+MS-1167,筋膜滾筒－款式 1167,健康生活,10.60,PercentOff,23,40,true,
+MS-1168,處方補充品－款式 1168,處方藥品,43.70,PercentOff,0,49,false,處方藥品不適用 Mega Sale 促銷。
+MS-1169,嬰幼兒配方奶粉二段－款式 1169,嬰幼兒配方奶粉,467.60,PercentOff,0,80,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1170,門市禮品卡－款式 1170,禮品卡,220.20,PercentOff,0,65,false,禮品卡不適用 Mega Sale 促銷。
+MS-1171,上季陳列組－款式 1171,出清商品,432.60,PercentOff,0,41,false,出清商品不適用 Mega Sale 促銷。
+MS-1172,保濕精華液－款式 1172,肌膚保養,319.50,PercentOff,45,59,true,
+MS-1173,沐浴必備組－款式 1173,身體保養,392.10,PercentOff,30,41,true,
+MS-1174,頭皮護理精華－款式 1174,頭髮保養,9.30,PercentOff,50,32,true,
+MS-1175,彩妝刷組－款式 1175,彩妝,76.00,PercentOff,27,1,true,
+MS-1176,淡香水－款式 1176,香氛,121.30,PercentOff,22,32,true,
+MS-1177,香氛蠟燭－款式 1177,居家生活,378.10,PercentOff,46,41,true,
+MS-1178,旅行收納包－款式 1178,配件與隨身用品,41.10,PercentOff,35,77,true,
+MS-1179,瑜珈毛巾－款式 1179,健康生活,189.00,PercentOff,21,0,true,
+MS-1180,處方照護用品－款式 1180,處方藥品,490.60,PercentOff,0,53,false,處方藥品不適用 Mega Sale 促銷。
+MS-1181,嬰幼兒配方奶粉一段－款式 1181,嬰幼兒配方奶粉,291.80,PercentOff,0,12,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1182,數位禮品卡－款式 1182,禮品卡,426.60,PercentOff,0,43,false,禮品卡不適用 Mega Sale 促銷。
+MS-1183,季節出清美妝組－款式 1183,出清商品,24.50,PercentOff,0,58,false,出清商品不適用 Mega Sale 促銷。
+MS-1184,溫和潔顏乳－款式 1184,肌膚保養,442.10,PercentOff,40,36,true,
+MS-1185,身體乳液－款式 1185,身體保養,344.20,PercentOff,48,48,true,
+MS-1186,日用洗髮精－款式 1186,頭髮保養,333.10,PercentOff,48,41,true,
+MS-1187,定妝粉餅－款式 1187,彩妝,495.60,PercentOff,26,8,true,
+MS-1188,居家香氛噴霧－款式 1188,香氛,366.20,PercentOff,49,50,true,
+MS-1189,織品收納盒－款式 1189,居家生活,323.00,PercentOff,31,6,true,
+MS-1190,隨身鏡－款式 1190,配件與隨身用品,89.70,PercentOff,39,41,true,
+MS-1191,筋膜滾筒－款式 1191,健康生活,255.60,PercentOff,40,2,true,
+MS-1192,處方補充品－款式 1192,處方藥品,162.00,PercentOff,0,26,false,處方藥品不適用 Mega Sale 促銷。
+MS-1193,嬰幼兒配方奶粉二段－款式 1193,嬰幼兒配方奶粉,360.40,PercentOff,0,34,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1194,門市禮品卡－款式 1194,禮品卡,84.60,PercentOff,0,53,false,禮品卡不適用 Mega Sale 促銷。
+MS-1195,上季陳列組－款式 1195,出清商品,212.40,PercentOff,0,71,false,出清商品不適用 Mega Sale 促銷。
+MS-1196,保濕精華液－款式 1196,肌膚保養,458.70,PercentOff,21,52,true,
+MS-1197,沐浴必備組－款式 1197,身體保養,277.20,PercentOff,29,67,true,
+MS-1198,頭皮護理精華－款式 1198,頭髮保養,266.90,PercentOff,24,73,true,
+MS-1199,彩妝刷組－款式 1199,彩妝,303.90,PercentOff,28,33,true,
+MS-1200,淡香水－款式 1200,香氛,392.20,PercentOff,40,28,true,
+MS-1201,香氛蠟燭－款式 1201,居家生活,496.50,PercentOff,28,15,true,
+MS-1202,旅行收納包－款式 1202,配件與隨身用品,8.90,PercentOff,33,11,true,
+MS-1203,瑜珈毛巾－款式 1203,健康生活,378.90,PercentOff,21,1,true,
+MS-1204,處方照護用品－款式 1204,處方藥品,423.60,PercentOff,0,47,false,處方藥品不適用 Mega Sale 促銷。
+MS-1205,嬰幼兒配方奶粉一段－款式 1205,嬰幼兒配方奶粉,358.90,PercentOff,0,5,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1206,數位禮品卡－款式 1206,禮品卡,176.00,PercentOff,0,15,false,禮品卡不適用 Mega Sale 促銷。
+MS-1207,季節出清美妝組－款式 1207,出清商品,60.00,PercentOff,0,37,false,出清商品不適用 Mega Sale 促銷。
+MS-1208,溫和潔顏乳－款式 1208,肌膚保養,330.00,PercentOff,34,61,true,
+MS-1209,身體乳液－款式 1209,身體保養,398.20,PercentOff,34,5,true,
+MS-1210,日用洗髮精－款式 1210,頭髮保養,356.90,PercentOff,25,67,true,
+MS-1211,定妝粉餅－款式 1211,彩妝,126.90,PercentOff,25,49,true,
+MS-1212,居家香氛噴霧－款式 1212,香氛,296.40,PercentOff,47,3,true,
+MS-1213,織品收納盒－款式 1213,居家生活,330.90,PercentOff,46,17,true,
+MS-1214,隨身鏡－款式 1214,配件與隨身用品,271.30,PercentOff,50,53,true,
+MS-1215,筋膜滾筒－款式 1215,健康生活,216.80,PercentOff,48,50,true,
+MS-1216,處方補充品－款式 1216,處方藥品,51.70,PercentOff,0,8,false,處方藥品不適用 Mega Sale 促銷。
+MS-1217,嬰幼兒配方奶粉二段－款式 1217,嬰幼兒配方奶粉,141.20,PercentOff,0,12,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1218,門市禮品卡－款式 1218,禮品卡,429.70,PercentOff,0,73,false,禮品卡不適用 Mega Sale 促銷。
+MS-1219,上季陳列組－款式 1219,出清商品,294.70,PercentOff,0,1,false,出清商品不適用 Mega Sale 促銷。
+MS-1220,保濕精華液－款式 1220,肌膚保養,244.10,PercentOff,20,45,true,
+MS-1221,沐浴必備組－款式 1221,身體保養,372.10,PercentOff,44,36,true,
+MS-1222,頭皮護理精華－款式 1222,頭髮保養,240.40,PercentOff,21,55,true,
+MS-1223,彩妝刷組－款式 1223,彩妝,296.30,PercentOff,28,79,true,
+MS-1224,淡香水－款式 1224,香氛,408.30,PercentOff,35,15,true,
+MS-1225,香氛蠟燭－款式 1225,居家生活,433.90,PercentOff,24,78,true,
+MS-1226,旅行收納包－款式 1226,配件與隨身用品,453.80,PercentOff,27,77,true,
+MS-1227,瑜珈毛巾－款式 1227,健康生活,482.70,PercentOff,46,1,true,
+MS-1228,處方照護用品－款式 1228,處方藥品,433.00,PercentOff,0,63,false,處方藥品不適用 Mega Sale 促銷。
+MS-1229,嬰幼兒配方奶粉一段－款式 1229,嬰幼兒配方奶粉,255.40,PercentOff,0,14,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1230,數位禮品卡－款式 1230,禮品卡,475.70,PercentOff,0,14,false,禮品卡不適用 Mega Sale 促銷。
+MS-1231,季節出清美妝組－款式 1231,出清商品,341.70,PercentOff,0,53,false,出清商品不適用 Mega Sale 促銷。
+MS-1232,溫和潔顏乳－款式 1232,肌膚保養,444.30,PercentOff,46,19,true,
+MS-1233,身體乳液－款式 1233,身體保養,133.30,PercentOff,40,80,true,
+MS-1234,日用洗髮精－款式 1234,頭髮保養,431.00,PercentOff,25,22,true,
+MS-1235,定妝粉餅－款式 1235,彩妝,29.80,PercentOff,46,27,true,
+MS-1236,居家香氛噴霧－款式 1236,香氛,197.90,PercentOff,37,38,true,
+MS-1237,織品收納盒－款式 1237,居家生活,40.70,PercentOff,36,78,true,
+MS-1238,隨身鏡－款式 1238,配件與隨身用品,299.10,PercentOff,31,58,true,
+MS-1239,筋膜滾筒－款式 1239,健康生活,269.20,PercentOff,45,59,true,
+MS-1240,處方補充品－款式 1240,處方藥品,298.90,PercentOff,0,61,false,處方藥品不適用 Mega Sale 促銷。
+MS-1241,嬰幼兒配方奶粉二段－款式 1241,嬰幼兒配方奶粉,336.80,PercentOff,0,67,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1242,門市禮品卡－款式 1242,禮品卡,313.80,PercentOff,0,63,false,禮品卡不適用 Mega Sale 促銷。
+MS-1243,上季陳列組－款式 1243,出清商品,412.60,PercentOff,0,45,false,出清商品不適用 Mega Sale 促銷。
+MS-1244,保濕精華液－款式 1244,肌膚保養,264.10,PercentOff,49,51,true,
+MS-1245,沐浴必備組－款式 1245,身體保養,319.70,PercentOff,39,46,true,
+MS-1246,頭皮護理精華－款式 1246,頭髮保養,321.30,PercentOff,20,36,true,
+MS-1247,彩妝刷組－款式 1247,彩妝,104.40,PercentOff,30,42,true,
+MS-1248,淡香水－款式 1248,香氛,340.00,PercentOff,31,7,true,
+MS-1249,香氛蠟燭－款式 1249,居家生活,362.10,PercentOff,49,1,true,
+MS-1250,旅行收納包－款式 1250,配件與隨身用品,80.40,PercentOff,47,31,true,
+MS-1251,瑜珈毛巾－款式 1251,健康生活,380.10,PercentOff,32,19,true,
+MS-1252,處方照護用品－款式 1252,處方藥品,250.10,PercentOff,0,1,false,處方藥品不適用 Mega Sale 促銷。
+MS-1253,嬰幼兒配方奶粉一段－款式 1253,嬰幼兒配方奶粉,22.60,PercentOff,0,56,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1254,數位禮品卡－款式 1254,禮品卡,219.20,PercentOff,0,12,false,禮品卡不適用 Mega Sale 促銷。
+MS-1255,季節出清美妝組－款式 1255,出清商品,245.00,PercentOff,0,50,false,出清商品不適用 Mega Sale 促銷。
+MS-1256,溫和潔顏乳－款式 1256,肌膚保養,84.00,PercentOff,41,35,true,
+MS-1257,身體乳液－款式 1257,身體保養,489.30,PercentOff,29,47,true,
+MS-1258,日用洗髮精－款式 1258,頭髮保養,346.90,PercentOff,27,59,true,
+MS-1259,定妝粉餅－款式 1259,彩妝,380.40,PercentOff,25,55,true,
+MS-1260,居家香氛噴霧－款式 1260,香氛,245.30,PercentOff,42,72,true,
+MS-1261,織品收納盒－款式 1261,居家生活,434.60,PercentOff,23,27,true,
+MS-1262,隨身鏡－款式 1262,配件與隨身用品,106.40,PercentOff,39,49,true,
+MS-1263,筋膜滾筒－款式 1263,健康生活,294.60,PercentOff,41,45,true,
+MS-1264,處方補充品－款式 1264,處方藥品,53.10,PercentOff,0,21,false,處方藥品不適用 Mega Sale 促銷。
+MS-1265,嬰幼兒配方奶粉二段－款式 1265,嬰幼兒配方奶粉,276.20,PercentOff,0,32,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1266,門市禮品卡－款式 1266,禮品卡,294.50,PercentOff,0,1,false,禮品卡不適用 Mega Sale 促銷。
+MS-1267,上季陳列組－款式 1267,出清商品,383.20,PercentOff,0,26,false,出清商品不適用 Mega Sale 促銷。
+MS-1268,保濕精華液－款式 1268,肌膚保養,37.30,PercentOff,32,9,true,
+MS-1269,沐浴必備組－款式 1269,身體保養,338.30,PercentOff,43,10,true,
+MS-1270,頭皮護理精華－款式 1270,頭髮保養,394.20,PercentOff,23,52,true,
+MS-1271,彩妝刷組－款式 1271,彩妝,101.90,PercentOff,31,53,true,
+MS-1272,淡香水－款式 1272,香氛,376.40,PercentOff,25,57,true,
+MS-1273,香氛蠟燭－款式 1273,居家生活,272.10,PercentOff,27,35,true,
+MS-1274,旅行收納包－款式 1274,配件與隨身用品,178.10,PercentOff,30,33,true,
+MS-1275,瑜珈毛巾－款式 1275,健康生活,466.10,PercentOff,46,47,true,
+MS-1276,處方照護用品－款式 1276,處方藥品,124.30,PercentOff,0,26,false,處方藥品不適用 Mega Sale 促銷。
+MS-1277,嬰幼兒配方奶粉一段－款式 1277,嬰幼兒配方奶粉,174.40,PercentOff,0,26,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1278,數位禮品卡－款式 1278,禮品卡,419.00,PercentOff,0,37,false,禮品卡不適用 Mega Sale 促銷。
+MS-1279,季節出清美妝組－款式 1279,出清商品,454.30,PercentOff,0,3,false,出清商品不適用 Mega Sale 促銷。
+MS-1280,溫和潔顏乳－款式 1280,肌膚保養,47.40,PercentOff,38,17,true,
+MS-1281,身體乳液－款式 1281,身體保養,82.90,PercentOff,28,24,true,
+MS-1282,日用洗髮精－款式 1282,頭髮保養,278.40,PercentOff,46,51,true,
+MS-1283,定妝粉餅－款式 1283,彩妝,399.30,PercentOff,46,2,true,
+MS-1284,居家香氛噴霧－款式 1284,香氛,27.00,PercentOff,34,59,true,
+MS-1285,織品收納盒－款式 1285,居家生活,491.20,PercentOff,35,50,true,
+MS-1286,隨身鏡－款式 1286,配件與隨身用品,466.30,PercentOff,44,5,true,
+MS-1287,筋膜滾筒－款式 1287,健康生活,121.10,PercentOff,35,42,true,
+MS-1288,處方補充品－款式 1288,處方藥品,434.40,PercentOff,0,7,false,處方藥品不適用 Mega Sale 促銷。
+MS-1289,嬰幼兒配方奶粉二段－款式 1289,嬰幼兒配方奶粉,191.40,PercentOff,0,63,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1290,門市禮品卡－款式 1290,禮品卡,12.40,PercentOff,0,72,false,禮品卡不適用 Mega Sale 促銷。
+MS-1291,上季陳列組－款式 1291,出清商品,131.00,PercentOff,0,8,false,出清商品不適用 Mega Sale 促銷。
+MS-1292,保濕精華液－款式 1292,肌膚保養,49.20,PercentOff,49,6,true,
+MS-1293,沐浴必備組－款式 1293,身體保養,121.10,PercentOff,26,31,true,
+MS-1294,頭皮護理精華－款式 1294,頭髮保養,364.80,PercentOff,28,54,true,
+MS-1295,彩妝刷組－款式 1295,彩妝,284.10,PercentOff,48,32,true,
+MS-1296,淡香水－款式 1296,香氛,446.90,PercentOff,34,54,true,
+MS-1297,香氛蠟燭－款式 1297,居家生活,92.80,PercentOff,21,28,true,
+MS-1298,旅行收納包－款式 1298,配件與隨身用品,294.90,PercentOff,42,79,true,
+MS-1299,瑜珈毛巾－款式 1299,健康生活,134.10,PercentOff,37,25,true,
+MS-1300,處方照護用品－款式 1300,處方藥品,432.30,PercentOff,0,71,false,處方藥品不適用 Mega Sale 促銷。
+MS-1301,嬰幼兒配方奶粉一段－款式 1301,嬰幼兒配方奶粉,87.50,PercentOff,0,45,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1302,數位禮品卡－款式 1302,禮品卡,435.20,PercentOff,0,13,false,禮品卡不適用 Mega Sale 促銷。
+MS-1303,季節出清美妝組－款式 1303,出清商品,89.30,PercentOff,0,41,false,出清商品不適用 Mega Sale 促銷。
+MS-1304,溫和潔顏乳－款式 1304,肌膚保養,405.60,PercentOff,21,24,true,
+MS-1305,身體乳液－款式 1305,身體保養,225.10,PercentOff,24,12,true,
+MS-1306,日用洗髮精－款式 1306,頭髮保養,340.80,PercentOff,46,20,true,
+MS-1307,定妝粉餅－款式 1307,彩妝,386.80,PercentOff,31,42,true,
+MS-1308,居家香氛噴霧－款式 1308,香氛,429.00,PercentOff,21,41,true,
+MS-1309,織品收納盒－款式 1309,居家生活,348.10,PercentOff,20,5,true,
+MS-1310,隨身鏡－款式 1310,配件與隨身用品,31.60,PercentOff,40,22,true,
+MS-1311,筋膜滾筒－款式 1311,健康生活,245.60,PercentOff,38,1,true,
+MS-1312,處方補充品－款式 1312,處方藥品,10.50,PercentOff,0,5,false,處方藥品不適用 Mega Sale 促銷。
+MS-1313,嬰幼兒配方奶粉二段－款式 1313,嬰幼兒配方奶粉,480.30,PercentOff,0,26,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1314,門市禮品卡－款式 1314,禮品卡,55.90,PercentOff,0,74,false,禮品卡不適用 Mega Sale 促銷。
+MS-1315,上季陳列組－款式 1315,出清商品,410.60,PercentOff,0,70,false,出清商品不適用 Mega Sale 促銷。
+MS-1316,保濕精華液－款式 1316,肌膚保養,198.00,PercentOff,26,22,true,
+MS-1317,沐浴必備組－款式 1317,身體保養,17.60,PercentOff,33,18,true,
+MS-1318,頭皮護理精華－款式 1318,頭髮保養,115.00,PercentOff,40,77,true,
+MS-1319,彩妝刷組－款式 1319,彩妝,259.00,PercentOff,44,60,true,
+MS-1320,淡香水－款式 1320,香氛,65.10,PercentOff,21,72,true,
+MS-1321,香氛蠟燭－款式 1321,居家生活,18.70,PercentOff,47,13,true,
+MS-1322,旅行收納包－款式 1322,配件與隨身用品,199.00,PercentOff,34,35,true,
+MS-1323,瑜珈毛巾－款式 1323,健康生活,335.10,PercentOff,32,63,true,
+MS-1324,處方照護用品－款式 1324,處方藥品,64.10,PercentOff,0,41,false,處方藥品不適用 Mega Sale 促銷。
+MS-1325,嬰幼兒配方奶粉一段－款式 1325,嬰幼兒配方奶粉,48.60,PercentOff,0,52,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1326,數位禮品卡－款式 1326,禮品卡,154.00,PercentOff,0,10,false,禮品卡不適用 Mega Sale 促銷。
+MS-1327,季節出清美妝組－款式 1327,出清商品,461.90,PercentOff,0,24,false,出清商品不適用 Mega Sale 促銷。
+MS-1328,溫和潔顏乳－款式 1328,肌膚保養,214.10,PercentOff,49,22,true,
+MS-1329,身體乳液－款式 1329,身體保養,135.00,PercentOff,42,72,true,
+MS-1330,日用洗髮精－款式 1330,頭髮保養,135.80,PercentOff,48,74,true,
+MS-1331,定妝粉餅－款式 1331,彩妝,18.60,PercentOff,21,9,true,
+MS-1332,居家香氛噴霧－款式 1332,香氛,34.60,PercentOff,40,5,true,
+MS-1333,織品收納盒－款式 1333,居家生活,125.80,PercentOff,32,22,true,
+MS-1334,隨身鏡－款式 1334,配件與隨身用品,284.60,PercentOff,36,40,true,
+MS-1335,筋膜滾筒－款式 1335,健康生活,301.00,PercentOff,29,4,true,
+MS-1336,處方補充品－款式 1336,處方藥品,175.70,PercentOff,0,73,false,處方藥品不適用 Mega Sale 促銷。
+MS-1337,嬰幼兒配方奶粉二段－款式 1337,嬰幼兒配方奶粉,478.40,PercentOff,0,34,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1338,門市禮品卡－款式 1338,禮品卡,270.30,PercentOff,0,65,false,禮品卡不適用 Mega Sale 促銷。
+MS-1339,上季陳列組－款式 1339,出清商品,188.20,PercentOff,0,4,false,出清商品不適用 Mega Sale 促銷。
+MS-1340,保濕精華液－款式 1340,肌膚保養,29.00,PercentOff,30,74,true,
+MS-1341,沐浴必備組－款式 1341,身體保養,35.30,PercentOff,36,66,true,
+MS-1342,頭皮護理精華－款式 1342,頭髮保養,46.30,PercentOff,43,60,true,
+MS-1343,彩妝刷組－款式 1343,彩妝,365.80,PercentOff,25,72,true,
+MS-1344,淡香水－款式 1344,香氛,21.70,PercentOff,40,33,true,
+MS-1345,香氛蠟燭－款式 1345,居家生活,381.70,PercentOff,45,76,true,
+MS-1346,旅行收納包－款式 1346,配件與隨身用品,244.50,PercentOff,22,19,true,
+MS-1347,瑜珈毛巾－款式 1347,健康生活,91.20,PercentOff,22,74,true,
+MS-1348,處方照護用品－款式 1348,處方藥品,83.00,PercentOff,0,71,false,處方藥品不適用 Mega Sale 促銷。
+MS-1349,嬰幼兒配方奶粉一段－款式 1349,嬰幼兒配方奶粉,311.00,PercentOff,0,25,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1350,數位禮品卡－款式 1350,禮品卡,168.90,PercentOff,0,59,false,禮品卡不適用 Mega Sale 促銷。
+MS-1351,季節出清美妝組－款式 1351,出清商品,463.10,PercentOff,0,72,false,出清商品不適用 Mega Sale 促銷。
+MS-1352,溫和潔顏乳－款式 1352,肌膚保養,481.80,PercentOff,49,79,true,
+MS-1353,身體乳液－款式 1353,身體保養,297.20,PercentOff,34,21,true,
+MS-1354,日用洗髮精－款式 1354,頭髮保養,68.70,PercentOff,42,69,true,
+MS-1355,定妝粉餅－款式 1355,彩妝,146.80,PercentOff,33,38,true,
+MS-1356,居家香氛噴霧－款式 1356,香氛,491.40,PercentOff,38,48,true,
+MS-1357,織品收納盒－款式 1357,居家生活,413.10,PercentOff,44,10,true,
+MS-1358,隨身鏡－款式 1358,配件與隨身用品,439.20,PercentOff,37,56,true,
+MS-1359,筋膜滾筒－款式 1359,健康生活,200.60,PercentOff,25,68,true,
+MS-1360,處方補充品－款式 1360,處方藥品,9.80,PercentOff,0,19,false,處方藥品不適用 Mega Sale 促銷。
+MS-1361,嬰幼兒配方奶粉二段－款式 1361,嬰幼兒配方奶粉,92.20,PercentOff,0,44,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1362,門市禮品卡－款式 1362,禮品卡,337.70,PercentOff,0,56,false,禮品卡不適用 Mega Sale 促銷。
+MS-1363,上季陳列組－款式 1363,出清商品,84.80,PercentOff,0,57,false,出清商品不適用 Mega Sale 促銷。
+MS-1364,保濕精華液－款式 1364,肌膚保養,437.50,PercentOff,23,55,true,
+MS-1365,沐浴必備組－款式 1365,身體保養,233.70,PercentOff,42,33,true,
+MS-1366,頭皮護理精華－款式 1366,頭髮保養,72.10,PercentOff,28,66,true,
+MS-1367,彩妝刷組－款式 1367,彩妝,364.80,PercentOff,41,9,true,
+MS-1368,淡香水－款式 1368,香氛,431.40,PercentOff,34,69,true,
+MS-1369,香氛蠟燭－款式 1369,居家生活,382.10,PercentOff,32,63,true,
+MS-1370,旅行收納包－款式 1370,配件與隨身用品,258.60,PercentOff,24,18,true,
+MS-1371,瑜珈毛巾－款式 1371,健康生活,315.00,PercentOff,39,25,true,
+MS-1372,處方照護用品－款式 1372,處方藥品,439.70,PercentOff,0,4,false,處方藥品不適用 Mega Sale 促銷。
+MS-1373,嬰幼兒配方奶粉一段－款式 1373,嬰幼兒配方奶粉,117.70,PercentOff,0,60,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1374,數位禮品卡－款式 1374,禮品卡,74.40,PercentOff,0,56,false,禮品卡不適用 Mega Sale 促銷。
+MS-1375,季節出清美妝組－款式 1375,出清商品,441.30,PercentOff,0,51,false,出清商品不適用 Mega Sale 促銷。
+MS-1376,溫和潔顏乳－款式 1376,肌膚保養,394.20,PercentOff,34,51,true,
+MS-1377,身體乳液－款式 1377,身體保養,302.50,PercentOff,21,19,true,
+MS-1378,日用洗髮精－款式 1378,頭髮保養,119.20,PercentOff,34,45,true,
+MS-1379,定妝粉餅－款式 1379,彩妝,352.90,PercentOff,40,60,true,
+MS-1380,居家香氛噴霧－款式 1380,香氛,486.60,PercentOff,47,66,true,
+MS-1381,織品收納盒－款式 1381,居家生活,50.80,PercentOff,41,13,true,
+MS-1382,隨身鏡－款式 1382,配件與隨身用品,132.60,PercentOff,26,4,true,
+MS-1383,筋膜滾筒－款式 1383,健康生活,186.10,PercentOff,27,70,true,
+MS-1384,處方補充品－款式 1384,處方藥品,393.60,PercentOff,0,80,false,處方藥品不適用 Mega Sale 促銷。
+MS-1385,嬰幼兒配方奶粉二段－款式 1385,嬰幼兒配方奶粉,193.30,PercentOff,0,10,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1386,門市禮品卡－款式 1386,禮品卡,422.00,PercentOff,0,79,false,禮品卡不適用 Mega Sale 促銷。
+MS-1387,上季陳列組－款式 1387,出清商品,337.40,PercentOff,0,16,false,出清商品不適用 Mega Sale 促銷。
+MS-1388,保濕精華液－款式 1388,肌膚保養,174.90,PercentOff,45,8,true,
+MS-1389,沐浴必備組－款式 1389,身體保養,360.50,PercentOff,31,31,true,
+MS-1390,頭皮護理精華－款式 1390,頭髮保養,180.60,PercentOff,25,69,true,
+MS-1391,彩妝刷組－款式 1391,彩妝,117.80,PercentOff,28,30,true,
+MS-1392,淡香水－款式 1392,香氛,253.40,PercentOff,43,44,true,
+MS-1393,香氛蠟燭－款式 1393,居家生活,92.40,PercentOff,45,15,true,
+MS-1394,旅行收納包－款式 1394,配件與隨身用品,74.50,PercentOff,31,69,true,
+MS-1395,瑜珈毛巾－款式 1395,健康生活,417.90,PercentOff,50,1,true,
+MS-1396,處方照護用品－款式 1396,處方藥品,108.20,PercentOff,0,37,false,處方藥品不適用 Mega Sale 促銷。
+MS-1397,嬰幼兒配方奶粉一段－款式 1397,嬰幼兒配方奶粉,418.20,PercentOff,0,8,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1398,數位禮品卡－款式 1398,禮品卡,234.60,PercentOff,0,51,false,禮品卡不適用 Mega Sale 促銷。
+MS-1399,季節出清美妝組－款式 1399,出清商品,332.40,PercentOff,0,18,false,出清商品不適用 Mega Sale 促銷。
+MS-1400,溫和潔顏乳－款式 1400,肌膚保養,259.60,PercentOff,28,73,true,
+MS-1401,身體乳液－款式 1401,身體保養,188.70,PercentOff,49,8,true,
+MS-1402,日用洗髮精－款式 1402,頭髮保養,74.20,PercentOff,25,59,true,
+MS-1403,定妝粉餅－款式 1403,彩妝,103.50,PercentOff,26,23,true,
+MS-1404,居家香氛噴霧－款式 1404,香氛,378.30,PercentOff,34,5,true,
+MS-1405,織品收納盒－款式 1405,居家生活,482.70,PercentOff,25,76,true,
+MS-1406,隨身鏡－款式 1406,配件與隨身用品,253.10,PercentOff,34,65,true,
+MS-1407,筋膜滾筒－款式 1407,健康生活,465.40,PercentOff,21,79,true,
+MS-1408,處方補充品－款式 1408,處方藥品,264.40,PercentOff,0,33,false,處方藥品不適用 Mega Sale 促銷。
+MS-1409,嬰幼兒配方奶粉二段－款式 1409,嬰幼兒配方奶粉,417.20,PercentOff,0,55,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1410,門市禮品卡－款式 1410,禮品卡,348.80,PercentOff,0,38,false,禮品卡不適用 Mega Sale 促銷。
+MS-1411,上季陳列組－款式 1411,出清商品,470.60,PercentOff,0,24,false,出清商品不適用 Mega Sale 促銷。
+MS-1412,保濕精華液－款式 1412,肌膚保養,120.80,PercentOff,22,21,true,
+MS-1413,沐浴必備組－款式 1413,身體保養,65.50,PercentOff,31,60,true,
+MS-1414,頭皮護理精華－款式 1414,頭髮保養,112.40,PercentOff,38,50,true,
+MS-1415,彩妝刷組－款式 1415,彩妝,82.40,PercentOff,47,42,true,
+MS-1416,淡香水－款式 1416,香氛,152.60,PercentOff,38,63,true,
+MS-1417,香氛蠟燭－款式 1417,居家生活,457.80,PercentOff,45,7,true,
+MS-1418,旅行收納包－款式 1418,配件與隨身用品,33.30,PercentOff,43,10,true,
+MS-1419,瑜珈毛巾－款式 1419,健康生活,257.70,PercentOff,45,8,true,
+MS-1420,處方照護用品－款式 1420,處方藥品,80.20,PercentOff,0,64,false,處方藥品不適用 Mega Sale 促銷。
+MS-1421,嬰幼兒配方奶粉一段－款式 1421,嬰幼兒配方奶粉,345.60,PercentOff,0,67,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1422,數位禮品卡－款式 1422,禮品卡,458.20,PercentOff,0,15,false,禮品卡不適用 Mega Sale 促銷。
+MS-1423,季節出清美妝組－款式 1423,出清商品,233.70,PercentOff,0,25,false,出清商品不適用 Mega Sale 促銷。
+MS-1424,溫和潔顏乳－款式 1424,肌膚保養,135.40,PercentOff,28,49,true,
+MS-1425,身體乳液－款式 1425,身體保養,278.20,PercentOff,36,54,true,
+MS-1426,日用洗髮精－款式 1426,頭髮保養,471.70,PercentOff,29,80,true,
+MS-1427,定妝粉餅－款式 1427,彩妝,93.10,PercentOff,20,33,true,
+MS-1428,居家香氛噴霧－款式 1428,香氛,156.50,PercentOff,42,74,true,
+MS-1429,織品收納盒－款式 1429,居家生活,192.50,PercentOff,47,73,true,
+MS-1430,隨身鏡－款式 1430,配件與隨身用品,462.80,PercentOff,25,10,true,
+MS-1431,筋膜滾筒－款式 1431,健康生活,57.80,PercentOff,43,35,true,
+MS-1432,處方補充品－款式 1432,處方藥品,142.50,PercentOff,0,24,false,處方藥品不適用 Mega Sale 促銷。
+MS-1433,嬰幼兒配方奶粉二段－款式 1433,嬰幼兒配方奶粉,168.30,PercentOff,0,69,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1434,門市禮品卡－款式 1434,禮品卡,37.90,PercentOff,0,34,false,禮品卡不適用 Mega Sale 促銷。
+MS-1435,上季陳列組－款式 1435,出清商品,158.90,PercentOff,0,22,false,出清商品不適用 Mega Sale 促銷。
+MS-1436,保濕精華液－款式 1436,肌膚保養,178.90,PercentOff,41,69,true,
+MS-1437,沐浴必備組－款式 1437,身體保養,391.70,PercentOff,37,30,true,
+MS-1438,頭皮護理精華－款式 1438,頭髮保養,18.50,PercentOff,28,75,true,
+MS-1439,彩妝刷組－款式 1439,彩妝,71.70,PercentOff,43,52,true,
+MS-1440,淡香水－款式 1440,香氛,90.10,PercentOff,40,55,true,
+MS-1441,香氛蠟燭－款式 1441,居家生活,182.50,PercentOff,36,25,true,
+MS-1442,旅行收納包－款式 1442,配件與隨身用品,247.50,PercentOff,46,67,true,
+MS-1443,瑜珈毛巾－款式 1443,健康生活,347.30,PercentOff,49,41,true,
+MS-1444,處方照護用品－款式 1444,處方藥品,203.70,PercentOff,0,49,false,處方藥品不適用 Mega Sale 促銷。
+MS-1445,嬰幼兒配方奶粉一段－款式 1445,嬰幼兒配方奶粉,419.70,PercentOff,0,47,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1446,數位禮品卡－款式 1446,禮品卡,453.60,PercentOff,0,51,false,禮品卡不適用 Mega Sale 促銷。
+MS-1447,季節出清美妝組－款式 1447,出清商品,498.00,PercentOff,0,28,false,出清商品不適用 Mega Sale 促銷。
+MS-1448,溫和潔顏乳－款式 1448,肌膚保養,263.50,PercentOff,29,45,true,
+MS-1449,身體乳液－款式 1449,身體保養,323.70,PercentOff,47,36,true,
+MS-1450,日用洗髮精－款式 1450,頭髮保養,56.80,PercentOff,34,64,true,
+MS-1451,定妝粉餅－款式 1451,彩妝,76.30,PercentOff,30,23,true,
+MS-1452,居家香氛噴霧－款式 1452,香氛,28.20,PercentOff,36,73,true,
+MS-1453,織品收納盒－款式 1453,居家生活,87.10,PercentOff,44,77,true,
+MS-1454,隨身鏡－款式 1454,配件與隨身用品,363.80,PercentOff,46,61,true,
+MS-1455,筋膜滾筒－款式 1455,健康生活,63.70,PercentOff,48,78,true,
+MS-1456,處方補充品－款式 1456,處方藥品,151.70,PercentOff,0,11,false,處方藥品不適用 Mega Sale 促銷。
+MS-1457,嬰幼兒配方奶粉二段－款式 1457,嬰幼兒配方奶粉,238.90,PercentOff,0,6,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1458,門市禮品卡－款式 1458,禮品卡,440.90,PercentOff,0,9,false,禮品卡不適用 Mega Sale 促銷。
+MS-1459,上季陳列組－款式 1459,出清商品,138.80,PercentOff,0,41,false,出清商品不適用 Mega Sale 促銷。
+MS-1460,保濕精華液－款式 1460,肌膚保養,11.80,PercentOff,23,10,true,
+MS-1461,沐浴必備組－款式 1461,身體保養,37.70,PercentOff,33,50,true,
+MS-1462,頭皮護理精華－款式 1462,頭髮保養,290.40,PercentOff,46,6,true,
+MS-1463,彩妝刷組－款式 1463,彩妝,250.30,PercentOff,29,72,true,
+MS-1464,淡香水－款式 1464,香氛,496.90,PercentOff,36,59,true,
+MS-1465,香氛蠟燭－款式 1465,居家生活,479.70,PercentOff,49,56,true,
+MS-1466,旅行收納包－款式 1466,配件與隨身用品,499.10,PercentOff,29,31,true,
+MS-1467,瑜珈毛巾－款式 1467,健康生活,407.00,PercentOff,24,62,true,
+MS-1468,處方照護用品－款式 1468,處方藥品,477.80,PercentOff,0,75,false,處方藥品不適用 Mega Sale 促銷。
+MS-1469,嬰幼兒配方奶粉一段－款式 1469,嬰幼兒配方奶粉,373.70,PercentOff,0,11,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1470,數位禮品卡－款式 1470,禮品卡,498.90,PercentOff,0,79,false,禮品卡不適用 Mega Sale 促銷。
+MS-1471,季節出清美妝組－款式 1471,出清商品,198.50,PercentOff,0,73,false,出清商品不適用 Mega Sale 促銷。
+MS-1472,溫和潔顏乳－款式 1472,肌膚保養,169.60,PercentOff,38,5,true,
+MS-1473,身體乳液－款式 1473,身體保養,260.10,PercentOff,49,7,true,
+MS-1474,日用洗髮精－款式 1474,頭髮保養,199.60,PercentOff,23,11,true,
+MS-1475,定妝粉餅－款式 1475,彩妝,292.50,PercentOff,48,18,true,
+MS-1476,居家香氛噴霧－款式 1476,香氛,476.90,PercentOff,28,27,true,
+MS-1477,織品收納盒－款式 1477,居家生活,300.70,PercentOff,22,37,true,
+MS-1478,隨身鏡－款式 1478,配件與隨身用品,350.80,PercentOff,40,64,true,
+MS-1479,筋膜滾筒－款式 1479,健康生活,164.10,PercentOff,36,64,true,
+MS-1480,處方補充品－款式 1480,處方藥品,203.90,PercentOff,0,10,false,處方藥品不適用 Mega Sale 促銷。
+MS-1481,嬰幼兒配方奶粉二段－款式 1481,嬰幼兒配方奶粉,108.60,PercentOff,0,17,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1482,門市禮品卡－款式 1482,禮品卡,342.90,PercentOff,0,73,false,禮品卡不適用 Mega Sale 促銷。
+MS-1483,上季陳列組－款式 1483,出清商品,349.20,PercentOff,0,56,false,出清商品不適用 Mega Sale 促銷。
+MS-1484,保濕精華液－款式 1484,肌膚保養,64.20,PercentOff,50,11,true,
+MS-1485,沐浴必備組－款式 1485,身體保養,172.00,PercentOff,22,30,true,
+MS-1486,頭皮護理精華－款式 1486,頭髮保養,224.50,PercentOff,39,61,true,
+MS-1487,彩妝刷組－款式 1487,彩妝,184.20,PercentOff,22,50,true,
+MS-1488,淡香水－款式 1488,香氛,449.40,PercentOff,30,48,true,
+MS-1489,香氛蠟燭－款式 1489,居家生活,379.60,PercentOff,31,62,true,
+MS-1490,旅行收納包－款式 1490,配件與隨身用品,467.10,PercentOff,31,22,true,
+MS-1491,瑜珈毛巾－款式 1491,健康生活,141.40,PercentOff,20,44,true,
+MS-1492,處方照護用品－款式 1492,處方藥品,120.70,PercentOff,0,1,false,處方藥品不適用 Mega Sale 促銷。
+MS-1493,嬰幼兒配方奶粉一段－款式 1493,嬰幼兒配方奶粉,153.30,PercentOff,0,27,false,嬰幼兒配方奶粉不適用 Mega Sale 促銷。
+MS-1494,數位禮品卡－款式 1494,禮品卡,76.90,PercentOff,0,42,false,禮品卡不適用 Mega Sale 促銷。
+MS-1495,季節出清美妝組－款式 1495,出清商品,70.00,PercentOff,0,1,false,出清商品不適用 Mega Sale 促銷。
+MS-1496,溫和潔顏乳－款式 1496,肌膚保養,75.70,PercentOff,42,75,true,
+MS-1497,身體乳液－款式 1497,身體保養,192.70,PercentOff,34,4,true,
+MS-1498,日用洗髮精－款式 1498,頭髮保養,340.10,PercentOff,50,60,true,
+MS-1499,定妝粉餅－款式 1499,彩妝,264.30,PercentOff,45,28,true,
+MS-1500,居家香氛噴霧－款式 1500,香氛,362.50,PercentOff,38,6,true,

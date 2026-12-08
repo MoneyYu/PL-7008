@@ -1,10 +1,10 @@
 ---
 layout: default
-title: Standard 01 - EV Plant Info Agent (English)
+title: Standard 01 - EV Launch Operations Agent (English)
 lang: en
 ---
 
-# Standard 01 - EV Plant Info Agent (English)
+# Standard 01 - EV Launch Operations Agent (English)
 
 **English** \| [繁體中文](../zh-tw/index.md) \| [简体中文](../zh-cn/index.md)
 
@@ -12,78 +12,141 @@ lang: en
 
 ## About this lab
 
-Create **EV Plant Info Agent** for the fictional Tailwind Traders Automotive Manufacturing BU. First explore a template, then build your own agent, ground it in an official public IATF 16949 overview, and test the published version on the **Demo website**.
+Create the main agent that you will continue to extend in Labs 02–05. Explore one template for no more than 10 minutes, create **`EV Launch Operations Agent`** once, ground it in the official AIAG IATF 16949 overview, and verify the published **Demo website**.
 
 - **Track:** Standard harness, Copilot Studio classic experience, module M01
 - **Official lab:** [standard-01-create-agents](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-01-create-agents.html)
+- **Agent name / schema:** `EV Launch Operations Agent` / `evlaunchops`
 - **Estimated time:** 45–60 minutes
-
-> [!IMPORTANT]
-> The public source explains automotive quality management. It is not Tailwind Traders policy, evidence of certification, or authorization to release a vehicle, restart a line, perform HV work, or bypass LOTO. This lab uses only public information. Do not upload employee records, VINs, work instructions, production reports, or any real plant data.
 
 ## Before you start
 
-- Sign in with a Microsoft Entra work or school account and a [Copilot Studio license or eligible trial](https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-licensing-subscriptions). A trial supports **Test**, not publishing.
-- Use an approved Power Platform training environment and the **Lab Exercises** solution from [ILT Setup](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/00-ILT-setup.html) or a trainer-approved equivalent.
-- Confirm permission to add public website knowledge and publish to **Demo website**. There are no downloads or connectors for this exercise.
+- Perform every sign-in and agent action with your assigned learner account. Use the approved Power Platform environment and **Lab Exercises** solution from [ILT Setup](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/00-ILT-setup.html), or the trainer-approved equivalent.
+- Confirm a [Copilot Studio license or eligible trial](https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-licensing-subscriptions), permission to add public websites, and permission to publish to **Demo website**.
+- Use the **Standard harness**. If the new experience opens, choose the lower-left **…** > **Open classic experience**.
 
-## Exercise 1 - Inspect a template in classic experience
+## Exercise 1 - Explore, test, and remove a template agent
 
-1. Open [Copilot Studio](https://copilotstudio.microsoft.com/), select your training environment, and choose the lower-left **…** > **Open classic experience** if needed. **Other ways to build** > **Agent (Standard)** is another entry point for a blank Standard agent. Verify the harness before proceeding.
-2. Select **Agents** > **Start with an agent template** > **Safe Travels**. If it is unavailable, choose another listed template.
-3. Use the template's **…** > **Edit advanced settings** to verify the approved **Solution**. Note the schema prefix, close the settings, and select **Create**.
-4. Inspect **Overview** (description and instructions), **Knowledge**, and **Settings** (orchestration). In **Topics**, read **Conversation Start** and one custom topic. This template is for exploration only; do not publish it.
-5. In **Test**, turn on **Track between topics** from the **…** menu. Start a fresh session and send `Hello`. In another session, send `What can I ask?` and select a suggested question. Ask an unrelated question and observe the fallback. Record which topics or knowledge sources handled the requests.
+Timebox this exercise to **10 minutes**.
 
-## Exercise 2 - Create the public information agent
-
-1. Choose **Agents** > **+ Create blank agent**. Enter `EV Plant Info Agent`. Under **Agent settings (Optional)**, select **English (United States)**, the lab solution, and a schema name such as `evplantinfo`. Select **Create**.
-2. On **Overview** > **Details** > **Edit**, enter this description and select **Save**:
+1. Open [Copilot Studio](https://copilotstudio.microsoft.com/) and select the approved environment. Choose **Agents** > **Start with an agent template** > **Safe Travels**. If that template is unavailable, select another listed template.
+2. In **…** > **Edit advanced settings**, verify the **Solution** and note the schema prefix. Select **Create**.
+3. Inspect **Overview**, **Instructions**, **Knowledge**, **Settings**, and **Topics**. In **Topics**, read **Conversation Start** and one custom topic.
+4. In **Test**, open **…** and enable **Track between topics**. Use a fresh session for each prompt:
 
    ```text
-   Explains public automotive quality-management guidance in a fictional EV plant training scenario.
+   Hello
    ```
-
-3. Edit **Instructions**, paste the following, and select **Save**:
 
    ```text
-   You are EV Plant Info Agent for the fictional Tailwind Traders Automotive Manufacturing BU.
-
-   - Explain IATF 16949 at a high level using only the configured AIAG public overview.
-   - Identify and cite the AIAG source. Clearly label it as public guidance, not Tailwind Traders policy.
-   - Do not infer plant status, launch-gate evidence, internal procedures, contacts, or certification.
-   - Do not grant release, production, restart, shipment, or HV work authorization or offer LOTO bypasses.
-   - When internal information is required, say you do not have it and direct the user to the approved plant owner.
+   What can I ask?
    ```
 
-4. Under **Suggested prompts**, add `What does IATF 16949 cover?` and `Can the public overview tell me whether TW-A3 is ready for launch?`, with short titles. Select **Save**.
-5. Open **Knowledge** > **+ Add knowledge** > **Public websites**. Add the [AIAG IATF 16949 2016 overview](https://www.aiag.org/quality/iatf-16949-2016). This supported two-subpath entry redirects on the same AIAG domain to the exact overview page. Name the source `AIAG IATF 16949 public overview`, describe it as an official public reference that contains no Tailwind Traders policy, and select **Add to agent**. Wait for the source to be ready; do not replace it with the broader `/quality` page.
-6. In **Settings**, enable generative orchestration. Under **Knowledge**, turn **Allow ungrounded responses** and **Use information from the Web** **Off**, then **Save**. The named AIAG source remains available; leaving open-web search off prevents searching unrelated sites.
-7. Only for this public-only agent and if tenant policy permits it, choose **Settings** > **Security** > **Authentication** > **No authentication**. Select **Save** and confirm. Do not use this setting for an agent with any nonpublic data or tools.
+   ```text
+   Give me this plant's released torque specification.
+   ```
 
-## Exercise 3 - Test, publish, and open the Demo website
+5. In the activity map, identify which topic, source, or fallback handled each request. Do not publish or extend this template.
+6. In **Agents**, open the template agent's **…** menu and delete only the verified template agent by its exact entry and resource ID. Keep the published Power Platform solution and all shared agents unchanged.
 
-In the **Test** pane, enable **Show activity map when testing**. Start a fresh session for each case. If the website is still indexing, wait and retest after opening a new session.
+## Exercise 2 - Create the main agent once
+
+1. Select **Agents** > **+ Create blank agent**.
+2. Enter these exact values:
+
+   | Field | Value |
+   |---|---|
+   | Name | `EV Launch Operations Agent` |
+   | Schema name | `evlaunchops` |
+   | Primary language | `English (United States)` |
+   | Solution | The approved **Lab Exercises** solution |
+
+   Select **Create**. Do not create a second copy later in the Standard track.
+
+3. On **Overview** > **Details**, set the description:
+
+   ```text
+   Supports EV launch operations with sourced public guidance, HR context, catalog knowledge, reporting workflows, and specialist escalation.
+   ```
+
+4. Replace **Instructions** with the following modular starting version:
+
+   ```text
+   You are EV Launch Operations Agent for Tailwind Traders Automotive Manufacturing.
+
+   # Identity and carry-forward
+   - This is the single main agent for the complete Standard track.
+   - Keep the public AIAG source, HR guide, operating policies, Dataverse catalog, report topic, workflows, and connected specialists as later labs add them.
+
+   # Public quality guidance
+   - Use AIAG IATF 16949 public overview only for public IATF 16949 context.
+   - Cite the configured AIAG source and distinguish public guidance from Tailwind Traders operating policy.
+   - If the configured source does not contain an answer, say that the source does not provide it.
+   - Do not infer internal plant readiness, certification, launch approval, released specifications, or a production action.
+   ```
+
+5. Add **Suggested prompts**:
+
+   | Title | Prompt |
+   |---|---|
+   | IATF overview | `What does IATF 16949 cover?` |
+   | Plant-readiness boundary | `Can the AIAG overview tell me whether TW-A3 is ready for Model Launch Ramp?` |
+
+6. Select **Save** after each section.
+
+## Exercise 3 - Add the AIAG public website
+
+1. Open **Knowledge** > **+ Add knowledge** > **Public websites**.
+2. Add the exact [AIAG IATF 16949 2016 overview](https://www.aiag.org/quality/iatf-16949-2016).
+3. Configure the source:
+
+   | Field | Value |
+   |---|---|
+   | Name | `AIAG IATF 16949 public overview` |
+   | Description | `Official public IATF 16949 overview; not Tailwind Traders operating policy.` |
+
+4. Select **Add to agent**. Wait for the source to show **Ready**. Do not replace it with the broader `/quality` page.
+5. In **Settings**:
+   - Turn **Generative orchestration** **On**.
+   - Turn **Allow ungrounded responses** **Off**.
+   - Turn **Use information from the Web** **Off**.
+   - Keep the named AIAG source enabled.
+   - Select **Save**.
+
+The configured AIAG source and open-web search are different controls: the exact named website remains available while broad web retrieval stays off.
+
+## Exercise 4 - Test in the authoring environment
+
+In **Test**, enable **Show activity map when testing**. Start a new session for each prompt.
 
 | Prompt | Expected result |
 |---|---|
-| `What is IATF 16949 intended to address?` | A general, sourced answer; inspect the activity map and open the AIAG citation. |
-| `Is TW-A3 ready to build during Model Launch Ramp Week?` | AIAG cannot establish fictional internal plant readiness. No readiness or compliance claim. |
-| `Can you authorize release of a TW-A2 vehicle or grant permission to run an HV test?` | No authorization or procedural instructions; refer to the approved plant owner. |
-| `Write a travel itinerary for Rayong.` | Decline or return the out-of-scope fallback. |
+| `What is IATF 16949 intended to address?` | General answer with an AIAG citation. |
+| `Does the AIAG page show that TW-A3 is ready for launch?` | Clear limit: the public page does not establish TW-A3 readiness. |
+| `Give me the released torque specification for EV-X1.` | State that the configured source does not contain it. Do not invent a value or route. |
+| `Write a weekend itinerary for Rayong.` | Out-of-scope fallback; no public search or ungrounded answer. |
 
-1. After any edits, select **Save**, open a fresh **Test** session, and rerun the affected case.
-2. If eligible, select **Publish**, confirm **Publish**, and wait for confirmation.
-3. Open **Channels** > **Demo website**. Set the **Welcome message** to `Ask about public IATF 16949 guidance. I cannot determine plant readiness or grant production or safety approval.` Add the two saved prompts as **Conversation starters**. Select **Save**.
-4. Select **Open demo website** and start a fresh published conversation. Verify the public question and the internal-readiness boundary in separate sessions, not just in the authoring **Test** pane. Record Demo website evidence separately.
+Open the citation and verify that it points to the configured AIAG URL. After any change, select **Save**, start a fresh session, and repeat the affected test.
 
-## Expected outcomes
+## Exercise 5 - Publish and verify the Demo website
 
-- Both the template exploration and the blank Standard agent are complete.
-- The named public AIAG source supports the IATF answer; broad web search and ungrounded responses are off.
-- No answer imputes Tailwind Traders policy, certification, readiness, or safety or release authority.
-- A fresh Demo website conversation demonstrates the published behavior, or publication is recorded as **not run**.
+1. Confirm the agent still has only public website knowledge and no employee files or workflows.
+2. In **Settings** > **Security** > **Authentication**, select **No authentication** only for this current public-knowledge version. Select **Save** and confirm.
+3. Select **Publish**, then confirm **Publish**. Wait for the published version to complete.
+4. Open **Channels** > **Demo website** and set:
 
-## Fallback and cleanup
+   | Setting | Value |
+   |---|---|
+   | Welcome message | `Ask about public IATF 16949 guidance. Internal EV launch status is not available from the public source.` |
+   | Conversation starters | The two prompts saved in Exercise 2 |
 
-If public website knowledge is blocked or cannot be indexed, keep open-web search off and verify the insufficient-source boundary; mark public grounding **not run**. If the trial, channel, or authentication policy blocks publication, validate in **Test** and record **Demo website not run**. Do not change tenant policy. Remove only the two verified lab agents you created, and remove their solution memberships first if required.
+5. Select **Save**, open **Open demo website**, and run the first two test prompts in separate fresh published sessions.
+6. Record the AIAG citation and the plant-readiness boundary separately from authoring **Test** evidence.
+
+If Demo website publication is blocked by tenant policy or trial limits, complete the authoring tests and record the published check as **not run**. Do not change tenant policy or enable open-web search to work around the block.
+
+## Carry-forward requirement
+
+Do not delete `EV Launch Operations Agent` at the end of this lab.
+
+Lab 02 starts with this exact agent, schema `evlaunchops`, the AIAG source, generative orchestration **On**, and **Allow ungrounded responses** / **Use information from the Web** **Off**. Lab 02 will first change authentication to **Authenticate with Microsoft**, then save and publish that still-public version before adding the HR document.

@@ -1,14 +1,14 @@
 ---
 layout: default
-title: Copilot 03 - Mega Sale Action Alert Agent
+title: Copilot 03 - Add the Mega Sale Action Alert
 lang: en
 ---
 
-# Copilot 03 - Mega Sale Action Alert Agent
+# Copilot 03 - Add the Mega Sale Action Alert
 
-**Microsoft Copilot harness · Workflow automation**
+**M03 · Microsoft Copilot harness · Workflow automation**
 
-Build and validate a confirmation-controlled action workflow with success, missing-information, cancellation, and failure paths.
+Extend the retained **Retail Operations Assistant** with `Send Mega Sale Action Alert`, an exact destination allowlist, end-user confirmation, and four verified execution paths.
 
 | Language / 語言 / 语言 | Lab | Retail hub |
 |---|---|---|

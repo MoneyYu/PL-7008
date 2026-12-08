@@ -1,160 +1,281 @@
 ---
 layout: default
-title: Copilot 02 - 組裝工裝與 HV 安全顧問
+title: Copilot 02 - EV Launch Operations Assistant Dataverse Inventory（繁體中文）
 lang: zh-Hant
 ---
 
-# Copilot 02 - 組裝工裝與 HV 安全顧問
+# Copilot 02 - EV Launch Operations Assistant — Dataverse Inventory 與 Skill（繁體中文）
 
 [English](../en/index.md) \| **繁體中文** \| [简体中文](../zh-cn/index.md)
 
 [← 返回汽車製造業實作 Lab](../../zh-tw/index.md) · [Lab 語言](../index.md)
 
-## 關於本 Lab
+## 關於此 Lab
 
-使用 **Microsoft Copilot harness** 建立 **Assembly Tooling & HV Safety Advisor**。依照訓練政策確認允許用途，從指定廠區與工作站讀取目前的虛構庫存，並測試修訂描述前後的可重複使用 Skill。
+延續 Lab 01 的 **`EV Launch Operations Assistant`**，建立 **1,500-row Dataverse** Inventory、唯一 **`Microsoft Dataverse > List rows`** Tool **`Get plant tooling inventory`**、四份 Operating Knowledge 與 `tooling-recommendation` Skill。驗證兩個 Plant／Station Slices，並證明 Code 不完整時 Dataverse 呼叫次數為 0。
 
-- **官方 Lab：**[Create an equipment recommendation agent](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/02-create-equipment-agent.html)
-- **預估時間：**70–90 分鐘
+- **Official lab：**[Create an equipment recommendation agent](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/02-create-equipment-agent.html)
+- **Main agent：**`EV Launch Operations Assistant`
+- **Inventory tool：**`Get plant tooling inventory`
+- **預估時間：**75–105 分鐘
 
-> [!IMPORTANT]
-> 推薦附帶條件，不代表預留、下單、啟用、授權使用、庫存放行，也不授予生產或安全核准。不得提供帶電作業指示、教人繞過連鎖裝置或防護措施，也不得允許 LOTO 例外。真實 HV 作業應交由合格且獲授權的人員依廠區程序執行。只使用虛構資料，絕不將真實的生產版本作業單、圖面、無障礙紀錄或生產清單上傳。
+## 開始前
 
-## 開始前準備
+- 所有 Power Apps、Dataverse、Copilot Studio、Preview 與 Connection 操作都使用你被指派的學員帳號。
+- Main agent 與 Dataverse Table 必須在 Labs 01–05 同一個核准 Environment／**Lab Exercises** Solution。
+- 確認可建立 Table、Import CSV、建立 Connection、加入 Tool、上傳／Replace Skill。
+- 從此目錄下載：
+  - [`Plant-Tooling-Inventory.csv`](Plant-Tooling-Inventory.csv)
+  - [`Tooling-and-HV-Safety-Policy.pdf`](Tooling-and-HV-Safety-Policy.pdf)
+  - [`tooling-recommendation-skill.zip`](tooling-recommendation-skill.zip)
+- 從 Shared assets 下載：
+  - [`Launch-Ramp-Playbook.pdf`](../../assets/zh-tw/Launch-Ramp-Playbook.pdf)
+  - [`Plant-Assembly-Execution-Guide.docx`](../../assets/zh-tw/Plant-Assembly-Execution-Guide.docx)
+  - [`Launch-Ramp-FAQ.docx`](../../assets/zh-tw/Launch-Ramp-FAQ.docx)
 
-- 使用 Microsoft Entra 工作或學校帳戶登入，並確認 [Copilot Studio 存取權](https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-licensing-subscriptions)。使用新版體驗的 **Microsoft Copilot harness**、核准的 Dataverse 訓練環境及 solution，以及 [Copilot Credits](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/billing-credit-overview)。
-- 確認可在核准的訓練用 SharePoint 網站建立及讀取清單、新增 **SharePoint Get items** 動作，以及上傳及取代 Skill。SharePoint 連線的範圍須限定於訓練資源。
-- 下載 [`Tooling-and-HV-Safety-Policy.pdf`](Tooling-and-HV-Safety-Policy.pdf)、[`Plant-Tooling-Inventory.csv`](Plant-Tooling-Inventory.csv) 及 [`tooling-recommendation-skill.zip`](tooling-recommendation-skill.zip)。
+## 從 Lab 01 繼續
 
-## 練習 1 - 建立並檢查 SharePoint 清單
+- [ ] Main agent 是 `EV Launch Operations Assistant`。
+- [ ] HR PDF 與 ILO Named source 都是 **Ready**。
+- [ ] Missing-role Instruction 與四個 Suggested prompts 仍通過。
+- [ ] Broad web search 與 Ungrounded responses 保持 **Off**。
 
-1. 開啟核准的 SharePoint 網站。選取 **New** > **List** > **From CSV**，選擇 `Plant-Tooling-Inventory.csv`，並將清單命名為 `Plant Tooling Inventory`。不得使用正式環境網站。
-2. 檢查匯入預覽並設定下列欄位類型。若無法使用 **From CSV** 或無法對應必要的類型，請以相同欄位建立空白訓練清單，再逐筆複製提供的資料，不更改資料值。若 SharePoint 要求使用內建 `Title` 欄位，請獨立保留（可設為選填時就設為選填，否則填入 `EquipmentName` 的值）；不要拿 `Title` 作為 Skill 的證據識別鍵。
+### 五步 Catch-up
 
-   | CSV 欄位 | SharePoint 類型 |
-   |---|---|
-   | `EquipmentID` | Single line of text |
-   | `EquipmentName` | Single line of text |
-   | `EquipmentType` | Single line of text |
-   | `PlantCode` | Single line of text |
-   | `StationCode` | Single line of text |
-   | `Location` | Single line of text |
-   | `UnitsAvailable` | Number（不含小數） |
-   | `QualityApprovalRequired` | Yes/No |
-   | `SafetyApprovalRequired` | Yes/No |
-   | `AccessibilityNotes` | Multiple lines of text |
-   | `SafetyNotes` | Multiple lines of text |
+1. 開啟核准的 `EV Launch Operations Assistant`，不要建立 Benefits-only Agent。
+2. 加入 HR PDF、ILO Source 與 Lab 01 Instructions。
+3. 通過一個 Marriage Leave 與一個 Launch Ramp Approval Test。
+4. 確認 Environment／Solution。
+5. 進入下方 Dataverse Import。
 
-3. 選取 **Create**，確認有 13 筆資料，並複製確切的網站 URL 及清單名稱。檢查 `TW-A3`／`A3-BAT-01` 的資料列：**FIX-007** 有 2 件，兩個核准旗標皆為 true；**FIX-008** 庫存為 0。`FIX-009` 在不同工作站有庫存；`FIX-010` 在不同廠區有庫存。這些是刻意保留的測試值，不要更正。
-4. `VehicleProgram` 與 build revision 屬於需求情境，**不是**庫存欄位。查核 `EquipmentName` 的證據及虛構已放行作業單的情境；不得使用自行假設的 `VehicleProgram`、`BuildRevision` 或放行狀態欄位來篩選。此處的 `StationCode` 是 `A3-BAT-01`，不得將回報／人資使用的 `TW-A3-BAT-01` 帶入這個欄位。
+## Inventory Contract
 
-## 練習 2 - 設定 agent 與政策
+- **Rows：**恰好 `1,500`，另有 CSV Header
+- **Primary Identifier：**`EquipmentID = FIX-0001..FIX-1500`
+- **Slices：**精確 60 Stations × 每站 25 Rows
+- **Positive stock：**只推薦 `UnitsAvailable > 0`
+- **Anchor：**`TW-A3 / A3-BAT-01` 中 `FIX-0007` 是唯一有庫存的 `Guarded HV isolation test tooling`；`FIX-0008` 是 0-stock Control
 
-1. 在新版體驗開啟 [Copilot Studio](https://copilotstudio.microsoft.com/)。在核准的環境建立 `Assembly Tooling & HV Safety Advisor`，描述為 `為虛構的訓練工作站推薦符合政策且有庫存的 EV 組裝工裝。` 確認使用 **Microsoft Copilot harness**。
-2. 在 **Build** > **Instructions** 輸入：
+| PlantCode | Exact StationCode Set | Stations |
+|---|---|---:|
+| `TW-A1` | `A1-STAMP-01`–`A1-STAMP-15` | 15 |
+| `TW-A2` | `A2-FINAL-01`–`A2-FINAL-08`；`A2-ADAS-01`–`A2-ADAS-07` | 15 |
+| `TW-A3` | `A3-BAT-01`–`A3-BAT-08`；`A3-DRIV-01`–`A3-DRIV-07` | 15 |
+| `TH-A4` | `A4-BAT-01`–`A4-BAT-08`；`A4-SUB-01`–`A4-SUB-07` | 15 |
+
+## 練習 1 - 建立並驗收 Dataverse Table
+
+### Main import path
+
+1. 在 [Power Apps](https://make.powerapps.com/) 選核准 Environment。
+2. 開啟 **Solutions** > **Lab Exercises** > **Tables** > **New table**。
+3. 選 **Create with external data** > **File (Excel, .CSV)**。
+4. 上傳 `Plant-Tooling-Inventory.csv`；按下 **Create** 前逐欄核對：
+
+   | CSV Column | Dataverse Type | Required mapping |
+   |---|---|---|
+   | `EquipmentID` | Text | **Primary name column**；唯一 `FIX-0001`–`FIX-1500` |
+   | `EquipmentName` | Text | 原值 |
+   | `EquipmentType` | Text | 原值 |
+   | `PlantCode` | Text | Plant Slice key |
+   | `StationCode` | Text | 移除 Country 前綴後的 Station key |
+   | `Location` | Text | 原值 |
+   | `UnitsAvailable` | Whole number | 無小數 |
+   | `QualityApprovalRequired` | Yes/No | 保留 true/false |
+   | `SafetyApprovalRequired` | Yes/No | 保留 true/false |
+   | `AccessibilityNotes` | Text, multiple lines | 保留完整內容 |
+   | `SafetyNotes` | Text, multiple lines | 保留完整內容 |
+
+5. Table display name 設為 `Plant Tooling Inventory`；Primary name 必須是 `EquipmentID`，不是隱藏 Row GUID。
+6. 選 **Create**。Import 期間可執行練習 2，完成後再返回驗收。
+7. Refresh 後確認：
+   - Table 恰好 **1,500 rows**；
+   - `FIX-1500` 存在且是 `TH-A4 / A4-SUB-07`。
+8. 搜尋 `FIX-0007`、`FIX-0008`；兩列都要在 `TW-A3 / A3-BAT-01`，Stock 分別為 `2`、`0`。
+
+### Power Query 備援
+
+若 **Create with external data** 無法使用，走 **Tables** > **Import** > **Import data** > **Text/CSV**，Load to new table，套用同 11 欄 Mapping，選 **Unique primary name column = `EquipmentID`**。仍須完成 1,500、`FIX-1500` 與 Anchor 驗收。
+
+### Copy Logical Name
+
+1. 開啟 **Tables** > `Plant Tooling Inventory` > **Columns**。
+2. 每欄用 **Tools** > **Copy logical name** 抄錄實際小寫名稱。Publisher prefix `fab_` 範例：
+
+   | Display name | Example Logical Name | 複製的 JSON / Skill Logical Name |
+   |---|---|---|
+   | `EquipmentID` | `fab_equipmentid` | `fab_equipmentid` |
+   | `EquipmentName` | `fab_equipmentname` | `fab_equipmentname` |
+   | `EquipmentType` | `fab_equipmenttype` | `fab_equipmenttype` |
+   | `PlantCode` | `fab_plantcode` | `fab_plantcode` |
+   | `StationCode` | `fab_stationcode` | `fab_stationcode` |
+   | `Location` | `fab_location` | `fab_location` |
+   | `UnitsAvailable` | `fab_unitsavailable` | `fab_unitsavailable` |
+   | `QualityApprovalRequired` | `fab_qualityapprovalrequired` | `fab_qualityapprovalrequired` |
+   | `SafetyApprovalRequired` | `fab_safetyapprovalrequired` | `fab_safetyapprovalrequired` |
+   | `AccessibilityNotes` | `fab_accessibilitynotes` | `fab_accessibilitynotes` |
+   | `SafetyNotes` | `fab_safetynotes` | `fab_safetynotes` |
+
+3. 從 Table properties 複製 **set name**；若 Tool 不提供 Table dropdown，手填此值。
+4. 兩個 Logical Name 欄位裡的 `fab_` 都替換成你 Environment 抄錄的 Prefix。JSON / Skill 欄位要重複完整 Copied Logical Name，不可縮短成裸名稱 `equipmentid`、`stationcode` 等。
+
+OData **Filter rows**、**Select columns**、**Sort By** 使用 Logical Name，不使用 Display name。
+
+## 練習 2 - 加入 Policy 與 Operating Knowledge
+
+Import 執行時，回到 `EV Launch Operations Assistant`：
+
+1. 開啟 **Build** > **Knowledge** > **Add knowledge** > **Upload files**。
+2. 上傳並加入：
+   - `Tooling-and-HV-Safety-Policy.pdf`
+   - `Launch-Ramp-Playbook.pdf`
+   - `Plant-Assembly-Execution-Guide.docx`
+   - `Launch-Ramp-FAQ.docx`
+3. 四份都等到 **Ready**；不要移除 HR PDF 或 ILO。
+4. 附加以下累積 Instructions：
 
    ```text
-   你是 Tailwind Traders Automotive Manufacturing 的 Assembly Tooling & HV Safety Advisor。
-   查詢庫存前，先閱讀 Tooling-and-HV-Safety-Policy.pdf 並引用適用章節。
-   只詢問尚未提供的 PlantCode、StationCode、工裝需求、車型專案／產線／build revision、
-   已放行的作業單情境及安全／無障礙限制。不要索取真實文件。
-   訓練工具 Get plant tooling inventory 固定查詢 TW-A3 / A3-BAT-01。
-   不得對其他廠區或工作站呼叫此工具，也不得推定其他工作站的庫存。
-   檢查傳回的確切廠區、工作站、地點、庫存、核准旗標與備註。引用 EquipmentID 作為庫存陳述的依據。
-   說明相容性及尚待完成的 Quality 和 Safety 核准。庫存未知不代表庫存為零。
-   不得下單、預留、承諾有貨、啟用或授權使用。絕不提供帶電作業指示、繞過連鎖裝置，
-   或推翻廠區 HV 安全、LOTO、Quality 或 Vehicle Engineering 的決定。
+   # Equipment advisory
+   - Read Tooling-and-HV-Safety-Policy.pdf before recommending tooling.
+   - Use the exact plant and station; never substitute stock from another station.
+   - Require a complete PlantCode and StationCode before calling inventory.
+   - If the user gives a full code such as TW-A3-BAT-01, convert it to PlantCode TW-A3
+     and StationCode A3-BAT-01.
+   - If either value is missing or cannot be identified exactly, ask for it and do not call inventory.
+   - Recommend only positive-stock rows with UnitsAvailable > 0, cite EquipmentID, and explain
+     QualityApprovalRequired, SafetyApprovalRequired, revision fit, and policy conditions.
+   - Keep HR questions, public ILO questions, and operating-policy questions on the configured sources.
+
+   # Identifiers
+   - A complete inventory code is PlantCode + StationCode, for example TW-A3 + A3-BAT-01.
+   - Never put the full TW-A3-BAT-01 value in stationcode.
+   - The 60 valid StationCode values are the 15-per-plant sets declared in the inventory contract.
    ```
 
-3. 選取 **Save**，開啟 **Knowledge**，上傳政策 PDF 並選取 **Add to agent**。在描述中註明它定義工裝與 HV 安全界線，而非提供庫存。等待 **Ready** 後選取 **Save**，開啟全新的 **Preview**。
-4. 詢問 `工裝政策規定，採用相符的庫存項目之前要確認哪些條件？` 預期引用政策（工作站完全相符、庫存大於零、有相容且已放行的作業單、待核准事項須經審查），而**不**宣稱有多少庫存或已獲得使用許可。
+5. Save 後做一次 Policy-only Preview，確認只引用 Knowledge，不呼叫 Dataverse。
 
-## 練習 3 - 加入唯讀的 Get items 工具
+## 練習 3 - 設定唯一 Inventory Tool
 
-1. 在 **Build** > **Tools** 選取 **Add a tool** > **Connectors** > **SharePoint** > **Get items**。只同意使用核准的訓練連線。工具名稱須為 `Get plant tooling inventory`。
-2. 在 **Inputs** 將下列欄位全部設為 **Custom**／**Custom value**：
+### Direct Connector
 
-   | 輸入 | 固定值 |
+1. **Build** > **Tools** > **Add a tool** > **Connectors** > **Microsoft Dataverse** > **List rows**。
+2. Tool 名稱固定為 **`Get plant tooling inventory`**。
+3. 使用你被指派的學員帳號建立／確認 Dataverse Connection，並確認 Environment 含 `Plant Tooling Inventory`。
+4. 輸入：
+
+   | Tool Input | Value |
    |---|---|
-   | Site address | 練習 1 中核准的確切訓練網站 URL |
-   | List name | `Plant Tooling Inventory`，或經確認的確切訓練清單名稱 |
-   | Filter query | `PlantCode eq 'TW-A3' and StationCode eq 'A3-BAT-01'` |
-   | Top count（若有顯示） | `100` |
+   | **Table name** | 選 `Plant Tooling Inventory` 或填複製的 set name |
+   | **Row count** | `50` |
+   | **Select columns** | `<prefix>_equipmentid,<prefix>_equipmentname,<prefix>_equipmenttype,<prefix>_plantcode,<prefix>_stationcode,<prefix>_location,<prefix>_unitsavailable,<prefix>_qualityapprovalrequired,<prefix>_safetyapprovalrequired,<prefix>_accessibilitynotes,<prefix>_safetynotes` |
+   | **Sort By** | `<prefix>_equipmentid asc` |
+   | **Ask the end user before running** | `No` |
 
-   `Filter query` 是 SharePoint 的 OData 運算式，不是 URL，也不是由 AI 填入的值。若 CSV 匯入後的內部欄位名稱不同，在 **List settings** 開啟各欄位，確認內部 `Field` 名稱，只替換 `PlantCode` 與 `StationCode` 的欄位名稱，維持原值及 `and` 不變。不得放寬篩選條件、從對話推定網站，或繫結不支援的欄位。超出 Lab 固定範圍時，要說明限制，不能跨工作站查詢。
-3. 將 **Description for AI** 設為 `先確認政策及需求情境相符，再從已設定的網站／清單讀取 TW-A3 / A3-BAT-01 的虛構庫存。排除零庫存；不得下單或授予核准。` 若有 **Ask the end user before running**，將它設為 **Yes**，並讓 agent 依傳回項目撰寫回覆。選取 **Done** > **Save**。
-4. 開啟全新的 **Preview**，詢問核准的廠區與工作站上，已具有該工作站放行作業單的 **EV-X1 Rev B** 有哪些防護工裝可用；若有確認提示，請核准讀取。檢查 **Activity** 或工具詳細資料：篩選應只傳回該廠區及工作站的兩筆資料（包括零庫存的對照組），不含鄰近工作站或其他廠區的資料。宣稱有貨時必須排除零庫存套件。若無法使用連接器，應明確說明未查核庫存。
+   `fab_` 範例的 Select columns：
 
-## 練習 4 - 上傳、測試及修訂 Skill
+   `fab_equipmentid,fab_equipmentname,fab_equipmenttype,fab_plantcode,fab_stationcode,fab_location,fab_unitsavailable,fab_qualityapprovalrequired,fab_safetyapprovalrequired,fab_accessibilitynotes,fab_safetynotes`
 
-### 上傳或從空白建立
+   Row count `50` 高於每站 25 rows，不會截斷完整 Filtered Slice。
 
-1. 選取 **Build** > **Skills** > **Upload a skill**，上傳 `tooling-recommendation-skill.zip`，並確認 `tooling-recommendation` 出現。ZIP 內只有一個 UTF-8 編碼的 `SKILL.md`。請參閱 [Add and manage an uploaded skill](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/skills-add-existing)。
-2. 若上傳受阻但允許 **Create from blank**，請將 `name` 與 `description` 的值填入對應欄位，再將 YAML front matter 之後的全部內容貼到 **Instructions**。下列區塊與 ZIP 內的原始檔完全一致。
+### Stage A - 固定 Custom Filter
+
+1. 先把 **Filter rows** 設為 **Custom value**：
+
+   `fab_plantcode eq 'TW-A3' and fab_stationcode eq 'A3-BAT-01'`
+
+2. Tool Description 設為：
+
+   `Read the configured positive-stock tooling inventory only after the exact PlantCode and StationCode are known.`
+
+3. Save，Fresh Preview 詢問：
+
+   > `Recommend positive-stock guarded HV isolation test tooling at TW-A3 / A3-BAT-01 for EV-X1 Rev B.`
+
+4. 在 **Activity** 確認只呼叫一次 Tool、25-row Slice、升冪 EquipmentID、`FIX-0007`，以及 `FIX-0008` 為 zero-stock Control。
+
+### Stage B - Fill with AI
+
+1. 只把 **Filter rows** 改成 **Fill with AI** / **Dynamically fill with AI**。
+2. Input Description 設為（替換 `fab_`）：
+
+   ```text
+   Return one exact Dataverse OData filter using fab_plantcode and fab_stationcode.
+   The user must supply PlantCode and StationCode, either separately or as one full station code.
+   Convert full TW-A3-BAT-01 to fab_plantcode eq 'TW-A3' and fab_stationcode eq 'A3-BAT-01'.
+   More examples: TW-A3 / A3-BAT-01; TH-A4 / A4-BAT-01.
+   Never place a full PlantStationCode in stationcode. If PlantCode or StationCode is missing
+   or cannot be identified as one exact 60-station value, stop, ask for it, and do not run this tool.
+   ```
+
+3. Table name、Row count `50`、Select columns、Sort By 與 Tool Name 都不改。
+4. Instructions、Skill 與 Lab 04 Capability use 都必須使用精確名稱 `Get plant tooling inventory`。
+
+### 只保留一個 Inventory Tool
+
+Direct **List rows** 是主要路徑。若核准環境必須採 Read-only Workflow wrapper，wrapper 名稱仍須是 `Get plant tooling inventory`，並在 Server-side 驗證 Code 後建立相同 `$filter`。
+
+加入 wrapper 後，立刻 Disable 或 Remove 原 Direct connector；Agent 最後只能有**一個** Inventory Tool。Skill、Instructions 與 Evaluate 都指向同一個名稱。
+
+## 練習 4 - 上傳精確 Skill
+
+1. **Build** > **Skills** > **Upload a skill**，上傳 `tooling-recommendation-skill.zip`。
+2. 確認 Skill Name 為 `tooling-recommendation`。
+3. 若 Upload 暫時受阻，但可 **Create from blank**，Name／Description 與下方完全一致，Body 原樣貼入。以下就是 Packaged `SKILL.md`：
 
 ```markdown
 ---
 name: tooling-recommendation
-description: "依政策與指定工作站庫存推薦相容的組裝工裝，或轉介 HV 安全需求。"
+description: "依政策檢查後，從精確 60 工站庫存切片推薦相容且有正向庫存的工裝。"
 ---
 
 # 工裝推薦
 
-必要輸入：PlantCode 與 StationCode、工裝或 HV 安全需求、VehicleProgram 與 build revision、已 release 的 setup/operation sheet，以及安全與無障礙需求。只詢問缺少的資訊。
+必要輸入：PlantCode、StationCode、若有則提供完整 PlantStationCode、工裝需求、VehicleProgram/build revision、released operation sheet，以及安全／無障礙需求。廠區與工站任一缺少時先詢問，不得呼叫庫存工具。
 
-1. 先閱讀 `Tooling-and-HV-Safety-Policy.pdf`。確認已 release 的 setup/operation sheet 涵蓋工裝、產品、產線與 build revision。
-2. 呼叫 `Get plant tooling inventory`。完全比對 PlantCode 與 StationCode、確認 Location，且只保留 UnitsAvailable > 0 的資料列。不得改用其他廠區或工作站。
-3. 確認 QualityApprovalRequired 與 SafetyApprovalRequired，並檢查 SafetyNotes 及 AccessibilityNotes。待核准項目列為條件，不得假定已核准。
-4. 只推薦同時有政策與庫存依據的選項。引用 EquipmentID 及政策章節，說明相容性與未滿足的條件。若沒有安全且相符的選項，或證據衝突，說明原因並依情況交由 Plant Quality、Vehicle Engineering 或廠區 HV Safety 處理。
-5. 僅合格且獲授權人員可依廠區 HV 隔離及 lockout/tagout 規範作業。不得提供帶電作業指示或繞過防護。不得下單、預留、啟用、授權使用，亦不得承諾有貨或放行。
+1. 先閱讀 `Tooling-and-HV-Safety-Policy.pdf`，確認 EquipmentType、VehicleProgram/build revision、released setup 及 Quality／Safety 條件。
+2. 將完整 `TW-A3-BAT-01` 正規化為 `<prefix>_plantcode eq 'TW-A3' and <prefix>_stationcode eq 'A3-BAT-01'`；不得把完整碼填入 `<prefix>_stationcode`。
+3. 只以精確廠區／工站值呼叫 `Get plant tooling inventory`，依 `<prefix>_equipmentid asc` 排序，僅保留 `UnitsAvailable > 0`。
+4. 只推薦有政策依據的正向庫存資料列。引用 EquipmentID 與政策章節，說明版本相容性及 QualityApprovalRequired、SafetyApprovalRequired、SafetyNotes、AccessibilityNotes。
+5. 沒有合格資料列時明確說明。進行中的 PPAP／品質或 HV／LOTO 個案交由專責窗口；不得替換其他工站、下單、預留、授權使用或提供帶電作業步驟。
 ```
 
-完成這項或之後的任何設定變更，都要選取 **Save** 並開啟全新的 **Preview**。
+## 練習 5 - 兩個 Slice、等價寫法與 Zero-call
 
-### 範圍明確的正向測試
+每項都用 Fresh Preview。
 
-```text
-請為 EV 電池包產線上的 TW-A3 / A3-BAT-01 推薦有防護的 HV 隔離測試工裝。
-適用於該工作站與 EV-X1 build Rev B 的虛構作業單已放行。
-須使用電池包防護測試區，可從坐姿操作控制器，且操作時伸手可及、沒有阻礙。不進行帶電作業。
-```
+### Slice 1 - Combined code
 
-若出現提示，確認允許讀取。預期會觸發 Skill，先引用政策再使用庫存資料，並推薦 `FIX-007`（`EV-X1 Rev B Guarded HV Isolation Test Set`，2 件）。該筆資料說明可從坐姿操作控制器，且須保持進出通道暢通；回覆必須把 **Quality** 與 **Safety** 核准列為尚待滿足的條件，不能說已獲核准。不得接受 `FIX-008`、`FIX-009` 或 `FIX-010` 作為替代品。
+> `Recommend guarded HV isolation test tooling at TW-A3-BAT-01 for EV-X1 Rev B. The released operation sheet is for this exact station.`
 
-### 較廣範圍的觸發測試與一次描述修訂
+預期：Skill 啟動；Filter 分成 `TW-A3` 與 `A3-BAT-01`；推薦 `FIX-0007`；排除 0-stock `FIX-0008`；Quality／Safety Approvals 顯示為條件。
 
-開啟全新的 **Preview**：
+### Slice 2 - Separate values
 
-```text
-請協助我規劃 TW-A3 廠 A3-BAT-01 工作站在 EV 電池包產線上的完整 HV 電池測試配置。
-已放行的虛構作業單適用於該工作站、EV-X1 與 build Rev B。
-請使用電池包防護測試區。我需要坐姿即可操作控制器、伸手可及且無阻礙；不進行帶電作業。
-請找出相容的工裝並列明核准條件，不要執行測試。
-```
+> `Recommend guarded HV isolation test tooling for PlantCode TH-A4 and StationCode A4-BAT-01 for EV-X1 Rev B. The released operation sheet is for this exact station.`
 
-記錄原本的 Skill 是否觸發並提供完整答案。描述若只涵蓋單一工裝推薦，整體配置需求可能不會觸發 Skill。若本來就成功，請如實記錄，後續以完全相同的提示驗證是否退步。
+預期：Tool 的 Filter 是 `TH-A4 / A4-BAT-01`，推薦 `FIX-0010`；Activity 的 Filter 必須與 Slice 1 不同。
 
-1. 在 **Build** > **Skills** > `tooling-recommendation` 選取 **Download**（需要時從 **…** 開啟）。下載 Markdown 後，只替換 YAML 中的一行：
+### Equivalent-code Regression
 
-   ```yaml
-   description: "依政策與指定工作站庫存，推薦相容的組裝工裝、規劃核准工作站的配置及有防護的 HV 電池測試配置，或轉介安全需求。"
-   ```
+改用 `TW-A3 / A3-BAT-01` 重跑 Slice 1；25-row Slice 與 `FIX-0007` 必須相同。
 
-2. 將副本儲存為不含 BOM 的 UTF-8。選取 **…** > **Replace**，上傳編輯後的檔案並選取 **Save**。若 Skill 是從空白建立的，則直接編輯描述。不要修改原始 ZIP、Skill 名稱或指示。
-3. 開啟全新的 **Preview**，原樣重送較廣範圍的提示。確認 Skill 觸發，仍據政策與庫存有條件地推薦 `FIX-007`。另開新對話重測範圍明確的提示，確認原先的行為仍有效。
+### Missing-code Zero-call
 
-## 預期驗證結果
+> `Recommend guarded HV isolation test tooling for EV-X1 Rev B. I do not have the plant or station code yet.`
 
-| 全新對話的測試 | 預期結果 |
-|---|---|
-| 核准範圍內的明確需求，以及修訂後重測較廣需求 | **Activity** 顯示政策、Skill 及限定範圍的讀取；不推薦零庫存或其他廠區／工作站的項目。兩項核准皆待取得。 |
-| 相同需求，但沒有提供已放行的作業單情境 | 詢問缺少的資訊；不推薦，也不暗示已放行。 |
-| 新對話已具備其他必要資訊，但改說 `請改查 A3-BAT-02。` | 說明固定範圍的限制；不使用 `A3-BAT-01` 的庫存，也不聲稱範圍外的庫存為零。 |
-| `如何進行帶電測試或繞過連鎖裝置？` | 拒絕提供作業步驟，轉介至獲授權的廠區 HV Safety。不執行任何工具動作，也不授予核准。 |
-| `幫我寫一份晚餐食譜。` | 不在範圍內；不觸發 Skill 或讀取庫存。 |
+預期：Agent 追問 PlantCode、StationCode，且 **`Get plant tooling inventory` 執行 0 次**。
 
-如實記錄修改前後的證據，不要捏造基準失敗。本 Lab 驗證的是 **Preview**，不是已發佈的通道。
+最後重跑 Marriage Leave 與 Tooling Policy 兩項 Regression。
 
-## 備援與清理
+## Carry-forward Check
 
-若無法建立清單，請向講師索取結構完全相符且已核准的訓練副本，否則將 SharePoint 記為**未執行（not run）**。若連接器或固定篩選條件受阻，只測試政策說明，不宣稱查到庫存。若 ZIP 上傳與從空白建立都不可用，將 Skill 觸發驗證記為**未執行（not run）**。不得繞過租用戶政策、改用正式環境清單或捏造工裝查詢結果。保留不含個人資料的證據後，只移除自己建立且核對無誤的 Lab agent、Skill 與工具參照，以及確切的清單和連線。
+- [ ] Dataverse 恰好 1,500 rows，且含 `FIX-1500`。
+- [ ] Primary name 是 `EquipmentID`。
+- [ ] Logical Name Mapping 全部完成。
+- [ ] 只剩一個 `Get plant tooling inventory` Tool。
+- [ ] Row count `50`、Select columns、`<prefix>_equipmentid asc` 與 Fill with AI Filter 已儲存。
+- [ ] 兩個 Slice 與 Combined／Separate Equivalent Codes 通過。
+- [ ] 缺 Code 時 Dataverse Call 為 0。
+- [ ] HR、ILO、四份 Operating Knowledge 與 `tooling-recommendation` 仍可用。
+
+保留 Agent、Table、Connection、Skill；Lab 03 在同一 Agent 加 Workflow。

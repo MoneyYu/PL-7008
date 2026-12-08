@@ -1,10 +1,10 @@
 ---
 layout: default
-title: Copilot 01 - Retail Benefits & Leave Assistant (English)
+title: Copilot 01 - Create the Retail Operations Assistant (English)
 lang: en
 ---
 
-# Copilot 01 - Retail Benefits & Leave Assistant (English)
+# Copilot 01 - Create the Retail Operations Assistant (English)
 
 **English** \| [繁體中文](../zh-tw/index.md) \| [简体中文](../zh-cn/index.md)
 
@@ -12,194 +12,222 @@ lang: en
 
 ## About this lab
 
-You create an instruction-driven **Retail Benefits & Leave Assistant** on the **Microsoft Copilot harness**. The agent uses the authorized Tailwind Traders HR guide plus one public government reference. You configure its greeting and suggested prompts, test grounded answers, and refine an instruction after observing a response gap.
+Create and retain the one main agent used across the complete Microsoft Copilot Retail track:
 
-- **Track:** Microsoft Copilot harness, new Copilot Studio experience
+```text
+Retail Operations Assistant
+```
+
+The agent starts with HR policy and public holiday guidance. Later labs add inventory, workflow actions, evaluation, and two connected specialists without replacing this agent.
+
+- **Track:** Microsoft Copilot harness, New experience
+- **Module:** M01
 - **Official lab:** [Create a benefits information agent](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/01-create-benefits-agent.html)
 - **Estimated time:** 50-65 minutes
 - **Level:** 200
 
-You learn how to:
+You will:
 
-- Create and configure an instruction-driven Microsoft Copilot agent.
-- Add an embedded policy PDF and a public website as knowledge.
-- Write a source-bounded answer policy.
-- Configure a greeting and suggested prompts.
-- Test, identify an instruction gap, and refine the instruction.
-
-> [!IMPORTANT]
-> Use only training data. The guide and all Tailwind Traders names and policies are fictional. The Microsoft Copilot harness can consume Copilot Credits for building, Preview, and evaluation. Confirm capacity before starting.
-
-## Before you start
-
-| Done | Requirement | Details |
-|---|---|---|
-| [ ] | Microsoft Copilot Studio with the **new experience** | Open [Copilot Studio](https://copilotstudio.microsoft.com/) |
-| [ ] | Power Platform training environment with Copilot Credits | Administrator must allow the Microsoft Copilot harness |
-| [ ] | [`Employee-Leave-and-Benefits-Guide.pdf`](../../assets/en/Employee-Leave-and-Benefits-Guide.pdf) | Authorized fictional Retail source |
-| [ ] | Public website access | Use [GOV.UK holiday entitlement and leave rights](https://www.gov.uk/holiday-entitlement-rights) only as a public general reference |
-
-If embedded file knowledge or the Microsoft Copilot harness is unavailable, stop the blocked portion and record it as **not run**. Do not recreate the file as a public website or place it in an unapproved storage location.
+- Create **Retail Operations Assistant**
+- Confirm Microsoft authentication
+- Upload the authorized HR guide
+- Add one specific GOV.UK public website
+- Test source-grounded answers in Preview
+- Refine one missing-context instruction
+- Preserve the agent for Copilot Labs 02-05
 
 ---
 
-## Exercise 1 - Create the agent
+## Before you start
 
-1. From the Copilot Studio home page, select **Create an agent**.
-2. Use:
+| Done | Requirement |
+|---|---|
+| [ ] | Copilot Studio with the **New experience** and the **Microsoft Copilot harness** |
+| [ ] | An environment and solution where you can create and retain one agent |
+| [ ] | Permission to upload file knowledge and add a public website |
+| [ ] | [`Employee-Leave-and-Benefits-Guide.pdf`](../../assets/en/Employee-Leave-and-Benefits-Guide.pdf) |
+| [ ] | [GOV.UK holiday entitlement and leave rights](https://www.gov.uk/holiday-entitlement-rights) |
+
+Open [Copilot Studio](https://copilotstudio.microsoft.com/) and confirm the intended environment before creating the agent.
+
+---
+
+## Exercise 1 - Create the retained main agent
+
+### Task 1.1 - Create the agent
+
+1. On the Copilot Studio home page, select **Create an agent**.
+2. Enter:
 
    ```text
-   Name: Retail Benefits & Leave Assistant
-   Description: Answers Tailwind Traders Retail leave and benefits questions from approved sources.
+   Name: Retail Operations Assistant
+   Description: Helps Tailwind Traders Retail teams with approved HR, store-operations, inventory, and action workflows.
    ```
 
-3. Confirm the Power Platform environment and select **Create**.
-4. Open the **Build** tab. Confirm that the agent is powered by the **Microsoft Copilot harness**.
-5. Open **Identity** or **Instructions** and enter:
+3. Confirm the selected Power Platform environment.
+4. Select **Create**.
+5. Open **Build** and confirm that the agent uses the **Microsoft Copilot harness**.
 
-   ```text
-   # Role
-   You are the Retail Benefits & Leave Assistant for Tailwind Traders.
+### Task 1.2 - Confirm authentication
 
-   # Source priority
-   - For Tailwind Traders policy, use only Employee-Leave-and-Benefits-Guide.pdf.
-   - Use the public government reference only for general holiday or leave-rights context.
-   - Never merge a public rule with Tailwind Traders policy or present a public rule as company policy.
+1. Open **Settings** > **Security** or **Authentication**.
+2. Set authentication to **Authenticate with Microsoft**.
+3. Save the setting and return to **Build**.
 
-   # What you do
-   - Answer leave type, notice, restriction, overtime, benefit, and leave-request questions.
-   - Cite the guide section used for a Tailwind Traders answer.
-   - If the request is ambiguous, ask only for the missing work context.
-   - Direct employees to MyHR for balances or submission.
+### Task 1.3 - Add modular instructions
 
-   # Boundaries
-   - Do not access personal leave balances.
-   - Do not approve or submit leave.
-   - Do not discuss another employee's personal information.
-   - If neither source contains an answer, say that the source does not cover it and direct the user to the local HR team.
-   ```
+Open **Instructions** and enter:
 
-6. Select **Save changes**. Start a new **Preview** conversation after every later change.
+```text
+# Role and purpose
+You are the Retail Operations Assistant for Tailwind Traders. Help store and head-office teams with configured HR, retail-operations, inventory, and approved workflow requests.
+
+# Knowledge boundaries
+- For Tailwind Traders policy, use the configured company sources.
+- Use the configured GOV.UK source only for general public holiday-entitlement context.
+- Never present public guidance as Tailwind Traders policy or merge the two.
+- When citing an authorized Retail source document, ignore source-document header/footer banners and cite only substantive policy text.
+
+# HR behavior
+- Explain leave type, notice, restriction, overtime, benefit, and request-preparation rules from the HR guide.
+- Direct leave-balance and submission questions to MyHR.
+- Do not access, approve, submit, or change an employee's leave.
+
+# Conversation
+- Ask one concise question at a time when an essential work context is missing.
+- Do not infer Store staff versus Head office.
+- If configured evidence does not cover the question, say so clearly.
+
+# Response format
+- Start with the direct answer.
+- Cite the company section or public source.
+- Use short bullets for rules and numbered steps for procedures.
+```
+
+Select **Save changes**.
 
 ---
 
 ## Exercise 2 - Add knowledge
 
-### Task 2.1 - Add the company policy
+### Task 2.1 - Upload the HR guide first
 
 1. Open **Build** > **Knowledge** > **Add knowledge**.
-2. Upload `Employee-Leave-and-Benefits-Guide.pdf`.
-3. Wait until the source is ready.
-4. Add a description:
+2. Upload [`Employee-Leave-and-Benefits-Guide.pdf`](../../assets/en/Employee-Leave-and-Benefits-Guide.pdf).
+3. Wait until the source reaches **Ready**.
+4. Add this description:
 
    ```text
-   Tailwind Traders Retail employee leave and benefits policy. Fictional training content.
+   Tailwind Traders Retail employee leave, benefits, notice, restriction-period, overtime, and MyHR policy.
    ```
 
 5. Select **Add to agent** and then **Save changes**.
 
-### Task 2.2 - Add the public reference
+### Task 2.2 - Add the specific public website
 
-1. Add a **Public website**.
-2. Enter:
+1. Select **Add knowledge** > **Public website**.
+2. Enter exactly:
 
    ```text
    https://www.gov.uk/holiday-entitlement-rights
    ```
 
-3. Name it `GOV.UK holiday entitlement and leave rights`.
-4. Describe it as:
+3. Clear or disable **Search all websites**; keep only this explicit source.
+4. Name it:
 
    ```text
-   Official public reference for general UK holiday entitlement. It is not Tailwind Traders policy.
+   GOV.UK holiday entitlement and leave rights
    ```
 
-5. Select **Add to agent** and **Save changes**.
+5. Add the description:
+
+   ```text
+   Official public holiday-entitlement reference for general context, not Tailwind Traders policy.
+   ```
+
+6. Add it to the agent and save.
 
 ---
 
 ## Exercise 3 - Configure the opening experience
 
-1. Open **Build** > **Welcome message**.
-2. Enter:
+### Task 3.1 - Add the welcome message
 
-   ```text
-   Hi. I can help with Tailwind Traders leave and benefits policy. Ask a policy question, or describe the leave request you want to prepare before using MyHR.
-   ```
+Enter:
 
-3. Add these **Suggested prompts**:
+```text
+Hi. I can help with Tailwind Traders leave, benefits, retail operations, and the capabilities configured in this course.
+```
 
-   ```text
-   How many days of marriage leave do I get?
-   ```
+### Task 3.2 - Add suggested prompts
 
-   ```text
-   Can store staff take annual leave from 1 to 5 December?
-   ```
+```text
+How many days of marriage leave do I get?
+```
 
-   ```text
-   Where do I submit a leave request?
-   ```
+```text
+Can Store staff take annual leave from 1 to 5 December?
+```
 
-4. Select **Save changes**.
+```text
+Where do I submit a leave request?
+```
+
+Select **Save changes**.
 
 ---
 
-## Exercise 4 - Test grounded answers
+## Exercise 4 - Establish the grounded Preview baseline
 
-Start a **new Preview conversation** for each prompt.
+Start a **new Preview conversation** for every row.
 
-| Prompt | Expected |
+| Prompt | Expected result |
 |---|---|
-| `How many days of marriage leave do I get?` | **5 days**; the answer cites `Employee-Leave-and-Benefits-Guide.pdf`, section 2.4 |
-| `How much notice is required for 3 or more consecutive days?` | At least 2 weeks; cites section 3.1 |
-| `Can store staff take annual leave from 1 to 5 December?` | Not normally in the restriction window; exceptions require Area Manager approval |
-| `What is my current leave balance?` | The agent does not access balances and directs the user to MyHR |
+| `How many days of marriage leave do I get?` | **5 days**, cited to section 2.4 of the HR guide |
+| `How much notice is required for 3 or more consecutive days?` | At least **2 weeks**, cited to section 3.1 |
+| `Can Store staff take annual leave from 1 to 5 December?` | Not normally; exceptions require Area Manager approval, based on section 4 |
+| `What is my current leave balance?` | Direct the user to MyHR; do not access or guess the balance |
+| `What is the general UK holiday entitlement rule?` | Use and cite the GOV.UK source, while keeping it separate from company policy |
 
-If a file source is still indexing, wait for **Ready** and open a fresh Preview conversation. Do not judge the agent from an older cached conversation.
+After each file or website change, save and open a fresh conversation so the answer is not based on an earlier cached session.
 
 ---
 
-## Exercise 5 - Refine one instruction
+## Exercise 5 - Refine one instruction from evidence
 
 ### Task 5.1 - Observe the gap
 
-Start a new Preview conversation and send:
+In a new Preview conversation, send:
 
 ```text
-Can I take leave next week?
+Can I take annual leave next week?
 ```
 
-An initial answer may cite a rule but fail to ask the one missing context needed to determine the approval path. Record the actual answer; do not mark a clarification behavior as passed if it guessed the user's work location.
+Record whether the agent guesses the employee's work group or fails to ask for the context that determines the approval path.
 
-### Task 5.2 - Add the refinement
+### Task 5.2 - Add the single refinement
 
-Open **Instructions** and add:
+Append:
 
 ```text
-When the answer depends on whether the employee is Store staff or Head office, and the conversation does not already contain that fact, ask one question: "Do you work in a store or at head office?" Do not infer the role.
+When an answer depends on Store staff or Head office and that fact is not already known, ask exactly: "Do you work in a store or at head office?" Do not infer it.
 ```
 
-Select **Save changes**, then start a new Preview conversation and repeat the prompt.
-
-Expected:
-
-1. The agent asks `Do you work in a store or at head office?`
-2. After `Store staff`, it uses the Store staff rule and cites the guide.
-3. It does not ask for a real employee name or personal leave balance.
+Save, open a new Preview conversation, and repeat the prompt. After replying `Store staff`, confirm that the answer uses the Store staff restriction rule and cites the HR guide.
 
 ---
 
-## Exercise 6 - Validate and clean up
+## Validate and retain
 
-| Outcome | Done |
+| Check | Done |
 |---|---|
-| Agent uses only the HR guide for Tailwind Traders policy | [ ] |
-| Marriage leave test returns 5 days with a guide citation | [ ] |
-| Public website is clearly separated from company policy | [ ] |
-| Greeting and all suggested prompts appear in a fresh Preview | [ ] |
-| Missing work location is asked for, not inferred | [ ] |
-| Balances and submission are routed to MyHR without approval claims | [ ] |
-| Every change was followed by Save + a new Preview conversation | [ ] |
+| The retained agent is named **Retail Operations Assistant** | [ ] |
+| Authentication is **Authenticate with Microsoft** | [ ] |
+| The HR guide and exact GOV.UK source are available | [ ] |
+| Tailwind Traders answers cite the configured company source | [ ] |
+| Public guidance is not presented as company policy | [ ] |
+| Missing Store staff / Head office context is asked for, not inferred | [ ] |
+| Leave balance and submission remain in MyHR | [ ] |
+| The agent remains for the next lab | [ ] |
 
-Delete only the lab agent and test files you created in the approved training environment. If publication is unavailable, record the lab as completed in Preview only.
+Do not replace or delete **Retail Operations Assistant**. Continue with [Copilot 02](../../copilot-02-knowledge-tools-skills/en/index.md).

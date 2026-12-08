@@ -1,10 +1,10 @@
 ---
 layout: default
-title: Standard 04 - Mega Sale Issue & Operations Agent (English)
+title: Standard 04 - Store Issues, Notifications, and Excel Tracking (English)
 lang: en
 ---
 
-# Standard 04 - Mega Sale Issue & Operations Agent (English)
+# Standard 04 - Store Issues, Notifications, and Excel Tracking (English)
 
 **English** \| [繁體中文](../zh-tw/index.md) \| [简体中文](../zh-cn/index.md)
 
@@ -12,165 +12,147 @@ lang: en
 
 ## About this lab
 
-During **Mega Sale Week**, stores report stock, checkout, label, and customer issues through calls and chat. Store Operations receives incomplete reports and cannot reliably separate pricing problems from normal requests.
+Continue the single retained agent:
 
-In this lab, you extend the authorized `Report a store issue` scenario into a complete **Standard harness** agent. The agent collects the same structured fields, assigns a deterministic priority, and uses two workflows:
+```text
+Name: Mega Sale Operations Agent
+Schema name: megasaleops
+```
 
-1. **Notify Mega Sale Operations** — selected by generative orchestration as an agent tool.
-2. **Write Store Issue** — called explicitly by a topic after the report is complete.
+Standard 04 adds three operating patterns to that agent:
 
-- **Track:** Standard harness (classic experience), module M04
-- **Official lab:** [Use workflows as tools with the standard harness](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-04-workflow-tools.html)
-- **Estimated time:** 90-120 minutes
+1. **Report a store issue** — a deterministic topic using independent `Topic.*` state
+2. **Notify Mega Sale Operations** — an agent flow with confirmation plus flow-side required-field and store-code validation
+3. **Write Store Issue** — a topic-only flow that appends one confirmed report to the 1,500-row Excel table
+
+You also compare a direct Office 365 Outlook connector with a reusable Agent flow.
+
+- **Track:** Standard harness, Classic Experience, module M04
+- **Official lab:** [standard-04-workflow-tools](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-04-workflow-tools.html)
+- **Estimated time:** 105-135 minutes
 - **Level:** 200
-
-You learn how to:
-
-- Preserve a fixed issue-intake topic and Power Fx priority rules.
-- Build `When an agent calls the flow` workflows with synchronous `Respond to the agent`.
-- Add one workflow as an agent tool for generative orchestration.
-- Add another workflow to a topic with **Custom value** inputs.
-- Pass typed Text, Number, and Boolean parameters.
-- Use Excel Online (Business) and an existing table in OneDrive.
-- Compare an agent flow with a direct Office 365 Outlook connector.
 
 ---
 
 ## Before you start
 
-> [!IMPORTANT]
-> Use only a training or developer environment. All stores, products, contacts, and reports are fictional. Use a training Teams channel, your own test mailbox, or `example.invalid` addresses. Do not post to a production operations channel or a real operations mailbox.
+| Done | Requirement |
+|---|---|
+| [ ] | The retained authenticated **Mega Sale Operations Agent** from Standard 03 |
+| [ ] | Exact `StoreCode` entity with pattern `^S(10[1-9]\|1[1-4][0-9]\|150)$` |
+| [ ] | [`Store-Issues-Tracker.xlsx`](Store-Issues-Tracker.xlsx) |
+| [ ] | OneDrive for Business and Excel Online (Business) |
+| [ ] | An approved training Teams channel and your own mailbox for connector tests |
 
-| Done | Requirement | Purpose |
-|---|---|---|
-| [ ] | Copilot Studio in the **classic experience** | Open [Copilot Studio](https://copilotstudio.microsoft.com/) |
-| [ ] | **Lab Exercises** solution or another approved training solution | Stores the agent and workflows |
-| [ ] | File: [`Store-Issues-Tracker.xlsx`](Store-Issues-Tracker.xlsx) | Upload to OneDrive; includes the `StoreIssuesTable` table |
-| [ ] | [`Mega-Sale-Playbook.pdf`](../../assets/en/Mega-Sale-Playbook.pdf) | Sale policy knowledge |
-| [ ] | [`Store-Execution-Guide.docx`](../../assets/en/Store-Execution-Guide.docx) | Store procedure knowledge |
-| [ ] | [`Mega-Sale-FAQ.docx`](../../assets/en/Mega-Sale-FAQ.docx) | FAQ knowledge |
-| [ ] | OneDrive for Business and Excel Online (Business) | Required for Workflow 2 |
-| [ ] | A training Teams channel or Outlook mailbox | Required to verify notification actions |
-
-If Outlook, Teams, OneDrive, Excel, or a connector is blocked by policy, do not bypass the policy. Complete the in-chat path, use the explicit fallback in this lab, and record the blocked integration as **not run**.
-
----
-
-## Exercise 1 - Create and ground the agent
-
-### Task 1.1 - Create the agent
-
-1. Open Copilot Studio and select **Open classic experience** if needed.
-2. Confirm the training environment and select **Agents** > **+ Create blank agent**.
-3. Create the agent with:
-
-   ```text
-   Name: Mega Sale Issue & Operations Agent
-   Schema name: megasaleops
-   Solution: Lab Exercises
-   Language: English (United States)
-   ```
-
-4. Select **Create**.
-
-### Task 1.2 - Add instructions
-
-On **Overview** > **Instructions**, enter:
+Reuse the exact `StoreCode` entity pattern from Standard 02:
 
 ```text
-# Role
-You are Tailwind Traders' Mega Sale operations assistant.
-
-# What you do
-- Answer store policy questions only from the uploaded Mega Sale documents.
-- When a user reports a store issue, use the "Report a store issue" topic.
-- Collect store code, issue type, product, and details before summarizing a report.
-- Use "Notify Mega Sale Operations" when the user requests notification or the issue is Urgent.
-- Never claim a notification or tracker write succeeded until the corresponding tool returns success.
-
-# Boundaries
-- Do not guess missing policy information.
-- Do not expose employee or customer personal data.
-- Do not send to production Teams channels or mailboxes.
+^S(10[1-9]|1[1-4][0-9]|150)$
 ```
 
-Select **Save**, then start a fresh **Test** session.
+The workbook has:
 
-### Task 1.3 - Add knowledge
+- Worksheet: `StoreIssues`
+- Table: `StoreIssuesTable`
+- Historical rows: exactly **1,500**
+- Columns: `ReportID`, `CreatedAt`, `StoreCode`, `IssueType`, `ProductName`, `Priority`, `Details`, `OwnerEmail`, `Status`
 
-1. Open **Knowledge** and upload the Playbook, Execution Guide, and FAQ.
-2. Wait for every source to show **Ready**.
-3. Turn **Allow ungrounded responses** off in **Settings**.
-4. Select **Save**.
-5. Start a fresh **Test** session and ask:
-
-   ```text
-   Which items are excluded from the sale discount?
-   ```
-
-Expected: the answer comes from the uploaded files and names or links the source.
+Every historical `OwnerEmail` uses an `@tailwindtraders.com` address. The new row in this lab uses `retail-ops@tailwindtraders.com`.
 
 ---
 
-## Exercise 2 - Create the Report a store issue topic
+## Exercise 1 - Build Report a store issue
 
-### Task 2.1 - Collect the issue fields
+### Task 1.1 - Create the topic
 
 1. Open **Topics** > **+ Add a topic** > **From blank**.
-2. Name it `Report a store issue`.
-3. Set the trigger description:
+2. Name it:
 
    ```text
-   Use when a store employee wants to report stockout, price label errors, checkout discounts, or customer complaints.
+   Report a store issue
    ```
 
-4. Add a **Message** node:
+3. Set the model description:
 
    ```text
-   I can help report this store issue. I need four details.
+   Use when a store employee wants to report a stockout, a price label error, a checkout discount issue, or a customer-care issue.
    ```
 
-5. Add these **Ask a question** nodes in order.
+4. Keep the trigger as **The agent chooses**.
+5. Add:
 
-| Node | Identify | Variable |
+   ```text
+   I can help prepare a structured store issue report. I need the store, issue type, product, and a short description.
+   ```
+
+### Task 1.2 - Start with clean topic state
+
+At the beginning of the topic, add **Set a variable value** nodes so a second report in the same conversation cannot reuse the first report:
+
+```text
+Topic.ReportID = Blank()
+Topic.StoreCode = Blank()
+Topic.IssueType = Blank()
+Topic.ProductName = Blank()
+Topic.IssueDetails = Blank()
+Topic.Priority = Blank()
+```
+
+Use `Blank()` in each formula field.
+
+Do not use `Global.StoreCode` here. The issue topic must collect its own **Topic.StoreCode** so a report for S101 cannot leak into a later S150 report.
+
+### Task 1.3 - Collect the four core fields
+
+Add questions in this order:
+
+| Message | Identify | Save as |
 |---|---|---|
-| `What is your store code? (for example, S012)` | User's entire response | `StoreCode` |
-| `What type of issue is it?` | Multiple choice: `Out of stock`, `Price label error`, `Discount not applied at checkout`, `Customer complaint`, `Other` | `IssueType` |
-| `Which product is affected? Enter the product name, or N/A.` | User's entire response | `ProductName` |
-| `Describe the issue in one or two sentences.` | User's entire response | `IssueDetails` |
+| `What is the store code? (S101-S150)` | **StoreCode** entity | `Topic.StoreCode` |
+| `What type of issue is it?` | Multiple choice: `Out of stock`, `Price label error`, `Discount not applied at checkout`, `Customer care`, `Other` | `Topic.IssueType` |
+| `Which product is affected? Enter the product name, or N/A.` | User's entire response | `Topic.ProductName` |
+| `Describe the issue in one or two sentences.` | User's entire response | `Topic.IssueDetails` |
 
-Delete any conditions that the multiple-choice question creates automatically; you add the rule in the next task.
+For the StoreCode question, customize retry:
 
-### Task 2.2 - Generate the report ID and priority
+```text
+Enter one valid store code from S101 through S150. S100 and S151 are not valid.
+```
 
-1. Add **Set a variable value** > `ReportID`.
-2. Set the value using **Formula**:
+If recognition fails after retries, end the current topic rather than writing a report.
 
-   ```powerfx
-   "MS-" & Text(Now(), "mmdd-hhmmss")
-   ```
+### Task 1.4 - Set a deterministic report ID and priority
 
-3. Add a second variable `Priority` with an initial value of `Standard`.
-4. Add a condition:
+Create `Topic.ReportID`:
 
-   ```powerfx
-   Or(
-     Text(Topic.IssueType) = "Price label error",
-     Text(Topic.IssueType) = "Discount not applied at checkout"
-   )
-   ```
+```powerfx
+"MS-" & Text(Now(), "yyyymmdd-hhmmss")
+```
 
-5. In that branch, set `Topic.Priority` to `Urgent` and add:
+Initialize `Topic.Priority`:
 
-   ```text
-   This issue is urgent because it can change the price a customer pays.
-   ```
+```text
+Standard
+```
 
-6. Select **Save**.
+Add a condition:
 
-### Task 2.3 - Show the report
+```powerfx
+Or(
+    Text(Topic.IssueType) = "Price label error",
+    Text(Topic.IssueType) = "Discount not applied at checkout"
+)
+```
 
-Add a **Message**:
+In the True branch, set `Topic.Priority` to `Urgent` and show:
+
+```text
+This issue is urgent because it can change the price a customer pays.
+```
+
+### Task 1.5 - Show the completed report
+
+Add:
 
 ```text
 Your report is ready.
@@ -183,42 +165,42 @@ Product: {Topic.ProductName}
 Details: {Topic.IssueDetails}
 ```
 
-Start a new test session and enter `I need to report a store issue`. Use the urgent test:
-
-```text
-Store: S012
-Issue type: Discount not applied at checkout
-Product: HydraGlow Hydrating Toner 200ml
-Details: The discount is not applied at checkout.
-```
-
-Expected: the report ID starts with `MS-`, and `Priority` is `Urgent`.
+Save and test an urgent case at `S101` and a standard case at `S150`.
 
 ---
 
-## Exercise 3 - Add an optional direct Outlook connector
+## Exercise 2 - Compare a direct Outlook connector
 
-This is the direct-connector comparison. The agent calls Office 365 Outlook from the topic without a reusable workflow.
+The direct connector runs only from this topic. It is useful for a one-off mailbox action; the reusable notification flow in Exercise 3 adds centralized validation and a shared destination.
 
-### Task 3.1 - Add the connector
+### Task 2.1 - Add the direct Outlook tool
 
-1. Open **Tools** > **Add a tool**.
-2. Select **Office 365 Outlook** > **Send an email (V2)**.
-3. Create or select the approved training connection.
-4. Set **When this tool may be used** to **Only when referenced by topics or agents**.
-5. Select **Save**.
+1. Open **Tools** > **+ Add a tool** > **Office 365 Outlook** > **Send an email (V2)**.
+2. Select the approved connection for the test mailbox.
+3. Set **When this tool may be used** to **Only when referenced by topics or agents**.
+4. Select **Save**.
 
-### Task 3.2 - Add Global email values
+### Task 2.2 - Ask before sending
 
-In `Report a store issue`, add two **Set a variable value** nodes. For `Global.EmailSubject` and `Global.EmailBody`, open **Variable properties**, set **Usage** to **Global**, and set **To value** to **Formula**. Paste only the right-hand expression below into each node; `Global.Name =` is not part of the executable Formula field.
+Under the report summary, add a Boolean question:
+
+```text
+Would you like me to send this report directly to your mailbox for comparison?
+```
+
+Save as `Topic.SendDirectEmail`.
+
+In the Yes branch, set `Topic.DirectEmailSubject`:
 
 ```powerfx
 "[Store Issue] " & Topic.ReportID & " - " & Topic.Priority &
 " - Store " & Topic.StoreCode
 ```
 
+Set `Topic.DirectEmailBody`:
+
 ```powerfx
-"<p>A new store issue has been reported.</p>" &
+"<p>A store issue report is ready.</p>" &
 "<p><b>Report ID:</b> " & Topic.ReportID & "<br>" &
 "<b>Priority:</b> " & Topic.Priority & "<br>" &
 "<b>Store:</b> " & Topic.StoreCode & "<br>" &
@@ -227,65 +209,107 @@ In `Report a store issue`, add two **Set a variable value** nodes. For `Global.E
 "<b>Details:</b> " & Topic.IssueDetails & "</p>"
 ```
 
-### Task 3.3 - Call the connector
+### Task 2.3 - Bind and report the real outcome
 
-1. Add **Send an email (V2)** below the Global variables.
-2. Set:
+Add **Send an email (V2)** only in the Yes branch:
 
-   | Input | Value |
-   |---|---|
-   | To | Your approved training mailbox or an approved `example.invalid` test mailbox |
-   | Subject | `Global.EmailSubject` |
-   | Body | `Global.EmailBody` |
+| Input | Value |
+|---|---|
+| **To** | `System.User.Email` |
+| **Subject** | `Topic.DirectEmailSubject` |
+| **Body** | `Topic.DirectEmailBody` |
 
-3. Select **Save**, start a new test session, and run the urgent case.
-4. Verify the mailbox only if the approved connection permits delivery.
+Only after the connector returns, show:
 
-> [!NOTE]
-> If the Outlook connector is unavailable, leave the summary in chat and record this exercise as **not run**. Do not claim an email was sent.
+```text
+The direct email was sent to your mailbox.
+```
+
+In the No branch, show:
+
+```text
+No direct email was sent.
+```
+
+Run both paths. Compare this connector with the reusable flow:
+
+| Direct Outlook connector | Agent flow |
+|---|---|
+| Topic configures the destination for one action | Flow contains shared destination and validation |
+| Useful for a narrow direct test | Reusable across agent routes |
+| No shared pre-connector guard unless you add it in the topic | Required fields and StoreCode are enforced inside the flow before the outbound action |
 
 ---
 
-## Exercise 4 - Workflow 1: notify as an agent tool
+## Exercise 3 - Build Notify Mega Sale Operations
 
-### Task 4.1 - Create the workflow
+### Task 3.1 - Create the flow
 
 1. Open **Tools** > **+ Add a tool** > **Agent flow**.
-2. Confirm the trigger and response action:
+2. Confirm the trigger is **When an agent calls the flow**.
+3. Add:
+
+| Input | Type | Description |
+|---|---|---|
+| `ReportID` | Text | Unique report ID beginning `MS-` |
+| `StoreCode` | Text | Exact store code S101-S150 |
+| `Priority` | Text | Urgent or Standard |
+| `Summary` | Text | One or two sentence report summary |
+| `NeedsFollowUp` | Boolean | Whether operations follow-up is required |
+| `EstimatedImpact` | Number | Estimated units affected; use 0 if unknown |
+
+4. Name the flow:
 
    ```text
-   When an agent calls the flow
-   -> (notification action)
-   -> Respond to the agent
+   Notify Mega Sale Operations
    ```
 
-3. In the trigger, add these inputs:
-
-   | Name | Type | Description for AI |
-   |---|---|---|
-   | `ReportID` | Text | Unique report ID beginning with MS- |
-   | `StoreCode` | Text | Store code such as S012 |
-   | `Priority` | Text | Urgent or Standard |
-   | `Summary` | Text | One or two sentence issue summary |
-   | `NeedsFollowUp` | Boolean | True when a human follow-up is required |
-   | `EstimatedImpact` | Number | Fictional estimated impact in units |
-
-4. Select **Save draft**.
-5. On **Overview** > **Details**, set:
+5. Set the description:
 
    ```text
-   Flow name: Notify Mega Sale Operations
-   Description: Posts a complete Retail store issue to the approved training channel.
+   Validates a complete Mega Sale store report and posts it to the approved operations channel.
    ```
 
-6. Select **Save**.
+### Task 3.2 - Add flow-side validation
 
-### Task 4.2 - Add the Teams action
+Before any connector action:
 
-1. Open **Designer**.
-2. Between the trigger and response, add **Microsoft Teams** > **Post message in a chat or channel**.
-3. Select the approved training Team and channel only.
-4. For **Message**, enter:
+1. Add **Initialize variable** `AllowedStoreCodes` of type **Array** with the exact values:
+
+   ```json
+   ["S101","S102","S103","S104","S105","S106","S107","S108","S109","S110","S111","S112","S113","S114","S115","S116","S117","S118","S119","S120","S121","S122","S123","S124","S125","S126","S127","S128","S129","S130","S131","S132","S133","S134","S135","S136","S137","S138","S139","S140","S141","S142","S143","S144","S145","S146","S147","S148","S149","S150"]
+   ```
+
+2. Add variables:
+   - `NotificationResult` (String, blank)
+   - `Validation` (String, blank)
+   - `NotificationSucceeded` (Boolean, false)
+3. Add a **Condition** named `RequestIsValid`.
+4. Require:
+   - `ReportID` is not empty
+   - `StoreCode` is not empty
+   - `contains(variables('AllowedStoreCodes'), triggerBody()?['StoreCode'])` is true
+   - `Priority` is `Urgent` or `Standard`
+   - `Summary` is not empty
+5. In the **No** branch, set:
+
+   | Variable | Value |
+   |---|---|
+   | `NotificationResult` | `Rejected: required fields or StoreCode are invalid.` |
+   | `Validation` | `No notification was sent.` |
+   | `NotificationSucceeded` | false |
+
+6. Do not add an outbound action to the No branch.
+
+The flow itself must reject an invalid store even if an agent or external caller bypasses the topic entity.
+
+### Task 3.3 - Add the approved Teams action
+
+In the **Yes** branch:
+
+1. Add **Microsoft Teams** > **Post message in a chat or channel**.
+2. Select the exact approved course Team and channel.
+3. Use:
 
    ```text
    {ReportID} | {Priority} | Store {StoreCode}
@@ -294,224 +318,249 @@ In `Report a store issue`, add two **Set a variable value** nodes. For `Global.E
    Estimated impact: {EstimatedImpact}
    ```
 
-5. Replace the placeholders with the matching **Dynamic content** from the trigger.
-6. In **Respond to the agent**, add output `NotificationResult` as Text:
+4. Replace each placeholder with trigger dynamic content.
+5. After the action returns successfully, set:
 
-   ```text
-   The issue notification was sent to the approved training channel.
-   ```
-
-7. Select **Save draft**, then **Publish**. Confirm the flow is **Ready**.
-
-> [!IMPORTANT]
-> The response action is synchronous. The workflow must complete and respond within the platform's response limit (100 seconds). Do not replace it with an asynchronous-only response.
-
-### Task 4.3 - Add it to the agent
-
-1. Open the agent > **Tools** > **+ Add a tool** > **Flow**.
-2. Select `Notify Mega Sale Operations` > **Add and configure**.
-3. Set:
-
-   | Setting | Value |
+   | Variable | Value |
    |---|---|
-   | When this tool may be used | Agent may use this tool at any time |
-   | Ask the end user before running | Yes |
-   | Inputs > Fill using | Dynamically fill with AI |
-   | After running | Write the response with generative AI |
+   | `NotificationResult` | `The issue notification was sent to the approved operations channel.` |
+   | `Validation` | `One validated notification was posted.` |
+   | `NotificationSucceeded` | true |
 
-4. Select **Save**.
+If the Teams action fails, allow the flow to fail; do not overwrite failure with a success response.
 
-### Task 4.4 - Reference the tool in instructions
+### Task 3.4 - Respond synchronously
 
-Open **Overview** > **Instructions** and add:
+After the branches converge, add **Respond to the agent** with:
+
+| Output | Type | Value |
+|---|---|---|
+| `NotificationResult` | Text | `NotificationResult` variable |
+| `Validation` | Text | `Validation` variable |
+| `Succeeded` | Boolean | `NotificationSucceeded` variable |
+
+Save, publish, and confirm the flow is **Ready**. The response must stay synchronous and complete within the platform response limit.
+
+### Task 3.5 - Add and reference the flow
+
+1. In the agent, open **Tools** > **+ Add a tool** > **Flow**.
+2. Add **Notify Mega Sale Operations**.
+3. Configure:
+
+| Setting | Value |
+|---|---|
+| When this tool may be used | Agent may use this tool at any time |
+| Ask the end user before running | Yes |
+| Inputs | Dynamically fill with AI |
+| After running | Write the response with generative AI |
+
+4. Open **Instructions** and append:
 
 ```text
-# Notification tool
-- Use the /Notify Mega Sale Operations tool after the report is complete
-  when the user explicitly asks for notification or Priority is Urgent.
-- Ask for confirmation before the tool runs.
-- Do not infer a destination; the approved destination is configured in the flow.
+# Store Issue Notification
+- Use /Notify Mega Sale Operations only after a complete report exists and the user explicitly asks for notification, or a validated Urgent report requires follow-up.
+- Ask the user before running the tool.
+- Use Topic.ReportID, Topic.StoreCode, Topic.Priority, Topic.IssueDetails, and the relevant follow-up fields.
+- Do not bypass the flow-side required-field or StoreCode validation.
+- Never say a notification was posted unless the flow output Succeeded is true.
+- Do not infer another destination; the flow owns the approved destination.
 ```
 
-Use `/` to insert the real tool reference instead of typing the slash and tool name as plain text. Select **Save** and start a new test session.
+Use `/` to insert the actual tool reference.
 
-Test:
+### Task 3.6 - Prove both flow paths
+
+Prompt:
 
 ```text
-Report a checkout discount issue at S012 for product HydraGlow Hydrating Toner 200ml. Details: the discount is not applied at checkout. Notify operations.
+Report a checkout discount issue at S101 for Skincare Starter Bundle. The eligible sale price is not applied at checkout. Notify operations and mark follow-up as required.
 ```
 
-Confirm the action sequence shows the workflow and the approved Teams channel receives the fictional report. Start a fresh chat for every test.
+Confirm, then verify:
+
+- The activity map shows **Notify Mega Sale Operations**.
+- The flow validates S101 and posts one message.
+- The response uses `Succeeded = true`.
+
+Use a direct flow test with `StoreCode = S100` and confirm the No branch responds `Rejected` and no Teams action runs.
 
 ---
 
-## Exercise 5 - Workflow 2: write the Excel tracker from a topic
+## Exercise 4 - Write to the 1,500-row Excel tracker
 
-### Task 5.1 - Upload the tracker
+### Task 4.1 - Upload and verify the tracker
 
-1. Open OneDrive and upload [`Store-Issues-Tracker.xlsx`](Store-Issues-Tracker.xlsx).
-2. Open it in Excel and confirm:
-   - worksheet: `StoreIssues`
-   - table: `StoreIssuesTable`
-   - columns: `ReportID`, `CreatedAt`, `StoreCode`, `IssueType`, `ProductName`, `Priority`, `Details`, `OwnerEmail`, `Status`
-3. Close the workbook.
+1. Upload `Store-Issues-Tracker.xlsx` to your OneDrive for Business.
+2. Open it in Excel for the web.
+3. Confirm:
+   - Worksheet `StoreIssues`
+   - Table `StoreIssuesTable`
+   - Exactly **1,500 data rows**
+   - Every `OwnerEmail` ends in `@tailwindtraders.com`
+4. Close the workbook.
 
-### Task 5.2 - Create the workflow
+### Task 4.2 - Create Write Store Issue
 
-1. In Copilot Studio, open **Tools** > **+ Add a tool** > **Agent flow**.
-2. Confirm `When an agent calls the flow` and `Respond to the agent`.
-3. Add:
+1. Open **Tools** > **+ Add a tool** > **Agent flow**.
+2. Use **When an agent calls the flow** and add:
 
-   | Input | Type |
-   |---|---|
-   | `ReportID` | Text |
-   | `StoreCode` | Text |
-   | `IssueType` | Text |
-   | `ProductName` | Text |
-   | `Priority` | Text |
-   | `Details` | Text |
-   | `UserConfirmed` | Boolean |
-   | `EstimatedUnits` | Number |
+| Input | Type |
+|---|---|
+| `ReportID` | Text |
+| `StoreCode` | Text |
+| `IssueType` | Text |
+| `ProductName` | Text |
+| `Priority` | Text |
+| `Details` | Text |
+| `UserConfirmed` | Boolean |
+| `EstimatedUnits` | Number |
 
-4. Name the flow:
+3. Name the flow `Write Store Issue`.
+4. Add the same exact `AllowedStoreCodes` array and validation used by the notification flow.
+5. Add a Condition requiring `UserConfirmed = true` and a valid complete request.
+6. In the No/invalid branch, return `No row was added.` and do not run Excel.
+7. In the Yes branch, add **Excel Online (Business)** > **Add a row into a table**.
 
-   ```text
-   Write Store Issue
-   ```
+Configure the action:
 
-5. Select **Save**.
+| Setting | Value |
+|---|---|
+| Location | OneDrive for Business |
+| Document | Uploaded tracker |
+| Table | `StoreIssuesTable` |
 
-### Task 5.3 - Add the Excel action
+Map:
 
-1. Add **Excel Online (Business)** > **Add a row into a table**.
-2. Select **OneDrive for Business**, **OneDrive**, the uploaded workbook, and `StoreIssuesTable`.
-3. Map the trigger inputs to the matching columns.
-4. Set values that don't come from the user directly:
+| Column | Value |
+|---|---|
+| `ReportID` | Flow input |
+| `CreatedAt` | `utcNow()` |
+| `StoreCode` | Flow input |
+| `IssueType` | Flow input |
+| `ProductName` | Flow input |
+| `Priority` | Flow input |
+| `Details` | Flow input |
+| `OwnerEmail` | `retail-ops@tailwindtraders.com` |
+| `Status` | `Open` |
 
-   | Column | Value |
-   |---|---|
-   | CreatedAt | `utcNow()` |
-   | OwnerEmail | An approved training value such as `retail-ops@example.invalid` |
-   | Status | `Open` |
+After Excel succeeds, return:
 
-5. Before the Excel action, add **Initialize variable** named `TrackerResult` with Type **String** and an empty value. Add a second String variable named `Validation`.
-6. Add a condition after both variables: `UserConfirmed` is equal to `true`.
-7. In the **No** branch:
-   - Add **Set variable** `TrackerResult` to `The report was not written because the user did not confirm.`
-   - Add **Set variable** `Validation` to `No row was added.`
-   - Do not add an Excel action.
-8. Move the Excel **Add a row into a table** action into the **Yes** branch. After it succeeds, add:
-   - **Set variable** `TrackerResult` to `The confirmed report was added to StoreIssuesTable.`
-   - **Set variable** `Validation` to `One row was added.`
-9. After the condition branches converge, configure the existing **Respond to the agent** action with two Text outputs:
-   - `TrackerResult` = the `TrackerResult` variable
-   - `Validation` = the `Validation` variable
+```text
+The confirmed report was added to StoreIssuesTable.
+```
 
-Both branches now return populated outputs; the No branch cannot imply that a row was added.
+Publish the flow and confirm it is **Ready**.
 
-### Task 5.4 - Prepare all topic values before adding the tool
+### Task 4.3 - Prepare all topic values
 
-1. Select **Save draft** > **Publish**.
-2. Open `Report a store issue`.
-3. After the summary, add a Boolean question:
+In **Report a store issue**, after the direct-Outlook and notification-capable steps, add:
 
-   ```text
-   Would you like me to add this report to the training issue tracker?
-   ```
+```text
+Would you like me to add this report to the store issue tracker?
+```
 
-4. Save the response as `UserConfirmed`.
-5. Add another question:
+Save as `Topic.UserConfirmed`.
 
-   ```text
-   How many units might be affected? Enter 0 if unknown.
-   ```
+Add:
 
-6. Identify **Number** and save as `EstimatedUnits`.
-7. Select **Save**. The report variables, `UserConfirmed`, and `EstimatedUnits` now exist before tool registration or binding.
+```text
+How many units might be affected? Enter 0 if unknown.
+```
 
-### Task 5.5 - Add, bind, and call the topic-only tool
+Identify **Number** and save as `Topic.EstimatedUnits`.
 
-1. Open the agent > **Tools** > **+ Add a tool** and add `Write Store Issue`.
-2. Configure it:
+### Task 4.4 - Add the topic-only tool
 
-   | Setting | Value |
-   |---|---|
-   | When this tool may be used | Only when referenced by topics or agents |
-   | Ask the end user before running | No (the topic already asks for explicit confirmation) |
-   | Fill using | Custom value for each input |
+1. Add **Write Store Issue** as an agent tool.
+2. Configure:
 
-3. Select **Save**.
-4. Reopen `Report a store issue` and add **Add a tool** > `Write Store Issue` below the two new questions.
-5. In that topic action, bind each input so the values are resolved only after the questions complete:
+| Setting | Value |
+|---|---|
+| When this tool may be used | Only when referenced by topics or agents |
+| Ask the end user before running | No, because the topic already requested confirmation |
+| Fill using | Custom value for every input |
 
-   | Tool input | Source |
-   |---|---|
-   | `ReportID` | `Topic.ReportID` |
-   | `StoreCode` | `Topic.StoreCode` |
-   | `IssueType` | `Topic.IssueType` |
-   | `ProductName` | `Topic.ProductName` |
-   | `Priority` | `Topic.Priority` |
-   | `Details` | `Topic.IssueDetails` |
-   | `UserConfirmed` | `Topic.UserConfirmed` |
-   | `EstimatedUnits` | `Topic.EstimatedUnits` |
+3. In the topic below the two questions, add the tool and bind:
 
-6. If the choice is not accepted as Text, configure `IssueType` with:
+| Flow input | Topic source |
+|---|---|
+| `ReportID` | `Topic.ReportID` |
+| `StoreCode` | `Topic.StoreCode` |
+| `IssueType` | `Text(Topic.IssueType)` |
+| `ProductName` | `Topic.ProductName` |
+| `Priority` | `Topic.Priority` |
+| `Details` | `Topic.IssueDetails` |
+| `UserConfirmed` | `Topic.UserConfirmed` |
+| `EstimatedUnits` | `Topic.EstimatedUnits` |
 
-   ```powerfx
-   Text(Topic.IssueType)
-   ```
-
-   Agent workflow inputs support only String/Text, Number, and Boolean.
-7. In the tool action's **Outputs**, save the `TrackerResult` output as `Topic.TrackerResult` and the `Validation` output as `Topic.TrackerValidation`.
-8. Add a final **Message**:
+4. Save the outputs as `Topic.TrackerResult` and `Topic.TrackerValidation`.
+5. Add:
 
    ```text
    {Topic.TrackerResult}
    {Topic.TrackerValidation}
    ```
 
-9. Select **Save**, start a new test, and choose **Yes**. Confirm one row appears in `StoreIssuesTable` and the final message uses the success output. Repeat with **No**; confirm no row is added and the final message uses the No-branch output.
+### Task 4.5 - Verify one truthful row
+
+Run a new test at S101 and choose Yes.
+
+Within about 30 seconds, find the row by `ReportID` and verify:
+
+- `StoreCode = S101`
+- `Priority` and `IssueType` are present
+- `OwnerEmail = retail-ops@tailwindtraders.com`
+- `Status = Open`
+- Exactly one new row was added to the 1,500 historical rows
+
+Before any retry, search for the same `ReportID` in the workbook. Do not retry a write blindly.
+
+Repeat with No and confirm no row is added.
 
 ---
 
-## Exercise 6 - Validate and compare
+## Exercise 5 - Cross-store regression and knowledge separation
 
-Run each scenario in a fresh test session.
+Run all tests in fresh sessions except the same-session regression.
 
 | Test | Expected |
 |---|---|
-| Discount not applied | `Priority = Urgent`; notification flow can run after confirmation |
-| Price label error | `Priority = Urgent` |
-| Out of stock | `Priority = Standard` |
-| Confirm tracker = No | No Excel row is added; no success claim |
-| Confirm tracker = Yes | One row with a complete `ReportID`, `Priority`, and issue fields |
-| Knowledge-only question | No workflow runs; answer cites uploaded documents |
-| Connector unavailable | Summary stays in chat; missing integration is explicitly unverified |
+| Price label error | Priority `Urgent` |
+| Discount not applied | Priority `Urgent` |
+| Out of stock | Priority `Standard` |
+| Invalid S100 | Topic retries, then ends; no flow or tracker write |
+| Invalid notification flow input S100 | Flow rejects before Teams |
+| Tracker No | No Excel row |
+| Tracker Yes | One complete row |
+| Knowledge-only policy question | Documents answer; no flow runs |
+| Connector failure | Agent reports the failure and never claims success |
 
-Keep **Track between topics** on while testing the topic-to-workflow route. Open the **activity map** for the generative tool route.
+### Same-conversation, cross-store regression
+
+1. Start a new session and complete a report for `S101`.
+2. In the same session, say `Report another store issue`.
+3. Complete the second report for `S150`.
+4. Confirm the second summary, Teams message, and Excel row all contain `S150` and not `S101`.
+5. Repeat in a new session in the reverse order, `S150` then `S101`.
+
+This proves the topic is using independent `Topic.*` state and that neither `Global.StoreCode` nor a stale prior report controls the destination fields.
 
 ---
 
-## Review checklist
+## Validate and retain
 
-| Outcome | Done |
+| Check | Done |
 |---|---|
-| Issue report collects all four source fields and generates an `MS-` report ID | [ ] |
-| Price/discount issues are Urgent; other issues are Standard | [ ] |
-| Direct Outlook connector is compared with a reusable agent flow | [ ] |
-| `Notify Mega Sale Operations` is selected by the agent and responds synchronously | [ ] |
-| `Write Store Issue` is explicitly called from the topic with Custom values | [ ] |
-| Text, Number, and Boolean values reach the flow correctly | [ ] |
-| Excel receives one row after confirmation and no row after cancellation | [ ] |
-| No blocked integration is falsely reported as successful | [ ] |
+| The main agent remains **Mega Sale Operations Agent** / `megasaleops` | [ ] |
+| Store issue state is independent `Topic.*` state | [ ] |
+| Exact StoreCode entity accepts S101 and S150 and rejects S100/S151 | [ ] |
+| Direct Outlook and reusable Agent flow are both tested and compared | [ ] |
+| `Notify Mega Sale Operations` validates required fields and StoreCode inside the flow | [ ] |
+| Invalid flow input cannot reach the Teams action | [ ] |
+| `StoreIssuesTable` starts with 1,500 rows | [ ] |
+| New row owner is `retail-ops@tailwindtraders.com` | [ ] |
+| No row is written on cancellation; one row is written on confirmation | [ ] |
+| S101→S150 and S150→S101 regressions pass in one conversation | [ ] |
+| Agent, flows, connections, Dataverse table, and workbook are retained | [ ] |
 
-## Cleanup
-
-Delete only lab resources you created in this training session:
-
-1. Remove the lab tools from the agent.
-2. Delete the two lab workflows.
-3. Remove the uploaded test workbook from OneDrive.
-4. Delete the agent if the instructor no longer needs it.
-
-Use exact resource IDs or resource names shown in your own training environment. Do not delete shared or production resources.
+Continue to [Standard 05](../../standard-05-multi-agent-a2a/en/index.md). Do not delete the resources built so far.

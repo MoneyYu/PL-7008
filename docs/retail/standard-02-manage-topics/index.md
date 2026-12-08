@@ -1,16 +1,16 @@
 ---
 layout: default
-title: Standard 02 - Ask HR Leave Pre-check
+title: Standard 02 - Topics and HR Leave Pre-check
 lang: en
 ---
 
-# Standard 02 - Ask HR Leave Pre-check
+# Standard 02 - Topics and HR Leave Pre-check
 
-**M02 · Standard harness · classic experience**
+**M02 · Standard harness · Classic Experience**
 
-Ground policy answers in the HR guide and build a guided leave pre-check with topics, entities, variables, and an Adaptive Card.
+Continue the retained **Mega Sale Operations Agent**. Require Microsoft authentication, publish that security change before adding the authorized HR guide, then add exact entities, Employee Context, Leave pre-check, and an Adaptive Card.
 
-- Choose a language for the full lab, or return to the Retail hub in the same language.
+- Choose a language for the complete lab, or return to the Retail hub in the same language.
 - 請選擇完整 Lab 的語言，或返回相同語言的 Retail 首頁。
 - 请选择完整实验的语言，或返回相同语言的 Retail 首页。
 

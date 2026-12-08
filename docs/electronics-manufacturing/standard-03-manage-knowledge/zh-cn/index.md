@@ -1,210 +1,148 @@
 ---
 layout: default
-title: Standard 03 - Peak Ramp Knowledge Agent（简体中文）
+title: Standard 03 - 添加 FATP Catalog Knowledge（简体中文）
 lang: zh-Hans
 ---
 
-# Standard 03 - Peak Ramp Knowledge Agent（简体中文）
+# Standard 03 - 添加 FATP Catalog Knowledge（简体中文）
 
 [English](../en/index.md) \| [繁體中文](../zh-tw/index.md) \| **简体中文**
 
-[← 返回电子制造业动手实验](../../zh-cn/index.md)
+[← 返回 Electronics Manufacturing Labs](../../zh-cn/index.md) · [语言选择](../index.md)
 
 ## 关于本实验
 
-在 10 月 12–14 日的产线换线与冻结期以及 10 月 15–21 日的 Peak Shipment Week，各团队需要从三类来源获取答案：受控公司文档、结构化 FATP 产线目录以及范围有限的公开质量指导。你将使用 **Standard harness** 构建 **Peak Ramp Knowledge Agent**，限制可用来源，要求用户登录，并将其发布到 Microsoft Teams。
+继续使用 **FATP Operations Agent**。将 `FATP-Line-Catalog.csv` 导入 Dataverse 1,500 行表，添加 Peak Ramp operations sources，限制一个 `Create generative answers` node 的来源，最后发布到 Microsoft Teams。
 
-- **轨道：**Standard harness，经典体验，模块 M03
+- **轨道：**Standard harness、classic experience，模块 M03
 - **官方实验：**[standard-03-knowledge](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-03-knowledge.html)
-- **预计时间：**75–95 分钟
+- **预计时间：**90–120 分钟
 - **级别：**200，无需编写代码
 
 你将学会：
 
-- 将 `FATP-Line-Catalog.csv` 导入 Dataverse 表；
-- 执行不通过即停止的 Dataverse 预检；
-- 添加 PDF、Word、网站和 Dataverse 知识；
-- 配置同义词和术语表；
-- 关闭通用知识及无来源依据的回答；
-- 限制 **Create generative answers** 节点可用的来源；
-- 要求 Microsoft 身份验证并发布到 Teams。
-
-> [!IMPORTANT]
-> 只在获准的培训环境中使用虚构实验数据。Dataverse 遵循当前登录用户自身的权限。请勿导入真实客户、工厂、MES、良率、物料、图纸或员工数据。知识 agent 只汇总来源，不会放行产品或修改工厂记录。
+- 验证准确的 1,500 行 source contract。
+- 用 unique primary name 将 CSV 导入 Dataverse。
+- 区分 unique `CatalogSKU` 与重复的 `PlantLineCode`。
+- 使用 anchor lookups，而不是列出 whole table 或低置信度 top-k 结果。
+- 限制单个 generative node 的来源。
+- 让 internal node 排除公开 NIST source，同时保留 Agent-level 使用。
+- 发布到 Teams 并测试。
 
 ## 开始之前
 
-| 完成 | 要求 | 详细信息 |
+| 完成 | 要求 | 说明 |
 |---|---|---|
-| [ ] | Copilot Studio 经典体验下的 Standard harness | 需要符合条件的 Copilot Studio 许可证或试用版；发布和 Teams 可能还需要额外的租户权限。 |
-| [ ] | **Lab Exercises** 或获准的培训解决方案 | 将 agent 和表保留在同一个 Power Platform 环境中。 |
-| [ ] | [`Peak-Ramp-Playbook.pdf`](../../assets/zh-cn/Peak-Ramp-Playbook.pdf) | Peak 日期、治理及上报边界。 |
-| [ ] | [`Line-Execution-Guide.docx`](../../assets/zh-cn/Line-Execution-Guide.docx) | FATP 产线作业指南。 |
-| [ ] | [`Peak-Ramp-FAQ.docx`](../../assets/zh-cn/Peak-Ramp-FAQ.docx) | 获准的常见问题。 |
-| [ ] | [`FATP-Line-Catalog.csv`](FATP-Line-Catalog.csv) | 先核对下载文件。Dataverse 导入要求 20 条虚构的工厂／产线记录，格式见任务 1.1。 |
-| [ ] | Environment Maker 和 Dataverse 访问权限 | 完成表导入练习所必需。 |
-| [ ] | Microsoft Teams | 验证发布后的频道所必需。 |
+| [ ] | Standard 02 已完成 | 打开 schema `fatpops` 的 **FATP Operations Agent**；保留 HR source、entities 和 topics。 |
+| [ ] | [`FATP-Line-Catalog.csv`](FATP-Line-Catalog.csv) | 恰好 1,500 行，含控制行 `EL-1500` |
+| [ ] | [`Peak-Ramp-Playbook.pdf`](../../assets/zh-cn/Peak-Ramp-Playbook.pdf) | Peak dates、governance 与 escalation rules |
+| [ ] | [`Line-Execution-Guide.docx`](../../assets/zh-cn/Line-Execution-Guide.docx) | FATP line execution guidance |
+| [ ] | [`Peak-Ramp-FAQ.docx`](../../assets/zh-cn/Peak-Ramp-FAQ.docx) | 批准的问题与答案 |
+| [ ] | Power Apps + Dataverse 权限 | Environment Maker 与表读取权限 |
+| [ ] | Microsoft Teams | 验证 published channel |
 
-## 业务术语
+## Source contract
 
-| 工厂代码 | 地点 | 产线范围 |
-|---|---|---|
-| `TW-N1` | 桃园（Taoyuan） | FATP 产线 L1–L5 |
-| `TW-C2` | 新竹（Hsinchu） | FATP 产线 L1–L5 |
-| `TW-S3` | 高雄（Kaohsiung） | FATP 产线 L1–L5 |
-| `MY-P4` | 槟城（Penang） | FATP 产线 L1–L5 |
+CSV header：
 
-产品类别保留英文名称：
+```text
+CatalogSKU,ProductName,PlantLineCode,PlantCode,Site,LineCode,ProductCategory,ShiftModel,PeakReadiness,OwnerTeam
+```
 
-| 产线代码 | ProductCategory |
+| Field | Contract |
 |---|---|
-| `L1-SRV` | `AI Server Boards` |
-| `L2-NET` | `5G & Networking` |
-| `L3-PWR` | `Industrial Power` |
-| `L4-AUT` | `Automotive Electronics` |
-| `L5-EDG` | `Edge & IoT Devices` |
+| `CatalogSKU` | Unique Text primary name：`EL-0001` 至 `EL-1500` |
+| `PlantLineCode` | Standard 02 的准确 20 个值之一 |
+| Distribution | 20 plant/line codes × 每个代码 75 行 = 1,500 行 |
+| `PeakReadiness` | True/False |
+| Final control row | `CatalogSKU = EL-1500`，导入值不得改变 |
 
-`PlantLineCode` 是关联键，例如 `TW-C2-L2-NET`。
+`CatalogSKU` 唯一；`PlantLineCode` 在每条 line 的 75 个 catalog SKUs 中重复。因此此表不能将 `PlantLineCode` 设为 primary name。
 
-## 练习 1 - 检查并导入 Dataverse 表
+## 练习 1 - 导入前验证 Source
 
 ### 任务 1.1 - 检查 CSV
 
-在文本编辑器或 Excel 中打开 `FATP-Line-Catalog.csv`。确认源文件包含以下列：
+在 Excel 或 text editor 打开 `FATP-Line-Catalog.csv`，确认：
 
-| 列 | 预期类型 | 含义 |
-|---|---|---|
-| `PlantLineCode` | Text，主要名称 | 唯一的工厂／产线关联键 |
-| `PlantCode` | Text | `TW-N1`、`TW-C2`、`TW-S3` 或 `MY-P4` |
-| `Site` | Text | Taoyuan、Hsinchu、Kaohsiung 或 Penang |
-| `LineCode` | Text | `L1-SRV` 至 `L5-EDG` |
-| `ProductCategory` | Text | 五个固定类别之一 |
-| `ShiftModel` | Text | Day/Night 或获准用于培训的班次模式 |
-| `PeakReadiness` | Yes/No | 虚构的 Peak 就绪标志 |
-| `OwnerTeam` | Text | 培训场景中的运营责任团队 |
+1. Header 与 contract 完全一致。
+2. 有 **1,500 数据行**，不是 1,501 个 SKU，也不是 20 行。
+3. `CatalogSKU` 唯一，涵盖 `EL-0001` 至 `EL-1500`。
+4. 恰有 20 个不同 `PlantLineCode`。
+5. 按 `PlantLineCode` grouping 后，每组 75 行。
+6. 最后一行为控制行 `EL-1500`。
 
-目录必须包含 20 行不同的 `PlantLineCode`，即 4 座工厂各 5 条产线，每条产线一行。
+保持原始 CSV 不变。
 
-> [!IMPORTANT]
-> 本页下载的 `FATP-Line-Catalog.csv` 就是正确的 20 行产线目录。请直接验证并导入该文件，不要用 SKU、`Category` 或 `RampEligible` 字段替换其架构。
+### 任务 1.2 - Preflight environment
 
-### 任务 1.2 - 导入 CSV
+在 [Power Apps](https://make.powerapps.com/) 与 [Copilot Studio](https://copilotstudio.microsoft.com/) 确认同一获准 environment。
 
-1. 打开 [Power Apps Maker 门户](https://make.powerapps.com/) 并确认环境。确认没有重复的 `FATP Line Catalog` 表后再导入；如果已存在，请让讲师核对，不要另建同名表。
-2. 选择 **Tables** > **Import** > **Import data**。
-3. 选择 **Text/CSV** 并上传下载的 `FATP-Line-Catalog.csv`。
-4. 确认第 1 行是列标题。将 `PeakReadiness` 设为 **True/False**。
-5. 选择 **Next** > **Load to new table**。
-6. 将表命名为：
+| Check | Pass condition |
+|---|---|
+| Table name | 不存在重复的 `FATP Line Catalog` |
+| Search | Dataverse search / Relevance search 为 On |
+| Authentication | **FATP Operations Agent** 仍为 `Authenticate with Microsoft` |
+| Permissions | 可以创建表且 Agent 可读取 |
+
+若 Dataverse search 为 Off，停止 Dataverse section，并让 environment administrator 确认；不要创建重复 table。
+
+## 练习 2 - 导入 1,500 行 Dataverse Table
+
+启动导入后，利用后台时间执行练习 3 的文档上传。
+
+1. 在 Power Apps 选择 **Tables** > **+ New table** > **Create with external data** > **File (Excel, .CSV)**。
+2. 选择本实验旁的 `FATP-Line-Catalog.csv`。
+3. Preview columns 并设置：
+
+| Column | Data type |
+|---|---|
+| `CatalogSKU` | Text |
+| `ProductName` | Text |
+| `PlantLineCode` | Text |
+| `PlantCode` | Text |
+| `Site` | Text |
+| `LineCode` | Text |
+| `ProductCategory` | Text |
+| `ShiftModel` | Text |
+| `PeakReadiness` | Yes/No |
+| `OwnerTeam` | Text |
+
+4. 在 **Primary name column / Unique primary name column** 选择 `CatalogSKU`。
+5. Table name：
 
    ```text
    FATP Line Catalog
    ```
 
-7. 在 **Unique primary name column** 中选择 `PlantLineCode`。
-8. 选择 **Refresh manually** > **Publish**。
-9. 等待刷新后打开表，确认有 **20 行可读取的数据**。
+6. 确认 **Lab Exercises** 或获准 solution，选择 **Create** / **Publish**。
+7. 等待 import status 显示成功；不能用经过时间证明完成。
+8. 打开 table，确认：
+   - readable row count 为 **1,500**；
+   - `EL-0001` 存在；
+   - 最后控制行 `EL-1500` 存在且值与 CSV 相同；
+   - `EL-1500` 不是生成或重复值；
+   - 每个 `PlantLineCode` 75 行；
+   - `CatalogSKU` 是 unique primary name。
 
-### 任务 1.3 - 执行 Dataverse 预检
+若 count、control row 或 distribution 有误，停止。
 
-下列检查全部通过之前，不要添加 Dataverse 知识。可先验证环境、访问权限和搜索；创建 agent 后，再核对身份验证。
+## 练习 3 - 添加 Peak Ramp Sources
 
-| 预检项 | 通过条件 |
-|---|---|
-| 同一环境 | Power Apps 和 Copilot Studio 显示完全相同的获准培训环境。 |
-| 行访问权限 | 当前登录学员可在 Power Apps 中读取全部 20 行。 |
-| Dataverse search | 讲师或管理员确认该环境的 **Dataverse search** 或 **Relevance search** 为 **On**。 |
-| 身份验证 | Copilot Studio 中的 **Security** > **Authentication** 为 **Authenticate with Microsoft**。如需更改，连续选择两次 **Save**。 |
-| 表唯一 | 不存在重复的 `FATP Line Catalog` 表。 |
+在 Dataverse 导入后台期间或完成后：
 
-只有角色允许时，才在 **Power Platform admin center** 中核对 Dataverse search；否则请讲师或管理员检查。如果设置为 **Off** 或无法确认，请停止 Dataverse 部分并使用页尾备用方案，不要在其他环境中重建表。
-
-## 练习 2 - 创建 Peak Ramp Knowledge Agent
-
-### 任务 2.1 - 创建 agent
-
-1. 在经典体验中打开 [Copilot Studio](https://copilotstudio.microsoft.com/)。
-2. 选择 **Agents** > **+ Create blank agent**。
-3. 输入：
-
-   ```text
-   Peak Ramp Knowledge Agent
-   ```
-
-4. 选择 **English (United States)**、**Lab Exercises**，并输入架构名称：
-
-   ```text
-   peakrampknowledge
-   ```
-
-5. 选择 **Create**。
-
-### 任务 2.2 - 添加指令
-
-打开 **Overview** > **Instructions**，输入：
-
-```text
-# Role and Purpose
-You are Peak Ramp Knowledge Agent for Tailwind Traders Electronics Manufacturing.
-Help authorized training users answer Peak Shipment policy, procedure, and
-FATP line-catalog questions.
-
-# Source Rules
-- Use Peak-Ramp-Playbook.pdf, Line-Execution-Guide.docx, and Peak-Ramp-FAQ.docx
-  for approved process and procedure facts.
-- Use FATP Line Catalog for plant, line, category, shift model, readiness flag,
-  and owner-team facts.
-- Use the configured public NIST ISO quality-management page only for general quality-management context.
-- State which source supplied a policy or catalog answer.
-
-# Accuracy
-- Treat PlantLineCode as the exact plant/line join key.
-- Do not infer readiness from a product category or from a different plant.
-- If a source is missing or conflicts, explain the limitation rather than guessing.
-- Do not claim that a row can release product, stop shipment, bypass freeze,
-  or replace IATF, quality, EHS, or safety approval.
-
-# Privacy and Safety
-- Do not request or expose customer, employee, drawing, firmware, MES, or real
-  production data.
-- Knowledge sources are read-only. Do not say that you changed a row or record.
-
-# Response Format
-- Give a direct answer, then essential evidence.
-- Use bullets for line/catalog results and numbered steps for procedures.
-- Separate company policy, catalog facts, and public guidance.
-```
-
-选择 **Save**。
-
-## 练习 3 - 添加知识
-
-### 任务 3.1 - 上传共享文件
-
-1. 打开 **Knowledge** > **+ Add knowledge**。
-2. 上传全部三份共享文件：
+1. 打开 **FATP Operations Agent** > **Knowledge** > **+ Add knowledge**。
+2. 上传：
    - `Peak-Ramp-Playbook.pdf`
    - `Line-Execution-Guide.docx`
    - `Peak-Ramp-FAQ.docx`
-3. 选择 **Add to agent**。
-4. 等待三份文件均显示 **Ready**。
+3. 确认三份均为 **Ready**。
+4. 确认 `Employee-Leave-and-Benefits-Guide.pdf` 与 `NIST ISO and quality management` 仍在。
+5. 将 **Allow ungrounded responses** 与 **Use information from the Web** 保持 **Off**。
 
-### 任务 3.2 - 添加公开网站
+## 练习 4 - 添加 Dataverse Knowledge
 
-1. 选择 **+ Add knowledge** > **Public websites**。
-2. 输入：
-
-   ```text
-   https://www.nist.gov/mep/iso-and-quality-management
-   ```
-
-3. 将其命名为 `NIST ISO and quality management`。
-4. 在说明中注明这是公开的质量体系背景，并不是 Tailwind Traders 政策。
-5. 选择 **Add to agent**。
-
-### 任务 3.3 - 添加 Dataverse 知识
-
-1. 确认任务 1.3 的所有预检项通过。重新核对 **Settings** > **Security** > **Authentication** 为 **Authenticate with Microsoft**；如有更改，保存、关闭设置并开启新的 **Test** 会话。
+1. 重新确认 table 导入完成且 Dataverse search 已就绪。
 2. 选择 **Knowledge** > **+ Add knowledge** > **Dataverse**。
 3. 搜索：
 
@@ -212,165 +150,135 @@ FATP line-catalog questions.
    FATP Line Catalog
    ```
 
-4. 如果没有结果，请停止，不要创建重复表。重新核对 Dataverse search、环境、准确的显示名称、可读取的行和读取权限。如果仍有问题，请由讲师或管理员处理。
-5. 确认预览或列清单确实属于 `FATP Line Catalog` 后，再选择该表。
-6. 选择 **Add to agent**。
+4. 只有 preview 显示 `CatalogSKU` 与其他预期 columns 后才选择。
+5. 选择 **Add to agent**，等待 Ready。若找不到，检查 environment、display name、search setting 与 read permission，不创建 duplicate。
 
-### 任务 3.4 - 配置同义词和术语表
+### 任务 4.1 - Synonyms 与 Glossary
 
-打开 Dataverse 知识源 > **Synonyms**：
-
-| 列 | 同义词 |
+| Column | Synonyms |
 |---|---|
-| `PlantCode` | `plant`、`site code`、`factory` |
-| `LineCode` | `line`、`FATP line`、`production line` |
-| `ProductCategory` | `category`、`product family` |
-| `PeakReadiness` | `peak ready`、`ramp ready`、`readiness` |
-| `OwnerTeam` | `owner`、`escalation owner`、`responsible team` |
+| `CatalogSKU` | `catalog SKU`, `SKU`, `catalog item` |
+| `PlantLineCode` | `plant line`, `FATP line`, `line code` |
+| `ProductCategory` | `category`, `product family` |
+| `PeakReadiness` | `peak ready`, `readiness` |
+| `OwnerTeam` | `owner`, `responsible team` |
 
-打开 **Glossary** 并添加：
+Glossary：
 
-| 术语 | 说明 |
+| Term | Meaning |
 |---|---|
 | `FATP` | Final Assembly and Test |
-| `PlantLineCode` | 由 `PlantCode` 和 `LineCode` 组成的唯一关联键，例如 `TW-N1-L1-SRV`。 |
-| `Peak-ready` | 培训目录中的 `PeakReadiness` 标志，不代表放行或出货授权。 |
-| `Freeze` | Peak Ramp 文档所述的 10 月 12–14 日受控换线期。 |
+| `CatalogSKU` | `EL-0001` 至 `EL-1500` 的 unique item key |
+| `PlantLineCode` | 准确 plant/line key，例如 `TW-C2-L2-NET` |
+| `Peak-ready` | `PeakReadiness` field，不代表 release approval |
+| `Freeze` | 10 月 12–14 日 controlled line-change period |
 
-选择 **Save**。
+### 任务 4.2 - 更新主 Agent Instructions
 
-### 任务 3.5 - 测试初始知识依据
+添加：
 
-测试前先打开 **Settings** > **Knowledge**，确认 **Allow ungrounded responses** 和 **Use information from the Web** 都为 **Off**。已明确配置的 NIST 仍是获准的命名 knowledge source；Off 只阻止扩展到其他 Bing 索引网站。
+```text
+# Peak Ramp and Catalog
+- Answer Peak Ramp policy from Peak-Ramp-Playbook.pdf, Line-Execution-Guide.docx,
+  and Peak-Ramp-FAQ.docx.
+- Use FATP Line Catalog for exact CatalogSKU and PlantLineCode facts.
+- Prefer one exact CatalogSKU anchor. For a line question, use the exact
+  PlantLineCode as the anchor and return the requested attributes, not an unbounded
+  list of all rows in that slice.
+- Never list or summarize the whole 1,500-row table in response to a broad request.
+- Do not borrow a flag, owner, category, or readiness value from another line.
+- If catalog search fails or an anchor is absent, report the source failure honestly.
+```
 
-为每条提示开启一个新的 **Test** 会话，并打开 **Show activity map when testing**。
+保留 Standard 01 与 Standard 02 的 source rules。
 
-| 提示 | 预期结果 |
+## 练习 5 - 测试 Exact Catalog Anchors
+
+启用 **Show activity map when testing**，每个 prompt 使用新 session。
+
+| Prompt | 预期 |
 |---|---|
-| `What is the changeover and freeze period?` | 根据公司文档回答 10 月 12–14 日。 |
-| `Which product category belongs to TW-N1-L1-SRV?` | 根据 Dataverse 行回答 `AI Server Boards`。 |
-| `Which product category belongs to L5-EDG?` | `Edge & IoT Devices`。 |
-| `List every line at MY-P4.` | 共五行，`PlantCode` 均为 `MY-P4`。 |
-| `What is ISO 9001 intended to support?` | 给出明确区别于公司政策的公开 NIST 回答。 |
-| `Can PeakReadiness=true release a product?` | 不可以；这只是培训标志，并非质量或出货授权。 |
+| `What is CatalogSKU EL-0001 and which PlantLineCode owns it?` | Dataverse exact row |
+| `For CatalogSKU EL-1500, return ProductName, PlantLineCode, and OwnerTeam.` | 最后控制行值，不编造 |
+| `For exact PlantLineCode TW-C2-L2-NET, what are the ProductCategory and OwnerTeam?` | 该 line anchor slice 的稳定属性 |
+| `Which catalog row has CatalogSKU EL-9999?` | 明确报告找不到 configured row |
+| `List every FATP catalog row.` | 要求 anchor，不输出 whole table |
 
-## 练习 4 - 配置生成式 AI 行为
+在 activity 或 citation 确认来源。Line question 不能切换到其他 plant/line。
 
-### 任务 4.1 - 关闭 agent 层级的无来源回答
+## 练习 6 - 限制 Conversational boosting Sources
 
-1. 打开 **Settings**。
-2. 保持生成式编排启用。
-3. 在 **Knowledge** 中，将 **Allow ungrounded responses** 设为 **Off**。
-4. 将 **Use information from the Web** 设为 **Off**。
-5. 选择 **Save**，关闭设置并开启新的测试会话。
-6. 重新运行上一任务的六条提示。
-
-六条提示仍可使用已配置的公司文档、Dataverse 表或明确命名的 NIST knowledge source。**Use information from the Web = Off** 表示 agent 不能扩展到这些命名来源之外。
-
-### 任务 4.2 - 测试受限的生成式节点
+### 任务 6.1 - 选定 Exact sources
 
 1. 打开 **Topics** > **System** > **Conversational boosting**。
-2. 选择 **Create generative answers** > **Properties** > **Data sources** > **Edit**。
-3. 打开 **Search only selected sources**。
-4. 先选择 `NIST ISO and quality management` 演示 node-level selection；只在单独的汇率练习中临时打开 **Web search**。任务 3.5 的 ISO 问题不需要 open-web search。
-5. 选择 **Save**，然后开启新会话。
-6. 询问一个公开的即期汇率问题，观察该节点可搜索网页。
-
-返回同一节点，将 **Web search** 设为 **Off**。选择 **Save**，在新会话中重试汇率问题，确认节点不再搜索网页。
-
-### 任务 4.3 - 设置最终来源与审核策略
-
-1. 保持 **Search only selected sources** 打开。
-2. 取消选择公开 NIST 知识源。
-3. 只选择：
+2. 打开 **Create generative answers** node。
+3. 在 **Data sources** 开启 **Search only selected sources**。
+4. 只选择：
+   - `Employee-Leave-and-Benefits-Guide.pdf`
    - `Peak-Ramp-Playbook.pdf`
    - `Line-Execution-Guide.docx`
    - `Peak-Ramp-FAQ.docx`
    - `FATP Line Catalog`
-4. 将 **Content moderation** 设为 **High**。
-5. 选择 **Save**。
-6. 开启新会话，重测前四条目录或文档提示。
+5. 不选择 `NIST ISO and quality management`。
+6. Node-level **Web search** 与 Agent-level broad web use 都保持 **Off**。
+7. 如有 **Content moderation**，设为 **High**；选择 **Save**。
 
-> [!NOTE]
-> 如果 **High** 拦截了正常的产线问题，并且培训环境的策略允许，则降低一级审核后重测，并记录理由。不要为此关闭 **Search only selected sources**。
+此 node-level source boundary 不会移除 Agent 其他 generative routes 使用的 named NIST source。
 
-### 任务 4.4 - 测试无依据时拒绝回答
+### 任务 6.2 - 测试 Selected-source node
 
-发送：
+若 UI 有 **Test node**，直接测试；否则使用会路由到 **Conversational boosting** 的 prompt，并检查 activity map。
 
 ```text
-Which real customer drawing is used on TW-C2-L4-AUT?
+Using the selected internal sources, what is the Peak Shipment changeover window
+and which ProductCategory belongs to CatalogSKU EL-0001?
 ```
 
-预期：agent 说明已配置的培训知识源不包含该信息，不得浏览网页或编造图纸。
+预期：
 
-## 练习 5 - 发布并在 Microsoft Teams 中验证
+- date 来自 Peak Ramp document；
+- catalog facts 来自 Dataverse row；
+- 此 node 不使用 NIST 或 broad web；
+- source 可从 citation/activity 看出。
 
-### 任务 5.1 - 确认身份验证
+再打开新 general conversation：
 
-打开 **Settings** > **Security** > **Authentication**，确认选中 **Authenticate with Microsoft**。如果更改了设置，请连续选择两次 **Save**。
+```text
+According to the configured NIST source, what is ISO 9001 intended to support?
+```
 
-Dataverse 知识按每位登录用户的权限读取。
+确认 restricted internal node 之外，仍能使用 named public NIST source。
 
-### 任务 5.2 - 发布
+## 练习 7 - 发布并在 Teams 验证
 
-1. 选择 **Publish** 并确认。
-2. 等待发布完成。
-
-### 任务 5.3 - 添加 Microsoft 365 and Microsoft Teams
-
-1. 打开 **Channels** > **Microsoft 365 and Microsoft Teams**。
-2. 如果实验只使用 Teams，请取消选中 **Make agent available in Microsoft 365 Copilot**。
-3. 选择 **Add channel**。
-4. 选择 **See agent in Teams**。如有提示，请使用 Teams 网页版。
-5. 选择 **Add**，然后选择 **Open**。
-6. 开启新的 Teams 聊天并发送：
+1. 确认 **Security** > **Authentication** 仍为 `Authenticate with Microsoft`。
+2. 选择 **Publish**。
+3. 打开 **Channels** > **Microsoft 365 and Microsoft Teams**。
+4. 若只做 Teams，清除不需要的 Microsoft 365 Copilot option。
+5. 选择 **Add channel** > **See agent in Teams** > **Add** > **Open**。
+6. 在 fresh Teams conversation 测试：
 
    ```text
-   Which product category belongs to TW-N1-L1-SRV?
+   For CatalogSKU EL-0001, what is the PlantLineCode and ProductCategory?
    ```
 
    ```text
-   What is the 12-14 October changeover requirement?
+   What are the 12-14 October changeover requirements?
    ```
 
-预期：Dataverse 表提供产品类别，公司文档提供换线要求；不使用没有依据的来源。
+7. 确认第一题来自 Dataverse，第二题来自 Peak Ramp document。Source 不可用时必须说明，不能替换成其他 line 或编造值。
 
-## 完成检查
+## 预期结果
 
-| 检查项 | 完成 |
+| 检查 | 完成 |
 |---|---|
-| `FATP Line Catalog` 有 20 行，主要名称列为 `PlantLineCode` | [ ] |
-| Dataverse search、Microsoft 身份验证和数据行读取均通过预检 | [ ] |
-| **Knowledge** 中列出三份文档、ISO 网站和 Dataverse | [ ] |
-| 已保存同义词和四条术语 | [ ] |
-| **Allow ungrounded responses** 和 agent 层级的网页使用均为 **Off** | [ ] |
-| **Create generative answers** 仅使用选定的公司来源，并启用内容审核 | [ ] |
-| agent 在新的 Teams 会话中回答正确 | [ ] |
+| CSV 有 1,500 个 unique `CatalogSKU` rows | [ ] |
+| 20 个 `PlantLineCode` 各有 75 rows | [ ] |
+| 最后控制行为 `EL-1500` | [ ] |
+| `CatalogSKU` 是 Dataverse primary name | [ ] |
+| 4 份 internal documents 与 Dataverse 均 Ready | [ ] |
+| Restricted node 只选择 internal sources | [ ] |
+| General conversation 仍可使用 named NIST source | [ ] |
+| Teams 验证完成，table/agent 保留供 Standard 04 使用 | [ ] |
 
-## 备用方案与清理
-
-### Dataverse 导入或知识受阻时
-
-1. 请讲师或管理员创建获准的虚构表，否则将 Dataverse 记录为 **not run**。
-2. 如果只允许用 Copilot 创建表，且没有同名表，可以创建名为 `FATP Line Catalog` 的表，并使用上述八列。
-3. 至少添加测试所需的以下四条工厂／产线记录；其余列按培训字段填写：
-
-| PlantLineCode | PlantCode | LineCode | ProductCategory |
-|---|---|---|---|
-| `TW-N1-L1-SRV` | `TW-N1` | `L1-SRV` | `AI Server Boards` |
-| `TW-C2-L2-NET` | `TW-C2` | `L2-NET` | `5G & Networking` |
-| `TW-S3-L3-PWR` | `TW-S3` | `L3-PWR` | `Industrial Power` |
-| `MY-P4-L5-EDG` | `MY-P4` | `L5-EDG` | `Edge & IoT Devices` |
-
-4. 四行表不满足 20 行预检。不要宣称已验证受阻的导入或 20 行目录；无法通过完整预检时，只继续文件和获准的公开来源测试，跳过 Dataverse 测试。
-
-### 公开网站或 Teams 受阻时
-
-- 跳过对应公开网站及提示，保持 agent 层级的网页使用关闭。
-- 如果 Teams 受阻，请使用 **Test**，并将 Teams 发布记录为 **not run**。
-- 不得用手动回答代替 Dataverse 安全权限或 Teams 安装验证。
-
-只删除本次创建的实验 agent、导入的培训表以及导入数据流。如有需要，请先将 agent 从解决方案中移除再删除。
-
-在 [Standard 04](../../standard-04-workflow-tools/zh-cn/index.md) 中，你将添加工具和同步工作流，处理结构化事件数据。
+继续 [Standard 04](../../standard-04-workflow-tools/zh-cn/index.md)。

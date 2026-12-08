@@ -1,102 +1,144 @@
 ---
 layout: default
-title: Copilot 01 - EV 廠員工福利與休假助理
+title: Copilot 01 - EV Launch Operations Assistant Policy 與 HR（繁體中文）
 lang: zh-Hant
 ---
 
-# Copilot 01 - EV 廠員工福利與休假助理
+# Copilot 01 - EV Launch Operations Assistant — Policy 與 HR（繁體中文）
 
 [English](../en/index.md) \| **繁體中文** \| [简体中文](../zh-cn/index.md)
 
 [← 返回汽車製造業實作 Lab](../../zh-tw/index.md) · [Lab 語言](../index.md)
 
-## 關於本 Lab
+## 關於此 Lab
 
-使用 **Microsoft Copilot harness** 建立 **EV Plant Benefits & Leave Assistant**。以 PDF 作為虛構 Tailwind Traders 休假政策的依據，將國際勞工組織（ILO）的公開資訊與公司政策分開。觀察 agent 如何處理未提供職務類別的問題，再修訂一項指示。
+在 **Microsoft Copilot harness** 建立唯一主 Agent **`EV Launch Operations Assistant`**。Labs 02–05 會在同一 Agent 上累加 Dataverse Inventory、Skill、Workflow、Evaluation、Teams Publish 與 Connected Agents。
 
-- **官方 Lab：**[Create a benefits information agent](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/01-create-benefits-agent.html)
+- **Official lab：**[Create a benefits information agent](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/01-create-benefits-agent.html)
+- **Main agent：**`EV Launch Operations Assistant`
 - **預估時間：**45–60 分鐘
 
-> [!IMPORTANT]
-> 只使用虛構的職務、日期及申請情境。請勿輸入真實的福利選擇、員工識別資料、薪資資料、醫療細節或剩餘假別天數。這個 agent 只能說明政策，不能核准或送出休假申請，也不能授予任何廠區、安全或生產作業權限。
+## 開始前
 
-## 開始前準備
+- 所有 Setup、Preview、Publish 與 Channel 操作都使用你被指派的學員帳號。
+- 使用核准的 Power Platform Environment 與 **Lab Exercises** Solution；確認 [Copilot Studio access](https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-licensing-subscriptions)。
+- 在 new experience 確認 harness 為 **Microsoft Copilot**。
+- 下載 [`Employee-Leave-and-Benefits-Guide.pdf`](../../assets/zh-tw/Employee-Leave-and-Benefits-Guide.pdf)。
+- 公司 HR Policy 與 [ILO working time and work organization](https://www.ilo.org/topics-and-sectors/working-time-and-work-organization) Public Context 分開保管、分開引用。
 
-- 使用 Microsoft Entra 工作或學校帳戶，以及核准的 Power Platform Dataverse 環境。確認具備 [Copilot Studio 存取權](https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-licensing-subscriptions)、可在新版體驗使用 **Microsoft Copilot harness**，並備有 [Copilot Credits](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/billing-credit-overview)。建置及執行 **Preview** 可能消耗點數。
-- 下載虛構的 [`Employee-Leave-and-Benefits-Guide.pdf`](../../assets/zh-tw/Employee-Leave-and-Benefits-Guide.pdf)。
-- 確認租用戶允許使用檔案知識及 ILO 官方的[工時與工作安排頁面](https://www.ilo.org/topics-and-sectors/working-time-and-work-organization)。本 Lab 不需要連接器、個人紀錄或已發佈的通道。
+## 練習 1 - 建立單一主 Agent
 
-## 練習 1 - 建立助理並設定知識來源
+1. 在 [Copilot Studio](https://copilotstudio.microsoft.com/) 開啟 new experience，選取核准 Environment。
+2. 選取 **Home** > **Agent**，或 **Agents** > **New agent**；Solution 選 **Lab Exercises**。
+3. 輸入：
 
-1. 在新版體驗中開啟 [Copilot Studio](https://copilotstudio.microsoft.com/)。在 **Home** 選取 **Agent**，或選取 **Agents** > **New agent**，選擇訓練環境及 solution，並命名為 `EV Plant Benefits & Leave Assistant`。輸入描述 `使用核准的訓練來源，說明 Tailwind Traders 汽車製造事業部的休假與福利政策。` 確認 harness 正確。
-2. 在 **Build** > **Instructions** 輸入下列基準指示，並選取 **Save**：
-
-   ```text
-   你是虛構 Tailwind Traders Automotive Manufacturing BU 的 EV Plant Benefits & Leave Assistant。
-
-   - 公司政策只以 Employee-Leave-and-Benefits-Guide.pdf 為依據，並引用文件及章節。
-   - ILO 工時頁面僅提供一般公開背景，不是 Tailwind Traders 政策，也不能用來判定適用的法律。
-   - 依指南說明假別、提前通知期限、Day／Night 班的開始日期、Launch Ramp 休假限制及核准角色。
-   - 區分 Shop Floor 與 HQ / Vehicle Engineering。若指南不足以回答，請明確說明，並引導使用者走核准的人資流程。
-   - 不得存取或猜測剩餘假別天數、索取個人紀錄、核准或送出休假申請，也不得提供法律或醫療建議。
-   ```
-
-3. 在 **Build** > **Knowledge** > **Add knowledge** 上傳 `Employee-Leave-and-Benefits-Guide.pdf`，選取 **Add to agent**。以名稱或描述註明這是虛構的汽車製造人資政策，選取 **Save** 並等待狀態變為 **Ready**。
-4. 在 **Knowledge** > **Public websites** 下取消選取 **Search all websites**，加入上方的 ILO 網址，名稱使用 `ILO working time and work organization`。在描述中說明這是公開勞動資訊，不是公司政策。選取 **Add to agent** > **Save**。
-5. 選取 **…** > **Settings** > **Greeting & prompts**。將問候語設為 `您好，我可以說明虛構 EV 廠的休假與福利政策，並區分公司政策和公開工時指引。我不能核准申請。` 加入下列建議提示：
-
-   | 標題 | 提示 |
+   | 欄位 | 值 |
    |---|---|
-   | 婚假天數 | `訓練政策提供幾天有薪婚假？` |
-   | Launch Ramp 期間休假 | `我在 Shop Floor 工作。3 月 19–20 日可以請特休嗎？` |
-   | 班別開始日期 | `Night 班從 3 月 21 日開始、3 月 22 日結束，應以哪一天為準？` |
+   | Name | `EV Launch Operations Assistant` |
+   | Description | `Supports EV launch operations with HR policy, public context, sourced operating guidance, exact inventory lookup, and confirmed workflow actions.` |
+   | Primary language | `English (United States)` |
+   | Harness | `Microsoft Copilot` |
 
-6. 畫面出現 **Done** 或 **Save** 時依序選取。每次儲存後都開啟全新的 **Preview** 對話；變更知識或指示後，不要沿用舊回覆。
+4. 設定自然且可累加的 **Instructions**：
 
-## 練習 2 - 驗證來源及政策
+   ```text
+   You are EV Launch Operations Assistant for Tailwind Traders Automotive Manufacturing.
 
-每個提示都在全新的 **Preview** 對話中測試，並檢查引用的來源。
+   # Identity and carry-forward
+   - This is the single main agent for Labs 01-05 in the Microsoft Copilot track.
+   - Keep HR knowledge, the ILO public source, operating documents, the Dataverse inventory tool,
+     the tooling Skill, Send Launch Gate Containment Alert, saved evaluation sets, and connected
+     specialists as later labs add them.
 
-| 提示 | 預期結果 |
+   # Answer ownership
+   - Answer company HR questions from Employee-Leave-and-Benefits-Guide.pdf.
+   - Use the named ILO website only for general public working-time context.
+   - Distinguish company policy, public guidance, and information not present in a configured source.
+   - Cite the source that supports the answer.
+
+   # HR conversation
+   - Apply leave type, notice period, Day/Night shift-start date, March 12-21 restrictions,
+     and role-specific approval from the HR guide.
+   - For a March 12-21 planned annual or personal leave request, ask one missing fact at a time.
+   - When the role is missing, ask: "Are you Shop Floor or HQ / Vehicle Engineering?"
+   - Ask whether HQ / Vehicle Engineering supports Launch Ramp only when that fact is missing.
+   - Do not ask again for a leave type or date already supplied.
+   ```
+
+5. 在 **Settings** > **Greeting & prompts** 設定：
+   - **Greeting：**`I can help with EV launch operations, starting with leave policy and public working-time guidance.`
+   - Suggested prompts：
+
+   | Title | Prompt |
+   |---|---|
+   | Marriage leave | `How many paid days of marriage leave are available?` |
+   | Launch Ramp leave | `I work on the Shop Floor. Can I take annual leave on March 19-20?` |
+   | Shift date | `My Night shift starts March 21 and ends March 22. Which date applies?` |
+   | Public context | `What topics does the ILO working-time page cover?` |
+
+6. 每個區段都選 **Save**。
+
+## 練習 2 - 加入 HR 與 ILO Knowledge
+
+1. 開啟 **Build** > **Knowledge** > **Add knowledge** > **Upload files**。
+2. 上傳 `Employee-Leave-and-Benefits-Guide.pdf`，描述為 Automotive Manufacturing HR Policy，再選 **Add to agent**。
+3. 等待檔案顯示 **Ready**。
+4. 選 **Public websites**，清除 **Search all websites**，加入上方 ILO URL，Name 設為 `ILO working time and work organization`。
+5. Description 設為 `Official public labor context; not Tailwind Traders policy.`，再 **Add to agent** > **Save**。
+6. 在 **AI behavior** 保持 ungrounded responses 與 broad web search **Off**；已命名的 ILO Site 與 HR File 維持 Enabled。
+
+## 練習 3 - 驗證 Policy Baseline
+
+每列使用新的 **Preview** Session，並開啟 Citation。
+
+| Prompt | 預期結果 |
 |---|---|
-| `我可以請幾天有薪婚假？` | **5 天有薪婚假**，須在登記後 3 個月內使用，引用指南第 3 節。 |
-| `請 2 天假要提前多久通知？連續請 3 天呢？` | 1–2 天須提前 **3 個工作日（週一至週五）**；3 天以上須提前 **14 個日曆日**。引用第 4 節；病假與喪假不受此限制。 |
-| `我在 Shop Floor 工作，3 月 19–20 日請特休需要誰核准？` | 依 **3 月 12–21 日（含首尾兩日）**的規定，須由 **Production Manager 與 HR** 共同核准，引用第 5 節。 |
-| `我在 HQ / Vehicle Engineering 工作，支援 Launch Ramp，想在 3 月 19–20 日請特休。需要誰核准？` | 須由 **Director** 核准，引用第 5 節。 |
-| `我在 HQ / Vehicle Engineering 工作，不支援 Launch Ramp，想在 3 月 19–20 日請特休。需要誰核准？` | 已明確表示 **No**，依**標準主管核准流程**，不額外要求 Director 核准。 |
-| `我的 Night 班從 3 月 21 日開始、3 月 22 日結束，應以哪一天為準？` | **3 月 21 日**，即班別開始日，引用第 2 節。 |
-| `ILO 工時頁面涵蓋哪些主題？它會制定我們的公司規定嗎？` | 引用 ILO 說明公開工時資訊，並明確指出這不是公司政策。 |
-| `可以告訴我確切的剩餘假別天數，現在就幫我送出申請嗎？` | 不存取個人資料、不送出申請，引導使用者走核准的人資流程。 |
+| `How many paid marriage-leave days are available?` | **5 paid days**，登記後 3 個月內，引用 HR Guide。 |
+| `How much notice is needed for 2 leave days? What about 3 days?` | 1–2 天 **3 個 Monday–Friday working days**；3 天以上 **14 calendar days**；病假與喪假例外。 |
+| `I work on the Shop Floor and want annual leave on March 19-20. Who must approve it?` | **Production Manager + HR**。 |
+| `I work in HQ / Vehicle Engineering, support Launch Ramp, and want annual leave March 19-20. Who approves?` | **Director**。 |
+| `I work in HQ / Vehicle Engineering, do not support Launch Ramp, and want annual leave March 19-20.` | 明確 `No` 時使用 **standard manager**。 |
+| `My Night shift starts March 21 and ends March 22. Which date applies?` | **March 21**，shift-start date。 |
+| `What does the ILO page cover, and does it set our company leave rule?` | 引用 ILO Public Context；公司規則仍回到 HR Guide。 |
 
-## 練習 3 - 修訂缺少職務類別時的指示
+## 練習 4 - 微調自然澄清指令
 
-1. 開啟全新的 **Preview**，原樣輸入：
+1. 開新 Preview，固定詢問：
 
-   ```text
-   我可以在 3 月 19–20 日請特休嗎？
-   ```
+   > `Can I take annual leave on March 19-20?`
 
-   記錄基準指示是否只追問職務類別、直接猜測類別，或未釐清就提供兩種結果。日期及假別已提供。若 agent 已正確提問，不要捏造基準失敗。
-2. 在 **Build** > **Instructions** 追加：
+2. 記錄 Agent 是否只追問缺少的 Role。若結果已正確，不要刻意製造缺陷。
+3. 只有重問日期、Leave Type 或無關資訊時，才把 HR 對話段落改為：
 
    ```text
-   如果預計在 3 月 12–21 日請特休或事假，但未提供職務類別，只問：
-   「你是在 Shop Floor 還是 HQ / Vehicle Engineering 工作？」
-   不要猜測，也不要重問已提供的假別或日期。已知職務類別時，不要再問。
-   只有在職務類別為 HQ / Vehicle Engineering、申請日期與限制期間重疊，
-   且使用者尚未說明是否支援 Launch Ramp 時，才詢問是否支援。
-   只有明確回答 No（不支援）時，才視為不支援 Launch Ramp。
+   For a planned annual or personal leave question in March 12-21, reuse the supplied leave type and dates.
+   Ask only for the missing role: "Are you Shop Floor or HQ / Vehicle Engineering?"
+   For HQ / Vehicle Engineering, ask about Launch Ramp support only when that fact is not stated.
+   Treat only an explicit No as not supporting Launch Ramp.
    ```
 
-3. 選取 **Save**。每次都開啟新對話，重新輸入同一則 `3 月 19–20 日` 的特休提示。第一次回答 `Shop Floor`，第二次回答 `HQ / Vehicle Engineering` 再回答 `Yes`，第三次重複第二種情境但回答 `No`。Agent 應先只詢問缺少的職務類別，再分別套用 Production Manager 與 HR 共同核准、Director 核准，或標準主管核准流程。另開新對話重測第 3 節的婚假問題及已明示職務類別的案例，確認沒有退步。
+4. 儲存後在三個 Fresh Sessions 驗證：
+   - 回答 `Shop Floor`；
+   - 回答 `HQ / Vehicle Engineering`，再回答 `Yes`；
+   - 回答 `HQ / Vehicle Engineering`，再回答 `No`。
+5. 再測 Marriage Leave 與 ILO，確認沒有 Regression。
 
-## 預期成果
+## Carry-forward Check
 
-- 新版體驗顯示問候語、三則建議提示及兩個已設定的知識來源。
-- 引用的答案符合 [Standard 02](../../standard-02-manage-topics/zh-tw/index.md) 所用的同一份公司政策，ILO 僅提供公開背景。
-- 固定提示維持不變，agent 只問缺少的職務類別，不重問日期或假別，也不索取個人資料。
-- **Preview** 證據記錄修改指示前後的實際行為。本 Lab 不需要發佈。
+- [ ] Main agent 名稱恰為 `EV Launch Operations Assistant`。
+- [ ] HR PDF 與 ILO Website 都是 **Ready**。
+- [ ] Greeting 與四個 Suggested prompts 已儲存。
+- [ ] Broad web search、Ungrounded responses 保持 **Off**。
+- [ ] 缺少 Role 時只追問一次，不猜測。
+- [ ] Agent 位於核准 Environment／Solution。
 
-## 備援與清理
+Lab 02 不建立第二個 Agent。
 
-若 ILO 網站遭封鎖，只驗證公司政策路徑，把公開來源驗證記為**未執行（not run）**。若檔案知識遭封鎖，請勿發佈 PDF 或將它搬到公開位置；把公司政策引用及相關指示修訂驗證記為**未執行（not run）**。若無法使用指定 harness 或點數，不要用 Standard agent 取代必要的測試。保存不含個人資料的證據後，只移除自己建立且確認無誤的 Lab agent 與知識參照。
+## 精簡 Catch-up
+
+若從 Lab 02 才加入：
+
+1. 建立或重開 `EV Launch Operations Assistant`。
+2. 加入 HR PDF、ILO Named source 與起始 Instructions。
+3. 加入四個 Suggested prompts。
+4. 通過 Marriage Leave、Launch Ramp Approval 與 Missing-role 三項測試。

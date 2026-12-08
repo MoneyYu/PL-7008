@@ -1,16 +1,16 @@
 ---
 layout: default
-title: Copilot 02 - Assembly Tooling and HV Safety Advisor
+title: Copilot 02 - EV Launch Operations Assistant Dataverse Inventory
 lang: en
 ---
 
-# Copilot 02 - Assembly Tooling & HV Safety Advisor
+# Copilot 02 - EV Launch Operations Assistant — Dataverse inventory and Skill
 
 **Lab 02 · Microsoft Copilot harness · new Copilot Studio experience**
 
-Combine a training tooling policy, read-only SharePoint inventory, and a reusable Skill without authorizing energized work, release, or equipment use.
+Extend the same `EV Launch Operations Assistant` with a 1,500-row Dataverse inventory, one OData-driven inventory tool, operating knowledge, and the reusable tooling recommendation Skill.
 
-Choose a language for the full lab, including licensing and prerequisites, or return to the Automotive Manufacturing hub in the same language.
+Choose a language for the full lab or return to the Automotive Manufacturing hub.
 
 | Language / 語言 / 语言 | Lab | Automotive Manufacturing hub |
 |---|---|---|

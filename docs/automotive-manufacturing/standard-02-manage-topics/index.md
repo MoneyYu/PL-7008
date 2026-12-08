@@ -1,16 +1,18 @@
 ---
 layout: default
-title: Standard 02 - Ask HR EV Plant Leave Pre-check
+title: Standard 02 - EV Launch Operations Agent HR
 lang: en
 ---
 
-# Standard 02 - Ask HR — EV Plant Leave Pre-check
+# Standard 02 - EV Launch Operations Agent — Leave pre-check
 
 **M02 · Standard harness · classic experience**
 
-Ground HR answers in a fictional policy, use topics and Power Fx to pre-check leave, and deliver an Adaptive Card that never approves a request.
+Continue the same **EV Launch Operations Agent**, switch it to Microsoft authentication, add HR knowledge, and build `Employee Plant Context` plus an independent `Leave pre-check` topic.
 
-Choose a language for the full lab, including licensing and prerequisites, or return to the Automotive Manufacturing hub in the same language.
+**Main agent:** `EV Launch Operations Agent` · **Schema:** `evlaunchops`
+
+Choose the full lab language or return to the Automotive Manufacturing hub.
 
 | Language / 語言 / 语言 | Lab | Automotive Manufacturing hub |
 |---|---|---|

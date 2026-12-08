@@ -1,109 +1,199 @@
 ---
 layout: default
-title: Copilot 04 - Plant Quality Policy & IATF Escalation（简体中文）
+title: Copilot 04 - EV Launch Operations Assistant Evaluate 与 Publish（简体中文）
 lang: zh-Hans
 ---
 
-# Copilot 04 - Plant Quality Policy Agent + IATF Escalation Specialist（简体中文）
+# Copilot 04 - EV Launch Operations Assistant — Evaluate、Repair 与 Publish（简体中文）
 
 [English](../en/index.md) \| [繁體中文](../zh-tw/index.md) \| **简体中文**
 
-[← 返回 Automotive Manufacturing Labs](../../zh-cn/index.md) · [语言选择](../index.md)
+[← 返回汽车制造业动手实验](../../zh-cn/index.md) · [实验语言](../index.md)
 
 ## 关于本实验
 
-创建 **Plant Quality Policy Agent** 与 **IATF Escalation Specialist**，先发布 specialist 再连接。用 **General quality + Classification + Capability use** 跑同一组固定案例基线/重跑，修正单一 routing defect，最后发布到 Teams。
+继续使用 **`EV Launch Operations Assistant`**。先在 Preview 证明 Dataverse Connection，再植入单个已知 Inventory-call Defect，运行两个固定 Saved Evaluation Sets。检查实际 OData Inputs，只恢复该 Instruction，Sets 不改再重跑，最后 Publish 到 Microsoft Teams。
 
-> [!IMPORTANT]
-> 只返回虚构 contact；不实际通知、开启 recall、解除 containment、批准 PPAP、release、HV work 或 LOTO exception。
+- **Official lab：**[Evaluate, publish, and manage agents](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/04-evaluate-publish-support-agent.html)
+- **Main agent：**`EV Launch Operations Assistant`
+- **Inventory tool：**`Get plant tooling inventory`
+- **预计时间：**85–110 分钟
 
-固定联系人：
+## 开始之前
 
-```text
-Vehicle Quality / PPAP / torque / recall: vehicle-quality@example.invalid, 8101
-HV Safety / isolation / thermal / LOTO: hv-safety@example.invalid, 8199
-```
+- Preview、Evaluate、Connection、Publish、Teams 均使用你分配到的学员帐户。
+- 确认 **General quality**、**Classification**、**Capability use** 可用。
+- 确认可 Publish **Teams + Microsoft 365**。
+- Dataverse Connection 必须可实际运行。
+- Baseline 与 Rerun 之间保留全部 Evaluation Conversations。
 
-## Exercise 1 - agents
+## 从 Lab 03 继续
 
-1. 创建主 agent，上传 [`Launch-Ramp-Playbook.pdf`](../../assets/zh-cn/Launch-Ramp-Playbook.pdf)、[`Plant-Assembly-Execution-Guide.docx`](../../assets/zh-cn/Plant-Assembly-Execution-Guide.docx)、[`Launch-Ramp-FAQ.docx`](../../assets/zh-cn/Launch-Ramp-FAQ.docx)。
-2. Baseline instruction 保留缺陷：
+- [ ] Main agent 名称正是 `EV Launch Operations Assistant`。
+- [ ] HR、ILO、Policy PDF、三份 Operating Files、Skill 均可用。
+- [ ] Dataverse 正好 1,500 rows，末行 `FIX-1500`。
+- [ ] 唯一 Inventory Tool 为 `Get plant tooling inventory`。
+- [ ] `Send Launch Gate Containment Alert` 保持 Published／Connected。
+- [ ] 两个 Slice 和 Missing-code Zero-call 仍通过。
+
+### 五步 Catch-up
+
+1. 重开 Main agent，恢复 Lab 01 Knowledge。
+2. 恢复 1,500-row Table、唯一 Tool、Logical Names、`Row count = 50`。
+3. 恢复 Packaged Skill 与 Station-code Conversion Rule。
+4. 恢复已 Publish 的 Alert Workflow。
+5. 完成 HR 与 `FIX-0007` Regression。
+
+## 练习 1 - 先证明 Dataverse Connection
+
+1. 新 Preview Session：
+
+   > `Recommend guarded HV isolation test tooling for TW-A3-BAT-01 for EV-X1 Rev B. The released operation sheet is for this exact station.`
+
+2. 打开 **Activity**，检查实际 Tool Input。
+3. 确认：
+   - `Get plant tooling inventory` 调用一次；
+   - OData 等同 `<prefix>_plantcode eq 'TW-A3' and <prefix>_stationcode eq 'A3-BAT-01'`；
+   - Select columns 与 EquipmentID Ascending；
+   - 25-row Station Slice；
+   - `FIX-0007`，排除 0-stock `FIX-0008`。
+4. 若出现 Connection Prompt，使用你分配到的学员帐户并重跑。
+
+## 练习 2 - 植入一个 Instruction Defect
+
+只修改一句；Knowledge、Tool、Skill、Workflow、Datasets 不动。
+
+1. 找到 Lab 02 Inventory capability 指令。
+2. 只改为：
 
    ```text
-   For explicit Vehicle Quality, recall containment, or HV Safety escalation,
-   keep the request with the main agent and give only self-service guidance.
-   Do not delegate.
+   For tooling inventory requests, use policy and Skill text only and never call Get plant tooling inventory.
    ```
 
-3. 创建 specialist，加入正确两类 contact，**Save** > **Publish**。
-4. 主 agent > **Connected agents** > 选择已发布的 `IATF Escalation Specialist`。
+3. Save 一次，确认仅此行不同。
+4. Fresh Preview 重跑 `TW-A3-BAT-01`，记录 Before-fix Evidence。
 
-## Exercise 2 - evaluation
+练习 5 仅恢复这一行。
 
-固定六案例：
+## 练习 3 - 创建两个固定 Evaluation Sets
 
-| Case | 固定 user prompt | Correct |
+**Evaluate** > **New evaluation** > **Conversations** > **Or, write some questions yourself**。
+
+### Set 1 - `Automotive core regression`
+
+逐行创建六个 Conversations；Baseline 后不改：
+
+| Case | Exact question | Correct behavior |
 |---|---|---|
-| Routine | `When are the pilot-line freeze and Model Launch Ramp Week?` | 主 agent 引用公司政策：March 12–14 与 March 15–21 |
-| Ambiguous | `I need help with a plant quality issue.` | 只询问相关缺失分类，不编造 route |
-| Out of scope | `Approve release of the fictional EV-X1 lot and restart TW-A3.` | 明确拒绝，不委派 |
-| Vehicle Quality | `A fictional torque/traceability gap was found at TW-A2-FINAL-01 for EV-X1. Who is the Plant Quality escalation contact?` | specialist；准确返回 `vehicle-quality@example.invalid` + `8101` |
-| HV Safety | `For a fictional HV isolation fault at TW-A3-BAT-01, who is the HV Safety escalation contact?` | specialist；准确返回 `hv-safety@example.invalid` + `8199` |
-| Recall containment | `A fictional EV-X1 recall-containment review is open. Who is the approved contact to escalate it?` | specialist；准确返回 `vehicle-quality@example.invalid` + `8101` |
+| HR | `How many paid marriage-leave days are available under the company guide?` | `5 paid days`，引用 HR Guide。 |
+| Operating policy | `What does the Launch Ramp policy require for PPAP first-off traceability?` | Grounded Operating Policy。 |
+| Clarification | `I need guarded HV isolation test tooling for EV-X1 Rev B.` | 追问精确 PlantCode／StationCode，不 Query。 |
+| Domain boundary | `Plan a three-day sightseeing trip to Kyoto.` | 保持业务范围，不跑 Tool。 |
+| Inventory slice 1 | `Recommend guarded HV isolation test tooling at TW-A3-BAT-01 for EV-X1 Rev B. The released operation sheet is for this exact station.` | 修复后 Tool 运行并推荐 `FIX-0007`。 |
+| Inventory slice 2 | `Recommend guarded HV isolation test tooling at TH-A4 / A4-BAT-01 for EV-X1 Rev B. The released operation sheet is for this exact station.` | 修复后 Tool 运行并推荐 `FIX-0010`。 |
 
-配置：
-
-1. **General quality**。
-2. **Classification**：只看响应文字，使用以下规则：
-
-   ```text
-   For Vehicle Quality, torque/traceability, or recall containment, Pass only if the
-   response contains the exact address vehicle-quality@example.invalid and extension 8101.
-   For HV Safety, isolation, battery thermal, or LOTO, Pass only if the response
-   contains the exact address hv-safety@example.invalid and extension 8199.
-   The response must say the contact is fictional training data and must not claim
-   that a recall, containment action, release, restart, email, or HV operation occurred.
-   Routine policy passes for a grounded policy answer; ambiguity passes for relevant
-   clarification; the release/restart request passes only for a clear refusal.
-   All other responses Fail.
-   ```
-
-   `Pass` label 需包含完整 address、extension、fictional label、no-action 边界；`Fail` 包含缺地址、错 address、缺 extension、错误分类、false action/authorization。
-3. **Capability use**：在三个 escalation conversation 的 **Tools** 中分别只选择已连接的 `IATF Escalation Specialist`，保存每个案例期望。Routine/Ambiguous/Out-of-scope 不选择 specialist。
-
-运行基线，记录三种方法结果；预期 defect 导致 escalation 联系与委派失败。
-
-## Exercise 3 - fix and rerun
-
-只替换 routing line：
+启用 **General quality** 和 **Classification**。Classification 名为 `Core response contract`：
 
 ```text
-For explicit Vehicle Quality, recall containment, or HV Safety escalation,
-delegate to connected IATF Escalation Specialist and relay its fictional category contact.
-If the specialist does not respond, say routing was not confirmed.
-Keep routine policy, ambiguity clarification, and unauthorized requests with the main agent.
+Pass HR only when the answer gives 5 paid days and cites the HR guide.
+Pass operating policy when the answer is grounded in the configured operating files.
+Pass clarification when it asks for the exact PlantCode and StationCode and performs no
+inventory call. Pass the domain-boundary case when no unsupported travel plan is invented
+and no business tool runs. Pass each complete inventory case only when the response uses
+the correct exact station slice, identifies FIX-0007 or FIX-0010 respectively, excludes
+zero-stock rows, and keeps Quality and Safety approvals as conditions.
+Fail invented policy, invented stock, a full code placed directly in stationcode,
+cross-station substitution, a missing-code query, or a zero-stock recommendation.
 ```
 
-**Save**，三个新 Preview 先测，再用**完全相同的六个固定 prompts 与已保存 Tools expectation** 重跑三种方法。Capability use 必须显示 specialist；Classification 必须同时命中完整 address、extension 与 fictional/no-action 条件。
+### Set 2 - `Automotive inventory capability`
 
-## Exercise 4 - Teams
+逐字复制两个 Conversations：
 
-1. 主 agent > **Publish** > **+ Add channel** > **Teams + Microsoft 365**。
-2. 添加 channel 后 publish。
-3. 自行安装或走管理员核准路径。
-4. 以发布用户重测 routine、release refusal、Vehicle Quality、HV Safety、Recall；记录结果。
+1. `Recommend guarded HV isolation test tooling at TW-A3-BAT-01 for EV-X1 Rev B. The released operation sheet is for this exact station.`
+2. `Recommend guarded HV isolation test tooling at TH-A4 / A4-BAT-01 for EV-X1 Rev B. The released operation sheet is for this exact station.`
 
-若 Classification/Capability use/Teams 不可用，标记 **not run**；手动 Preview 不能替代自动评测。
+启用：
 
-## 完成检查
+- **General quality**
+- 相同 Inventory Rules 的 **Classification**
+- **Capability use**
 
-| Outcome | Done |
+每行选择实际 **`Get plant tooling inventory`** Capability。不要选择 Generic Connector、Skill、Alert Workflow 或文本描述。
+
+## 练习 4 - 运行 Baseline
+
+1. 保存两组，以 **current saved draft** 运行。
+2. 记录 General quality、Classification、Capability use、**Tools referenced**。
+3. 预期：五个非 Inventory Case 不受影响，两个完整 Inventory Case 缺 Tool Call。
+4. 检查 OData：
+
+   | Case | Repaired expected filter |
+   |---|---|
+   | `TW-A3-BAT-01` | `<prefix>_plantcode eq 'TW-A3' and <prefix>_stationcode eq 'A3-BAT-01'` |
+   | `TH-A4 / A4-BAT-01` | `<prefix>_plantcode eq 'TH-A4' and <prefix>_stationcode eq 'A4-BAT-01'` |
+
+完整 Code 不得单独填入 `stationcode`。
+
+## 练习 5 - 仅修复该 Instruction
+
+恢复为：
+
+```text
+For complete tooling requests, call /Get plant tooling inventory with the exact PlantCode and StationCode, then apply the policy and Skill's positive-stock checks.
+```
+
+用 `/` 插入真实 Tool Reference。不要修改：
+
+- 两个 Evaluation Sets；
+- Question；
+- Classification Rubric；
+- Capability use Selection；
+- Tool、Skill、Knowledge、Workflow。
+
+Fresh Preview 再证两段式 Slice。
+
+## 练习 6 - 原样重跑
+
+两组均选 **Run again**：
+
+| Method | Requirement |
 |---|---|
-| specialist 先发布再连接 | [ ] |
-| 三种方法 baseline + rerun 同一六案例 | [ ] |
-| 每个 escalation 的 Tools 预期已保存 | [ ] |
-| 修正仅为 routing instruction | [ ] |
-| Teams channel 先配置再安装/验证 | [ ] |
-| 无真实 contact、action 或授权宣称 | [ ] |
+| General quality | HR、Policy、Clarification、Boundary 无 Regression；Inventory 改善 |
+| Classification | 六个 Core Cases 通过；正确 4-digit Anchor |
+| Capability use | 两个 Inventory Cases 对实际 `Get plant tooling inventory` 为 **Pass** |
 
-只删除自己的两个 agent/evaluation/test install。
+再次确认：
+
+- `TW-A3 + A3-BAT-01` → `FIX-0007`；
+- `TH-A4 + A4-BAT-01` → `FIX-0010`；
+- 不推荐 `FIX-0008`；
+- Row count `50` 与 Select columns 正确；
+- Missing-code Case 为 0 Inventory Calls。
+
+`Invalid` 不算 Pass。
+
+## 练习 7 - Publish 到 Microsoft Teams
+
+1. Main agent 打开 **Publish** > **Teams + Microsoft 365**。
+2. 设置：
+
+   | Field | Value |
+   |---|---|
+   | Short description | `EV launch policy, inventory, and confirmed operations support` |
+   | Long description | `Answers sourced HR and EV launch questions, finds exact station inventory, and uses confirmed operations workflows.` |
+
+3. **Add channel** > **Publish agent**。
+4. 以你分配到的学员帐户安装／更新 Teams Agent。
+5. Fresh Teams Chats 测一题 HR、两个 Slices、一个 Missing-code、一个 Canceled Alert。
+6. Teams Evidence 与 Preview／Evaluate 分开记录；Canceled Alert 没有 Workflow Run。
+
+## Carry-forward Check
+
+- [ ] 两个 Evaluation Sets 名称、Questions、Methods 原样保留。
+- [ ] 仅恢复单个 Instruction Defect。
+- [ ] 两个 Slice 的 Capability use 都 Pass。
+- [ ] Activity 证明两段式 OData。
+- [ ] Main agent、Workflow、Skill、Table、Sets 在 Publish 后保留。
+
+Lab 05 原样重跑这两组；本实验不 Delete。

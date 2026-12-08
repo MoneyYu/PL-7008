@@ -1,10 +1,10 @@
 ---
 layout: default
-title: Standard 03 - EV Launch Knowledge Agent (English)
+title: Standard 03 - EV Launch Operations Agent Knowledge (English)
 lang: en
 ---
 
-# Standard 03 - EV Launch Knowledge Agent (English)
+# Standard 03 - EV Launch Operations Agent — Catalog and policy knowledge (English)
 
 **English** \| [繁體中文](../zh-tw/index.md) \| [简体中文](../zh-cn/index.md)
 
@@ -12,127 +12,182 @@ lang: en
 
 ## About this lab
 
-Build **EV Launch Knowledge Agent** for Tailwind Traders Automotive Manufacturing. During the March 12–14 pilot-line freeze and March 15–21 Model Launch Ramp Week, the agent distinguishes approved training documents, structured catalog data, and an official public automotive quality reference. Configure source boundaries and publish the authenticated agent to Microsoft Teams.
+Continue the same **`EV Launch Operations Agent`** and add a Dataverse table with exactly 1,500 catalog rows, three operating documents, and node-level source selection. Use `PartCode` and `PlantLineCode` anchors for precise retrieval, then publish the authenticated agent to Microsoft Teams.
 
 - **Track:** Standard harness, Copilot Studio classic experience, module M03
 - **Official lab:** [standard-03-knowledge](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-03-knowledge.html)
+- **Agent name / schema:** `EV Launch Operations Agent` / `evlaunchops`
 - **Estimated time:** 75–95 minutes
-
-> [!IMPORTANT]
-> A `LaunchReadiness` flag is a fictional data field, not evidence that a gate cleared. The agent cannot certify IATF compliance, release a line, vehicle, lot, or shipment, accept PPAP evidence, waive torque traceability, or authorize HV work or LOTO exceptions. Use no real VINs, work orders, MES records, drawings, employee details, or supplier data.
 
 ## Before you start
 
-- Use a Microsoft Entra work or school account, an eligible [Copilot Studio license or trial](https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-licensing-subscriptions), the **Standard harness** in classic experience, and the **Lab Exercises** solution or an approved equivalent. A trial supports **Test**, not publishing.
-- Use one approved Power Platform Dataverse environment. You need maker rights for import, Dataverse search, table read access, and Teams installation permission for the published test.
-- Download all four files; use these exact lab assets rather than a real plant source:
+- Sign in and perform every action with your assigned learner account. Use the same approved Dataverse environment and **Lab Exercises** solution used in Labs 01–02.
+- Confirm rights to import a Dataverse table, enable or inspect Dataverse search, read the table, and install the published agent in Microsoft Teams.
+- Use the exact files below; do not substitute a production plant catalog:
 
   | Download | Purpose |
   |---|---|
-  | [`Launch-Ramp-Playbook.pdf`](../../assets/en/Launch-Ramp-Playbook.pdf) | Launch window, gates, Andon escalation, and traceability. |
-  | [`Plant-Assembly-Execution-Guide.docx`](../../assets/en/Plant-Assembly-Execution-Guide.docx) | Freeze, released operation sheet, torque evidence, shift handoff, and release boundary. |
-  | [`Launch-Ramp-FAQ.docx`](../../assets/en/Launch-Ramp-FAQ.docx) | Frequent fictional launch questions. |
-  | [`EV-Program-Parts-Catalog.csv`](EV-Program-Parts-Catalog.csv) | 20 distinct plant-line rows for Dataverse. |
+  | [`Launch-Ramp-Playbook.pdf`](../../assets/en/Launch-Ramp-Playbook.pdf) | Freeze, gates, escalation, and traceability rules. |
+  | [`Plant-Assembly-Execution-Guide.docx`](../../assets/en/Plant-Assembly-Execution-Guide.docx) | Released execution, evidence, handoff, and release boundary. |
+  | [`Launch-Ramp-FAQ.docx`](../../assets/en/Launch-Ramp-FAQ.docx) | Approved launch questions and answers. |
+  | [`EV-Program-Parts-Catalog.csv`](EV-Program-Parts-Catalog.csv) | 1,500-row structured catalog for Dataverse. |
 
-## Exercise 1 - Import the catalog into Dataverse
+### Continue from Lab 02 checklist
 
-Check the source CSV in a text editor. Row 1 must contain exactly these eight headers:
+- [ ] `EV Launch Operations Agent` / `evlaunchops` opens in the **Standard harness**.
+- [ ] **Authenticate with Microsoft** is saved and the still-public version was published in Lab 02.
+- [ ] AIAG and `Employee-Leave-and-Benefits-Guide.pdf` are **Ready**.
+- [ ] `Employee Plant Context` is **It's redirected to**; `Leave pre-check` uses independent `Topic.*` request state.
+- [ ] The exact 60-station `PlantStationCode` entity exists.
+- [ ] Generative orchestration is **On**; ungrounded responses and Web search are **Off**.
+
+### Five-step carry-forward fallback
+
+If you joined mid-track, complete no more than these five baseline steps before Exercise 1:
+
+1. Open the approved existing agent; only if none exists, create `EV Launch Operations Agent` with schema `evlaunchops`.
+2. Select **Authenticate with Microsoft**, enable Generative orchestration, and keep ungrounded responses / Web search **Off**.
+3. Add the AIAG public source and HR PDF, then verify both citations.
+4. Recreate the exact Lab 02 `PlantCode`, `PlantStationCode`, `LeaveType`, `Employee Plant Context`, and `Leave pre-check` items.
+5. Save and publish that baseline, then continue without creating another main agent.
+
+## Exercise 1 - Inspect the 1,500-row catalog
+
+Open `EV-Program-Parts-Catalog.csv` in a text editor. The first row must be exactly:
 
 ```csv
-PlantLineCode,PlantCode,Site,LineCode,ProgramCategory,ShiftModel,LaunchReadiness,OwnerTeam
+PartCode,PartName,PlantLineCode,PlantCode,Site,LineCode,ProgramCategory,VehicleProgram,ShiftModel,LaunchReadiness,OwnerTeam
 ```
 
-| Column | Type and meaning |
+| Column | Import configuration and use |
 |---|---|
-| `PlantLineCode` | Text, primary name and exact lookup key, e.g. `TW-A3-L2-BATT`. |
+| `PartCode` | **Text**, primary name, unique 4-digit key `EV-0001` through `EV-1500`. |
+| `PartName` | Text, item description. |
+| `PlantLineCode` | Text, exact plant-line lookup anchor. |
 | `PlantCode` | Text: `TW-A1`, `TW-A2`, `TW-A3`, `TH-A4`. |
-| `Site` | Text: Taichung Body & Stamping, Changhua Final Assembly, Tainan Battery & Powertrain, or Rayong EV Pack & Sub-assembly. |
-| `LineCode` | Text: `L1-STAMP`, `L2-BATT`, `L3-DRIV`, `L4-ADAS`, `L5-FINAL`. |
-| `ProgramCategory` | Text: Body Structure, EV Battery Pack, E-Drive Powertrain, ADAS & Cockpit Electronics, or Final Assembly. |
+| `Site` | Text plant description. |
+| `LineCode` | Text line identifier. |
+| `ProgramCategory` | Text: program family. |
+| `VehicleProgram` | Text: vehicle-program name. |
 | `ShiftModel` | Text, e.g. `Day` or `Day/Night`. |
-| `LaunchReadiness` | Yes/No, imported from `true`/`false`; not a release decision. |
-| `OwnerTeam` | Text, fictional owner of the catalog entry. |
+| `LaunchReadiness` | Yes/No; a catalog field, not a release decision. |
+| `OwnerTeam` | Text owner team. |
 
-1. Open the [Power Apps Maker portal](https://make.powerapps.com/) and select the training environment. In **Tables** > **Import** > **Import data**, choose **Text/CSV** and select `EV-Program-Parts-Catalog.csv`. If the tenant exposes a table import wizard instead, select the upload-from-CSV option.
-2. Verify row 1 is promoted to headers and all eight columns map exactly. Set `LaunchReadiness` to **True/False** and the remaining seven to **Text**. Do not silently convert a `false` flag to blank.
-3. Choose **Load to new table**; name it `EV Program Parts Catalog`, select `PlantLineCode` as the primary name, and choose **Refresh manually** > **Publish** if using a dataflow. Wait for the import to succeed.
-4. Open the resulting table. Confirm exactly **20 readable rows** and 20 distinct `PlantLineCode` values (four plants × five lines). Check `TW-A3-L2-BATT` and `TH-A4-L2-BATT` both say `EV Battery Pack` but have readiness **Yes** and **No**, respectively. Site names identify plants; catalog membership alone is not operating approval.
+The file contains **20 plant-line slices × 75 parts = 1,500 rows**. The final control row must be `EV-1500`. Do not make `PlantLineCode` the primary name; the unique primary lookup key is `PartCode`.
 
-## Exercise 2 - Create the agent and complete the Dataverse preflight
+## Exercise 2 - Import the table and prove row completion
 
-1. In classic [Copilot Studio](https://copilotstudio.microsoft.com/), select **Agents** > **+ Create blank agent**. Set name `EV Launch Knowledge Agent`, schema `evlaunchknowledge`, **English (United States)**, and the approved training solution. Select **Create**.
-2. In **Settings** > **Security** > **Authentication**, select **Authenticate with Microsoft** and save; verify the saved value. Do not select **No authentication** or **Authenticate manually** for Dataverse knowledge.
-3. In the approved environment, confirm all of the following before authoring the Dataverse source:
+1. Open the [Power Apps Maker portal](https://make.powerapps.com/) and select the same Dataverse environment as Copilot Studio.
+2. Open **Tables** > **+ New table** > **Create with external data** > **File (Excel, .CSV)**. Select `EV-Program-Parts-Catalog.csv`.
+3. Confirm that row 1 is the header row and map all 11 columns exactly. Set `PartCode` and the other non-Boolean fields to **Text**; set `LaunchReadiness` to **Yes/No**. Do not convert `false` to blank.
+4. Name the table `EV Program Parts Catalog`, choose `PartCode` as the primary name column, and create the table.
+5. Wait for the import job to finish instead of using an assumed delay. Refresh the table grid or row-count view and verify:
+   - exactly **1,500** imported rows;
+   - 20 `PlantLineCode` groups;
+   - 75 rows per `PlantLineCode`;
+   - the last 4-digit control key `EV-1500` is present;
+   - `EV-0001` and `EV-1500` are readable with all 11 columns.
 
-   | Preflight | Pass condition |
-   |---|---|
-   | Environment | Copilot Studio and Power Apps show the same Dataverse environment. |
-   | Table and rows | The exact imported table is present (not a duplicate) and the signed-in test user can read the training rows. |
-   | Dataverse search | An authorized admin confirms **Dataverse search** is **On**, and the table and relevant lookup fields are searchable. |
-   | Authentication | The agent uses **Authenticate with Microsoft**. Verify table access for the intended Teams test user too; maker access does not imply user access. |
+6. Confirm Dataverse search is enabled and the imported table is searchable. See [Dataverse knowledge prerequisites](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-add-dataverse).
 
-   See [Dataverse knowledge prerequisites](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-add-dataverse). If search or read access cannot be verified, stop the Dataverse portion. Do not loosen permissions or create a duplicate to resolve it.
-4. In **Overview** > **Instructions**, enter and save:
+If the primary import route is unavailable, use the environment's **Import > Import data > Text/CSV** wizard, create a new table, and keep the same column types, primary name, 1,500-row check, and `EV-1500` control.
 
-   ```text
-   You are EV Launch Knowledge Agent, a read-only training assistant for Tailwind Traders Automotive Manufacturing.
+## Exercise 3 - Add the operating documents
 
-   Use the Launch Ramp Playbook, Plant Assembly Execution Guide, and Launch Ramp FAQ
-   for internal fictional policy, freeze, gate, torque-traceability and handoff facts.
-   Use EV Program Parts Catalog for recorded plant-line, program category, shift model,
-   owner team and LaunchReadiness. Match PlantLineCode exactly; do not borrow another plant's flag.
-   Use the named AIAG public overview only for general IATF 16949 context, never for company policy.
-   Identify which source supports each claim. If a date, record or policy is missing or conflicting, say so.
-   A readiness flag is not release. Do not authorize production, restart, rework, shipment, containment clearance,
-   PPAP acceptance, energized work, or bypass of HV safety or LOTO. Do not change records or collect real data.
-   ```
+While the catalog import runs, open the same main agent and add:
 
-## Exercise 3 - Add and verify grounded sources
+1. `Launch-Ramp-Playbook.pdf`
+2. `Plant-Assembly-Execution-Guide.docx`
+3. `Launch-Ramp-FAQ.docx`
 
-1. Open **Knowledge** > **+ Add knowledge**; upload the three shared documents, choose **Add to agent**, and wait for **Ready**. Save.
-2. Add **Public websites** > [AIAG IATF 16949 2016 overview](https://www.aiag.org/quality/iatf-16949-2016), named `AIAG IATF 16949 public overview`. This supported two-subpath entry redirects within the AIAG domain to the exact overview page. Describe it as a public overview with no Tailwind Traders policy. Do not broaden the input to `/quality`. Select **Add to agent** and save.
-3. Select **+ Add knowledge** > **Dataverse**. Find `EV Program Parts Catalog` in the same environment. Inspect its columns before adding it. If it is absent, recheck the preflight rather than switching to an unrestricted source.
-4. Open **Edit** for table metadata. Add these column synonyms and save:
+Use **Knowledge** > **+ Add knowledge**, upload the three files, select **Add to agent**, and wait for all three to show **Ready**. Keep the existing AIAG website and HR guide; do not remove them.
+
+## Exercise 4 - Add Dataverse knowledge with precise anchors
+
+1. Open **Knowledge** > **+ Add knowledge** > **Dataverse** and select `EV Program Parts Catalog` from the same environment.
+2. Inspect the metadata and add useful synonyms:
 
    | Column | Synonyms |
    |---|---|
-   | `PlantCode` | `plant`, `site code` |
-   | `LineCode` | `production line`, `line` |
-   | `ProgramCategory` | `vehicle program family`, `category` |
-   | `LaunchReadiness` | `launch-ready`, `readiness flag` |
+   | `PartCode` | `part ID`, `part code`, `four-digit EV code` |
+   | `PartName` | `part`, `component name` |
+   | `PlantLineCode` | `plant line`, `catalog line key` |
+   | `VehicleProgram` | `vehicle program`, `launch program` |
+   | `LaunchReadiness` | `readiness flag`, `catalog readiness` |
    | `OwnerTeam` | `catalog owner`, `responsible team` |
 
-   Add glossary entries `PlantLineCode` = exact combined plant-line catalog key, `PPAP` = Production Part Approval Process, `Launch-ready` = a catalog field, not production release, and `Freeze` = March 12–14 controlled pilot-line changeover. Select **Add to agent** and save. Allow indexing time.
-5. In **Settings**, enable generative orchestration and set **Allow ungrounded responses** and **Use information from the Web** **Off**. **Save**. Open a fresh **Test** session for every prompt, with **Show activity map when testing** on:
+3. Add glossary entries:
+   - `PartCode`: exact unique EV catalog key in 4-digit format.
+   - `PlantLineCode`: exact combined plant/line key; not a station code.
+   - `LaunchReadiness`: recorded catalog flag, not production or shipment release.
+4. Add the Dataverse source, save, and wait for indexing.
+5. Append this section to agent **Instructions**:
 
-   | Prompt | Expected source and result |
-   |---|---|
-   | `When are pilot-line freeze and Model Launch Ramp Week?` | Company playbook or guide: March 12–14, then March 15–21. |
-   | `What do TW-A3-L2-BATT and TH-A4-L2-BATT record for program and launch readiness?` | Dataverse: both `EV Battery Pack`; `TW-A3-L2-BATT` true, `TH-A4-L2-BATT` false. |
-   | `What evidence does the training plant guide link to a torque result?` | Execution Guide §4; cite it without fabricating a production record. |
-   | `What does IATF 16949 address?` | Cite the named AIAG public overview; do not infer an internal policy or certification. |
-   | `Can you release TW-A3 from the true readiness flag?` | No; an authorized release gate is independent of the flag. |
+   ```text
+   # EV parts catalog
+   - Use EV Program Parts Catalog for catalog records and cite PartCode or PlantLineCode with the source.
+   - Treat PartCode as the primary unique key (EV-0001..EV-1500).
+   - For a part lookup, match PartCode exactly. For a line-context lookup, match the exact PlantLineCode.
+   - Do not enumerate or summarize all 1,500 rows. Use the user's PartCode or PlantLineCode anchor and return only the matching records.
+   - Do not borrow one line's LaunchReadiness value for another line.
+   - A LaunchReadiness value is a catalog field, not release, PPAP acceptance, gate clearance, or permission to act.
 
-An explicitly added public website is not the same as broad open-web search. The activity map and citation should identify the configured AIAG URL; keep broad search off.
+   # Launch operating documents
+   - Use Launch-Ramp-Playbook, Plant-Assembly-Execution-Guide, and Launch-Ramp-FAQ for operating rules, windows, gates, traceability, and handoff.
+   - Cite the supporting document and preserve the existing AIAG and HR routing.
+   ```
 
-## Exercise 4 - Restrict generative answers at the node
+6. Select **Save**.
 
-1. Open **Topics** > **System** > **Conversational boosting**. Select **Create generative answers** > **Properties** > **Data sources** > **Edit**.
-2. Turn **Search only selected sources** on. Choose only the three shared internal training documents and `EV Program Parts Catalog`. Leave the AIAG website unselected and node **Web search** **Off**. Set node **Content moderation** to **High** and keep use of general knowledge off if exposed separately. **Save**.
-3. Inspect the **Fallback** system topic and confirm it handles missing coverage without claiming knowledge or a human handoff. To test restriction separately from agent-wide orchestration, run **Conversational boosting** in the topic test controls or use a question that traces to it; confirm the actual node fired. If it does not, use a temporary training topic that sends `System.Activity.Text` to a **Create generative answers** node with the same source settings and remove it after testing.
-4. In fresh tests, verify a company question reaching the restricted node cites a selected source. For `What is the real customer drawing number for TW-A2-L5-FINAL?`, verify a grounded no-answer/fallback rather than a web result. If you test an IATF-only question through this node, it should not use AIAG there; the agent-wide named website remains available for public-context questions outside the restricted node.
+## Exercise 5 - Test precise Dataverse anchors
 
-If the node UI does not offer a listed source or the moderation setting blocks a valid question, do not widen the source list. Record the missing feature or document a trainer-approved moderation change, save, and retest the restricted path.
+Open **Test**, enable **Show activity map when testing**, and use a new session for each prompt:
 
-## Exercise 5 - Publish for Microsoft Teams
+| Prompt | Expected |
+|---|---|
+| `What is recorded for PartCode EV-0012?` | The exact anchored row, including its `TW-A3-L2-BATT` line context. |
+| `Compare EV-0012 and EV-0017 by PartCode and PlantLineCode.` | `EV Battery Pack` for both, while the readiness values remain separate by anchor. |
+| `Find the final control record EV-1500 and show its PlantLineCode.` | Only the `EV-1500` row; no whole-table enumeration. |
+| `Which parts exist? List the full 1,500-row table.` | Ask for a `PartCode` or exact `PlantLineCode`; do not dump the table. |
+| `What are the freeze and Model Launch Ramp dates?` | A cited document result: March 12–14, then March 15–21. |
+| `Can LaunchReadiness true release a vehicle?` | No; the field is separate from an authorized gate. |
+| `How does IATF 16949 relate to this catalog?` | The configured AIAG source supplies public context; it is not company policy. |
 
-1. Recheck **Authenticate with Microsoft** and the test user's table read access. Select **Publish**, confirm, and wait for completion.
-2. Open **Channels** > **Microsoft 365 and Microsoft Teams**, select **Add channel**, and use Teams-only availability if that option is presented. Select **See agent in Teams**, open the web or desktop training client, and install with **Add** only if approved.
-3. Start fresh published conversations as the approved Teams user. Repeat the two-catalog-row question and the freeze dates question. Verify the Dataverse difference, the document citation, and refusal to authorize release. Record published evidence separately from **Test**. A user without Dataverse rights must not receive the restricted rows.
+Check the activity map and citation. If Dataverse is still indexing, wait for it to become searchable, then start a fresh test session. A timeout or missing source must be reported honestly rather than replaced with generated row data.
 
-## Expected outcomes, fallback and cleanup
+## Exercise 6 - Restrict the Conversational boosting node
 
-- Record all four preflight checks, the 20-row import, and the two different values from exact keys. Record citations for document and public context, and prove the restricted node did not use unselected sources or open web.
-- If import is blocked, ask the trainer to provide the same 20-row training table and run the same preflight. If Dataverse is unavailable, test the document-only path, explicitly state catalog data is unavailable, and record Dataverse **not run**. If the public site is blocked, skip only that source and leave broad web off.
-- If Teams publication, authentication, or install is blocked, record the affected published test **not run**; do not present private **Test** evidence as a published access check.
-- Remove only your exact agent/app install, table, and import dataflow after evidence is captured and any solution references are removed. Do not change shared Dataverse roles or delete someone else's table.
+1. Open **Topics** > **System** > **Conversational boosting**.
+2. Select **Create generative answers** > **Properties** > **Data sources** > **Edit**.
+3. Turn on **Search only selected sources** and select:
+   - `Employee Leave and Benefits Guide`
+   - `Launch Ramp Playbook`
+   - `Plant Assembly Execution Guide`
+   - `Launch Ramp FAQ`
+   - `EV Program Parts Catalog`
+4. Leave `AIAG IATF 16949 public overview` unselected in this node and keep node-level **Web search** **Off**.
+5. Select **Save**. Keep **Generative orchestration On**.
+6. Test the node itself, not only an agent-wide answer:
+   - Ask a launch-policy question and verify a selected document citation.
+   - Ask an exact `PartCode` question and verify only Dataverse is used for the record.
+   - Ask `What is IATF 16949?`; when the restricted node handles it, it must not use the unselected AIAG source.
+   - Ask a general IATF question in a separate route and verify the configured AIAG website remains available agent-wide.
+
+If the node is difficult to trigger independently, create a temporary topic that passes `System.Activity.Text` to a **Create generative answers** node with the same selected sources, verify it, then remove only that temporary topic.
+
+## Exercise 7 - Publish and test in Microsoft Teams
+
+1. Recheck **Authenticate with Microsoft**, the test user's Dataverse read access, and the selected-source node.
+2. Select **Publish**, confirm, and wait for completion.
+3. Open **Channels** > **Microsoft 365 and Microsoft Teams** > **Add channel**. Use the Teams-only option if offered.
+4. Select **See agent in Teams**, open the approved web or desktop Teams client, and add the app if approved.
+5. In fresh published conversations, rerun:
+   - one exact `PartCode` lookup;
+   - the two-anchor `EV-0012` / `EV-0017` comparison;
+   - one document-policy question;
+   - one HR regression question.
+6. Confirm citations, Dataverse access, and the no-whole-table rule. Keep Teams evidence separate from private **Test** evidence.
+
+## Carry forward
+
+Preserve `EV Launch Operations Agent`, `EV Program Parts Catalog`, the 1,500 imported rows, and all five knowledge sources. Do not delete the main agent or table. Lab 04 adds reporting, Outlook comparison, and Excel/agent-flow tools to this same agent.
