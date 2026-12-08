@@ -134,7 +134,12 @@ lang: zh-Hans
    https://www.ilo.org/topics-and-sectors/working-time-and-work-organization
    ```
 
-3. Source 名称：`ILO working time and work organization`。
+3. Source 名称：
+
+   ```text
+   ILO working time and work organization
+   ```
+
 4. 不勾选 **Search all websites**；仅使用指定 URL。
 5. Description 使用：
 
