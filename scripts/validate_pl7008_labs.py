@@ -74,16 +74,27 @@ TRAINER_DOCS = {
     "teaching-guide.md", "teaching-guide.zh-TW.md",
     "demo-environment.md", "demo-environment.zh-TW.md",
 }
-AUTHORIZED_FILES = (
-    "Employee-Leave-and-Benefits-Guide.pdf", "Mega-Sale-FAQ.docx",
-    "Mega-Sale-Playbook.pdf", "Store-Execution-Guide.docx",
-)
-AUTHORIZED_MANIFEST = "retail-authorized-assets.json"
+RETAIL_SHARED_DOWNLOADS = {
+    "Employee-Leave-and-Benefits-Guide.pdf": (
+        "standard-02-manage-topics",
+        "copilot-01-policy-agent",
+    ),
+    "Mega-Sale-FAQ.docx": (
+        CATALOG_SLUG,
+        "copilot-02-knowledge-tools-skills",
+    ),
+    "Mega-Sale-Playbook.pdf": (
+        CATALOG_SLUG,
+        "copilot-02-knowledge-tools-skills",
+    ),
+    "Store-Execution-Guide.docx": (
+        CATALOG_SLUG,
+        "copilot-02-knowledge-tools-skills",
+    ),
+}
 FROZEN_RETAIL_MANIFEST = "phase1-retail-frozen-sha256.json"
 FROZEN_ELECTRONICS_MANIFEST = "phase2-electronics-frozen-sha256.json"
 FROZEN_AUTOMOTIVE_MANIFEST = "phase3-automotive-frozen-sha256.json"
-AUTHORIZED_SOURCE = "https://github.com/kristenchan/Agent-Retail"
-AUTHORIZED_COMMIT = "8ff3780634b7e776f39360eb6f8904806a47b842"
 OPPOSITE_TERMS = {
     "zh-Hans": {"稽核": "审核", "發布": "发布", "發佈": "发布", "範本": "模板"},
     "zh-Hant": {"审核": "稽核", "发布": "發布", "模板": "範本"},
@@ -1034,33 +1045,6 @@ def validate_site(scopes: tuple[str, ...], errors: list[str]) -> tuple[dict[str,
     return pages, links
 
 
-def validate_authorized_assets() -> int:
-    manifest = json.loads(read(ROOT / "scripts" / AUTHORIZED_MANIFEST))
-    require(isinstance(manifest, dict), "invalid authorized asset manifest")
-    require(manifest.get("repository") == AUTHORIZED_SOURCE and manifest.get("source_commit") == AUTHORIZED_COMMIT,
-            "authorized asset manifest source does not match the approved upstream commit")
-    expected = {f"{locale}/{name}" for locale in LOCALES for name in AUTHORIZED_FILES}
-    entries = manifest.get("assets")
-    require(isinstance(entries, list) and len(entries) == len(expected), "manifest must have exactly 12 authorized assets")
-    hashes = {}
-    for entry in entries:
-        require(isinstance(entry, dict), "authorized asset manifest entry is not an object")
-        path = f"{entry.get('language')}/{entry.get('name')}"
-        digest = entry.get("sha256")
-        require(path in expected and path not in hashes and isinstance(digest, str)
-                and re.fullmatch(r"[a-f0-9]{64}", digest) is not None, f"invalid/duplicate manifest entry: {path}")
-        hashes[path] = digest
-    directory = DOCS / "retail" / "assets"
-    actual = {
-        path.relative_to(directory).as_posix()
-        for path in directory.rglob("*") if path.is_file() and path != directory / AUTHORIZED_MANIFEST
-    }
-    require(actual == expected, f"authorized file list differs: missing={sorted(expected - actual)}; extra={sorted(actual - expected)}")
-    mismatches = [path for path in sorted(expected) if sha256((directory / path).read_bytes()) != hashes[path]]
-    require(not mismatches, f"authorized SHA-256 mismatch: {', '.join(mismatches)}")
-    return len(actual)
-
-
 def validate_frozen_assets(manifest_name: str, phase: int, directory: str, expected_count: int) -> int:
     manifest_path = ROOT / "scripts" / manifest_name
     require(manifest_path.is_file(), f"missing {manifest_name}")
@@ -1142,10 +1126,20 @@ def check_generated_structure(bu: str) -> str:
 
 def retail_download_checks(pages: dict[str, Page], links: dict[str, set[str]], errors: list[str]) -> None:
     for asset in retail_assets():
+        if asset.path.parent.parent.name == "assets":
+            continue
         relative = asset.path.relative_to("docs").as_posix()
         page = posixpath.join(posixpath.dirname(relative), "index.md")
         if page in pages and relative not in links[page]:
             errors.append(f"{page}: missing download link to {asset.path.name}")
+    for locale in LOCALES:
+        for filename, slugs in RETAIL_SHARED_DOWNLOADS.items():
+            relative = f"retail/assets/{locale}/{filename}"
+            require((ROOT / "docs" / relative).is_file(), f"missing Retail shared download: {relative}")
+            for slug in slugs:
+                page = f"retail/{slug}/{locale}/index.md"
+                if page in pages and relative not in links[page]:
+                    errors.append(f"{page}: missing download link to {filename}")
     for locale in LOCALES:
         skill = equipment_asset(locale, SKILL_FILE)
         page = skill.relative_to("docs").with_name("index.md").as_posix()
@@ -2279,16 +2273,10 @@ def main() -> int:
         except (OSError, ValueError) as error:
             errors.append(f"{bu} frozen files: {error}")
     for bu in scopes:
-        if bu == "retail":
-            try:
-                authorized = validate_authorized_assets()
-                print(f"PASS: {bu} - {authorized} authorized SHA-256 hashes", flush=True)
-            except (OSError, ValueError) as error:
-                errors.append(f"{bu} authorized assets: {error}")
         try:
             print(check_generated_structure(bu), flush=True)
             if bu in MANUFACTURING_DOWNLOADS:
-                print(f"PASS: {bu} - 0 authorized manifest assets; all 27 files are generated", flush=True)
+                print(f"PASS: {bu} - all 27 files are generated", flush=True)
         except (OSError, ValueError) as error:
             errors.append(f"{bu} generated assets: {error}")
         try:

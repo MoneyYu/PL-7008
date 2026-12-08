@@ -41,19 +41,18 @@ main-agent sequence。
 - [Evaluate an agent (Microsoft Copilot)](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/analytics-agent-evaluation-intro) — Evaluate tab 與 `General quality`、`Classification`、`Capability use` 等 test methods。
 - [Create a test set for an agent (Microsoft Copilot)](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/analytics-agent-evaluation-create) — test conversations、test sets、manual/CSV input 與 methods 設定。
 
-## 已授權 Retail 素材
+## Retail 內容來源
 
-Retail Labs 經原作者授權，改編自 Kristen Chan 的 [Agent-Retail](https://github.com/kristenchan/Agent-Retail) Microsoft Copilot Studio Session 2，固定來源為 commit [`8ff3780634b7e776f39360eb6f8904806a47b842`](https://github.com/kristenchan/Agent-Retail/commit/8ff3780634b7e776f39360eb6f8904806a47b842)。
+Retail 的三語系 `Employee-Leave-and-Benefits-Guide.pdf` 是本課程自行維護的完整員工手冊，由 [`scripts/generate_pl7008_assets.py`](scripts/generate_pl7008_assets.py) 搭配 `scripts/handbook_retail.py` 及共用 PDF 引擎確定性產生。
 
-取用範圍僅包括 12 個 upstream Session 2 PDF/DOCX 檔案：
+其餘三種 Retail 營運文件改編自 Kristen Chan 的 [Agent-Retail](https://github.com/kristenchan/Agent-Retail) Microsoft Copilot Studio Session 2，固定來源為 commit [`8ff3780634b7e776f39360eb6f8904806a47b842`](https://github.com/kristenchan/Agent-Retail/commit/8ff3780634b7e776f39360eb6f8904806a47b842)：
 
-- `Employee-Leave-and-Benefits-Guide.pdf`
 - `Mega-Sale-Playbook.pdf`
 - `Store-Execution-Guide.docx`
 - `Mega-Sale-FAQ.docx`
 - 每個檔案各有 `en`、`zh-tw`、`zh-cn` 三種語言版本
 
-這 12 個檔案以 byte-for-byte 方式複製，Git blob SHA-1 與 SHA-256 provenance 記錄在 `scripts/retail-authorized-assets.json`。`Agent-Retail` Session 1 不在本 repository 的 Custom Labs 範圍內。
+上述 9 份營運檔案維持在 `docs/retail/assets/`；`Employee-Leave-and-Benefits-Guide.pdf` 不使用上游逐位元授權 manifest，改由本 repository 的生成與 frozen SHA-256 檢查管理。`Agent-Retail` Session 1 不在本 repository 的 Custom Labs 範圍內。
 
 ## 五階段漸進式 Custom Lab 結構
 
