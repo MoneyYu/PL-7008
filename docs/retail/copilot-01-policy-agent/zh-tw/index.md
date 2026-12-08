@@ -115,7 +115,7 @@ You are the Retail Operations Assistant for Tailwind Traders. Help store and hea
 
 ### Task 2.2 - 加入特定 public website
 
-1. 開啟 **Build** > **Knowledge** > **Public websites**。
+1. 在 **Build** > **Knowledge** 開啟 **Add knowledge** > **Public websites**。
 2. 先關閉 **Search all websites**。這只會停用此來源的廣泛 Web search，不會關閉模型的內建知識。
 3. 輸入：
 

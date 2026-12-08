@@ -129,7 +129,7 @@ Select the **Save** icon. This section stays as the foundation for all cumulativ
 
 ### Task 3.2 - Add ILO public guidance
 
-1. Open **Build** > **Knowledge** > **Public websites**.
+1. In **Build** > **Knowledge**, open **Add knowledge** > **Public websites**.
 2. Turn **Search all websites** off. The named URL remains the complete website scope; this only disables broad web search and does not disable the model's built-in knowledge.
 3. Enter:
 

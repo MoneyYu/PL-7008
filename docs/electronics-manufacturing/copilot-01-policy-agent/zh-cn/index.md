@@ -129,7 +129,7 @@ lang: zh-Hans
 
 ### 任务 3.2 - 添加 ILO public guidance
 
-1. 打开 **Build** > **Knowledge** > **Public websites**。
+1. 在 **Build** > **Knowledge** 打开 **Add knowledge** > **Public websites**。
 2. 关闭 **Search all websites**。指定 URL 仍是完整 website scope；此操作只禁用 broad web search，不会禁用 model built-in knowledge。
 3. 输入：
 

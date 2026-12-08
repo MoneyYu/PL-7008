@@ -133,7 +133,7 @@ Select the **Save** icon.
 
 ### Task 2.2 - Add the specific public website
 
-1. Open **Build** > **Knowledge** > **Public websites**.
+1. In **Build** > **Knowledge**, open **Add knowledge** > **Public websites**.
 2. Turn off **Search all websites** first. This disables only broad web search for this source; it does not disable the model's built-in knowledge.
 3. Enter exactly:
 
