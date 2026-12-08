@@ -59,9 +59,16 @@ Open [Copilot Studio](https://copilotstudio.microsoft.com/) and confirm the inte
 1. On the Copilot Studio home page, select **Create an agent**.
 2. Enter:
 
+   **Name**
+
    ```text
-   Name: Retail Operations Assistant
-   Description: Helps Tailwind Traders Retail teams with approved HR, store-operations, inventory, and action workflows.
+   Retail Operations Assistant
+   ```
+
+   **Description**
+
+   ```text
+   Helps Tailwind Traders Retail teams with approved HR, store-operations, inventory, and action workflows.
    ```
 
 3. Confirm the selected Power Platform environment.

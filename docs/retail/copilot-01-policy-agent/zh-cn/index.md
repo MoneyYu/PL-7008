@@ -46,9 +46,16 @@ Retail Operations Assistant
 1. 在 Copilot Studio 首页选择 **Create an agent**。
 2. 输入：
 
+   **Name**
+
    ```text
-   Name: Retail Operations Assistant
-   Description: Helps Tailwind Traders Retail teams with approved HR, store-operations, inventory, and action workflows.
+   Retail Operations Assistant
+   ```
+
+   **Description**
+
+   ```text
+   Helps Tailwind Traders Retail teams with approved HR, store-operations, inventory, and action workflows.
    ```
 
 3. 确认 environment 后选择 **Create**。

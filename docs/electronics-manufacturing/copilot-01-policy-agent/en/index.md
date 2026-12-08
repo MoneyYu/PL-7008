@@ -32,10 +32,8 @@ You learn to:
 
 Use these values exactly:
 
-```text
-Name: FATP Operations Assistant
-Description: Answers Tailwind Traders FATP operations, HR policy, inventory, and approved workflow questions; later labs add connected specialists for active-case checklists.
-```
+- **Name:** `FATP Operations Assistant`
+- **Description:** `Answers Tailwind Traders FATP operations, HR policy, inventory, and approved workflow questions; later labs add connected specialists for active-case checklists.`
 
 The ownership model is cumulative:
 
@@ -62,7 +60,17 @@ Do not create a differently named replacement agent in a later lab.
 
 1. Open [Copilot Studio](https://copilotstudio.microsoft.com/) in the approved environment.
 2. Select **Create an agent** or **+ New agent**.
-3. Enter the exact name and description above.
+3. Enter **Name**:
+
+   ```text
+   FATP Operations Assistant
+   ```
+
+   Enter **Description**:
+
+   ```text
+   Answers Tailwind Traders FATP operations, HR policy, inventory, and approved workflow questions; later labs add connected specialists for active-case checklists.
+   ```
 4. Select the approved solution, then **Create**.
 5. Open **Build** and confirm **Microsoft Copilot harness**.
 6. Open **Settings** > **Security** and confirm **Authenticate with Microsoft**.
@@ -126,7 +134,12 @@ Select **Save changes**. This section stays as the foundation for all cumulative
    https://www.ilo.org/topics-and-sectors/working-time-and-work-organization
    ```
 
-3. Name the source `ILO working time and work organization`.
+3. Name the source:
+
+   ```text
+   ILO working time and work organization
+   ```
+
 4. Leave **Search all websites** unchecked; the named URL is the complete website scope.
 5. Use this description:
 

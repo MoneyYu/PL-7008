@@ -71,12 +71,20 @@ That parent-agent configuration does not change in this lab.
 1. Select **Agents** > **+ Create blank agent**.
 2. Enter:
 
+   **Name**
+
    ```text
-   Name: Mega Sale Pricing & Promo Specialist
-   Schema name: pricingspecialist
-   Solution: Lab Exercises
-   Language: English (United States)
+   Mega Sale Pricing & Promo Specialist
    ```
+
+   **Schema name**
+
+   ```text
+   pricingspecialist
+   ```
+
+   - **Solution:** `Lab Exercises`
+   - **Language:** `English (United States)`
 
 3. Select **Create**.
 
@@ -158,12 +166,20 @@ Select **Publish** and wait for the confirmation. Do not connect this specialist
 
 Create a second blank agent:
 
+**Name**
+
 ```text
-Name: VIP & Customer Care Specialist
-Schema name: vipcarespecialist
-Solution: Lab Exercises
-Language: English (United States)
+VIP & Customer Care Specialist
 ```
+
+**Schema name**
+
+```text
+vipcarespecialist
+```
+
+- **Solution:** `Lab Exercises`
+- **Language:** `English (United States)`
 
 ### Task 2.2 - Add the connected-agent description
 

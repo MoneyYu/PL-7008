@@ -54,12 +54,20 @@ Timebox this exercise to **10 minutes**.
 1. Select **Agents** > **+ Create blank agent**.
 2. Enter these exact values:
 
-   | Field | Value |
-   |---|---|
-   | Name | `EV Launch Operations Agent` |
-   | Schema name | `evlaunchops` |
-   | Primary language | `English (United States)` |
-   | Solution | The approved **Lab Exercises** solution |
+   **Name**
+
+   ```text
+   EV Launch Operations Agent
+   ```
+
+   **Schema name**
+
+   ```text
+   evlaunchops
+   ```
+
+   - **Primary language:** `English (United States)`
+   - **Solution:** `Lab Exercises`
 
    Select **Create**. Do not create a second copy later in the Standard track.
 
@@ -97,16 +105,26 @@ Timebox this exercise to **10 minutes**.
 ## Exercise 3 - Add the AIAG public website
 
 1. Open **Knowledge** > **+ Add knowledge** > **Public websites**.
-2. Add the exact [AIAG IATF 16949 2016 overview](https://www.aiag.org/quality/iatf-16949-2016).
-3. Configure the source:
+2. Add the exact [AIAG IATF 16949 2016 overview](https://www.aiag.org/quality/iatf-16949-2016):
 
-   | Field | Value |
-   |---|---|
-   | Name | `AIAG IATF 16949 public overview` |
-   | Description | `Official public IATF 16949 overview; not Tailwind Traders operating policy.` |
+   ```text
+   https://www.aiag.org/quality/iatf-16949-2016
+   ```
 
-4. Select **Add to agent**. Wait for the source to show **Ready**. Do not replace it with the broader `/quality` page.
-5. In **Settings**:
+3. Set the source name:
+
+   ```text
+   AIAG IATF 16949 public overview
+   ```
+
+4. Set the description:
+
+   ```text
+   Official public IATF 16949 overview; not Tailwind Traders operating policy.
+   ```
+
+5. Select **Add to agent**. Wait for the source to show **Ready**. Do not replace it with the broader `/quality` page.
+6. In **Settings**:
    - Turn **Generative orchestration** **On**.
    - Turn **Allow ungrounded responses** **Off**.
    - Turn **Use information from the Web** **Off**.

@@ -54,12 +54,20 @@ lang: zh-Hant
 1. 選取 **Agents** > **+ Create blank agent**。
 2. 輸入以下精確值：
 
-   | 欄位 | 值 |
-   |---|---|
-   | Name | `EV Launch Operations Agent` |
-   | Schema name | `evlaunchops` |
-   | Primary language | `English (United States)` |
-   | Solution | 核准的 **Lab Exercises** Solution |
+   **Name**
+
+   ```text
+   EV Launch Operations Agent
+   ```
+
+   **Schema name**
+
+   ```text
+   evlaunchops
+   ```
+
+   - **Primary language:** `English (United States)`
+   - **Solution:** `Lab Exercises`
 
    選取 **Create**。後續 Standard Labs 不要建立另一個副本。
 
@@ -97,16 +105,26 @@ lang: zh-Hant
 ## 練習 3 - 新增 AIAG 公開網站
 
 1. 開啟 **Knowledge** > **+ Add knowledge** > **Public websites**。
-2. 加入 [AIAG IATF 16949 2016 overview](https://www.aiag.org/quality/iatf-16949-2016)。
-3. 設定來源：
+2. 加入 [AIAG IATF 16949 2016 overview](https://www.aiag.org/quality/iatf-16949-2016)：
 
-   | 欄位 | 值 |
-   |---|---|
-   | Name | `AIAG IATF 16949 public overview` |
-   | Description | `Official public IATF 16949 overview; not Tailwind Traders operating policy.` |
+   ```text
+   https://www.aiag.org/quality/iatf-16949-2016
+   ```
 
-4. 選取 **Add to agent**，等待狀態為 **Ready**。不要改成範圍更廣的 `/quality` 頁面。
-5. 在 **Settings**：
+3. 設定 Source 名稱：
+
+   ```text
+   AIAG IATF 16949 public overview
+   ```
+
+4. 設定 Description：
+
+   ```text
+   Official public IATF 16949 overview; not Tailwind Traders operating policy.
+   ```
+
+5. 選取 **Add to agent**，等待狀態為 **Ready**。不要改成範圍更廣的 `/quality` 頁面。
+6. 在 **Settings**：
    - 將 **Generative orchestration** 設為 **On**。
    - 將 **Allow ungrounded responses** 設為 **Off**。
    - 將 **Use information from the Web** 設為 **Off**。

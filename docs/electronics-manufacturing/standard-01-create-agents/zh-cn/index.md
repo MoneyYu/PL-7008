@@ -32,10 +32,8 @@ lang: zh-Hans
 
 后续实验不创建替代主 Agent。固定保留：
 
-```text
-Name: FATP Operations Agent
-Schema name: fatpops
-```
+- **Name:** `FATP Operations Agent`
+- **Schema name:** `fatpops`
 
 最终 Ownership model：
 
@@ -94,12 +92,20 @@ Tailwind Traders Electronics Manufacturing 运营四座 FATP 工厂：
 1. 返回 **Agents** > **+ Create blank agent**。
 2. 设置：
 
+   **Name**
+
    ```text
-   Name: FATP Operations Agent
-   Language: English (United States)
-   Solution: Lab Exercises
-   Schema name: fatpops
+   FATP Operations Agent
    ```
+
+   **Schema name**
+
+   ```text
+   fatpops
+   ```
+
+   - **Language:** `English (United States)`
+   - **Solution:** `Lab Exercises`
 
 3. 选择 **Create**，等待预配完成。
 
@@ -162,7 +168,12 @@ You are FATP Operations Agent for Tailwind Traders Electronics Manufacturing.
    https://www.nist.gov/mep/iso-and-quality-management
    ```
 
-3. 命名为 `NIST ISO and quality management`。
+3. 命名为：
+
+   ```text
+   NIST ISO and quality management
+   ```
+
 4. Description：
 
    ```text

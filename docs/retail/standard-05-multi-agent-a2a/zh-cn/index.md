@@ -54,12 +54,20 @@ Parent agent 保持：
 
 ### Task 1.1 - 创建 Agent
 
+**Name**
+
 ```text
-Name: Mega Sale Pricing & Promo Specialist
-Schema name: pricingspecialist
-Solution: Lab Exercises
-Language: English (United States)
+Mega Sale Pricing & Promo Specialist
 ```
+
+**Schema name**
+
+```text
+pricingspecialist
+```
+
+- **Solution:** `Lab Exercises`
+- **Language:** `English (United States)`
 
 Description：
 
@@ -122,12 +130,20 @@ At S104, an eligible item scans at full price after one valid Tailwind Rewards e
 
 ### Task 2.1 - 创建 Agent
 
+**Name**
+
 ```text
-Name: VIP & Customer Care Specialist
-Schema name: vipcarespecialist
-Solution: Lab Exercises
-Language: English (United States)
+VIP & Customer Care Specialist
 ```
+
+**Schema name**
+
+```text
+vipcarespecialist
+```
+
+- **Solution:** `Lab Exercises`
+- **Language:** `English (United States)`
 
 Description：
 

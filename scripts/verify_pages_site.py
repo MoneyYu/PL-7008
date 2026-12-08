@@ -11,6 +11,7 @@ import shutil
 import sys
 import tempfile
 from dataclasses import dataclass
+from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Callable, Iterable
@@ -75,6 +76,41 @@ BUSINESS_UNITS = {
     },
 }
 LOCALES = ("en", "zh-tw", "zh-cn")
+PUBLIC_WEBSITE_COPY_BLOCKS = {
+    ("retail", "standard-01-create-agents"): (
+        "https://www.gov.uk/consumer-protection-rights",
+        "GOV.UK consumer rights",
+        "Official UK government consumer guidance on buying goods and services, including faulty goods, "
+        "returns, and refunds.",
+    ),
+    ("retail", "copilot-01-policy-agent"): (
+        "https://www.gov.uk/holiday-entitlement-rights",
+        "GOV.UK holiday entitlement and leave rights",
+        "Official public holiday-entitlement reference for general context, not Tailwind Traders policy.",
+    ),
+    ("electronics-manufacturing", "standard-01-create-agents"): (
+        "https://www.nist.gov/mep/iso-and-quality-management",
+        "NIST ISO and quality management",
+        "Official NIST public overview of ISO quality management. It contains no Tailwind Traders plant policy.",
+    ),
+    ("electronics-manufacturing", "copilot-01-policy-agent"): (
+        "https://www.ilo.org/topics-and-sectors/working-time-and-work-organization",
+        "ILO working time and work organization",
+        "Official ILO public guidance for general working-time context; it is not Tailwind Traders policy.",
+    ),
+    ("automotive-manufacturing", "standard-01-create-agents"): (
+        "https://www.aiag.org/quality/iatf-16949-2016",
+        "AIAG IATF 16949 public overview",
+        "Official public IATF 16949 overview; not Tailwind Traders operating policy.",
+    ),
+    ("automotive-manufacturing", "copilot-01-policy-agent"): (
+        "https://www.ilo.org/topics-and-sectors/working-time-and-work-organization",
+        "ILO working time and work organization",
+        "Official public labor context; not Tailwind Traders policy.",
+    ),
+}
+PUBLIC_WEBSITE_MARKER = re.compile(r"(?i)public websites?|公開網站|公开网站")
+ADD_KNOWLEDGE_MARKER = re.compile(r"(?i)\+?\s*add knowledge")
 TRAINER_DOCS = frozenset(
     {
         "teaching-guide.md",
@@ -420,6 +456,12 @@ class Reference:
     url: str
 
 
+@dataclass(frozen=True)
+class CopyablePreBlock:
+    codes: tuple[str, ...]
+    ordered_list_id: int | None
+
+
 class PageParser(HTMLParser):
     INERT_TAGS = frozenset({"noscript", "template"})
 
@@ -437,6 +479,15 @@ class PageParser(HTMLParser):
         self.icons: list[str] = []
         self.stylesheets: list[str] = []
         self.has_base = False
+        self.copyable_pre_blocks: list[CopyablePreBlock] = []
+        self.ordered_list_text: dict[int, list[str]] = {}
+        self._list_stack: list[tuple[str, int | None]] = []
+        self._list_item_stack: list[int | None] = []
+        self._next_ordered_list_id = 1
+        self._language_text_div_stack: list[bool] = []
+        self._copyable_pre_codes: list[str] | None = None
+        self._copyable_pre_ordered_list_id: int | None = None
+        self._copyable_code: list[str] | None = None
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         name = tag.casefold()
@@ -448,6 +499,44 @@ class PageParser(HTMLParser):
 
         values = {key.casefold(): value or "" for key, value in attrs}
         classes = values.get("class", "").split()
+        if name in {"ol", "ul"}:
+            list_id = self._next_ordered_list_id if name == "ol" else None
+            if list_id is not None:
+                self.ordered_list_text[list_id] = []
+                self._next_ordered_list_id += 1
+            self._list_stack.append((name, list_id))
+        elif name == "li":
+            self._list_item_stack.append(
+                self._list_stack[-1][1] if self._list_stack else None
+            )
+        elif name == "div":
+            inherited = bool(
+                self._language_text_div_stack and self._language_text_div_stack[-1]
+            )
+            self._language_text_div_stack.append(
+                inherited or "language-text" in classes
+            )
+        elif name == "pre" and (
+            self._language_text_div_stack and self._language_text_div_stack[-1]
+        ):
+            self._copyable_pre_codes = []
+            inside_ordered_list_item = bool(
+                self._list_stack
+                and self._list_stack[-1][0] == "ol"
+                and self._list_item_stack
+                and self._list_item_stack[-1] == self._list_stack[-1][1]
+            )
+            self._copyable_pre_ordered_list_id = (
+                self._list_stack[-1][1]
+                if inside_ordered_list_item
+                else None
+            )
+        elif name == "code" and self._copyable_pre_codes is not None:
+            require(
+                self._copyable_code is None,
+                "nested <code> elements inside a copyable <pre> are not supported",
+            )
+            self._copyable_code = []
         if name == "header" and "site-header" in classes:
             self.has_site_header = True
         if name == "main" and "site-main" in classes:
@@ -524,10 +613,40 @@ class PageParser(HTMLParser):
             return
         if self.inert_depth:
             return
+        if name == "code" and self._copyable_code is not None:
+            require(
+                self._copyable_pre_codes is not None,
+                "copyable <code> ended outside its <pre>",
+            )
+            self._copyable_pre_codes.append("".join(self._copyable_code))
+            self._copyable_code = None
+        elif name == "pre" and self._copyable_pre_codes is not None:
+            self.copyable_pre_blocks.append(
+                CopyablePreBlock(
+                    tuple(self._copyable_pre_codes),
+                    self._copyable_pre_ordered_list_id,
+                )
+            )
+            self._copyable_pre_codes = None
+            self._copyable_pre_ordered_list_id = None
+        elif name == "div" and self._language_text_div_stack:
+            self._language_text_div_stack.pop()
+        elif name == "li" and self._list_item_stack:
+            self._list_item_stack.pop()
+        elif name in {"ol", "ul"} and self._list_stack:
+            self._list_stack.pop()
         if name == "title":
             self.in_title = False
 
     def handle_data(self, data: str) -> None:
+        if self.inert_depth:
+            return
+        if self._list_stack and self._list_stack[-1][0] == "ol":
+            list_id = self._list_stack[-1][1]
+            require(list_id is not None, "ordered list is missing its owner id")
+            self.ordered_list_text[list_id].append(data)
+        if self._copyable_code is not None:
+            self._copyable_code.append(data)
         if self.in_title:
             self.title += data
 
@@ -668,6 +787,65 @@ def parse_html_pages(site_dir: Path) -> dict[str, ParsedPage]:
     return pages
 
 
+def expected_public_website_copy_blocks(relative_html: str) -> tuple[str, str, str] | None:
+    parts = relative_html.replace("\\", "/").split("/")
+    if (
+        len(parts) != 4
+        or parts[2] not in LOCALES
+        or parts[3] != "index.html"
+    ):
+        return None
+    return PUBLIC_WEBSITE_COPY_BLOCKS.get((parts[0], parts[1]))
+
+
+def single_line_copy_payload(text: str) -> str:
+    return text[:-1] if text.endswith("\n") else text
+
+
+def verify_public_website_copy_blocks(pages: dict[str, ParsedPage]) -> None:
+    labels = ("URL", "Source Name", "Description")
+    for relative, page in pages.items():
+        expected = expected_public_website_copy_blocks(relative)
+        if expected is None:
+            continue
+        matched_lists: list[int] = []
+        for label, payload in zip(labels, expected, strict=True):
+            matches = [
+                block
+                for block in page.parser.copyable_pre_blocks
+                if any(
+                    single_line_copy_payload(code) == payload
+                    for code in block.codes
+                )
+            ]
+            require(
+                len(matches) == 1,
+                f"{relative}: expected one rendered .language-text pre block for Public website {label}; "
+                f"found {len(matches)}",
+            )
+            require(
+                len(matches[0].codes) == 1,
+                f"{relative}: rendered Public website {label} <pre> must contain exactly one visible <code> "
+                "because the Copy button copies only the first code element",
+            )
+            require(
+                matches[0].ordered_list_id is not None,
+                f"{relative}: rendered Public website {label} copy block must be inside an ordered-list item",
+            )
+            matched_lists.append(matches[0].ordered_list_id)
+        require(
+            len(set(matched_lists)) == 1,
+            f"{relative}: Public website URL, Source Name, and Description must share one setup ordered list",
+        )
+        setup_list_id = matched_lists[0]
+        list_text = "".join(page.parser.ordered_list_text[setup_list_id])
+        require(
+            PUBLIC_WEBSITE_MARKER.search(list_text)
+            and ADD_KNOWLEDGE_MARKER.search(list_text),
+            f"{relative}: rendered copy blocks are not inside the visible Public website/Add knowledge list",
+        )
+
+
 def verify_references(pages: dict[str, ParsedPage], site_files: frozenset[str]) -> None:
     for relative, page in pages.items():
         for reference in page.parser.references:
@@ -708,6 +886,7 @@ def verify_site(docs_dir: Path, site_dir: Path) -> None:
         require(sha256(source) == sha256(output), f"_site static SHA-256 mismatch: {relative}")
 
     pages = parse_html_pages(site_dir)
+    verify_public_website_copy_blocks(pages)
     verify_references(pages, inventory.files)
 
 
@@ -719,7 +898,23 @@ def write_fixture_file(path: Path, data: bytes | str) -> None:
         path.write_bytes(data)
 
 
-def fixture_page(lang: str) -> str:
+def fixture_page(lang: str, copy_blocks: tuple[str, str, str] | None = None) -> str:
+    copy_fixture = ""
+    if copy_blocks is not None:
+        blocks = "\n".join(
+            f'''      <li>
+        <div class="language-text highlighter-rouge">
+          <div class="highlight"><pre class="highlight"><code>{escape(payload)}
+</code></pre></div>
+        </div>
+      </li>'''
+            for payload in copy_blocks
+        )
+        copy_fixture = f"""  <h2>Public website</h2>
+  <ol>
+          <li>Open <strong>Add knowledge</strong> &gt; <strong>Public websites</strong>.</li>
+{blocks}
+  </ol>"""
     return f"""<!doctype html>
 <html lang="{lang}">
 <head>
@@ -731,7 +926,10 @@ def fixture_page(lang: str) -> str:
 </head>
 <body>
   <header class="site-header"><a href="{BASE_URL}/">Home</a></header>
-  <main class="site-main"><h1 id="fixture">Fixture</h1></main>
+  <main class="site-main">
+    <h1 id="fixture">Fixture</h1>
+{copy_fixture}
+  </main>
 </body>
 </html>
 """
@@ -783,7 +981,13 @@ defaults:
     for relative in GENERATED_OUTPUT_FILES:
         write_fixture_file(site_dir / relative, f"fixture-theme:{relative}\n")
     for relative in EXPECTED_HTML_FILES:
-        write_fixture_file(site_dir / relative, fixture_page(expected_language(relative)))
+        write_fixture_file(
+            site_dir / relative,
+            fixture_page(
+                expected_language(relative),
+                expected_public_website_copy_blocks(relative),
+            ),
+        )
     return docs_dir, site_dir
 
 
@@ -850,6 +1054,182 @@ def self_test() -> None:
         root = Path(temporary.name)
         docs_dir, site_dir = create_clean_fixture(root)
         return temporary, docs_dir, site_dir
+
+    target_relative = "retail/copilot-01-policy-agent/en/index.html"
+    target_blocks = expected_public_website_copy_blocks(target_relative)
+    require(target_blocks is not None, "public website copy fixture target is missing")
+
+    temporary, docs_dir, site_dir = fixture()
+    replace_in_file(
+        site_dir / target_relative,
+        'class="language-text highlighter-rouge"',
+        'class="highlighter-rouge"',
+    )
+    expect_rejected(
+        "missing copyable block class",
+        lambda: verify_site(docs_dir, site_dir),
+        "expected one rendered .language-text pre block",
+    )
+    temporary.cleanup()
+    cases += 1
+
+    temporary, docs_dir, site_dir = fixture()
+    replace_in_file(
+        site_dir / target_relative,
+        f"<code>{escape(target_blocks[0])}\n</code>",
+        "<code>\n</code>",
+    )
+    expect_rejected(
+        "missing public website copy block",
+        lambda: verify_site(docs_dir, site_dir),
+        "expected one rendered .language-text pre block for Public website URL",
+    )
+    temporary.cleanup()
+    cases += 1
+
+    temporary, docs_dir, site_dir = fixture()
+    replace_in_file(
+        site_dir / target_relative,
+        "<ol>\n",
+        "<div>\n",
+    )
+    replace_in_file(
+        site_dir / target_relative,
+        "  </ol>",
+        "  </div>",
+    )
+    expect_rejected(
+        "misplaced public website copy blocks",
+        lambda: verify_site(docs_dir, site_dir),
+        "must be inside an ordered-list item",
+    )
+    temporary.cleanup()
+    cases += 1
+
+    temporary, docs_dir, site_dir = fixture()
+    replace_in_file(
+        site_dir / target_relative,
+        "      </li>\n      <li>\n        <div class=\"language-text highlighter-rouge\">",
+        "      </li>\n  </ol>\n  <ol>\n      <li>\n        <div class=\"language-text highlighter-rouge\">",
+    )
+    expect_rejected(
+        "copy blocks split across task lists",
+        lambda: verify_site(docs_dir, site_dir),
+        "must share one setup ordered list",
+    )
+    temporary.cleanup()
+    cases += 1
+
+    temporary, docs_dir, site_dir = fixture()
+    replace_in_file(
+        site_dir / target_relative,
+        "Open <strong>Add knowledge</strong> &gt; <strong>Public websites</strong>.",
+        "Open the file upload step.",
+    )
+    expect_rejected(
+        "copy blocks in a non-public-website list",
+        lambda: verify_site(docs_dir, site_dir),
+        "visible Public website/Add knowledge list",
+    )
+    temporary.cleanup()
+    cases += 1
+
+    temporary, docs_dir, site_dir = fixture()
+    replace_in_file(
+        site_dir / target_relative,
+        "Open <strong>Add knowledge</strong> &gt; <strong>Public websites</strong>.",
+        "Upload the HR file.<ol><li>Open <strong>Add knowledge</strong> &gt; "
+        "<strong>Public websites</strong>.</li></ol>",
+    )
+    expect_rejected(
+        "outer list borrowing nested setup markers",
+        lambda: verify_site(docs_dir, site_dir),
+        "visible Public website/Add knowledge list",
+    )
+    temporary.cleanup()
+    cases += 1
+
+    temporary, docs_dir, site_dir = fixture()
+    replace_in_file(
+        site_dir / target_relative,
+        "  <ol>\n",
+        "  <template><ol>\n",
+    )
+    replace_in_file(
+        site_dir / target_relative,
+        "  </ol>",
+        "  </ol></template>",
+    )
+    expect_rejected(
+        "inert public website copy blocks",
+        lambda: verify_site(docs_dir, site_dir),
+        "expected one rendered .language-text pre block",
+    )
+    temporary.cleanup()
+    cases += 1
+
+    merged_parser = PageParser()
+    merged_parser.feed(
+        "<ol><li>Open <strong>Add knowledge</strong> &gt; "
+        "<strong>Public websites</strong>.</li>"
+        "<li><div class=\"language-text\"><pre><code>"
+        f"{escape(target_blocks[0])}\n</code><code>"
+        f"{escape(target_blocks[1])}\n</code></pre></div></li>"
+        "<li><div class=\"language-text\"><pre><code>"
+        f"{escape(target_blocks[2])}\n</code></pre></div></li></ol>"
+    )
+    expect_rejected(
+        "merged public website code elements",
+        lambda: verify_public_website_copy_blocks(
+            {
+                target_relative: ParsedPage(
+                    target_relative,
+                    merged_parser,
+                ),
+            }
+        ),
+        "must contain exactly one visible <code>",
+    )
+    cases += 1
+
+    borrowed_item_parser = PageParser()
+    borrowed_blocks = "".join(
+        "<div class=\"language-text\"><pre><code>"
+        f"{escape(payload)}\n</code></pre></div>"
+        for payload in target_blocks
+    )
+    borrowed_item_parser.feed(
+        "<ul><li>Upload the HR file.<ol>"
+        "Open <strong>Add knowledge</strong> &gt; <strong>Public websites</strong>."
+        f"{borrowed_blocks}</ol></li></ul>"
+    )
+    expect_rejected(
+        "ordered list borrowing an unordered-list item",
+        lambda: verify_public_website_copy_blocks(
+            {
+                target_relative: ParsedPage(
+                    target_relative,
+                    borrowed_item_parser,
+                ),
+            }
+        ),
+        "must be inside an ordered-list item",
+    )
+    cases += 1
+
+    def reject_nested_copy_code() -> None:
+        parser = PageParser()
+        parser.feed(
+            "<ol><li><div class=\"language-text\"><pre><code>"
+            "Wrong prefix: <code>nested</code></code></pre></div></li></ol>"
+        )
+
+    expect_rejected(
+        "nested copy code elements",
+        reject_nested_copy_code,
+        "nested <code> elements",
+    )
+    cases += 1
 
     temporary, docs_dir, site_dir = fixture()
     alias = docs_dir / "source-symlink.md"
@@ -965,17 +1345,8 @@ def self_test() -> None:
 
     temporary, docs_dir, site_dir = fixture()
     page = site_dir / "index.html"
-    source = page.read_text(encoding="utf-8")
-    source = source.replace(
-        '  <header class="site-header"><a href="/PL-7008/">Home</a></header>\n'
-        '  <main class="site-main"><h1 id="fixture">Fixture</h1></main>',
-        '  <template>\n'
-        '    <header class="site-header"><a href="/PL-7008/">Home</a></header>\n'
-        '    <main class="site-main"><h1 id="fixture">Fixture</h1></main>\n'
-        '  </template>',
-        1,
-    )
-    page.write_text(source, encoding="utf-8")
+    replace_in_file(page, "<body>\n", "<body>\n  <template>\n")
+    replace_in_file(page, "</body>", "  </template>\n</body>")
     expect_rejected(
         "inert layout shell",
         lambda: verify_site(docs_dir, site_dir),

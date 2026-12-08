@@ -32,12 +32,20 @@ lang: zh-Hans
 2. 选择 **Home** > **Agent** 或 **Agents** > **New agent**；Solution 选 **Lab Exercises**。
 3. 输入：
 
-   | 字段 | 值 |
-   |---|---|
-   | Name | `EV Launch Operations Assistant` |
-   | Description | `Supports EV launch operations with HR policy, public context, sourced operating guidance, exact inventory lookup, and confirmed workflow actions.` |
-   | Primary language | `English (United States)` |
-   | Harness | `Microsoft Copilot` |
+   **Name**
+
+   ```text
+   EV Launch Operations Assistant
+   ```
+
+   **Description**
+
+   ```text
+   Supports EV launch operations with HR policy, public context, sourced operating guidance, exact inventory lookup, and confirmed workflow actions.
+   ```
+
+   - **Primary language:** `English (United States)`
+   - **Harness:** `Microsoft Copilot`
 
 4. 设置自然且可累加的 **Instructions**：
 
@@ -83,9 +91,27 @@ lang: zh-Hans
 1. 打开 **Build** > **Knowledge** > **Add knowledge** > **Upload files**。
 2. 上传 `Employee-Leave-and-Benefits-Guide.pdf`，描述为 Automotive Manufacturing HR Policy，选择 **Add to agent**。
 3. 等待文件显示 **Ready**。
-4. 选择 **Public websites**，清除 **Search all websites**，加入 ILO URL，Name 设为 `ILO working time and work organization`。
-5. Description 设为 `Official public labor context; not Tailwind Traders policy.`，再 **Add to agent** > **Save**。
-6. 在 **AI behavior** 保持 ungrounded responses 与 broad web search **Off**。
+4. 选择 **Public websites**，并清除 **Search all websites**。
+5. URL：
+
+   ```text
+   https://www.ilo.org/topics-and-sectors/working-time-and-work-organization
+   ```
+
+6. Source 名称：
+
+   ```text
+   ILO working time and work organization
+   ```
+
+7. Description：
+
+   ```text
+   Official public labor context; not Tailwind Traders policy.
+   ```
+
+8. 选择 **Add to agent** > **Save**。
+9. 在 **AI behavior** 保持 ungrounded responses 与 broad web search **Off**。
 
 ## 练习 3 - 验证 Policy Baseline
 
