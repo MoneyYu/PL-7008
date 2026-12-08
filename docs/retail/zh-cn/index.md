@@ -13,7 +13,7 @@ lang: zh-Hans
 **Tailwind Traders** 是一家健康与美容零售商，经营实体门店和线上商店。**Mega Sale Week（12 月 1–7 日）**期间，Store Operations 需要一致的折扣、陈列、库存和问题处理信息；HR 则依据人力资源指南检查申请是否落在 **11 月 28 日至 12 月 7 日**的休假限制期内。
 
 > [!NOTE]
-> Retail 实验经原作者授权，改编自 [Kristen Chan（`kristenchan/Agent-Retail`）](https://github.com/kristenchan/Agent-Retail) 的 **Microsoft Copilot Studio（Session 2）**，来源 commit 为 [`8ff3780634b7e776f39360eb6f8904806a47b842`](https://github.com/kristenchan/Agent-Retail/commit/8ff3780634b7e776f39360eb6f8904806a47b842)。一共 **12 个 Session 2 PDF/DOCX 文件**（每种语言四个）逐字节原样复制到 Retail 共享资源中：`Employee-Leave-and-Benefits-Guide.pdf`、`Mega-Sale-Playbook.pdf`、`Store-Execution-Guide.docx` 和 `Mega-Sale-FAQ.docx`。本课程另外提供的 CSV、XLSX、设备政策 PDF 和 Skill ZIP 是补充资源。Session 1（Microsoft 365 Copilot Agent Builder）不在实验范围内。
+> 三种语言的 `Employee-Leave-and-Benefits-Guide.pdf` 是由 `scripts/generate_pl7008_assets.py` 确定性生成的本课程员工手册。其余 Retail 运营文件—`Mega-Sale-Playbook.pdf`、`Store-Execution-Guide.docx` 与 `Mega-Sale-FAQ.docx`—改编自 [Kristen Chan（`kristenchan/Agent-Retail`）](https://github.com/kristenchan/Agent-Retail) 的 **Microsoft Copilot Studio（Session 2）**，来源 commit 为 [`8ff3780634b7e776f39360eb6f8904806a47b842`](https://github.com/kristenchan/Agent-Retail/commit/8ff3780634b7e776f39360eb6f8904806a47b842)。Session 1（Microsoft 365 Copilot Agent Builder）不在实验范围内。
 
 ## 选择轨道
 
