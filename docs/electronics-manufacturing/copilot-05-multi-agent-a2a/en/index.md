@@ -49,9 +49,16 @@ The main agent keeps policy, catalog, inventory, record, and send ownership. A s
 
 In the same environment, select **Create an agent** and use:
 
+**Name**
+
 ```text
-Name: Yield & Quality Escalation Specialist
-Description: Handles an active yield-drop, AOI-reject, first-pass-yield, containment, or stop-ship case that asks for an in-progress checklist and Quality Escalation contact. It does not answer routine policy, catalog, inventory, record, or notification requests.
+Yield & Quality Escalation Specialist
+```
+
+**Description**
+
+```text
+Handles an active yield-drop, AOI-reject, first-pass-yield, containment, or stop-ship case that asks for an in-progress checklist and Quality Escalation contact. It does not answer routine policy, catalog, inventory, record, or notification requests.
 ```
 
 Open **Build** > **Instructions**:
@@ -117,9 +124,16 @@ Verify the practical checklist, `quality-escalation@tailwindtraders.com`, extens
 
 Create the second agent:
 
+**Name**
+
 ```text
-Name: ESD & Plant Safety Specialist
-Description: Handles an active ESD grounding, electrostatic-environment, SMT/FATP plant-safety, or safety-event case that asks for an in-progress checklist and Plant Safety contact. It does not answer routine policy, catalog, inventory, record, or notification requests.
+ESD & Plant Safety Specialist
+```
+
+**Description**
+
+```text
+Handles an active ESD grounding, electrostatic-environment, SMT/FATP plant-safety, or safety-event case that asks for an in-progress checklist and Plant Safety contact. It does not answer routine policy, catalog, inventory, record, or notification requests.
 ```
 
 Instructions:

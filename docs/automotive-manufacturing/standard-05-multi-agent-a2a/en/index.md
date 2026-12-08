@@ -54,12 +54,20 @@ If you joined at this lab, restore only this five-step baseline:
 1. In classic [Copilot Studio](https://copilotstudio.microsoft.com/), select **Agents** > **+ Create blank agent**.
 2. Enter:
 
-   | Field | Value |
-   |---|---|
-   | Name | `IATF Quality & PPAP Specialist` |
-   | Schema name | `iatfspecialist` |
-   | Language | `English (United States)` |
-   | Solution | The approved **Lab Exercises** solution |
+   **Name**
+
+   ```text
+   IATF Quality & PPAP Specialist
+   ```
+
+   **Schema name**
+
+   ```text
+   iatfspecialist
+   ```
+
+   - **Language:** `English (United States)`
+   - **Solution:** `Lab Exercises`
 
 3. Set the description:
 
@@ -103,12 +111,20 @@ If you joined at this lab, restore only this five-step baseline:
 
 1. Create another blank agent:
 
-   | Field | Value |
-   |---|---|
-   | Name | `HV Safety & LOTO Specialist` |
-   | Schema name | `hvsafetyspecialist` |
-   | Language | `English (United States)` |
-   | Solution | The approved **Lab Exercises** solution |
+   **Name**
+
+   ```text
+   HV Safety & LOTO Specialist
+   ```
+
+   **Schema name**
+
+   ```text
+   hvsafetyspecialist
+   ```
+
+   - **Language:** `English (United States)`
+   - **Solution:** `Lab Exercises`
 
 2. Set the description:
 

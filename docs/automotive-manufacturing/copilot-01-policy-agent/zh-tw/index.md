@@ -32,12 +32,20 @@ lang: zh-Hant
 2. 選取 **Home** > **Agent**，或 **Agents** > **New agent**；Solution 選 **Lab Exercises**。
 3. 輸入：
 
-   | 欄位 | 值 |
-   |---|---|
-   | Name | `EV Launch Operations Assistant` |
-   | Description | `Supports EV launch operations with HR policy, public context, sourced operating guidance, exact inventory lookup, and confirmed workflow actions.` |
-   | Primary language | `English (United States)` |
-   | Harness | `Microsoft Copilot` |
+   **Name**
+
+   ```text
+   EV Launch Operations Assistant
+   ```
+
+   **Description**
+
+   ```text
+   Supports EV launch operations with HR policy, public context, sourced operating guidance, exact inventory lookup, and confirmed workflow actions.
+   ```
+
+   - **Primary language:** `English (United States)`
+   - **Harness:** `Microsoft Copilot`
 
 4. 設定自然且可累加的 **Instructions**：
 
