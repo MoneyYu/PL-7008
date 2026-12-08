@@ -148,18 +148,16 @@
     render(false);
   }
 
-  function copyText(text, win, doc) {
-    const nav = win && win.navigator;
-    if (nav && nav.clipboard && typeof nav.clipboard.writeText === "function") {
-      return nav.clipboard.writeText(text);
-    }
+  function copyWithTextarea(text, doc) {
     return new Promise((resolve, reject) => {
-      let textarea;
+      const activeElement = doc.activeElement;
+      const textarea = doc.createElement("textarea");
       try {
-        textarea = doc.createElement("textarea");
         textarea.value = text;
         textarea.style.position = "fixed";
         textarea.style.opacity = "0";
+        textarea.style.top = "-1000px";
+        textarea.setAttribute("readonly", "");
         doc.body.appendChild(textarea);
         textarea.focus();
         textarea.select();
@@ -170,40 +168,211 @@
         reject(error);
       } finally {
         if (textarea && textarea.parentNode) textarea.parentNode.removeChild(textarea);
+        if (activeElement && typeof activeElement.focus === "function") {
+          activeElement.focus();
+        }
       }
     });
+  }
+
+  function copyText(text, win, doc) {
+    const nav = win && win.navigator;
+    if (!nav || !nav.clipboard || typeof nav.clipboard.writeText !== "function") {
+      return copyWithTextarea(text, doc);
+    }
+    try {
+      return Promise.resolve(nav.clipboard.writeText(text)).catch(() =>
+        copyWithTextarea(text, doc));
+    } catch (_error) {
+      return copyWithTextarea(text, doc);
+    }
+  }
+
+  function normalizeCopyText(text) {
+    return String(text).replace(/\r\n?/g, "\n").replace(/\n$/, "");
+  }
+
+  function ensureCopyStatus(doc) {
+    let status = doc.getElementById("copy-status");
+    if (status) return status;
+    status = doc.createElement("div");
+    status.id = "copy-status";
+    status.className = "sr-only";
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    status.setAttribute("aria-atomic", "true");
+    doc.body.appendChild(status);
+    return status;
+  }
+
+  function announceCopyStatus(message, win, doc) {
+    const status = ensureCopyStatus(doc);
+    status.textContent = "";
+    win.setTimeout(() => {
+      status.textContent = message;
+    }, 0);
+  }
+
+  function createCopyButton(getText, extraClass, win, doc) {
+    const button = doc.createElement("button");
+    let resetTimer;
+    button.type = "button";
+    button.className = extraClass ? `copy-btn ${extraClass}` : "copy-btn";
+    button.textContent = "Copy";
+    button.setAttribute("aria-label", "Copy prompt");
+    button.addEventListener("click", () => {
+      let copying;
+      try {
+        copying = copyText(getText(), win, doc);
+      } catch (error) {
+        copying = Promise.reject(error);
+      }
+      copying
+        .then(() => {
+          button.textContent = "Copied";
+          announceCopyStatus("Prompt copied", win, doc);
+        })
+        .catch(() => {
+          button.textContent = "Failed";
+          announceCopyStatus("Copy failed", win, doc);
+        })
+        .then(() => {
+          win.clearTimeout(resetTimer);
+          resetTimer = win.setTimeout(() => {
+            button.textContent = "Copy";
+          }, 1200);
+        });
+    });
+    return button;
   }
 
   function addCopyButtons(win, doc) {
     doc.querySelectorAll(".language-text pre").forEach((pre) => {
       if (pre.querySelector(".copy-btn")) return;
       pre.classList.add("copy-enabled");
+      const code = pre.querySelector("code");
+      const initialText = pre.innerText;
+      pre.appendChild(createCopyButton(
+        () => normalizeCopyText(code ? code.innerText : initialText),
+        "",
+        win,
+        doc,
+      ));
+    });
+  }
 
-      const button = doc.createElement("button");
-      button.type = "button";
-      button.className = "copy-btn";
-      button.textContent = "Copy";
-      button.setAttribute("aria-label", "Copy prompt");
-      button.addEventListener("click", () => {
-        const code = pre.querySelector("code");
-        const text = (code ? code.innerText : pre.innerText)
-          .replace(/\r\n?/g, "\n")
-          .replace(/\n$/, "");
-        copyText(text, win, doc)
-          .then(() => {
-            button.textContent = "Copied";
-            win.setTimeout(() => {
-              button.textContent = "Copy";
-            }, 1200);
-          })
-          .catch(() => {
-            button.textContent = "Failed";
-            win.setTimeout(() => {
-              button.textContent = "Copy";
-            }, 1200);
-          });
+  function headerRowFor(table) {
+    if (table.tHead && table.tHead.rows.length) return table.tHead.rows[0];
+    if (table.rows.length < 2) return null;
+    const row = table.rows[0];
+    return Array.from(row.cells).every((cell) => cell.tagName === "TH")
+      ? row
+      : null;
+  }
+
+  function tableHasSpans(table) {
+    return Array.from(table.querySelectorAll("th, td")).some(
+      (cell) => cell.colSpan !== 1 || cell.rowSpan !== 1,
+    );
+  }
+
+  function normalizedTableText(element) {
+    return element.textContent.replace(/\s+/g, " ").trim().toLowerCase();
+  }
+
+  function precedingSectionHeading(table, doc) {
+    let preceding = null;
+    doc.querySelectorAll(".markdown-body h2").forEach((heading) => {
+      if (
+        heading.compareDocumentPosition
+        && heading.compareDocumentPosition(table) & 4
+      ) {
+        preceding = heading;
+      }
+    });
+    return preceding;
+  }
+
+  function isRetailRegressionPromptTable(table, win, doc) {
+    const pathname = ((win.location && win.location.pathname) || "")
+      .replace(/\/index\.html$/, "")
+      .replace(/\/+$/, "");
+    const retailRegressionPath = "/retail/copilot-03-workflow-automation/en";
+    if (!pathname.endsWith(retailRegressionPath)) return false;
+    const heading = precedingSectionHeading(table, doc);
+    if (!heading) return false;
+    return heading.id === "exercise-4---run-cumulative-regression-checks"
+      || normalizedTableText(heading)
+        === "exercise 4 - run cumulative regression checks";
+  }
+
+  function singlePromptCode(cell) {
+    if (cell.querySelector(".copy-btn")) return null;
+    let code = null;
+    for (const node of cell.childNodes) {
+      if (node.nodeType === 3) {
+        if (node.nodeValue.trim()) return null;
+      } else if (
+        node.nodeType === 1
+        && node.tagName === "CODE"
+        && code === null
+      ) {
+        code = node;
+      } else {
+        return null;
+      }
+    }
+    return code && normalizeCopyText(code.textContent).trim() ? code : null;
+  }
+
+  function addTablePromptCopyButtons(win, doc) {
+    const promptHeaders = [
+      "prompt",
+      "提示",
+      "user prompt",
+      "user question",
+      "exact question",
+      "conversation",
+    ];
+    doc.querySelectorAll(".markdown-body table").forEach((table) => {
+      if (tableHasSpans(table)) return;
+      const headerRow = headerRowFor(table);
+      if (!headerRow) return;
+      const retailRegression = isRetailRegressionPromptTable(table, win, doc);
+      const promptColumns = [];
+      Array.from(headerRow.cells).forEach((headerCell, index) => {
+        const header = normalizedTableText(headerCell);
+        if (
+          promptHeaders.includes(header)
+          || (retailRegression && header === "check")
+        ) {
+          promptColumns.push(index);
+        }
       });
-      pre.appendChild(button);
+      if (!promptColumns.length) return;
+      Array.from(table.rows).forEach((row) => {
+        if (row === headerRow || row.cells.length !== headerRow.cells.length) {
+          return;
+        }
+        promptColumns.forEach((columnIndex) => {
+          const cell = row.cells[columnIndex];
+          if (!cell || cell.tagName !== "TD") return;
+          const code = singlePromptCode(cell);
+          if (!code) return;
+          const wrapper = doc.createElement("div");
+          wrapper.className = "prompt-cell-wrap";
+          wrapper.appendChild(code);
+          wrapper.appendChild(createCopyButton(
+            () => normalizeCopyText(code.textContent),
+            "table-copy-btn",
+            win,
+            doc,
+          ));
+          cell.classList.add("prompt-copy-cell");
+          cell.textContent = "";
+          cell.appendChild(wrapper);
+        });
+      });
     });
   }
 
@@ -301,10 +470,14 @@
   function initializePage(win, doc) {
     runSafely(win, "theme toggle initialization failed", () =>
       initThemeToggle(win, doc));
+    runSafely(win, "copy status initialization failed", () =>
+      ensureCopyStatus(doc));
     runSafely(win, "copy button enhancement failed", () =>
       addCopyButtons(win, doc));
     runSafely(win, "file download link enhancement failed", () =>
       enhanceFileDownloadLinks(win, doc));
+    runSafely(win, "table prompt Copy enhancement failed", () =>
+      addTablePromptCopyButtons(win, doc));
     runSafely(win, "callout enhancement failed", () =>
       enhanceCallouts(doc));
     runSafely(win, "todo enhancement failed", () =>
@@ -323,19 +496,24 @@
   if (typeof module !== "undefined" && module.exports) {
     module.exports = {
       addCopyButtons,
+      addTablePromptCopyButtons,
       applyTheme,
       boot,
       copyText,
+      ensureCopyStatus,
       enhanceCallouts,
       enhanceDoneCells,
       enhanceFileDownloadLinks,
       getNextMode,
       getThemeStrings,
       initThemeToggle,
+      normalizeCopyText,
       normalizeMode,
       readStoredMode,
       resolveEffectiveTheme,
       saveStoredMode,
+      singlePromptCode,
+      tableHasSpans,
     };
   }
 

@@ -104,9 +104,24 @@ function fixtures() {
 function bootPage(api, anchors, readyState) {
   let domReady = null;
   const errors = [];
+  const body = {
+    appendChild(element) {
+      element.parentNode = this;
+    },
+  };
   const document = {
     readyState,
     documentElement: { lang: "en" },
+    body,
+    createElement() {
+      return {
+        id: "",
+        className: "",
+        textContent: "",
+        parentNode: null,
+        setAttribute() {},
+      };
+    },
     getElementById() {
       return null;
     },

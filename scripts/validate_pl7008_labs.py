@@ -1265,6 +1265,61 @@ def lab05_prompt_sections(text: str) -> tuple[str, ...] | None:
     return tuple(sections)
 
 
+TABLE_PROMPT_HEADERS = (
+    "prompt",
+    "提示",
+    "user prompt",
+    "user question",
+    "exact question",
+    "conversation",
+)
+
+
+def validate_table_prompt_copy_contract(
+    layout: str, script: str, stylesheet: str,
+) -> None:
+    require(
+        "site.js?v=20261208-3" in layout,
+        "default layout must load the table prompt Copy enhancement script",
+    )
+    require(
+        "site.css?v=20261208-2" in layout,
+        "default layout must bust the table prompt Copy stylesheet cache",
+    )
+    script_markers = (
+        "function addTablePromptCopyButtons(",
+        "function singlePromptCode(",
+        "colSpan !== 1",
+        "rowSpan !== 1",
+        "/retail/copilot-03-workflow-automation/en",
+        "exercise-4---run-cumulative-regression-checks",
+        "clipboard.writeText",
+        "execCommand(\"copy\")",
+        "aria-live",
+        "aria-atomic",
+    )
+    for marker in script_markers:
+        require(
+            marker in script,
+            f"site.js is missing table prompt Copy contract marker: {marker}",
+        )
+    for header in TABLE_PROMPT_HEADERS:
+        require(
+            re.search(rf"['\"]{re.escape(header)}['\"]", script) is not None,
+            f"site.js is missing table prompt header: {header}",
+        )
+    for selector in (
+        ".prompt-cell-wrap",
+        ".copy-btn.table-copy-btn",
+        ".sr-only",
+        "@media (max-width: 640px)",
+    ):
+        require(
+            selector in stylesheet,
+            f"site.css is missing table prompt Copy style: {selector}",
+        )
+
+
 @dataclass(frozen=True)
 class AgentDefinition:
     name: str
@@ -1557,6 +1612,14 @@ def validate_agent_copy_contract(
 def lab_contract_checks(
     scopes: tuple[str, ...], pages: dict[str, Page], errors: list[str],
 ) -> None:
+    try:
+        validate_table_prompt_copy_contract(
+            read(DOCS / "_layouts" / "default.html"),
+            read(DOCS / "assets" / "site.js"),
+            read(DOCS / "assets" / "site.css"),
+        )
+    except (OSError, SiteError) as error:
+        errors.append(f"table prompt Copy contract: {error}")
     for bu in scopes:
         directory = BU_DIRECTORIES[bu]
         for source in sorted(page for page in pages if page.startswith(f"{directory}/")):
@@ -1849,6 +1912,75 @@ def validator_self_tests() -> None:
             "fixture.md", relocated_copy_fixture, copy_expected,
         ),
         "missing an exact single-line",
+    )
+
+    table_copy_layout = "\n".join(
+        (
+            "site.js?v=20261208-3",
+            "site.css?v=20261208-2",
+        )
+    )
+    table_copy_script = "\n".join(
+        (
+            "function addTablePromptCopyButtons(win, doc) {}",
+            "function singlePromptCode(cell) {}",
+            "colSpan !== 1; rowSpan !== 1;",
+            "/retail/copilot-03-workflow-automation/en",
+            "exercise-4---run-cumulative-regression-checks",
+            "nav.clipboard.writeText",
+            "doc.execCommand(\"copy\")",
+            "aria-live aria-atomic",
+            *(repr(header) for header in TABLE_PROMPT_HEADERS),
+        )
+    )
+    table_copy_styles = "\n".join(
+        (
+            ".prompt-cell-wrap {}",
+            ".copy-btn.table-copy-btn {}",
+            ".sr-only {}",
+            "@media (max-width: 640px) {}",
+        )
+    )
+    validate_table_prompt_copy_contract(
+        table_copy_layout, table_copy_script, table_copy_styles,
+    )
+    expect_site_error(
+        lambda: validate_table_prompt_copy_contract(
+            table_copy_layout.replace(
+                "site.js?v=20261208-3",
+                "site.js?v=20261208-2",
+            ),
+            table_copy_script,
+            table_copy_styles,
+        ),
+        "table prompt Copy enhancement script",
+    )
+    expect_site_error(
+        lambda: validate_table_prompt_copy_contract(
+            table_copy_layout,
+            table_copy_script.replace(repr("提示"), repr("missing header")),
+            table_copy_styles,
+        ),
+        "missing table prompt header: 提示",
+    )
+    expect_site_error(
+        lambda: validate_table_prompt_copy_contract(
+            table_copy_layout,
+            table_copy_script.replace(
+                "exercise-4---run-cumulative-regression-checks",
+                "missing-heading",
+            ),
+            table_copy_styles,
+        ),
+        "table prompt Copy contract marker",
+    )
+    expect_site_error(
+        lambda: validate_table_prompt_copy_contract(
+            table_copy_layout,
+            table_copy_script,
+            table_copy_styles.replace(".copy-btn.table-copy-btn", ".missing"),
+        ),
+        "missing table prompt Copy style",
     )
 
     selector = "electronics-manufacturing/standard-01-create-agents/index.md"
