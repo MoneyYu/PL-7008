@@ -182,6 +182,14 @@ def expected_static_files() -> set[str]:
 
 EXPECTED_MARKDOWN_FILES = expected_markdown_files()
 EXPECTED_STATIC_FILES = expected_static_files()
+DOWNLOADABLE_EXTENSIONS = frozenset(
+    {".csv", ".doc", ".docx", ".pdf", ".ppt", ".pptx", ".xls", ".xlsx", ".zip"}
+)
+DOWNLOADABLE_STATIC_FILES = frozenset(
+    relative
+    for relative in EXPECTED_STATIC_FILES
+    if Path(relative).suffix.casefold() in DOWNLOADABLE_EXTENSIONS
+)
 EXPECTED_HTML_FILES = {
     path.removesuffix("index.md") + "index.html" for path in EXPECTED_MARKDOWN_FILES
 }
@@ -400,14 +408,94 @@ def verify_exact_inventory(label: str, actual: frozenset[str], expected: set[str
         raise VerificationError(f"{label}: {'; '.join(details)}")
 
 
+def verify_file_link_enhancer(docs_dir: Path) -> None:
+    path = docs_dir / "assets/site.js"
+    source = path.read_text(encoding="utf-8")
+    require(
+        len(re.findall(r"\bfunction\s+enhanceFileDownloadLinks\s*\(", source)) == 1,
+        "assets/site.js: missing file-download enhancer function",
+    )
+    require(
+        'doc.querySelectorAll(".markdown-body a[href]")' in source,
+        "assets/site.js: file-download enhancer must target .markdown-body a[href]",
+    )
+    require(
+        'anchor.setAttribute("target", "_blank")' in source,
+        "assets/site.js: file-download enhancer must set target=_blank",
+    )
+    require(
+        'anchor.removeAttribute("download")' in source,
+        "assets/site.js: file-download enhancer must remove the download attribute",
+    )
+    require(
+        'for (const token of ["noopener", "noreferrer"])' in source,
+        "assets/site.js: file-download enhancer must add noopener and noreferrer",
+    )
+    require(
+        re.search(r"\.setAttribute\(\s*['\"]download['\"]", source) is None,
+        "assets/site.js: file-download enhancer must not set the download attribute",
+    )
+    initialize_match = re.search(
+        r"function\s+initializePage\s*\([^)]*\)\s*\{(?P<body>.*?)\n\s*\}",
+        source,
+        re.S,
+    )
+    require(initialize_match is not None, "assets/site.js: missing initializePage")
+    require(
+        initialize_match["body"].count("enhanceFileDownloadLinks(win, doc)") == 1,
+        "assets/site.js: initializePage must invoke enhanceFileDownloadLinks exactly once",
+    )
+    require(
+        "function enhanceFileDownloadLinks" not in (
+            docs_dir / "_layouts/default.html"
+        ).read_text(encoding="utf-8"),
+        "_layouts/default.html: file-download logic must remain centralized in assets/site.js",
+    )
+
+    pattern_match = re.search(
+        r"\bconst\s+DOWNLOAD_FILE_EXT_RE\s*=\s*/(?P<pattern>[^/\n]+)/(?P<flags>[A-Za-z]*)\s*;",
+        source,
+    )
+    require(
+        pattern_match is not None,
+        "assets/site.js: missing DOWNLOAD_FILE_EXT_RE",
+    )
+    flags = pattern_match["flags"]
+    require(
+        set(flags) <= {"i"} and "i" in flags,
+        "assets/site.js: DOWNLOAD_FILE_EXT_RE must use only the i flag",
+    )
+    try:
+        pattern = re.compile(pattern_match["pattern"], re.I)
+    except re.error as error:
+        raise VerificationError(
+            f"assets/site.js: invalid DOWNLOAD_FILE_EXT_RE: {error}"
+        ) from error
+    required_extensions = DOWNLOADABLE_EXTENSIONS | {
+        Path(relative).suffix.casefold() for relative in DOWNLOADABLE_STATIC_FILES
+    }
+    for extension in sorted(required_extensions):
+        require(
+            pattern.search(f"fixture{extension}") is not None,
+            f"assets/site.js: DOWNLOAD_FILE_EXT_RE does not match {extension}",
+        )
+    for non_download in ("fixture.html", "fixture.md", "fixture.pdf.html", "/PL-7008/retail/"):
+        require(
+            pattern.search(non_download) is None,
+            f"assets/site.js: DOWNLOAD_FILE_EXT_RE unexpectedly matches {non_download}",
+        )
+
+
 def verify_source(docs_dir: Path) -> None:
     require(len(EXPECTED_MARKDOWN_FILES) == 132, "internal page inventory is not 132 files")
     require(len(EXPECTED_STATIC_FILES) == 84, "internal static asset inventory is not 84 files")
+    require(
+        len(DOWNLOADABLE_STATIC_FILES) == 81,
+        "internal downloadable static asset inventory is not 81 files",
+    )
     inventory = tree_inventory(docs_dir)
     verify_exact_inventory("docs source inventory", inventory.files, EXPECTED_SOURCE_FILES)
     verify_config(docs_dir)
-    for relative in sorted(EXPECTED_STATIC_FILES):
-        require((docs_dir / relative).stat().st_size > 0, f"empty source static file: {relative}")
     for relative in sorted(PUBLISHABLE_SOURCE_FILES - {"_config.yml"}):
         path = docs_dir / relative
         if path.suffix.casefold() not in {".html", ".md", ".yml", ".js", ".css"}:
@@ -421,6 +509,9 @@ def verify_source(docs_dir: Path) -> None:
             not referenced,
             f"{relative}: publishable source references trainer document(s): {', '.join(referenced)}",
         )
+    verify_file_link_enhancer(docs_dir)
+    for relative in sorted(EXPECTED_STATIC_FILES):
+        require((docs_dir / relative).stat().st_size > 0, f"empty source static file: {relative}")
 
 
 def stage_source(docs_dir: Path, stage_dir: Path) -> None:
@@ -457,6 +548,7 @@ def sha256(path: Path) -> str:
 class Reference:
     kind: str
     url: str
+    in_markdown_body: bool = False
 
 
 @dataclass(frozen=True)
@@ -498,6 +590,7 @@ class PageParser(HTMLParser):
         self.stylesheets: list[str] = []
         self.scripts: list[ScriptReference] = []
         self.has_base = False
+        self.div_stack: list[bool] = []
         self.copyable_pre_blocks: list[CopyablePreBlock] = []
         self.ordered_list_text: dict[int, list[str]] = {}
         self._list_stack: list[tuple[str, int | None]] = []
@@ -519,6 +612,14 @@ class PageParser(HTMLParser):
         values = {key.casefold(): value or "" for key, value in attrs}
         attribute_names = {key.casefold() for key, _ in attrs}
         classes = values.get("class", "").split()
+        if name == "div":
+            self.div_stack.append("markdown-body" in classes)
+            inherited = bool(
+                self._language_text_div_stack and self._language_text_div_stack[-1]
+            )
+            self._language_text_div_stack.append(
+                inherited or "language-text" in classes
+            )
         if name in {"ol", "ul"}:
             list_id = self._next_ordered_list_id if name == "ol" else None
             if list_id is not None:
@@ -528,13 +629,6 @@ class PageParser(HTMLParser):
         elif name == "li":
             self._list_item_stack.append(
                 self._list_stack[-1][1] if self._list_stack else None
-            )
-        elif name == "div":
-            inherited = bool(
-                self._language_text_div_stack and self._language_text_div_stack[-1]
-            )
-            self._language_text_div_stack.append(
-                inherited or "language-text" in classes
             )
         elif name == "pre" and (
             self._language_text_div_stack and self._language_text_div_stack[-1]
@@ -594,7 +688,7 @@ class PageParser(HTMLParser):
         elif name == "link":
             href = values.get("href")
             if href:
-                self.references.append(Reference("link", href))
+                self.references.append(Reference("link", href, any(self.div_stack)))
                 relationships = values.get("rel", "").casefold().split()
                 if "icon" in relationships:
                     self.icons.append(href)
@@ -607,7 +701,7 @@ class PageParser(HTMLParser):
         elif name in {"a", "area"}:
             href = values.get("href")
             if href:
-                self.references.append(Reference("a", href))
+                self.references.append(Reference("a", href, any(self.div_stack)))
         elif name == "script":
             source = values.get("src")
             if source:
@@ -630,7 +724,7 @@ class PageParser(HTMLParser):
         elif name in {"img", "iframe", "source"}:
             source = values.get("src")
             if source:
-                self.references.append(Reference(name, source))
+                self.references.append(Reference(name, source, any(self.div_stack)))
         elif name == "meta":
             http_equiv = values.get("http-equiv", "").casefold()
             content = values.get("content", "")
@@ -658,7 +752,7 @@ class PageParser(HTMLParser):
                         f"unexpected quote in meta refresh URL: {content!r}",
                     )
                 require(bool(target), "empty meta refresh URL")
-                self.references.append(Reference("meta-refresh", target))
+                self.references.append(Reference("meta-refresh", target, any(self.div_stack)))
 
     def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         require(
@@ -692,7 +786,13 @@ class PageParser(HTMLParser):
             )
             self._copyable_pre_codes = None
             self._copyable_pre_ordered_list_id = None
-        elif name == "div" and self._language_text_div_stack:
+        if name == "div":
+            require(bool(self.div_stack), "unmatched </div> element")
+            require(
+                bool(self._language_text_div_stack),
+                "unmatched copyable <div> element",
+            )
+            self.div_stack.pop()
             self._language_text_div_stack.pop()
         elif name == "li" and self._list_item_stack:
             self._list_item_stack.pop()
@@ -831,6 +931,7 @@ def parse_html_pages(site_dir: Path) -> dict[str, ParsedPage]:
         require(parser.has_site_header, f"{relative}: missing active <header class=\"site-header\"> shell")
         require(parser.has_site_main, f"{relative}: missing active <main class=\"site-main\"> shell")
         require(parser.inert_depth == 0, f"{relative}: unclosed inert element")
+        require(not parser.div_stack, f"{relative}: unclosed <div> element")
         require(parser.head_depth == 0, f"{relative}: unclosed <head> element")
         require(not parser.site_header_stack, f"{relative}: unclosed <header> element")
         require(not parser.has_base, f"{relative}: <base> is not supported")
@@ -945,6 +1046,7 @@ def verify_public_website_copy_blocks(pages: dict[str, ParsedPage]) -> None:
 
 
 def verify_references(pages: dict[str, ParsedPage], site_files: frozenset[str]) -> None:
+    linked_downloads: set[str] = set()
     for relative, page in pages.items():
         for reference in page.parser.references:
             target = internal_target(relative, reference.url)
@@ -955,13 +1057,25 @@ def verify_references(pages: dict[str, ParsedPage], site_files: frozenset[str]) 
                 target_file in site_files,
                 f"{relative}: {reference.kind} target does not exist in _site: {raw_url}",
             )
-            if fragment:
+            if target_file in DOWNLOADABLE_STATIC_FILES:
+                require(
+                    reference.kind == "a" and reference.in_markdown_body,
+                    f"{relative}: download target is outside .markdown-body: {raw_url}",
+                )
+                linked_downloads.add(target_file)
+            if fragment and target_file not in DOWNLOADABLE_STATIC_FILES:
                 require(
                     target_file in pages,
                     f"{relative}: fragment points to a non-HTML file: {raw_url}",
                 )
                 anchors = pages[target_file].parser.ids | pages[target_file].parser.named_anchors
                 require(fragment in anchors, f"{relative}: missing fragment target: {raw_url}")
+    require(
+        linked_downloads == DOWNLOADABLE_STATIC_FILES,
+        "rendered pages must link every downloadable static file from .markdown-body; "
+        f"missing={summarize_paths(DOWNLOADABLE_STATIC_FILES - linked_downloads)}; "
+        f"unexpected={summarize_paths(linked_downloads - DOWNLOADABLE_STATIC_FILES)}",
+    )
 
 
 def verify_site(docs_dir: Path, site_dir: Path) -> None:
@@ -996,7 +1110,46 @@ def write_fixture_file(path: Path, data: bytes | str) -> None:
         path.write_bytes(data)
 
 
-def fixture_page(lang: str, copy_blocks: tuple[str, str, str] | None = None) -> str:
+def fixture_site_js() -> str:
+    return r"""(function () {
+  "use strict";
+  const DOWNLOAD_FILE_EXT_RE = /\.(?:csv|docx?|pdf|pptx?|xlsx?|zip)$/i;
+  function enhanceFileDownloadLinks(win, doc) {
+    doc.querySelectorAll(".markdown-body a[href]").forEach(function (anchor) {
+      anchor.setAttribute("target", "_blank");
+      anchor.removeAttribute("download");
+      var relTokens = [];
+      for (const token of ["noopener", "noreferrer"]) {
+        relTokens.push(token);
+      }
+      anchor.setAttribute("rel", relTokens.join(" "));
+    });
+  }
+  function runSafely() {}
+  function initializePage(win, doc) {
+    runSafely(win, "file download link enhancement failed", () =>
+      enhanceFileDownloadLinks(win, doc));
+  }
+})();
+"""
+
+
+def fixture_layout() -> str:
+    return f"""<!doctype html>
+<html>
+<body>
+  {{% comment %}}fixture layout{{% endcomment %}}
+  <script defer src="/PL-7008/assets/site.js"></script>
+</body>
+</html>
+"""
+
+
+def fixture_page(
+    lang: str,
+    copy_blocks: tuple[str, str, str] | None = None,
+    downloads: Iterable[str] = (),
+) -> str:
     copy_fixture = ""
     if copy_blocks is not None:
         blocks = "\n".join(
@@ -1013,6 +1166,10 @@ def fixture_page(lang: str, copy_blocks: tuple[str, str, str] | None = None) -> 
           <li>Open <strong>Add knowledge</strong> &gt; <strong>Public websites</strong>.</li>
 {blocks}
   </ol>"""
+    links = "".join(
+        f'      <a href="{BASE_URL}/{relative}">Download {Path(relative).name}</a>\n'
+        for relative in downloads
+    )
     return f"""<!doctype html>
 <html lang="{lang}">
 <head>
@@ -1026,8 +1183,11 @@ def fixture_page(lang: str, copy_blocks: tuple[str, str, str] | None = None) -> 
 <body>
   <header class="site-header"><a href="{BASE_URL}/">Home</a><button id="theme-toggle" type="button">Auto</button></header>
   <main class="site-main">
-    <h1 id="fixture">Fixture</h1>
+    <div class="site-wrap markdown-body">
+      <h1 id="fixture">Fixture</h1>
+      <div class="nested-code"><span>Nested content</span></div>
 {copy_fixture}
+{links}    </div>
   </main>
   <script defer src="{BASE_URL}/assets/site.js?v=fixture"></script>
 </body>
@@ -1065,7 +1225,7 @@ defaults:
       layout: default
 """,
     )
-    write_fixture_file(docs_dir / "_layouts/default.html", "<html></html>\n")
+    write_fixture_file(docs_dir / "_layouts/default.html", fixture_layout())
     for relative in TRAINER_DOCS | EXPECTED_MARKDOWN_FILES:
         lang = "zh-Hant" if "/zh-tw/" in relative else "zh-Hans" if "/zh-cn/" in relative else "en"
         write_fixture_file(
@@ -1073,7 +1233,8 @@ defaults:
             f"---\nlayout: default\ntitle: Fixture\nlang: {lang}\n---\n\n# Fixture\n",
         )
     for relative in EXPECTED_STATIC_FILES:
-        write_fixture_file(docs_dir / relative, f"fixture:{relative}\n")
+        source = fixture_site_js() if relative == "assets/site.js" else f"fixture:{relative}\n"
+        write_fixture_file(docs_dir / relative, source)
     for relative in EXPECTED_STATIC_FILES:
         destination = site_dir / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
@@ -1081,11 +1242,13 @@ defaults:
     for relative in GENERATED_OUTPUT_FILES:
         write_fixture_file(site_dir / relative, f"fixture-theme:{relative}\n")
     for relative in EXPECTED_HTML_FILES:
+        downloads = DOWNLOADABLE_STATIC_FILES if relative == "index.html" else ()
         write_fixture_file(
             site_dir / relative,
             fixture_page(
                 expected_language(relative),
                 expected_public_website_copy_blocks(relative),
+                downloads,
             ),
         )
     return docs_dir, site_dir
@@ -1131,6 +1294,17 @@ def self_test() -> None:
                 f"# Trainer-only canary for {relative}\n\nDO NOT PUBLISH\n",
             )
         verify_source(docs_dir)
+        verify_site(docs_dir, site_dir)
+        pdf_download = min(
+            relative
+            for relative in DOWNLOADABLE_STATIC_FILES
+            if relative.endswith(".pdf")
+        )
+        replace_in_file(
+            site_dir / "index.html",
+            f'href="{BASE_URL}/{pdf_download}"',
+            f'href="{BASE_URL}/{pdf_download}?v=1#page=2"',
+        )
         verify_site(docs_dir, site_dir)
         stage_dir = root / ".pages-source"
         stage_source(docs_dir, stage_dir)
@@ -1329,6 +1503,67 @@ def self_test() -> None:
         reject_nested_copy_code,
         "nested <code> elements",
     )
+    cases += 1
+
+    temporary, docs_dir, site_dir = fixture()
+    replace_in_file(
+        docs_dir / "assets/site.js",
+        "function enhanceFileDownloadLinks(win, doc)",
+        "function brokenFileDownloadLinks()",
+    )
+    expect_rejected(
+        "missing enhancer source function",
+        lambda: verify_source(docs_dir),
+        "missing file-download enhancer function",
+    )
+    temporary.cleanup()
+    cases += 1
+
+    temporary, docs_dir, site_dir = fixture()
+    replace_in_file(
+        docs_dir / "assets/site.js",
+        "csv|docx?|pdf|pptx?",
+        "csv|docx?|pptx?",
+    )
+    expect_rejected(
+        "missing PDF extension",
+        lambda: verify_source(docs_dir),
+        "DOWNLOAD_FILE_EXT_RE does not match .pdf",
+    )
+    temporary.cleanup()
+    cases += 1
+
+    temporary, docs_dir, site_dir = fixture()
+    replace_in_file(
+        site_dir / "index.html",
+        f'  <script defer src="{BASE_URL}/assets/site.js?v=fixture"></script>\n',
+        "",
+    )
+    expect_rejected(
+        "missing rendered site script",
+        lambda: verify_site(docs_dir, site_dir),
+        "missing or duplicate /PL-7008/assets/site.js script",
+    )
+    temporary.cleanup()
+    cases += 1
+
+    temporary, docs_dir, site_dir = fixture()
+    first_download = sorted(DOWNLOADABLE_STATIC_FILES)[0]
+    link = (
+        f'      <a href="{BASE_URL}/{first_download}">'
+        f"Download {Path(first_download).name}</a>"
+    )
+    replace_in_file(
+        site_dir / "index.html",
+        link,
+        f'    </div>\n{link}\n    <div class="markdown-body">',
+    )
+    expect_rejected(
+        "download outside markdown body",
+        lambda: verify_site(docs_dir, site_dir),
+        "download target is outside .markdown-body",
+    )
+    temporary.cleanup()
     cases += 1
 
     temporary, docs_dir, site_dir = fixture()
@@ -1732,8 +1967,8 @@ def self_test() -> None:
     temporary, docs_dir, site_dir = fixture()
     replace_in_file(
         docs_dir / "_layouts/default.html",
-        "<html></html>",
-        '{% include_relative "../teaching-guide.md" %}',
+        "<body>",
+        '<body>{% include_relative "../teaching-guide.md" %}',
     )
     expect_rejected(
         "trainer include",

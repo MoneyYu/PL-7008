@@ -1279,7 +1279,7 @@ def validate_table_prompt_copy_contract(
     layout: str, script: str, stylesheet: str,
 ) -> None:
     require(
-        "site.js?v=20261208-2" in layout,
+        "site.js?v=20261208-3" in layout,
         "default layout must load the table prompt Copy enhancement script",
     )
     require(
@@ -1916,7 +1916,7 @@ def validator_self_tests() -> None:
 
     table_copy_layout = "\n".join(
         (
-            "site.js?v=20261208-2",
+            "site.js?v=20261208-3",
             "site.css?v=20261208-2",
         )
     )
@@ -1943,6 +1943,17 @@ def validator_self_tests() -> None:
     )
     validate_table_prompt_copy_contract(
         table_copy_layout, table_copy_script, table_copy_styles,
+    )
+    expect_site_error(
+        lambda: validate_table_prompt_copy_contract(
+            table_copy_layout.replace(
+                "site.js?v=20261208-3",
+                "site.js?v=20261208-2",
+            ),
+            table_copy_script,
+            table_copy_styles,
+        ),
+        "table prompt Copy enhancement script",
     )
     expect_site_error(
         lambda: validate_table_prompt_copy_contract(

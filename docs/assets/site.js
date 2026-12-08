@@ -2,6 +2,7 @@
   "use strict";
 
   const STORAGE_KEY = "pl7008-theme";
+  const DOWNLOAD_FILE_EXT_RE = /\.(?:csv|docx?|pdf|pptx?|xlsx?|zip)$/i;
 
   function normalizeMode(value) {
     return value === "light" || value === "dark" || value === "system"
@@ -402,6 +403,49 @@
     });
   }
 
+  function enhanceFileDownloadLinks(win, doc) {
+    doc.querySelectorAll(".markdown-body a[href]").forEach((anchor) => {
+      const href = (anchor.getAttribute("href") || "").trim();
+      if (!href || href.startsWith("#")) return;
+
+      let url;
+      try {
+        url = new win.URL(href, win.location.href);
+      } catch (_error) {
+        return;
+      }
+      if (!["http:", "https:", "file:"].includes(url.protocol)) return;
+
+      let pathname = url.pathname;
+      try {
+        pathname = decodeURIComponent(pathname);
+      } catch (_error) {
+        // Keep the browser-normalized path when percent-decoding fails.
+      }
+      if (!DOWNLOAD_FILE_EXT_RE.test(pathname)) return;
+
+      anchor.setAttribute("target", "_blank");
+      anchor.removeAttribute("download");
+
+      const seenRel = new Set();
+      const relTokens = (anchor.getAttribute("rel") || "")
+        .split(/\s+/)
+        .filter((token) => {
+          const key = token.toLowerCase();
+          if (!token || seenRel.has(key)) return false;
+          seenRel.add(key);
+          return true;
+        });
+      for (const token of ["noopener", "noreferrer"]) {
+        if (!seenRel.has(token)) {
+          relTokens.push(token);
+          seenRel.add(token);
+        }
+      }
+      anchor.setAttribute("rel", relTokens.join(" "));
+    });
+  }
+
   function enhanceDoneCells(doc) {
     doc.querySelectorAll(".markdown-body table td").forEach((cell) => {
       const raw = cell.textContent.trim().toLowerCase();
@@ -430,6 +474,8 @@
       ensureCopyStatus(doc));
     runSafely(win, "copy button enhancement failed", () =>
       addCopyButtons(win, doc));
+    runSafely(win, "file download link enhancement failed", () =>
+      enhanceFileDownloadLinks(win, doc));
     runSafely(win, "table prompt Copy enhancement failed", () =>
       addTablePromptCopyButtons(win, doc));
     runSafely(win, "callout enhancement failed", () =>
@@ -457,6 +503,7 @@
       ensureCopyStatus,
       enhanceCallouts,
       enhanceDoneCells,
+      enhanceFileDownloadLinks,
       getNextMode,
       getThemeStrings,
       initThemeToggle,

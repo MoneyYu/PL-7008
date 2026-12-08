@@ -32,16 +32,19 @@ jobs:
           pages_workflow_oid="$(git rev-parse --verify HEAD:.github/workflows/pages.yml)"
           production_workflow_oid="$(git rev-parse --verify HEAD:.github/workflows/pages-production.yml)"
           verifier_oid="$(git rev-parse --verify HEAD:scripts/verify_pages_site.py)"
+          download_test_oid="$(git rev-parse --verify HEAD:scripts/test_download_links.mjs)"
           test -n "$docs_oid"
           test -n "$pages_workflow_oid"
           test -n "$production_workflow_oid"
           test -n "$verifier_oid"
+          test -n "$download_test_oid"
           fingerprint="$(
             printf '%s\n' \
               "$docs_oid" \
               "$pages_workflow_oid" \
               "$production_workflow_oid" \
-              "$verifier_oid" |
+              "$verifier_oid" \
+              "$download_test_oid" |
               sha256sum |
               cut -d ' ' -f 1
           )"
@@ -61,7 +64,9 @@ jobs:
           destination: ./_site
 
       - name: Verify generated site
-        run: python3 scripts/verify_pages_site.py --docs-dir ./docs --site-dir ./_site
+        run: |
+          python3 scripts/verify_pages_site.py --docs-dir ./docs --site-dir ./_site
+          node scripts/test_download_links.mjs --site-dir ./_site
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
@@ -94,16 +99,19 @@ jobs:
           pages_workflow_oid="$(git rev-parse --verify HEAD:.github/workflows/pages.yml)"
           production_workflow_oid="$(git rev-parse --verify HEAD:.github/workflows/pages-production.yml)"
           verifier_oid="$(git rev-parse --verify HEAD:scripts/verify_pages_site.py)"
+          download_test_oid="$(git rev-parse --verify HEAD:scripts/test_download_links.mjs)"
           test -n "$docs_oid"
           test -n "$pages_workflow_oid"
           test -n "$production_workflow_oid"
           test -n "$verifier_oid"
+          test -n "$download_test_oid"
           current="$(
             printf '%s\n' \
               "$docs_oid" \
               "$pages_workflow_oid" \
               "$production_workflow_oid" \
-              "$verifier_oid" |
+              "$verifier_oid" \
+              "$download_test_oid" |
               sha256sum |
               cut -d ' ' -f 1
           )"
