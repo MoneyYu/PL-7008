@@ -8,7 +8,7 @@ lang: en
 
 **English** \| [繁體中文](../zh-tw/index.md) \| [简体中文](../zh-cn/index.md)
 
-[← Electronics Manufacturing Labs](../../index.md) · [Language chooser](../index.md)
+[← Electronics Manufacturing Labs](../../index.md)
 
 ## About this lab
 
@@ -32,10 +32,8 @@ You learn to:
 
 Use these values exactly:
 
-```text
-Name: FATP Operations Assistant
-Description: Answers Tailwind Traders FATP operations, HR policy, inventory, and approved workflow questions; later labs add connected specialists for active-case checklists.
-```
+- **Name:** `FATP Operations Assistant`
+- **Description:** `Answers Tailwind Traders FATP operations, HR policy, inventory, and approved workflow questions; later labs add connected specialists for active-case checklists.`
 
 The ownership model is cumulative:
 
@@ -62,7 +60,17 @@ Do not create a differently named replacement agent in a later lab.
 
 1. Open [Copilot Studio](https://copilotstudio.microsoft.com/) in the approved environment.
 2. Select **Create an agent** or **+ New agent**.
-3. Enter the exact name and description above.
+3. Enter **Name**:
+
+   ```text
+   FATP Operations Assistant
+   ```
+
+   Enter **Description**:
+
+   ```text
+   Answers Tailwind Traders FATP operations, HR policy, inventory, and approved workflow questions; later labs add connected specialists for active-case checklists.
+   ```
 4. Select the approved solution, then **Create**.
 5. Open **Build** and confirm **Microsoft Copilot harness**.
 6. Open **Settings** > **Security** and confirm **Authenticate with Microsoft**.

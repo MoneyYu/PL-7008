@@ -8,7 +8,7 @@ lang: zh-Hans
 
 [English](../en/index.md) \| [繁體中文](../zh-tw/index.md) \| **简体中文**
 
-[← 返回汽车制造业动手实验](../../zh-cn/index.md) · [实验语言](../index.md)
+[← 返回汽车制造业动手实验](../../zh-cn/index.md)
 
 ## 关于本实验
 
@@ -54,12 +54,20 @@ lang: zh-Hans
 1. 在经典 [Copilot Studio](https://copilotstudio.microsoft.com/) 选择 **Agents** > **+ Create blank agent**。
 2. 输入：
 
-   | 字段 | 值 |
-   |---|---|
-   | Name | `IATF Quality & PPAP Specialist` |
-   | Schema name | `iatfspecialist` |
-   | Language | `English (United States)` |
-   | Solution | 获准的 **Lab Exercises** Solution |
+   **Name**
+
+   ```text
+   IATF Quality & PPAP Specialist
+   ```
+
+   **Schema name**
+
+   ```text
+   iatfspecialist
+   ```
+
+   - **Language:** `English (United States)`
+   - **Solution:** `Lab Exercises`
 
 3. Description 设为：
 
@@ -103,12 +111,20 @@ lang: zh-Hans
 
 1. 创建第二个空白智能体：
 
-   | 字段 | 值 |
-   |---|---|
-   | Name | `HV Safety & LOTO Specialist` |
-   | Schema name | `hvsafetyspecialist` |
-   | Language | `English (United States)` |
-   | Solution | 获准的 **Lab Exercises** Solution |
+   **Name**
+
+   ```text
+   HV Safety & LOTO Specialist
+   ```
+
+   **Schema name**
+
+   ```text
+   hvsafetyspecialist
+   ```
+
+   - **Language:** `English (United States)`
+   - **Solution:** `Lab Exercises`
 
 2. Description 设为：
 

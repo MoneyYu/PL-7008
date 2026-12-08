@@ -8,7 +8,7 @@ lang: zh-Hans
 
 [English](../en/index.md) \| [繁體中文](../zh-tw/index.md) \| **简体中文**
 
-[← 返回电子制造业动手实验](../../zh-cn/index.md) · [实验语言](../index.md)
+[← 返回电子制造业动手实验](../../zh-cn/index.md)
 
 ## 关于本实验
 
@@ -32,10 +32,8 @@ lang: zh-Hans
 
 精确使用：
 
-```text
-Name: FATP Operations Assistant
-Description: Answers Tailwind Traders FATP operations, HR policy, inventory, and approved workflow questions; later labs add connected specialists for active-case checklists.
-```
+- **Name:** `FATP Operations Assistant`
+- **Description:** `Answers Tailwind Traders FATP operations, HR policy, inventory, and approved workflow questions; later labs add connected specialists for active-case checklists.`
 
 累积所有权如下：
 
@@ -62,7 +60,17 @@ Description: Answers Tailwind Traders FATP operations, HR policy, inventory, and
 
 1. 在已批准 environment 打开 [Copilot Studio](https://copilotstudio.microsoft.com/)。
 2. 选择 **Create an agent** 或 **+ New agent**。
-3. 精确输入上方 Name 和 Description。
+3. 输入 **Name**：
+
+   ```text
+   FATP Operations Assistant
+   ```
+
+   输入 **Description**：
+
+   ```text
+   Answers Tailwind Traders FATP operations, HR policy, inventory, and approved workflow questions; later labs add connected specialists for active-case checklists.
+   ```
 4. 选择已批准 solution，然后 **Create**。
 5. 打开 **Build**，确认 **Microsoft Copilot harness**。
 6. 打开 **Settings** > **Security**，确认 **Authenticate with Microsoft**。

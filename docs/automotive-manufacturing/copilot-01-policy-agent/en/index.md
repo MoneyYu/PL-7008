@@ -8,7 +8,7 @@ lang: en
 
 **English** \| [繁體中文](../zh-tw/index.md) \| [简体中文](../zh-cn/index.md)
 
-[← Automotive Manufacturing Labs](../../index.md) · [Lab languages](../index.md)
+[← Automotive Manufacturing Labs](../../index.md)
 
 ## About this lab
 
@@ -32,12 +32,20 @@ Create **`EV Launch Operations Assistant`** once in the **Microsoft Copilot harn
 2. Select **Home** > **Agent**, or **Agents** > **New agent**. If the configuration dialog offers a solution, select **Lab Exercises**.
 3. Create the agent with:
 
-   | Field | Value |
-   |---|---|
-   | Name | `EV Launch Operations Assistant` |
-   | Description | `Supports EV launch operations with HR policy, public context, sourced operating guidance, exact inventory lookup, and confirmed workflow actions.` |
-   | Primary language | `English (United States)` |
-   | Harness | `Microsoft Copilot` |
+   **Name**
+
+   ```text
+   EV Launch Operations Assistant
+   ```
+
+   **Description**
+
+   ```text
+   Supports EV launch operations with HR policy, public context, sourced operating guidance, exact inventory lookup, and confirmed workflow actions.
+   ```
+
+   - **Primary language:** `English (United States)`
+   - **Harness:** `Microsoft Copilot`
 
 4. Use this starting **Instructions**. Keep its wording natural and cumulative:
 

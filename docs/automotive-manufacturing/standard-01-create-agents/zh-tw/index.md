@@ -8,7 +8,7 @@ lang: zh-Hant
 
 [English](../en/index.md) \| **繁體中文** \| [简体中文](../zh-cn/index.md)
 
-[← 返回汽車製造業實作 Lab](../../zh-tw/index.md) · [Lab 語言](../index.md)
+[← 返回汽車製造業實作 Lab](../../zh-tw/index.md)
 
 ## 關於此 Lab
 
@@ -54,12 +54,20 @@ lang: zh-Hant
 1. 選取 **Agents** > **+ Create blank agent**。
 2. 輸入以下精確值：
 
-   | 欄位 | 值 |
-   |---|---|
-   | Name | `EV Launch Operations Agent` |
-   | Schema name | `evlaunchops` |
-   | Primary language | `English (United States)` |
-   | Solution | 核准的 **Lab Exercises** Solution |
+   **Name**
+
+   ```text
+   EV Launch Operations Agent
+   ```
+
+   **Schema name**
+
+   ```text
+   evlaunchops
+   ```
+
+   - **Primary language:** `English (United States)`
+   - **Solution:** `Lab Exercises`
 
    選取 **Create**。後續 Standard Labs 不要建立另一個副本。
 

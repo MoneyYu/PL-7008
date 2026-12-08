@@ -8,7 +8,7 @@ lang: en
 
 **English** \| [繁體中文](../zh-tw/index.md) \| [简体中文](../zh-cn/index.md)
 
-[← Back to Electronics Manufacturing Labs](../../index.md) · [Language chooser](../index.md)
+[← Back to Electronics Manufacturing Labs](../../index.md)
 
 ## About this lab
 
@@ -32,10 +32,8 @@ You learn to:
 
 Do not create a replacement main agent in later labs. Keep these identifiers unchanged:
 
-```text
-Name: FATP Operations Agent
-Schema name: fatpops
-```
+- **Name:** `FATP Operations Agent`
+- **Schema name:** `fatpops`
 
 The ownership model you build toward is:
 
@@ -94,12 +92,20 @@ Keep this inspection short: no more than 10 minutes.
 1. Return to **Agents** > **+ Create blank agent**.
 2. Set:
 
+   **Name**
+
    ```text
-   Name: FATP Operations Agent
-   Language: English (United States)
-   Solution: Lab Exercises
-   Schema name: fatpops
+   FATP Operations Agent
    ```
+
+   **Schema name**
+
+   ```text
+   fatpops
+   ```
+
+   - **Language:** `English (United States)`
+   - **Solution:** `Lab Exercises`
 
 3. Select **Create** and wait for provisioning.
 

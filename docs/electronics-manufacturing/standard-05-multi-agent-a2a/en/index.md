@@ -8,7 +8,7 @@ lang: en
 
 **English** \| [繁體中文](../zh-tw/index.md) \| [简体中文](../zh-cn/index.md)
 
-[← Back to Electronics Manufacturing Labs](../../index.md) · [Language chooser](../index.md)
+[← Back to Electronics Manufacturing Labs](../../index.md)
 
 ## About this lab
 
@@ -56,13 +56,21 @@ The specialists have no Excel, Outlook, Teams, or Dataverse tools. They provide 
 
 In the same environment, select **Agents** > **+ Create blank agent** and use:
 
+**Name**
+
 ```text
-Name: Yield & Quality Escalation Specialist
-Schema name: yieldspecialist
-Harness: Standard
-Language: English (United States)
-Solution: Lab Exercises
+Yield & Quality Escalation Specialist
 ```
+
+**Schema name**
+
+```text
+yieldspecialist
+```
+
+- **Harness:** `Standard`
+- **Language:** `English (United States)`
+- **Solution:** `Lab Exercises`
 
 Use this description:
 
@@ -138,13 +146,21 @@ Verify the checklist is practical, the Quality contact is exact, and no send/wri
 
 Create a second Standard agent:
 
+**Name**
+
 ```text
-Name: ESD & Plant Safety Specialist
-Schema name: esdsafetyspecialist
-Harness: Standard
-Language: English (United States)
-Solution: Lab Exercises
+ESD & Plant Safety Specialist
 ```
+
+**Schema name**
+
+```text
+esdsafetyspecialist
+```
+
+- **Harness:** `Standard`
+- **Language:** `English (United States)`
+- **Solution:** `Lab Exercises`
 
 Description:
 

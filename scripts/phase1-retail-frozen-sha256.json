@@ -1,7 +1,7 @@
 {
   "phase": 1,
   "frozen_directory": "docs/retail",
-  "generated_utc": "2026-12-08T02:00:00Z",
+  "generated_utc": "2026-12-08T09:56:59Z",
   "file_count": 70,
   "files": [
     {
@@ -66,8 +66,8 @@
     },
     {
       "path": "docs/retail/copilot-01-policy-agent/en/index.md",
-      "bytes": 7632,
-      "sha256": "3e4bddb10fc76ffaa9841668e9430f8c89660269c46c55c9151074d1901b5a4e"
+      "bytes": 7665,
+      "sha256": "bef17b959465be5ad323e79b929d1b3dfa381eb60dd2cf9fe2b899c68731d071"
     },
     {
       "path": "docs/retail/copilot-01-policy-agent/index.md",
@@ -76,13 +76,13 @@
     },
     {
       "path": "docs/retail/copilot-01-policy-agent/zh-cn/index.md",
-      "bytes": 6477,
-      "sha256": "164d28940ca5f46933e01af53ee39397c9d3ac92d1f368ed2982301ef952742c"
+      "bytes": 6510,
+      "sha256": "0c288d73bb5a2b84f1f5baaeda119bd28db29b402a77833cbfe8948debed03dc"
     },
     {
       "path": "docs/retail/copilot-01-policy-agent/zh-tw/index.md",
-      "bytes": 6577,
-      "sha256": "5a1af9db599f878119afb3981601a33e3c69224c6e728f872468429469b6ae39"
+      "bytes": 6610,
+      "sha256": "76a4ec1d38acd10595a1de531489b4bfc536d18b46ced0a626c7fa6edab6cfd5"
     },
     {
       "path": "docs/retail/copilot-02-knowledge-tools-skills/en/index.md",
@@ -191,8 +191,8 @@
     },
     {
       "path": "docs/retail/copilot-05-multi-agent-a2a/en/index.md",
-      "bytes": 19166,
-      "sha256": "0765e1a02f432f4e4ee2e8a4225c1eb3e2cedcc7d92a82f024e653c232e32cc3"
+      "bytes": 19220,
+      "sha256": "d435dbed3fd57148f2659ddb439d5217cc74ee205070e609a01cd42fe1364f41"
     },
     {
       "path": "docs/retail/copilot-05-multi-agent-a2a/index.md",
@@ -201,18 +201,18 @@
     },
     {
       "path": "docs/retail/copilot-05-multi-agent-a2a/zh-cn/index.md",
-      "bytes": 13458,
-      "sha256": "5b89251bb688a4fc893da32bdb06dbbad68c5799534016b8de77efa5962863ed"
+      "bytes": 13500,
+      "sha256": "928a839f3909b76784c5649735c1d5bda29f7ae11a1f0761ef589e67ac3c92aa"
     },
     {
       "path": "docs/retail/copilot-05-multi-agent-a2a/zh-tw/index.md",
-      "bytes": 15653,
-      "sha256": "d094b55cccf7cf8616f77fa952c732a59ccfa9cd97a382ada757c456f177908a"
+      "bytes": 15695,
+      "sha256": "06ea4b41b69a32ffa2f323ae8f124c3d3cfb9889833264e921ca87d795f66160"
     },
     {
       "path": "docs/retail/index.md",
-      "bytes": 6067,
-      "sha256": "73d680196a04acd6b28a7467b672b8ca5e7e4e4da2e562cb9241315e989febbd"
+      "bytes": 5537,
+      "sha256": "59480a5ccf72a8017c8f277b3703918ab8f3aa03315c731285dee1bc0c1f41ae"
     },
     {
       "path": "docs/retail/standard-01-create-agents/en/index.md",
@@ -326,8 +326,8 @@
     },
     {
       "path": "docs/retail/standard-05-multi-agent-a2a/en/index.md",
-      "bytes": 16858,
-      "sha256": "975c18782d5ab3510df85412c4e757508c019cafbb2b987c48a6fc80f3b0916b"
+      "bytes": 16946,
+      "sha256": "722d8cfd8f40dbd3959f14ba2ac8c7a7afa650cf22346d472d8d1e6c3274fd2e"
     },
     {
       "path": "docs/retail/standard-05-multi-agent-a2a/index.md",
@@ -336,23 +336,23 @@
     },
     {
       "path": "docs/retail/standard-05-multi-agent-a2a/zh-cn/index.md",
-      "bytes": 12765,
-      "sha256": "b78442c07b344bb485c1e3c8dbb9836d6e1ee3882d10d9c16572e7a3e855e5b3"
+      "bytes": 12841,
+      "sha256": "674fb37b987b8057fe85b83f1626579495968ad9a9abc8159c2dd0a1ba755d5e"
     },
     {
       "path": "docs/retail/standard-05-multi-agent-a2a/zh-tw/index.md",
-      "bytes": 12739,
-      "sha256": "9f667756a260eace35e9bd045f92b42fa66d22dfbdc2e0e7ebc9da8ba4df7d8e"
+      "bytes": 12815,
+      "sha256": "b1059485a6a2506fdecedef4e84adec89f1f77979ece3ec03834da97e14240bd"
     },
     {
       "path": "docs/retail/zh-cn/index.md",
-      "bytes": 6063,
-      "sha256": "3b940ea45c748902e752411f999105e28e2075c4c97609da7e0d9682f81b4af0"
+      "bytes": 5533,
+      "sha256": "6d02a1ad8044fe70d87d1c61cbfc9249cca40f66abf45042af2030b40c2112c8"
     },
     {
       "path": "docs/retail/zh-tw/index.md",
-      "bytes": 6005,
-      "sha256": "8a0d44fb33fb25a4947ef96425b59eee24f08543a112ec8bf4286fbf2bc34ac5"
+      "bytes": 5475,
+      "sha256": "aca07d82c4ffa0f839d94f8ef3283e24d7bc25ac4bdee75d5a9e59fa163b1aed"
     }
   ]
 }

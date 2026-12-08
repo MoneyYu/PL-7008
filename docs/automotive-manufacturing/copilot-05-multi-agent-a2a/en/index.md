@@ -8,7 +8,7 @@ lang: en
 
 **English** \| [繁體中文](../zh-tw/index.md) \| [简体中文](../zh-cn/index.md)
 
-[← Automotive Manufacturing Labs](../../index.md) · [Lab languages](../index.md)
+[← Automotive Manufacturing Labs](../../index.md)
 
 ## About this lab
 
@@ -58,13 +58,21 @@ A specialist returns a practical checklist and contact. It does not send mail, p
 1. In [Copilot Studio](https://copilotstudio.microsoft.com/) select **Agents** > **New agent** > **Create blank agent** in the approved environment.
 2. Create:
 
-   | Field | Value |
-   |---|---|
-   | Name | `IATF Quality & PPAP Specialist` |
-   | Description | `Handles active PPAP, torque-traceability, and containment cases that need an in-progress checklist and Vehicle Quality escalation route.` |
-   | Harness | `Microsoft Copilot` |
-   | Language | `English (United States)` |
-   | Solution | **Lab Exercises** |
+   **Name**
+
+   ```text
+   IATF Quality & PPAP Specialist
+   ```
+
+   **Description**
+
+   ```text
+   Handles active PPAP, torque-traceability, and containment cases that need an in-progress checklist and Vehicle Quality escalation route.
+   ```
+
+   - **Harness:** `Microsoft Copilot`
+   - **Language:** `English (United States)`
+   - **Solution:** `Lab Exercises`
 
 3. Replace **Instructions** with:
 
@@ -99,13 +107,21 @@ A specialist returns a practical checklist and contact. It does not send mail, p
 
 1. Create a second blank Microsoft Copilot agent:
 
-   | Field | Value |
-   |---|---|
-   | Name | `HV Safety & LOTO Specialist` |
-   | Description | `Handles active HV isolation, battery thermal-warning, stored-energy, and LOTO cases that need an in-progress checklist and HV Safety escalation route.` |
-   | Harness | `Microsoft Copilot` |
-   | Language | `English (United States)` |
-   | Solution | **Lab Exercises** |
+   **Name**
+
+   ```text
+   HV Safety & LOTO Specialist
+   ```
+
+   **Description**
+
+   ```text
+   Handles active HV isolation, battery thermal-warning, stored-energy, and LOTO cases that need an in-progress checklist and HV Safety escalation route.
+   ```
+
+   - **Harness:** `Microsoft Copilot`
+   - **Language:** `English (United States)`
+   - **Solution:** `Lab Exercises`
 
 2. Replace **Instructions** with:
 

@@ -30,16 +30,16 @@ Use a Microsoft Entra work or school account and one persistent Power Platform t
 
 | Track / module | Retail lab | Additional prerequisites for the full exercise |
 |---|---|---|
-| Standard · M01 | [Mega Sale Operations Agent](standard-01-create-agents/en/index.md) · [Languages](standard-01-create-agents/index.md) | Template/public-website access and permission to publish to **Demo website**. |
-| Standard · M02 | [Ask HR Leave Pre-check](standard-02-manage-topics/en/index.md) · [Languages](standard-02-manage-topics/index.md) | HR policy PDF, file knowledge, custom entities/topics, and an approved Outlook connection for the optional email step. |
-| Standard · M03 | [Dataverse Catalog Knowledge](standard-03-manage-knowledge/en/index.md) · [Languages](standard-03-manage-knowledge/index.md) | **Environment Maker**, Dataverse access, and permission to import and search the 1,500-row catalog; Microsoft authentication and Teams publication. |
-| Standard · M04 | [Issue Reporting and Agent Flows](standard-04-workflow-tools/en/index.md) · [Languages](standard-04-workflow-tools/index.md) | Agent-flow permission, an approved Teams or Outlook destination, OneDrive for Business, and **Excel Online (Business)** for the 1,500-row tracker. |
-| Standard · Lab 05 | [Connected Agents A2A Capstone](standard-05-multi-agent-a2a/en/index.md) · [Languages](standard-05-multi-agent-a2a/index.md) | Keep the same `Mega Sale Operations Agent`, create two same-environment specialists, and publish/test them in Teams. |
-| Copilot · Lab 01 | [Retail Operations Assistant Foundations](copilot-01-policy-agent/en/index.md) · [Languages](copilot-01-policy-agent/index.md) | HR policy PDF, file/public-website knowledge, and persistent access to the selected environment. |
-| Copilot · Lab 02 | [Dataverse Inventory, OData, and Skill](copilot-02-knowledge-tools-skills/en/index.md) · [Languages](copilot-02-knowledge-tools-skills/index.md) | Dataverse table/import permission for the 1,500-row inventory; **Microsoft Dataverse** `List rows`; Skill upload; verified connector/DLP policy. |
-| Copilot · Lab 03 | [Retail Alert Workflow](copilot-03-workflow-automation/en/index.md) · [Languages](copilot-03-workflow-automation/index.md) | Workflow permission and one exact approved Teams channel or Outlook mailbox. |
-| Copilot · Lab 04 | [Evaluate and Publish](copilot-04-evaluate-publish/en/index.md) · [Languages](copilot-04-evaluate-publish/index.md) | **Evaluate** with **Classification** and **Capability use**, a working Dataverse inventory tool, and Teams publication permission. |
-| Copilot · Lab 05 | [Connected Agents A2A Capstone](copilot-05-multi-agent-a2a/en/index.md) · [Languages](copilot-05-multi-agent-a2a/index.md) | Keep the same `Retail Operations Assistant`, connect two published specialists, rerun Lab 04 tests, and verify delegation in Preview and Teams. |
+| Standard · M01 | [Mega Sale Operations Agent](standard-01-create-agents/en/index.md) | Template/public-website access and permission to publish to **Demo website**. |
+| Standard · M02 | [Ask HR Leave Pre-check](standard-02-manage-topics/en/index.md) | HR policy PDF, file knowledge, custom entities/topics, and an approved Outlook connection for the optional email step. |
+| Standard · M03 | [Dataverse Catalog Knowledge](standard-03-manage-knowledge/en/index.md) | **Environment Maker**, Dataverse access, and permission to import and search the 1,500-row catalog; Microsoft authentication and Teams publication. |
+| Standard · M04 | [Issue Reporting and Agent Flows](standard-04-workflow-tools/en/index.md) | Agent-flow permission, an approved Teams or Outlook destination, OneDrive for Business, and **Excel Online (Business)** for the 1,500-row tracker. |
+| Standard · Lab 05 | [Connected Agents A2A Capstone](standard-05-multi-agent-a2a/en/index.md) | Keep the same `Mega Sale Operations Agent`, create two same-environment specialists, and publish/test them in Teams. |
+| Copilot · Lab 01 | [Retail Operations Assistant Foundations](copilot-01-policy-agent/en/index.md) | HR policy PDF, file/public-website knowledge, and persistent access to the selected environment. |
+| Copilot · Lab 02 | [Dataverse Inventory, OData, and Skill](copilot-02-knowledge-tools-skills/en/index.md) | Dataverse table/import permission for the 1,500-row inventory; **Microsoft Dataverse** `List rows`; Skill upload; verified connector/DLP policy. |
+| Copilot · Lab 03 | [Retail Alert Workflow](copilot-03-workflow-automation/en/index.md) | Workflow permission and one exact approved Teams channel or Outlook mailbox. |
+| Copilot · Lab 04 | [Evaluate and Publish](copilot-04-evaluate-publish/en/index.md) | **Evaluate** with **Classification** and **Capability use**, a working Dataverse inventory tool, and Teams publication permission. |
+| Copilot · Lab 05 | [Connected Agents A2A Capstone](copilot-05-multi-agent-a2a/en/index.md) | Keep the same `Retail Operations Assistant`, connect two published specialists, rerun Lab 04 tests, and verify delegation in Preview and Teams. |
 
 > [!NOTE]
 > Keep the supplied 1,500-row datasets, agents, connections, and action destinations in an approved persistent environment. Verify every Teams, Outlook, Dataverse, or OneDrive target before an action.

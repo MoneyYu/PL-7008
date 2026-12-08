@@ -1,7 +1,7 @@
 {
   "phase": 2,
   "frozen_directory": "docs/electronics-manufacturing",
-  "generated_utc": "2026-12-08T11:06:08Z",
+  "generated_utc": "2026-12-08T13:01:44Z",
   "file_count": 70,
   "files": [
     {
@@ -66,8 +66,8 @@
     },
     {
       "path": "docs/electronics-manufacturing/copilot-01-policy-agent/en/index.md",
-      "bytes": 9054,
-      "sha256": "6cd6e1de1cc0bb4fa0ff78f46c86c17a8ccae0228b7456c924a77e50b48ffa73"
+      "bytes": 9254,
+      "sha256": "ed36847d3e12385b730108541f77e10a73a6f323c45c06345f22c010c15f2416"
     },
     {
       "path": "docs/electronics-manufacturing/copilot-01-policy-agent/index.md",
@@ -76,13 +76,13 @@
     },
     {
       "path": "docs/electronics-manufacturing/copilot-01-policy-agent/zh-cn/index.md",
-      "bytes": 8324,
-      "sha256": "4f72e61ca746d265dfb8458b1f2e10ddc267eeb58448a7091b591de05d1e8bb1"
+      "bytes": 8535,
+      "sha256": "ca6e8ebb7c5111c79d017c793e5c3cc99cd61d915ab698d2151b170533f28628"
     },
     {
       "path": "docs/electronics-manufacturing/copilot-01-policy-agent/zh-tw/index.md",
-      "bytes": 8382,
-      "sha256": "bf55a4b8051ceca4fb39e73845ff6c8410c3ce2d9f43fa1eea1088b974ae8ced"
+      "bytes": 8595,
+      "sha256": "3754a102c86460dd6b44f2812a3dd81444828a661cd57bcda4062beb3c20d2b4"
     },
     {
       "path": "docs/electronics-manufacturing/copilot-02-knowledge-tools-skills/en/Fixture-and-ESD-Policy.pdf",
@@ -96,8 +96,8 @@
     },
     {
       "path": "docs/electronics-manufacturing/copilot-02-knowledge-tools-skills/en/index.md",
-      "bytes": 20047,
-      "sha256": "42b9b6148331accaec435ed22d4c8e5135ac2afe50d58508f32afa3081799c93"
+      "bytes": 20012,
+      "sha256": "c396c40aa6787e609b1a30d82a88ead89ce568b836b1eacfbfa91e7f13039cb5"
     },
     {
       "path": "docs/electronics-manufacturing/copilot-02-knowledge-tools-skills/en/Plant-Fixture-Inventory.csv",
@@ -121,8 +121,8 @@
     },
     {
       "path": "docs/electronics-manufacturing/copilot-02-knowledge-tools-skills/zh-cn/index.md",
-      "bytes": 15114,
-      "sha256": "216a3f12499bea0d2b8f6d366af2870593f227bc90729115ee482f8442ca5604"
+      "bytes": 15083,
+      "sha256": "17bc2c2e9d73f0cff33cc799ffca5620aadeebf6f49b7dd8b0109abcdf6e48ab"
     },
     {
       "path": "docs/electronics-manufacturing/copilot-02-knowledge-tools-skills/zh-cn/Plant-Fixture-Inventory.csv",
@@ -141,8 +141,8 @@
     },
     {
       "path": "docs/electronics-manufacturing/copilot-02-knowledge-tools-skills/zh-tw/index.md",
-      "bytes": 15881,
-      "sha256": "1a565fc70924159c0ca244a74c2127c3848bbcf8be8175845bee775ce2c0fd42"
+      "bytes": 15852,
+      "sha256": "428c4971a26c9d49dfd94468c22c456774a0b156ee6aaa65887e7694174528ff"
     },
     {
       "path": "docs/electronics-manufacturing/copilot-02-knowledge-tools-skills/zh-tw/Plant-Fixture-Inventory.csv",
@@ -151,8 +151,8 @@
     },
     {
       "path": "docs/electronics-manufacturing/copilot-03-workflow-automation/en/index.md",
-      "bytes": 13129,
-      "sha256": "8be3886b4148094342661659338740f21ceadd9383668c9d76b785b44d809ef3"
+      "bytes": 13094,
+      "sha256": "63ea82deed18faeba85eec35aa7b1cdaf18c0862084f88d937b3cb2154d47d4b"
     },
     {
       "path": "docs/electronics-manufacturing/copilot-03-workflow-automation/index.md",
@@ -161,18 +161,18 @@
     },
     {
       "path": "docs/electronics-manufacturing/copilot-03-workflow-automation/zh-cn/index.md",
-      "bytes": 10266,
-      "sha256": "8d81981bcb5b505e5b93eb86680bafda33a52fc2809aad8c0b00bdbf5bf5eb7b"
+      "bytes": 10235,
+      "sha256": "e8d919b403e77cc21e51d602a58627a3f64498c2e42e9d6cc5e68c8ab2e37bc2"
     },
     {
       "path": "docs/electronics-manufacturing/copilot-03-workflow-automation/zh-tw/index.md",
-      "bytes": 10574,
-      "sha256": "0d83c64c7e88033dbcb0258153efe40130e3be3105790029f69abeb91d95317b"
+      "bytes": 10545,
+      "sha256": "8d4e72a3074ac587df482c92d74ea41c6a3eec7db84162aa7fa7ac463cdb7374"
     },
     {
       "path": "docs/electronics-manufacturing/copilot-04-evaluate-publish/en/index.md",
-      "bytes": 11273,
-      "sha256": "b292a6bd3f27c27f797ba822e23c0ad5baf7f6e84c34a8aee2636e44ace3cbe1"
+      "bytes": 11238,
+      "sha256": "33c52423c96f3013503bc46b24a64c85f973920940239656ec6097cdbc7ef2c0"
     },
     {
       "path": "docs/electronics-manufacturing/copilot-04-evaluate-publish/index.md",
@@ -181,18 +181,18 @@
     },
     {
       "path": "docs/electronics-manufacturing/copilot-04-evaluate-publish/zh-cn/index.md",
-      "bytes": 7087,
-      "sha256": "9646bc879ff5a5d3dbb780ab331877cba97597a298cc4a65613e23f21b99f70f"
+      "bytes": 7056,
+      "sha256": "a5ae3eae72b68808d6dec27568ba7f183723f54e776dad5a33bffea1e721a286"
     },
     {
       "path": "docs/electronics-manufacturing/copilot-04-evaluate-publish/zh-tw/index.md",
-      "bytes": 8192,
-      "sha256": "d88dcdc59190e1e5bc1b509566e579b4f2f94faa7e029169a4d39ca5685f8986"
+      "bytes": 8163,
+      "sha256": "012be8d02a478bb8488c96165770d35735d0c4872e8a476bbcb4e2e8bfe0128e"
     },
     {
       "path": "docs/electronics-manufacturing/copilot-05-multi-agent-a2a/en/index.md",
-      "bytes": 18013,
-      "sha256": "68d356b5962203abd99aa409800ba13d3726aeff2be8bc93d6db8a03af916cd5"
+      "bytes": 18020,
+      "sha256": "58e73ef35c3e0ad6bf621baffed46fd201daced005671ff750014c27b37392ca"
     },
     {
       "path": "docs/electronics-manufacturing/copilot-05-multi-agent-a2a/index.md",
@@ -201,23 +201,23 @@
     },
     {
       "path": "docs/electronics-manufacturing/copilot-05-multi-agent-a2a/zh-cn/index.md",
-      "bytes": 14039,
-      "sha256": "9b06382e075f0e60a5ad6e05c04eac1a6b152e45860cf9e96ce576210000ec19"
+      "bytes": 14050,
+      "sha256": "fbee505a099172c3ed4b6131a8850619bfbd8081dd801533d8db8e1d05326330"
     },
     {
       "path": "docs/electronics-manufacturing/copilot-05-multi-agent-a2a/zh-tw/index.md",
-      "bytes": 14953,
-      "sha256": "1116abf890db68be4867eca67096dfb8b75d705399657fd4f705d281376e18fe"
+      "bytes": 14966,
+      "sha256": "232c932234932b00d066c0e4dd1bb131a25b2a73c2fd7b181d66a738a526be08"
     },
     {
       "path": "docs/electronics-manufacturing/index.md",
-      "bytes": 5520,
-      "sha256": "47b70215d011bfd4edb04c30a4bd7e19e4e7fbb8362a3451bf0fb960ea8088bc"
+      "bytes": 4990,
+      "sha256": "63ae3691b671a2904b2e4aa95fd87c2d680c6ffdb9790a922f67905bff2bd961"
     },
     {
       "path": "docs/electronics-manufacturing/standard-01-create-agents/en/index.md",
-      "bytes": 8948,
-      "sha256": "2f656e2ed8b40fe8bc6a9e38274b09bf5cb57cff80b56239eb1961153be4335b"
+      "bytes": 8967,
+      "sha256": "6183d6bd38cb5f6d02bbfd9532fd77cfc895cded1ff2a75005b651be08e34ac1"
     },
     {
       "path": "docs/electronics-manufacturing/standard-01-create-agents/index.md",
@@ -226,18 +226,18 @@
     },
     {
       "path": "docs/electronics-manufacturing/standard-01-create-agents/zh-cn/index.md",
-      "bytes": 8531,
-      "sha256": "afd88242056fed1a1a442c819aab0c83ce9a27c97b9550d8e7e0540f4dab3c3d"
+      "bytes": 8554,
+      "sha256": "a1a4657acec9e8e9e910e60e4d6bc1104f2df5d39635c814ea5fdd77e0321fce"
     },
     {
       "path": "docs/electronics-manufacturing/standard-01-create-agents/zh-tw/index.md",
-      "bytes": 8534,
-      "sha256": "67ca83bbdb76ac99ea09a02da75c502148271cff7e58b198e81fbc586048daf2"
+      "bytes": 8557,
+      "sha256": "ff5609f3978136ce2b327988a3d8f2ff3e032f6f8800762fc8a432c4658c3e3b"
     },
     {
       "path": "docs/electronics-manufacturing/standard-02-manage-topics/en/index.md",
-      "bytes": 17527,
-      "sha256": "1e3b8c32f1fe3ceba7354554182df7639460d6677f1a7b01db7ecff8dfaed0cf"
+      "bytes": 17492,
+      "sha256": "ee2a61ee384beeacba9351ba3d4ba5c1ca78b842f88d1491813d44b1a45a4829"
     },
     {
       "path": "docs/electronics-manufacturing/standard-02-manage-topics/index.md",
@@ -246,13 +246,13 @@
     },
     {
       "path": "docs/electronics-manufacturing/standard-02-manage-topics/zh-cn/index.md",
-      "bytes": 16571,
-      "sha256": "8d4c56d76fc16f09206a544628a754f9bbad27a0eee6418a2639a28a27239c07"
+      "bytes": 16540,
+      "sha256": "313e746873146a250511667b436074672a37b0d467112f02c9e21ee266fe721b"
     },
     {
       "path": "docs/electronics-manufacturing/standard-02-manage-topics/zh-tw/index.md",
-      "bytes": 16573,
-      "sha256": "8823a8d946f4ebd70e359d1be18b2f911b86c9e6d355b2f5b2359fc4c03b26fe"
+      "bytes": 16542,
+      "sha256": "9c43e248cb86d777209ac6555d9049887188939a686a5fb48ecd189334852ac3"
     },
     {
       "path": "docs/electronics-manufacturing/standard-03-manage-knowledge/en/FATP-Line-Catalog.csv",
@@ -261,8 +261,8 @@
     },
     {
       "path": "docs/electronics-manufacturing/standard-03-manage-knowledge/en/index.md",
-      "bytes": 12216,
-      "sha256": "2ef71040cf563ae27647dc243eff183b60610f9d2a6374e49e506d4f6a817a95"
+      "bytes": 12181,
+      "sha256": "56b3ed15d1ababead8a07a45e3cccdff98fca698500ca31cc1af0eb545c9f63e"
     },
     {
       "path": "docs/electronics-manufacturing/standard-03-manage-knowledge/index.md",
@@ -276,8 +276,8 @@
     },
     {
       "path": "docs/electronics-manufacturing/standard-03-manage-knowledge/zh-cn/index.md",
-      "bytes": 10965,
-      "sha256": "ea1ce12e61062c0522ff3589d6bea3c903838ff6c5a1ee7cb56f39e800baff5e"
+      "bytes": 10934,
+      "sha256": "7eb1f82d0a5318646bf3d5f67d80b72d61d60c4e6e56fa86cec5758689f6a4f7"
     },
     {
       "path": "docs/electronics-manufacturing/standard-03-manage-knowledge/zh-tw/FATP-Line-Catalog.csv",
@@ -286,13 +286,13 @@
     },
     {
       "path": "docs/electronics-manufacturing/standard-03-manage-knowledge/zh-tw/index.md",
-      "bytes": 10971,
-      "sha256": "fdf5cacc71516f2b0c57a8808c26376e100b5ae0bdb2ca715fe808c9ce086888"
+      "bytes": 10940,
+      "sha256": "5db9555da919168ba81ba59b5a7b533e766f66136fc1f83875cfbf4cc6934b46"
     },
     {
       "path": "docs/electronics-manufacturing/standard-04-workflow-tools/en/index.md",
-      "bytes": 16538,
-      "sha256": "c58f2cadcc248155e02100394c208220fd4c1b3b732f8f38297d56104ecddb7a"
+      "bytes": 16503,
+      "sha256": "b0f6cf4a433d2353ebb0e8f0f557ecefce88f2037817d47ea3c95ab615c38d4e"
     },
     {
       "path": "docs/electronics-manufacturing/standard-04-workflow-tools/en/Line-Incidents-Tracker.xlsx",
@@ -306,8 +306,8 @@
     },
     {
       "path": "docs/electronics-manufacturing/standard-04-workflow-tools/zh-cn/index.md",
-      "bytes": 15254,
-      "sha256": "fdef5c001bae4c0330a501e41017170625f8d374ec4cc7bfc742e6d89567b8b8"
+      "bytes": 15223,
+      "sha256": "9c5519ef28be28e31891712249497e6c7b31c82f77ed18267e3c254c26365d55"
     },
     {
       "path": "docs/electronics-manufacturing/standard-04-workflow-tools/zh-cn/Line-Incidents-Tracker.xlsx",
@@ -316,8 +316,8 @@
     },
     {
       "path": "docs/electronics-manufacturing/standard-04-workflow-tools/zh-tw/index.md",
-      "bytes": 15225,
-      "sha256": "4d4b80ac1111c03e0c5b057beee8ee8bbd43e7ae42f4bf4cdbe82c6c5191f324"
+      "bytes": 15194,
+      "sha256": "446f9f8ae85030a7247bbda30bba06fca58c129eacad59c5f6e41991197fd7b1"
     },
     {
       "path": "docs/electronics-manufacturing/standard-04-workflow-tools/zh-tw/Line-Incidents-Tracker.xlsx",
@@ -326,8 +326,8 @@
     },
     {
       "path": "docs/electronics-manufacturing/standard-05-multi-agent-a2a/en/index.md",
-      "bytes": 16682,
-      "sha256": "feb5c83453b981d62c700872ea2c2e5915c2528e05778765326d5f08c3cbc585"
+      "bytes": 16739,
+      "sha256": "cbf02c12d719838489dc895eb6015961b414f9835c7981d02d6583b877fbef34"
     },
     {
       "path": "docs/electronics-manufacturing/standard-05-multi-agent-a2a/index.md",
@@ -336,23 +336,23 @@
     },
     {
       "path": "docs/electronics-manufacturing/standard-05-multi-agent-a2a/zh-cn/index.md",
-      "bytes": 15777,
-      "sha256": "35dc6ed8e1d40038dfd931d98ff0f93a9124ccd17acfbbfbeb6c88d61406ab0b"
+      "bytes": 15838,
+      "sha256": "9a721d2c896116d738942783753ca56d67b58ddf41f376ebd70fcb9786b33f32"
     },
     {
       "path": "docs/electronics-manufacturing/standard-05-multi-agent-a2a/zh-tw/index.md",
-      "bytes": 15767,
-      "sha256": "10ae34837d61bd9800828809e4f84b989585f333d6fdb53e16eff40646072bc0"
+      "bytes": 15828,
+      "sha256": "58d480b23c900ccca5557b34af97874c04b91c1dfec3250a836f2f8f58b37977"
     },
     {
       "path": "docs/electronics-manufacturing/zh-cn/index.md",
-      "bytes": 5542,
-      "sha256": "7603e1479f8077e3df31bb9486594dcb28790e5f05a52ef74ea655ab8786b15c"
+      "bytes": 5012,
+      "sha256": "d104a988fac4975a40369596633335fa897c86715d3480ee8b9c05f17474a825"
     },
     {
       "path": "docs/electronics-manufacturing/zh-tw/index.md",
-      "bytes": 5514,
-      "sha256": "f406d1ff14f1d9f3f90a28c45c80d2958bbf4d91dfb1a5f4cdddb749b1676c45"
+      "bytes": 4984,
+      "sha256": "a365009e953eff0e682477f1313307bd5382901ad81daccb7972d4f4f21fc7f0"
     }
   ]
 }

@@ -8,7 +8,7 @@ lang: en
 
 **English** \| [繁體中文](../zh-tw/index.md) \| [简体中文](../zh-cn/index.md)
 
-[← Automotive Manufacturing Labs](../../index.md) · [Lab languages](../index.md)
+[← Automotive Manufacturing Labs](../../index.md)
 
 ## About this lab
 
@@ -54,12 +54,20 @@ Timebox this exercise to **10 minutes**.
 1. Select **Agents** > **+ Create blank agent**.
 2. Enter these exact values:
 
-   | Field | Value |
-   |---|---|
-   | Name | `EV Launch Operations Agent` |
-   | Schema name | `evlaunchops` |
-   | Primary language | `English (United States)` |
-   | Solution | The approved **Lab Exercises** solution |
+   **Name**
+
+   ```text
+   EV Launch Operations Agent
+   ```
+
+   **Schema name**
+
+   ```text
+   evlaunchops
+   ```
+
+   - **Primary language:** `English (United States)`
+   - **Solution:** `Lab Exercises`
 
    Select **Create**. Do not create a second copy later in the Standard track.
 
