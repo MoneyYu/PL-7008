@@ -12,7 +12,15 @@ lang: en
 
 ## About this lab
 
-Continue the **same** `EV Launch Operations Agent` from Lab 01. First switch it to Microsoft authentication and publish while it still contains only public AIAG knowledge. Then add the HR guide, the exact 60-station plant context, and a `Leave pre-check` topic whose request state remains in independent `Topic.*` variables.
+Extend **EV Launch Operations Agent** with security-first Topics that validate structured plant context and apply HR rules consistently.
+
+You learn to:
+
+- switch to and publish Microsoft authentication before adding internal Knowledge;
+- create Regex and closed-list entities to validate structured user input;
+- store reusable conversation context in `Global.*` variables and isolate each request in `Topic.*` state;
+- use Topic logic and Power Fx rules to validate inputs and calculate results;
+- render the result and supporting context in an Adaptive Card.
 
 - **Track:** Standard harness, Copilot Studio classic experience, module M02
 - **Official lab:** [standard-02-manage-topics](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-02-manage-topics.html)

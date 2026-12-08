@@ -12,13 +12,14 @@ lang: zh-Hant
 
 ## 關於本 Lab
 
-開啟 Copilot 01-02 保留的 **Retail Operations Assistant**，在同一 Agent 建立一個 Workflow Tool：
+為 **Retail Operations Assistant** 加入同步 **Send Mega Sale Action Alert** Workflow Tool，並建立需要確認的 action contract。
 
-```text
-Send Mega Sale Action Alert
-```
+你會學到：
 
-Workflow 收集單一 exact destination、subject、action message，先以 fixed allowlist 驗證，再要求 end-user confirmation，最後同步回傳 `Status` 與 `Confirmation`。本 Lab 驗證四條路徑：成功、缺少資訊、取消、rejection／受控 failure。
+- 定義 Workflow inputs／outputs、驗證必要 action 欄位，並將 connector 限定在單一核准 destination；
+- 使用 **Ask for approval** 要求 end-user confirmation，只有使用者核准顯示內容後才呼叫 Workflow；
+- 驗證確認後成功執行及同步 response；
+- 安全驗證資訊不足、取消、destination rejection 與 controlled failure，避免提早呼叫 connector 或作出錯誤 delivery 宣告。
 
 - **軌道：**Microsoft Copilot harness、New experience
 - **官方 Lab：**[Create a task notification agent and workflow](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/03-create-task-notification-agent.html)

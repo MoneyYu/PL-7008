@@ -12,18 +12,18 @@ lang: en
 
 ## About this lab
 
-Add one synchronous workflow tool to the same **FATP Operations Assistant**. The workflow named **Send Peak Ramp Shift Handoff Alert** validates a required-field and destination contract, returns an exact status, and is called only after the user confirms the preview.
+Extend **FATP Operations Assistant** with the synchronous **Send Peak Ramp Shift Handoff Alert** Workflow Tool and author its action contract before allowing any delivery.
+
+You learn to:
+
+- define the Workflow inputs and outputs, validate required fields, and constrain the connector to the exact approved destination;
+- configure end-user confirmation with **Ask for approval** and invoke the Workflow only after the user approves the displayed request;
+- verify a successful confirmed action and the returned synchronous status;
+- safely verify missing-information, cancellation, rejection, and controlled-failure paths without calling the connector early or claiming false delivery.
 
 - **Official lab:** [Create a task notification agent and workflow](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/03-create-task-notification-agent.html)
 - **Estimated time:** 75–95 minutes
 - **Level:** 200
-
-You must pass four paths:
-
-1. sent after confirmation;
-2. missing information, with no workflow call;
-3. user cancellation, with no workflow call;
-4. rejection or controlled connector failure, with no false delivery claim.
 
 ## Five-step catch-up
 

@@ -86,8 +86,8 @@
     },
     {
       "path": "docs/retail/copilot-02-knowledge-tools-skills/en/index.md",
-      "bytes": 15266,
-      "sha256": "320f8499b2e0b9c5d3996b043348df10a5d37c8a8992057ad0d1c6bd1697af11"
+      "bytes": 16280,
+      "sha256": "829dd023fa7c06c642cf4e0fe7ff9636f105f50cba2d1fd9568bcac70d159ee0"
     },
     {
       "path": "docs/retail/copilot-02-knowledge-tools-skills/en/Store-Equipment-Inventory.csv",
@@ -111,8 +111,8 @@
     },
     {
       "path": "docs/retail/copilot-02-knowledge-tools-skills/zh-cn/index.md",
-      "bytes": 11350,
-      "sha256": "b57dde9247f3b200f997d6712c1bf2debd6720fe766c4bd2ec480d54afa9ebe9"
+      "bytes": 12363,
+      "sha256": "589912769a9b1bc23d3c103f05ffe1ddea6ccb41a98ae1c6b5742b141dbe7ef8"
     },
     {
       "path": "docs/retail/copilot-02-knowledge-tools-skills/zh-cn/Store-Equipment-Inventory.csv",
@@ -131,8 +131,8 @@
     },
     {
       "path": "docs/retail/copilot-02-knowledge-tools-skills/zh-tw/index.md",
-      "bytes": 13029,
-      "sha256": "166ab582fa7070438e011bc779b0fcb327973d64757bf93003d5222a452097ed"
+      "bytes": 14010,
+      "sha256": "28a996b3317dff3e18d17dc28720c9ac2a46b21dd4b7d9ddb504369d1a551d8c"
     },
     {
       "path": "docs/retail/copilot-02-knowledge-tools-skills/zh-tw/Store-Equipment-Inventory.csv",
@@ -151,8 +151,8 @@
     },
     {
       "path": "docs/retail/copilot-03-workflow-automation/en/index.md",
-      "bytes": 10730,
-      "sha256": "3e6d3cf3c32ace86a0d4b1109b4fc6066c661311c3f1dd1e5df1e27c510727f6"
+      "bytes": 11013,
+      "sha256": "be430b737503f22f63f54a190f108fffaa1628c8a03eb43f20c69bfa52692c5d"
     },
     {
       "path": "docs/retail/copilot-03-workflow-automation/index.md",
@@ -161,13 +161,13 @@
     },
     {
       "path": "docs/retail/copilot-03-workflow-automation/zh-cn/index.md",
-      "bytes": 6275,
-      "sha256": "a644047aa4096b310207a30360907b28c1a31d6e0691e3bfcd07eea3f0480ecb"
+      "bytes": 6624,
+      "sha256": "ad09b8440d5b5b7a4e949ba18cc28030dd28f9df9a5eaf5546da3a40ca82ff4f"
     },
     {
       "path": "docs/retail/copilot-03-workflow-automation/zh-tw/index.md",
-      "bytes": 8430,
-      "sha256": "ebccdb6050c168a1fc0d9038fbeda74e8ff1eb36e1cb6b03cb98273d945c6af7"
+      "bytes": 8736,
+      "sha256": "4c9ea16d1d9d655b470acf9657f61e81c51d988e6e66eed2bc3969f5672f9002"
     },
     {
       "path": "docs/retail/copilot-04-evaluate-publish/en/index.md",
@@ -191,8 +191,8 @@
     },
     {
       "path": "docs/retail/copilot-05-multi-agent-a2a/en/index.md",
-      "bytes": 19220,
-      "sha256": "d435dbed3fd57148f2659ddb439d5217cc74ee205070e609a01cd42fe1364f41"
+      "bytes": 21324,
+      "sha256": "07dd6ca004989ae517d8cb8ffab2e5216806d9807e6e0b654a129acfe73f0b4e"
     },
     {
       "path": "docs/retail/copilot-05-multi-agent-a2a/index.md",
@@ -201,13 +201,13 @@
     },
     {
       "path": "docs/retail/copilot-05-multi-agent-a2a/zh-cn/index.md",
-      "bytes": 13500,
-      "sha256": "928a839f3909b76784c5649735c1d5bda29f7ae11a1f0761ef589e67ac3c92aa"
+      "bytes": 17192,
+      "sha256": "685c1fbeea5fa23de42af9315461827aea70b389a2040d540008f453330e1090"
     },
     {
       "path": "docs/retail/copilot-05-multi-agent-a2a/zh-tw/index.md",
-      "bytes": 15695,
-      "sha256": "06ea4b41b69a32ffa2f323ae8f124c3d3cfb9889833264e921ca87d795f66160"
+      "bytes": 18670,
+      "sha256": "430d0019b8a8d208b107cb11d79636b500831d08a85399651e6fcfedf525a47f"
     },
     {
       "path": "docs/retail/index.md",
@@ -256,8 +256,8 @@
     },
     {
       "path": "docs/retail/standard-03-manage-knowledge/en/index.md",
-      "bytes": 14948,
-      "sha256": "ec675a2cdf5ef26433a25a92d82cff29356afcec0ee756927272490ba5e4ec21"
+      "bytes": 15238,
+      "sha256": "977cc1fc40d2d960737aa83ce7148089adab9de1ae4a5439de47633d8e0250df"
     },
     {
       "path": "docs/retail/standard-03-manage-knowledge/en/Mega-Sale-Product-Catalog.csv",
@@ -271,8 +271,8 @@
     },
     {
       "path": "docs/retail/standard-03-manage-knowledge/zh-cn/index.md",
-      "bytes": 11457,
-      "sha256": "1e72ae82e3d664b99e6e6cd6db74af06084791c24c22544a7d1b0a63f412fa7a"
+      "bytes": 11748,
+      "sha256": "1bc31d785b367af2610b62feab9f72879d0dbb9ffd338271a32d4cd9155dc879"
     },
     {
       "path": "docs/retail/standard-03-manage-knowledge/zh-cn/Mega-Sale-Product-Catalog.csv",
@@ -281,8 +281,8 @@
     },
     {
       "path": "docs/retail/standard-03-manage-knowledge/zh-tw/index.md",
-      "bytes": 11436,
-      "sha256": "ba6da0cf1d43c952414b95592b9448fb856211bbd8c4ac3fbca8950253c25fa1"
+      "bytes": 11723,
+      "sha256": "8617e21f66238a625421780d8826ec19783a06f41294b824836d8001e6d3c528"
     },
     {
       "path": "docs/retail/standard-03-manage-knowledge/zh-tw/Mega-Sale-Product-Catalog.csv",

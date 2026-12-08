@@ -12,21 +12,19 @@ lang: zh-Hans
 
 ## 关于本实验
 
-继续使用 Copilot 01 的 **FATP Operations Assistant**。将 `Plant-Fixture-Inventory.csv` 导入 Dataverse，添加 Fixture/ESD 与 Peak Ramp knowledge，配置只读 `Get plant fixture inventory` Tool，并上传完全一致的 `fixture-recommendation` Skill。
+继续使用 Copilot 01 的 **FATP Operations Assistant**，结合受控 Knowledge、只读 Dataverse Tool 和封装 Skill，仅针对有效的 plant test-station 上下文推荐 fixture 或 ESD equipment。
+
+你将学会：
+
+- 添加并验证 Fixture/ESD policy 和 Peak Ramp operating Knowledge，再用 Instructions 限定标识符边界；信息缺失或不一致时要求澄清，而不是猜测；
+- 将结构化 inventory 导入 Dataverse，并使用复制的 column logical names 配置只读 **Microsoft Dataverse > List rows** Tool `Get plant fixture inventory`；从 table picker 选择 table；若 UI 需要手动输入，则粘贴复制的 table set name；
+- 先通过固定 OData `Custom value` filter 验证，再切换到 `Fill with AI` 处理动态 exact-slice query；
+- 上传 `fixture-recommendation` Skill，通过 **Preview > Debug mode > activity trace** 验证 activation、Tool inputs 和结果，包括必要标识符缺失或不一致时要求澄清且不调用 inventory Tool；
+- 测试 broad prompt，然后仅 **Replace** Skill activation 的 `description:`，再重跑 broad 和 narrow prompts，确认 activation 改善且 Skill 逻辑不变。
 
 - **官方实验：**[Create an equipment recommendation agent](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/02-create-equipment-agent.html)
 - **预计时间：**100–130 分钟
 - **等级：**200
-
-你将学会：
-
-- 区分 60 个 fixture test station 与 20 个 catalog `PlantLineCode`；
-- 导入并验证精确 1,500 rows；
-- 复制 Dataverse table、column 和 JSON logical names；
-- 先用固定 `Custom value` OData 验证，再切换 `Fill with AI`；
-- 防止 `L2-NET` 推导为 `C2-AOI-01`；
-- 验证两个独立 25-row slice 和缺码 0-call；
-- 保留 Skill 来源，只执行一次 description 的 **Replace**。
 
 ## 五步 Catch-up
 
