@@ -79,27 +79,41 @@ Copilot Studio 與 Power Apps 必須使用**同一個 Power Platform environment
 
 ### Task 1.2 - 啟動 Dataverse import
 
-1. 開啟 [Power Apps Maker](https://make.powerapps.com/)。
-2. 確認 target environment。
-3. **Tables** > **+ New table** > **Create with external data**。
-4. 選 **File (Excel, .CSV)**，上傳 `Mega-Sale-Product-Catalog.csv`。
-5. Display name：
+1. 開啟 [Power Apps Maker](https://make.powerapps.com/)，確認與 Copilot Studio 相同的 environment。
+2. 依目前顯示的入口擇一操作；不要混用不同畫面的最後按鈕。
+
+**Data workspace 路徑**
+
+1. 在 **Tables** 頁面，若顯示 **Create with Excel or .CSV file** tile，直接選它。若沒有該 tile，先選 **+ New table**，再在 **Choose an option to create tables** 頁面選 **Import an Excel file or .CSV**。
+2. 上傳 `Mega-Sale-Product-Catalog.csv`；出現提示時選 **Import**。Preview 一開始只顯示前 20 列，剩餘資料在儲存後背景匯入。
+3. 若底部資料格未開啟，選 **View data**。確認 CSV 第 1 列作為欄位標頭。
+4. 對每一欄點欄首或欄首箭頭 > **Edit column**，依 Task 1.1 核對 9 個 Display name 與 Data type，特別確認：
+   - `SKU`、`ProductName`、`Category`、`PriceType`、`ExclusionReason` 為 **Text**／**Single line of text**；
+   - `UnitPrice` 為 **Decimal number**（或核准環境使用的 **Currency**）；
+   - `DiscountPercent` 為 **Decimal number**；
+   - `UnitsInStock` 為 **Whole number**；
+   - `MegaSaleEligible` 為 **Yes/No**。
+5. 選 Table card 的 **...** > **Properties**（或 Table designer toolbar 的 **Properties**），在 **Edit table** 將 Display name 設為：
 
    ```text
    Mega Sale Product Catalog
    ```
 
-6. **Primary name column** 選 `SKU`。
-7. 對照上表修正型別，特別確認 `SKU` 為 Text、`UnitsInStock` 為 Whole number、`MegaSaleEligible` 為 Yes/No。
-8. 選 **Create** 或 **Publish**，等待 import。
+6. 在 **Primary column** 選既有的 `SKU`。若畫面無法選既有欄位，不要按 **Save and exit**，改走 Power Query。
+7. 選 **Save**，再選 **Save and exit** 建立 Table 並開始背景匯入。
 
-若 external-file wizard 無法使用：
+**直接 external-data preview 路徑**
 
-1. 開啟 **Tables** > **Import** > **Import data**。
-2. 選 **Text/CSV** 與 `Load to new table`。
-3. 使用相同 table name、`SKU` primary name、types 與驗收條件。
+1. 選 **Tables** > **+ New table** > **Create with external data** > **File (Excel, .CSV)**。
+2. 上傳 `Mega-Sale-Product-Catalog.csv`，確認標頭與上列所有名稱／型別；點欄首 > **Edit column** 修正。
+3. 開啟 **Edit table properties**，Display name 設為 `Mega Sale Product Catalog`，並在 **Primary column** 選 `SKU`。
+4. 若 preview 無法選既有的 `SKU`，不要按 **Create**，改走 Power Query；可選擇時才按 **Create**。
 
-請勿用少量手動資料取代失敗的 1,500 筆 import。
+**Power Query 備援**
+
+選 **Tables** > **Import** > **Import data** > **Text/CSV**，上傳 `Mega-Sale-Product-Catalog.csv`，確認 Preview 後選 **Next**。選 **Load to new table**，Table name 使用 `Mega Sale Product Catalog`，在 **Unique primary name column** 選 `SKU`，核對 Mapping，再選 **Next** > **Refresh manually** > **Publish**。不要以少量手動資料取代失敗的 1,500 筆 import。
+
+Table 建立後，開啟 **Solutions** > **Lab Exercises**（或核准 Solution），確認 Table 已列出。若 **Preferred solution** 已自動加入就不需操作；未列出時才選 **Add existing** > **Table** 加入。
 
 ### Task 1.3 - import 背景執行時加入文件
 
@@ -113,13 +127,13 @@ Copilot Studio 與 Power Apps 必須使用**同一個 Power Platform environment
 
 ### Task 1.4 - 驗收 import
 
-在 Power Apps refresh 並開啟 table，確認：
+在 Power Apps 開啟 `Mega Sale Product Catalog` 並選 **Refresh**，確認：
 
 - 精確 **1,500 rows**
-- `MS-0001` 存在
-- `MS-1500` 存在
-- `SKU` 是 primary name 且唯一
-- 每欄型別與值可讀
+
+直接確認總筆數時，開啟 Table hub 的 **Table properties** card > **Tools** > **API link to table data**。在新分頁網址中，將完整 query string 替換為 `?$count=true&$top=1`，按 Enter 後確認 `"@odata.count": 1500`。
+
+若立即少於 1,500 rows，稍後再 **Refresh**，等待背景匯入完成。
 
 ---
 
@@ -294,8 +308,7 @@ What are the excluded Mega Sale item types?
 | 檢查項目 | Done |
 |---|---|
 | 仍是 **Mega Sale Operations Agent** / `megasaleops` | [ ] |
-| Dataverse table 精確 1,500 rows，`MS-1500` 存在 | [ ] |
-| `SKU` 是 primary name，範圍為 `MS-0001`-`MS-1500` | [ ] |
+| Dataverse table 精確 1,500 rows | [ ] |
 | 欄位完整包含 price、stock、eligibility、exclusion | [ ] |
 | PercentOff 20-50 與 FixedBundle 規則生效 | [ ] |
 | exact SKU lookup 不列出整表 | [ ] |

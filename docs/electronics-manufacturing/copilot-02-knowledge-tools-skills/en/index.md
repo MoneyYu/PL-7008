@@ -96,52 +96,67 @@ MY-P4-L1-SRV, MY-P4-L2-NET, MY-P4-L3-PWR, MY-P4-L4-AUT, MY-P4-L5-EDG
 
 ### Task 1.2 - Use the CSV import path
 
-1. Select **Tables** > **+ New table** > **Create with external data** > **File (Excel, .CSV)**.
-2. Upload `Plant-Fixture-Inventory.csv`.
-3. Preview every column and map:
+Use the button set shown by your Power Apps tenant; the Data workspace and direct upload preview use different final buttons.
+
+**Data workspace path**
+
+1. On the **Tables** page, select the **Create with Excel or .CSV file** tile when it is shown. If the tile is not shown, select **+ New table** and then choose **Import an Excel file or .CSV** on the **Choose an option to create tables** page.
+2. Upload `Plant-Fixture-Inventory.csv`, then select **Import** if prompted. The preview initially shows only the first 20 rows; the remaining rows are ingested after the table is saved.
+3. If the bottom data grid is hidden, select **View data** (on the command bar or from the table card's **...** menu). Confirm that row 1 is being used as the column headers.
+4. For every column, select its header or header arrow > **Edit column**. Verify both the displayed column name and the data type; AI-assisted import can infer either incorrectly.
 
 | Column | Data type |
 |---|---|
-| `EquipmentID` | Text |
-| `EquipmentName` | Text |
-| `EquipmentType` | Text |
-| `PlantCode` | Text |
-| `LineCode` | Text |
-| `Location` | Text |
-| `UnitsAvailable` | Whole number |
+| `EquipmentID` | Single line of text |
+| `EquipmentName` | Single line of text |
+| `EquipmentType` | Single line of text |
+| `PlantCode` | Single line of text |
+| `LineCode` | Single line of text |
+| `Location` | Single line of text |
+| `UnitsAvailable` | Whole number / no decimal places |
 | `QualityApprovalRequired` | Yes/No |
 | `SafetyApprovalRequired` | Yes/No |
-| `AccessibilityNotes` | Text; choose the larger text option if offered |
-| `SafetyNotes` | Text; choose the larger text option if offered |
+| `AccessibilityNotes` | Multiple lines of text |
+| `SafetyNotes` | Multiple lines of text |
 
-4. Select `EquipmentID` as the **Primary name column** / **Unique primary name column**. Do not use the Dataverse GUID as the primary name and do not use `LineCode`, because it repeats 25 times.
-5. Name the table:
+5. Select the table card's **...** > **Properties** (or **Properties** on the table designer toolbar) to open **Edit table**. Set **Display name** to:
 
    ```text
    Plant Fixture Inventory
    ```
 
-6. Keep it in the approved solution and select **Create** / **Publish**.
-7. Use the background import time to upload the four knowledge files in Exercise 2, but do not mark the table complete until the status and row checks below pass.
+6. In **Primary column**, select the existing `EquipmentID` column. Do not use the hidden Dataverse GUID or the repeating `LineCode` column. If this screen cannot select the existing `EquipmentID` column, do not select **Save and exit**; switch to the Power Query path below.
+7. Select **Save**, then select **Save and exit** to create the table and start background ingestion.
 
-If **Create with external data** is unavailable, use **Import** / **Import data** > **Text/CSV** in the Power Query path. Choose **Load to new table**, preserve the column types, select `EquipmentID` as the unique primary name, and use the same table name.
+**Direct external-data preview path**
 
-### Task 1.3 - Accept the import by evidence
+1. Select **Tables** > **+ New table** > **Create with external data** > **File (Excel, .CSV)**.
+2. Upload `Plant-Fixture-Inventory.csv`. Verify that row 1 is used as the headers and that all column names and types match the table above. Select a column header > **Edit column** to fix a value.
+3. Open **Edit table properties**, set the display name to `Plant Fixture Inventory`, and select `EquipmentID` as **Primary column**.
+4. If the preview cannot select the existing `EquipmentID` column as **Primary column**, do not select **Create**; use the Power Query path. Otherwise, select **Create**.
 
-1. Open the completed table and confirm the readable row count is **1,500**.
-2. Find `FIX-0001`.
-3. Find the final control row `FIX-1500` and compare it to the CSV.
-4. Group or export a count by `PlantCode` + `LineCode`; every accepted fixture station has **25 rows**.
-5. Confirm there are exactly **60 distinct PlantCode/LineCode pairs**.
-6. Confirm no catalog value such as `TW-C2-L2-NET` appears in `LineCode`.
+**Power Query fallback**
 
-Do not continue if count, control row, station count, or identifier shape differs.
+1. Select **Tables** > **Import** > **Import data** > **Text/CSV**.
+2. Upload `Plant-Fixture-Inventory.csv`, verify its headers and column types, and select **Load to new table**.
+3. Use `Plant Fixture Inventory` as the table name and select `EquipmentID` as **Unique primary name column**. Verify the mappings, then select **Next** > **Refresh manually** > **Publish**.
+
+After the table is created, open **Solutions** > **Lab Exercises** (or the approved solution) and confirm that the table is listed. If it is already present through the environment's **Preferred solution**, do nothing; otherwise select **Add existing** > **Table** and add it. Use the background import time for Exercise 2.
+
+### Task 1.3 - Verify the 1,500-row import
+
+1. Open `Plant Fixture Inventory`, select **Refresh**, and wait for the background import to finish.
+2. Confirm that the table contains **1,500 rows**.
+3. To check the total directly, open the table hub's **Table properties** card > **Tools** > **API link to table data**. In the opened browser URL, replace the entire query string (everything from `?` onward) with `?$count=true&$top=1`; press Enter and confirm `"@odata.count": 1500`.
+
+If the table shows fewer than 1,500 rows immediately after creation, wait briefly and refresh again while ingestion completes.
 
 ### Task 1.4 - Record the actual names
 
-1. Open **Tables** > `Plant Fixture Inventory` > **Properties**.
-2. Under **Advanced** / **Tools**, select **Copy set name** if available and record it. The Copilot Studio table picker can use the display name; a hand-authored request uses the set name.
-3. For each column, open **Schema** > **Columns** or the column properties, select **Copy logical name**, and replace every `<prefix>` placeholder below with the actual publisher prefix.
+1. Open **Solutions** > **Lab Exercises** (or **Tables** > **Custom**) > `Plant Fixture Inventory`.
+2. To record the table's **set name**, use the table hub's **Table properties** card > **Tools** > **Copy set name**. From a solution table list, the equivalent path is the table row's **...** > **Advanced** > **Tools** > **Copy set name**.
+3. In the **Schema** card, select **Columns**. For each imported business column, select the column row's **...** > **Advanced** > **Tools** > **Copy logical name**. Record the complete lowercase value; the **Name** column is also a useful visual cross-check.
+4. Do not assume that only a `fab_` prefix changes. AI-assisted import can also change column suffixes. Replace every example below with the complete copied logical name, not just a replacement prefix.
 
 | Display name | Logical-name pattern | Dataverse JSON property |
 |---|---|---|
@@ -157,7 +172,7 @@ Do not continue if count, control row, station count, or identifier shape differ
 | `AccessibilityNotes` | `<prefix>_accessibilitynotes` | same lowercase logical name |
 | `SafetyNotes` | `<prefix>_safetynotes` | same lowercase logical name |
 
-The example `fab_` below is not a substitute for the prefix copied from your environment.
+Use the full copied values later in **Filter rows**, **Select columns**, and **Sort By**. Do not shorten them to bare names such as `linecode`.
 
 ## Exercise 2 - Add knowledge and cumulative instructions
 
@@ -438,8 +453,7 @@ Preserve the agent, imported table, connection, tool, knowledge, and Skill for C
 
 | Check | Done |
 |---|---|
-| The inventory table has exactly 1,500 rows and ends at `FIX-1500` | [ ] |
-| Sixty fixture stations each have 25 rows | [ ] |
+| The inventory table has exactly 1,500 rows | [ ] |
 | Twenty catalog `PlantLineCode` values remain separate from fixture station codes | [ ] |
 | Copied table/column logical names drive OData rather than display-name guesses | [ ] |
 | `Get plant fixture inventory` uses `List rows`, Row count 50, selected columns, and EquipmentID ascending sort | [ ] |

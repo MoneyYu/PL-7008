@@ -67,57 +67,67 @@ Use no more than five steps:
 1. In the same browser tenant, open [Power Apps](https://make.powerapps.com/).
 2. Confirm the environment used by **Retail Operations Assistant**.
 3. Open **Solutions** > **Lab Exercises**.
-4. Note the solution publisher prefix. This lab uses `fab_` only as an example; use the actual prefix shown in your solution.
+4. Confirm the solution is available. Do not assume its publisher prefix is the table prefix; Task 1.4 records the table and column names that Power Apps actually creates.
 
 ### Task 1.2 - Create from the CSV
 
-1. In **Tables**, select **+ New table** > **Create with external data** > **File (Excel, .CSV)**.
-2. Upload `Store-Equipment-Inventory.csv`.
-3. On the import preview, keep all 1,500 rows and verify these mappings:
+Use the button set shown by your Power Apps tenant; the Data workspace and direct upload preview use different final buttons.
 
-   | CSV column | Display name | Dataverse type | Imported role |
-   |---|---|---|---|
-   | `EquipmentID` | Equipment ID | Single line of text | **Primary name column**; unique text, not the GUID primary key |
-   | `EquipmentName` | Equipment Name | Single line of text | Equipment or variant name |
-   | `EquipmentType` | Equipment Type | Single line of text | Policy equipment class |
-   | `Location` | Location | Single line of text | StoreCode slice |
-   | `UnitsAvailable` | Units Available | Whole number | Positive-stock check |
-   | `ManagerApprovalRequired` | Manager Approval Required | Yes/No | Approval flag |
-   | `AccessibilityNotes` | Accessibility Notes | Multiple lines of text | Fit and accessibility notes |
+**Data workspace path**
 
-4. Keep the table name:
+1. On the **Tables** page, select the **Create with Excel or .CSV file** tile when it is shown. If the tile is not shown, select **+ New table** and then choose **Import an Excel file or .CSV** on the **Choose an option to create tables** page.
+2. Upload `Store-Equipment-Inventory.csv`, then select **Import** if prompted. The preview initially shows only the first 20 rows; all rows are ingested after saving.
+3. If the bottom data grid is hidden, select **View data** (on the command bar or from the table card's **...** menu). Confirm that row 1 is being used as the column headers.
+4. Select each column header or header arrow > **Edit column**. Verify the displayed column name and data type; AI-assisted import can infer either incorrectly.
+
+| CSV column | Display name | Dataverse type | Imported role |
+|---|---|---|---|
+| `EquipmentID` | Equipment ID | Single line of text | **Primary name column**; unique text, not the GUID primary key |
+| `EquipmentName` | Equipment Name | Single line of text | Equipment or variant name |
+| `EquipmentType` | Equipment Type | Single line of text | Policy equipment class |
+| `Location` | Location | Single line of text | StoreCode slice |
+| `UnitsAvailable` | Units Available | Whole number / no decimal places | Positive-stock check |
+| `ManagerApprovalRequired` | Manager Approval Required | Yes/No | Approval flag |
+| `AccessibilityNotes` | Accessibility Notes | Multiple lines of text | Fit and accessibility notes |
+
+5. Select the table card's **...** > **Properties** (or **Properties** on the table designer toolbar) to open **Edit table**. Set **Display name** to:
 
    ```text
    Store Equipment Inventory
    ```
 
-5. Confirm **Primary name column = EquipmentID** before selecting **Create**.
+6. In **Primary column**, select the existing `EquipmentID` column. Do not use the hidden Dataverse GUID or a repeating value. If the screen cannot select the existing `EquipmentID` column, do not select **Save and exit**; use the Power Query path below.
+7. Select **Save**, then select **Save and exit** to create the table and start background ingestion.
 
-If the primary path is unavailable, use **Tables** > **Import** > **Import data** > **Text/CSV**, load the same file into a new table, and explicitly set `EquipmentID` as the unique primary name column. Do not truncate, deduplicate, or edit the source values.
+**Direct external-data preview path**
 
-### Task 1.3 - Wait for the completed import
+1. Select **Tables** > **+ New table** > **Create with external data** > **File (Excel, .CSV)**.
+2. Upload `Store-Equipment-Inventory.csv`. Verify the headers and all mappings above; select a column header > **Edit column** to correct a value.
+3. Open **Edit table properties**, set **Display name** to `Store Equipment Inventory`, and select `EquipmentID` as **Primary column**.
+4. If the preview cannot select the existing `EquipmentID` column, do not select **Create**; use the Power Query path. Otherwise, select **Create**.
 
-1. Leave the import view open and use **Refresh**; do not assume success from a fixed waiting time.
-2. Confirm the import completed with **1,500 successful rows and 0 failed rows**.
-3. Open the table's **Data** or active-rows view.
-4. Filter or search for `EQ-1500`. It must exist.
-5. Confirm the row distribution is 50 stores × 30 rows. Slices run from `S101` through `S150`, and each store contains 30 distinct `EquipmentID` / item-variant rows.
-6. Confirm the required anchors:
+**Power Query fallback**
 
-   | Anchor | Store | Expected |
-   |---|---|---|
-   | `EQ-0001` | `S101` | `Adjustable Display Stand`, 3 available |
-   | `EQ-0002` | `S101` | `Portable Barcode Scanner`, 0 available |
-   | `EQ-0003` | `S101` | `Accessible Checkout Stand`, 2 available, manager approval required |
-   | `EQ-0004` | `S102` | `Portable Barcode Scanner`, 4 available |
+1. Select **Tables** > **Import** > **Import data** > **Text/CSV**.
+2. Upload `Store-Equipment-Inventory.csv`, verify the headers and mappings, and choose **Load to new table**.
+3. Use `Store Equipment Inventory` as the table name and `EquipmentID` as **Unique primary name column**. Select **Next** > **Refresh manually** > **Publish**.
 
-Do not proceed if the table has fewer than 1,500 rows or if `EQ-1500` is missing.
+After creation, open **Solutions** > **Lab Exercises** (or the approved solution) and confirm that the table is listed. If the environment's **Preferred solution** already added it, do nothing; otherwise select **Add existing** > **Table** and add it.
+
+### Task 1.3 - Verify the 1,500-row import
+
+1. Open `Store Equipment Inventory`, select **Refresh**, and wait for background ingestion to finish.
+2. Confirm that the table contains **1,500 rows**.
+3. To check the total directly, open the table hub's **Table properties** card > **Tools** > **API link to table data**. In the opened browser URL, replace the entire query string (everything from `?` onward) with `?$count=true&$top=1`; press Enter and confirm `"@odata.count": 1500`.
+
+If fewer than 1,500 rows appear immediately after creation, wait briefly and refresh again.
 
 ### Task 1.4 - Copy the actual Logical Names
 
-1. Open the table > **Schema** > **Columns**.
-2. Use **Tools** > **Copy logical name** for every column.
-3. Record the actual lowercase values. The solution prefix can differ from the example.
+1. Open **Solutions** > **Lab Exercises** (or **Tables** > **Custom**) > `Store Equipment Inventory`.
+2. On the table hub's **Table properties** card, select **Tools** > **Copy set name**. From a solution table list, the equivalent path is the table row's **...** > **Advanced** > **Tools** > **Copy set name**.
+3. In the **Schema** card, select **Columns**. For every imported business column, select the row's **...** > **Advanced** > **Tools** > **Copy logical name**. Record the complete lowercase value; the **Name** column provides a visual cross-check.
+4. Do not assume that only a `fab_` prefix changes. AI-assisted import can also change a column suffix. Replace each complete example below with the actual copied logical name.
 
 | Display name | Logical Name to record | JSON / OData property |
 |---|---|---|
@@ -129,7 +139,7 @@ Do not proceed if the table has fewer than 1,500 rows or if `EQ-1500` is missing
 | Manager Approval Required | `<prefix>_managerapprovalrequired` | `<prefix>_managerapprovalrequired` |
 | Accessibility Notes | `<prefix>_accessibilitynotes` | `<prefix>_accessibilitynotes` |
 
-If the table action exposes **Copy set name**, record the set name too. Use that exact set name when a connector requests a typed table string instead of the drop-down label.
+Use the copied set name when a connector asks for a typed table string, and use each full copied logical name in **Filter rows**, **Select columns**, and **Sort By**.
 
 ---
 
@@ -302,8 +312,7 @@ For the two store-specific calls, each **Preview > Debug mode > activity trace**
 | Check | Done |
 |---|---|
 | The same **Retail Operations Assistant** is open | [ ] |
-| Dataverse import has **1,500 rows** and `EQ-1500` exists | [ ] |
-| Each `S101`-`S150` slice has 30 distinct rows | [ ] |
+| Dataverse import has **1,500 rows** | [ ] |
 | Actual Logical Names were copied, including `<prefix>_location` | [ ] |
 | `Get store equipment inventory` uses **Microsoft Dataverse > List rows** | [ ] |
 | `Row count = 50`, `Select columns`, and `<prefix>_equipmentid asc` are configured | [ ] |

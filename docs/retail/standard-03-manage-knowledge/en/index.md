@@ -83,31 +83,41 @@ Confirm the source rule before import:
 
 ### Task 1.2 - Start the Dataverse import
 
-1. Open [Power Apps Maker](https://make.powerapps.com/).
-2. Confirm the target environment.
-3. Open **Tables** > **+ New table** > **Create with external data**.
-4. Choose **File (Excel, .CSV)** and upload `Mega-Sale-Product-Catalog.csv`.
-5. Name the table:
+1. Open [Power Apps Maker](https://make.powerapps.com/) and confirm the same environment used by Copilot Studio.
+2. Use one of the following entry screens; do not combine their final button names.
+
+**Data workspace path**
+
+1. On the **Tables** page, select the **Create with Excel or .CSV file** tile when it is shown. If the tile is not shown, select **+ New table** and then choose **Import an Excel file or .CSV** on the **Choose an option to create tables** page.
+2. Upload `Mega-Sale-Product-Catalog.csv`, then select **Import** if prompted. The preview initially shows only the first 20 rows; the rest ingest after saving.
+3. If the bottom data grid is hidden, select **View data**. Confirm that row 1 is used as the column headers.
+4. Select every column header or header arrow > **Edit column**. Verify all nine displayed names and types against Task 1.1, including:
+   - `SKU`, `ProductName`, `Category`, `PriceType`, and `ExclusionReason` as **Text** / **Single line of text**;
+   - `UnitPrice` as **Decimal number** (or **Currency** if that is the approved environment convention);
+   - `DiscountPercent` as **Decimal number**;
+   - `UnitsInStock` as **Whole number**;
+   - `MegaSaleEligible` as **Yes/No**.
+5. Select the table card's **...** > **Properties** (or **Properties** on the table designer toolbar) to open **Edit table**. Set **Display name** to:
 
    ```text
    Mega Sale Product Catalog
    ```
 
-6. Set **Primary name column** to `SKU`.
-7. Review every inferred type against the table above:
-   - Keep `SKU` and `ProductName` as Text.
-   - Set `UnitPrice` and `DiscountPercent` to Decimal number (or Currency for `UnitPrice` if that is the approved environment convention).
-   - Set `UnitsInStock` to Whole number.
-   - Set `MegaSaleEligible` to Yes/No.
-8. Select **Create** or **Publish** and let the import run.
+6. Select the existing `SKU` as **Primary column**. If this screen cannot select that existing column, do not select **Save and exit**; use the Power Query path.
+7. Select **Save**, then **Save and exit** to create the table and begin background ingestion.
 
-If the external-file wizard is unavailable:
+**Direct external-data preview path**
 
-1. Open **Tables** > **Import** > **Import data**.
-2. Select **Text/CSV** and `Load to new table`.
-3. Use the same table name, `SKU` primary name, types, and acceptance checks.
+1. Select **Tables** > **+ New table** > **Create with external data** > **File (Excel, .CSV)**.
+2. Upload `Mega-Sale-Product-Catalog.csv`. Verify row 1 as the headers and all names/types above; select a column header > **Edit column** to correct a value.
+3. Open **Edit table properties**, set the display name to `Mega Sale Product Catalog`, and select `SKU` as **Primary column**.
+4. If the preview cannot select the existing `SKU`, do not select **Create**; use Power Query. Otherwise, select **Create**.
 
-Do not replace a failed 1,500-row import with a hand-built small sample.
+**Power Query fallback**
+
+Select **Tables** > **Import** > **Import data** > **Text/CSV**, upload `Mega-Sale-Product-Catalog.csv`, review the preview, and select **Next**. Choose **Load to new table**, use `Mega Sale Product Catalog`, select `SKU` as **Unique primary name column**, verify the mappings, and select **Next** > **Refresh manually** > **Publish**. Do not replace a failed 1,500-row import with a hand-built small sample.
+
+After creation, open **Solutions** > **Lab Exercises** (or the approved solution) and confirm that the table is listed. If the environment's **Preferred solution** already added it, do nothing; otherwise select **Add existing** > **Table** and add it.
 
 ### Task 1.3 - Add documents while the import runs
 
@@ -122,17 +132,14 @@ Do not replace a failed 1,500-row import with a hand-built small sample.
 
 ### Task 1.4 - Accept the completed import
 
-In Power Apps, refresh and open **Mega Sale Product Catalog**.
+In Power Apps, open **Mega Sale Product Catalog** and select **Refresh**.
 
 Verify:
 
 1. The table contains exactly **1,500 rows**.
-2. `MS-0001` exists.
-3. `MS-1500` exists.
-4. `SKU` is the primary name column and remains unique.
-5. The first and last records contain expected typed values in every column.
+2. To check the total directly, open the table hub's **Table properties** card > **Tools** > **API link to table data**. In the opened browser URL, replace the entire query string with `?$count=true&$top=1`, press Enter, and confirm `"@odata.count": 1500`.
 
-If the count or end controls are wrong, fix the import before connecting Dataverse knowledge.
+If fewer than 1,500 rows appear immediately, wait briefly and refresh again while ingestion completes.
 
 ---
 
@@ -374,8 +381,7 @@ What are the excluded Mega Sale item types?
 | Check | Done |
 |---|---|
 | The agent is still **Mega Sale Operations Agent**, schema `megasaleops` | [ ] |
-| `Mega Sale Product Catalog` has exactly 1,500 rows and `MS-1500` exists | [ ] |
-| `SKU` is the primary name and every value follows `MS-0001`-`MS-1500` | [ ] |
+| `Mega Sale Product Catalog` has exactly 1,500 rows | [ ] |
 | The catalog fields include all required price, stock, eligibility, and exclusion columns | [ ] |
 | The agent enforces PercentOff 20-50 and FixedBundle for `Skincare Starter Bundle` | [ ] |
 | Precise SKU lookups succeed without whole-table enumeration | [ ] |

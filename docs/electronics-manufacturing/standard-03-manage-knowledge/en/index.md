@@ -91,11 +91,14 @@ If Dataverse search is Off, stop the Dataverse portion and ask the environment a
 
 ## Exercise 2 - Import the 1,500-row Dataverse table
 
-Start the import, then use its background time to upload the three Peak Ramp documents in Exercise 3.
+Start the import, then use its background time to upload the three Peak Ramp documents in Exercise 3. Use the current button set shown by your Power Apps tenant; do not combine controls from different screens.
 
-1. In Power Apps, open **Tables** > **+ New table** > **Create with external data** > **File (Excel, .CSV)**.
-2. Select the `FATP-Line-Catalog.csv` file beside this lab.
-3. Preview the columns. Set:
+**Data workspace path**
+
+1. On the **Tables** page, select the **Create with Excel or .CSV file** tile when it is shown. If the tile is not shown, select **+ New table** and then choose **Import an Excel file or .CSV** on the **Choose an option to create tables** page.
+2. Upload `FATP-Line-Catalog.csv`, then select **Import** if prompted. The preview initially shows only the first 20 rows; the rest ingest after saving.
+3. If the bottom data grid is hidden, select **View data**. Confirm that row 1 is used as the column headers.
+4. Select every column header or header arrow > **Edit column**. Verify both the displayed column name and the data type:
 
 | Column | Data type |
 |---|---|
@@ -110,24 +113,32 @@ Start the import, then use its background time to upload the three Peak Ramp doc
 | `PeakReadiness` | Yes/No |
 | `OwnerTeam` | Text |
 
-4. Set **Primary name column** / **Unique primary name column** to `CatalogSKU`.
-5. Name the table:
+5. Select the table card's **...** > **Properties** (or **Properties** on the table designer toolbar) to open **Edit table**. Set **Display name** to:
 
    ```text
    FATP Line Catalog
    ```
 
-6. Confirm the solution is **Lab Exercises** or the approved solution, then select **Create** / **Publish**.
-7. Wait for the import status to report success. Do not treat an elapsed-time estimate as proof of completion.
-8. Open the imported table and confirm:
-   - the readable row count is **1,500**;
-   - `EL-0001` exists;
-   - the last control row `EL-1500` exists with the same values as the CSV;
-   - the row is the correct control row, not a generated or duplicate value;
-   - grouping by each `PlantLineCode` yields 75 rows;
-   - `CatalogSKU` is the primary name and is unique.
+6. Select the existing `CatalogSKU` as **Primary column**. If this screen cannot select that existing column, do not select **Save and exit**; use the Power Query path.
+7. Select **Save**, then **Save and exit** to create the table and begin background ingestion.
 
-Do not proceed if the imported count, control row, or line distribution is wrong.
+**Direct external-data preview path**
+
+1. Select **Tables** > **+ New table** > **Create with external data** > **File (Excel, .CSV)**.
+2. Upload `FATP-Line-Catalog.csv`, verify row 1 as the headers and all mappings above, and use each column header > **Edit column** to correct a value.
+3. Open **Edit table properties**, set the display name to `FATP Line Catalog`, and select `CatalogSKU` as **Primary column**.
+4. If the preview cannot select the existing `CatalogSKU`, do not select **Create**; use Power Query. Otherwise, select **Create**.
+
+**Power Query fallback**
+
+Select **Tables** > **Import** > **Import data** > **Text/CSV**, upload the CSV, choose **Load to new table**, use `FATP Line Catalog`, select `CatalogSKU` as **Unique primary name column**, verify the mappings, and select **Next** > **Refresh manually** > **Publish**.
+
+After creation, open **Solutions** > **Lab Exercises** (or the approved solution) and confirm that the table is listed. If the environment's **Preferred solution** already added it, do nothing; otherwise select **Add existing** > **Table** and add it.
+
+8. Open the completed table and select **Refresh**. Confirm only the lab acceptance condition: the table contains **1,500 rows**.
+9. To check the total directly, open the table hub's **Table properties** card > **Tools** > **API link to table data**. Replace the opened URL's entire query string with `?$count=true&$top=1`, press Enter, and confirm `"@odata.count": 1500`.
+
+If fewer than 1,500 rows appear immediately, wait briefly and refresh again while ingestion completes.
 
 ## Exercise 3 - Add the Peak Ramp sources
 
@@ -278,9 +289,7 @@ Confirm the named public NIST source is still usable outside the restricted inte
 
 | Check | Done |
 |---|---|
-| Source CSV has 1,500 unique `CatalogSKU` rows | [ ] |
-| Each of 20 `PlantLineCode` values has exactly 75 rows | [ ] |
-| Last imported control row is `EL-1500` | [ ] |
+| Dataverse import has exactly 1,500 rows | [ ] |
 | `CatalogSKU` is the Dataverse primary name | [ ] |
 | Four internal documents and Dataverse are ready knowledge sources | [ ] |
 | Restricted node selects internal sources only | [ ] |

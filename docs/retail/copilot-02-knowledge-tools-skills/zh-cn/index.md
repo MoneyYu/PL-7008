@@ -66,13 +66,18 @@ Server-side query 必须先取得有效 `StoreCode`；缺码只询问，不调�
 1. 打开 [Power Apps](https://make.powerapps.com/)。
 2. 确认与 Agent 相同的 environment。
 3. 打开 **Solutions** > **Lab Exercises**。
-4. 记录 publisher prefix；`fab_` 只是示例，必须使用实际值。
+4. 确认获准的 Solution 可用。不要假设 Solution publisher prefix 就是 Table prefix；Task 1.4 会记录 Power Apps 实际生成的名称。
 
 ### Task 1.2 - 从 CSV 建表
 
-1. **Tables** > **+ New table** > **Create with external data** > **File (Excel, .CSV)**。
-2. 上传 `Store-Equipment-Inventory.csv`。
-3. 确认 mapping：
+请使用租户实际显示的入口；Data workspace 与直接上传 preview 的最后按钮不同。
+
+**Data workspace 路径**
+
+1. 在 **Tables** 页面，若显示 **Create with Excel or .CSV file** tile，直接选择它。若没有该 tile，先选择 **+ New table**，再在 **Choose an option to create tables** 页面选择 **Import an Excel file or .CSV**。
+2. 上传 `Store-Equipment-Inventory.csv`；出现提示时选择 **Import**。Preview 一开始只显示前 20 行，保存后才开始导入全部数据。
+3. 如果底部数据网格未打开，选择 command bar 或 Table card 的 **...** 菜单中的 **View data**。确认 CSV 第 1 行作为列标题。
+4. 对每一列单击列标题或标题箭头 > **Edit column**，同时核对 Display name 与 Data type；AI-assisted import 可能推断错其中任一项。
 
 | CSV column | Display name | Dataverse type | 用途 |
 |---|---|---|---|
@@ -80,41 +85,48 @@ Server-side query 必须先取得有效 `StoreCode`；缺码只询问，不调�
 | `EquipmentName` | Equipment Name | Single line of text | 设备／规格 |
 | `EquipmentType` | Equipment Type | Single line of text | Policy equipment class |
 | `Location` | Location | Single line of text | StoreCode |
-| `UnitsAvailable` | Units Available | Whole number | Positive stock |
+| `UnitsAvailable` | Units Available | Whole number / 不使用小数 | Positive stock |
 | `ManagerApprovalRequired` | Manager Approval Required | Yes/No | Approval |
 | `AccessibilityNotes` | Accessibility Notes | Multiple lines of text | Accessibility |
 
-4. Table name：
+5. 选择 Table card 的 **...** > **Properties**（或 Table designer toolbar 的 **Properties**），在 **Edit table** 将 Display name 设为：
 
    ```text
    Store Equipment Inventory
    ```
 
-5. 选择 **Create** 前确认 **Primary name column = EquipmentID**。
+6. 在 **Primary column** 选择现有的 `EquipmentID`，不得使用隐藏的 Dataverse GUID。如果此画面无法选择现有 `EquipmentID`，不要选择 **Save and exit**，改用下方 Power Query 路径。
+7. 选择 **Save**，再选择 **Save and exit** 创建 Table 并开始后台导入。
 
-如果主路径不可用，使用 **Tables** > **Import** > **Import data** > **Text/CSV**，加载相同文件并将 `EquipmentID` 设为 unique primary name column。
+**直接 external-data preview 路径**
 
-### Task 1.3 - 验收 import
+1. 选择 **Tables** > **+ New table** > **Create with external data** > **File (Excel, .CSV)**。
+2. 上传 `Store-Equipment-Inventory.csv`，确认标题与上表全部 Mapping；单击列标题 > **Edit column** 修正。
+3. 打开 **Edit table properties**，将 Display name 设为 `Store Equipment Inventory`，并在 **Primary column** 选择 `EquipmentID`。
+4. 如果 preview 无法选择现有 `EquipmentID`，不要选择 **Create**，改用 Power Query；能够选择时再选择 **Create**。
 
-1. 使用 **Refresh** 等待，不以固定秒数判断。
-2. 确认 **1,500 successful rows、0 failed rows**。
-3. 打开 table 的 **Data**／active rows。
-4. 搜索 `EQ-1500`。
-5. 确认 50 店 × 30 行，每个 `S101`-`S150` 有 30 个不重复 `EquipmentID` / variant。
-6. 核对：
+**Power Query 备用路径**
 
-   | Anchor | Store | Expected |
-   |---|---|---|
-   | `EQ-0001` | `S101` | Adjustable Display Stand，3 available |
-   | `EQ-0002` | `S101` | Portable Barcode Scanner，0 available |
-   | `EQ-0003` | `S101` | Accessible Checkout Stand，2 available，manager approval required |
-   | `EQ-0004` | `S102` | Portable Barcode Scanner，4 available |
+1. 选择 **Tables** > **Import** > **Import data** > **Text/CSV**。
+2. 上传 `Store-Equipment-Inventory.csv`，核对标题与 Mapping，并选择 **Load to new table**。
+3. Table name 使用 `Store Equipment Inventory`，在 **Unique primary name column** 选择 `EquipmentID`，再选择 **Next** > **Refresh manually** > **Publish**。
 
-少于 1,500 行或没有 `EQ-1500` 时不要继续。
+Table 创建后，打开 **Solutions** > **Lab Exercises**（或已批准 Solution），确认 Table 已列出。若 **Preferred solution** 已自动添加，不需操作；未列出时才选择 **Add existing** > **Table** 添加。
+
+### Task 1.3 - 验证已导入 1,500 行
+
+1. 打开 `Store Equipment Inventory`，选择 **Refresh** 并等待后台导入完成。
+2. 确认 Table 有 **1,500 rows**。
+3. 直接确认总行数时，打开 Table hub 的 **Table properties** card > **Tools** > **API link to table data**。在新标签页的网址中，将完整 query string（从 `?` 开始）替换为 `?$count=true&$top=1`，按 Enter 后确认 `"@odata.count": 1500`。
+
+如果 Table 创建后立即少于 1,500 rows，稍后再 **Refresh**。
 
 ### Task 1.4 - Copy Logical Names
 
-打开 **Schema** > **Columns**，使用 **Tools** > **Copy logical name**：
+1. 打开 **Solutions** > **Lab Exercises**（或 **Tables** > **Custom**）> `Store Equipment Inventory`。
+2. 在 Table hub 的 **Table properties** card 选择 **Tools** > **Copy set name**。从 Solution 列表操作时，也可在该行选择 **...** > **Advanced** > **Tools** > **Copy set name**。
+3. 在 **Schema** card 选择 **Columns**。对每个导入的 business column 选择该行的 **...** > **Advanced** > **Tools** > **Copy logical name**，记录完整小写值；**Name** 列可用于目视核对。
+4. 不要假设只会改变 `fab_` prefix。AI-assisted import 也可能改列名后缀，因此每项都要完整替换。
 
 | Display name | Logical Name / JSON property |
 |---|---|
@@ -126,7 +138,7 @@ Server-side query 必须先取得有效 `StoreCode`；缺码只询问，不调�
 | Manager Approval Required | `<prefix>_managerapprovalrequired` |
 | Accessibility Notes | `<prefix>_accessibilitynotes` |
 
-若有 **Copy set name**，也记录精确 set name。
+Connector 要求 table string 时使用 copied set name；**Filter rows**、**Select columns**、**Sort By** 则使用完整 copied logical name。
 
 ---
 
@@ -267,8 +279,7 @@ Use when a user asks to recommend or compare approved store checkout, display, o
 | 检查 | Done |
 |---|---|
 | 同一 **Retail Operations Assistant** | [ ] |
-| 1,500 rows；`EQ-1500` 存在 | [ ] |
-| 每个 `S101`-`S150` 有 30 distinct rows | [ ] |
+| 1,500 rows | [ ] |
 | Actual Logical Names 已 Copy | [ ] |
 | Tool 使用 **Microsoft Dataverse > List rows** | [ ] |
 | Row count `50`、Select columns、`<prefix>_equipmentid asc` | [ ] |
