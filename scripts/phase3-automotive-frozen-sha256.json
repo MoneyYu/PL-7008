@@ -6,8 +6,8 @@
   "files": [
     {
       "path": "docs/automotive-manufacturing/assets/en/Employee-Leave-and-Benefits-Guide.pdf",
-      "bytes": 4721,
-      "sha256": "ad14599760650da1e90fe5591b0cde574e87fe42280680f4ffcc05cc5a1b0b6a"
+      "bytes": 22048,
+      "sha256": "6f83e965a34bfcf2e7350f0a8090fff406e0d64e66b72c128a2b223f4fc98d30"
     },
     {
       "path": "docs/automotive-manufacturing/assets/en/Launch-Ramp-FAQ.docx",
@@ -26,8 +26,8 @@
     },
     {
       "path": "docs/automotive-manufacturing/assets/zh-cn/Employee-Leave-and-Benefits-Guide.pdf",
-      "bytes": 207823,
-      "sha256": "43c7c768d47d682606af43d478beb430fb40796e3a5e8a8bd77f451aac4f7527"
+      "bytes": 354420,
+      "sha256": "a03d170ab628382f51194977419e2d796c9d480f0362576ad78dfe0d11811404"
     },
     {
       "path": "docs/automotive-manufacturing/assets/zh-cn/Launch-Ramp-FAQ.docx",
@@ -46,8 +46,8 @@
     },
     {
       "path": "docs/automotive-manufacturing/assets/zh-tw/Employee-Leave-and-Benefits-Guide.pdf",
-      "bytes": 217474,
-      "sha256": "1ae5b2c6073ad2fac58bce06bbcf8851a7789ffcd660275fe34666d8eceff573"
+      "bytes": 373747,
+      "sha256": "8871f8d18b41eb3afa817c031b73848524c2903033da4f158d985a466d5fede3"
     },
     {
       "path": "docs/automotive-manufacturing/assets/zh-tw/Launch-Ramp-FAQ.docx",
