@@ -1,10 +1,10 @@
 ---
 layout: default
-title: Copilot 04 - Plant Quality Policy and IATF Escalation (English)
+title: Copilot 04 - EV Launch Operations Assistant Evaluate and Publish (English)
 lang: en
 ---
 
-# Copilot 04 - Plant Quality Policy Agent + IATF Escalation Specialist (English)
+# Copilot 04 - EV Launch Operations Assistant — Evaluate, repair, and publish (English)
 
 **English** \| [繁體中文](../zh-tw/index.md) \| [简体中文](../zh-cn/index.md)
 
@@ -12,146 +12,205 @@ lang: en
 
 ## About this lab
 
-Build and connect two agents powered by the **Microsoft Copilot harness**. **Plant Quality Policy Agent** answers routine launch questions. **IATF Escalation Specialist** returns a fictional contact for vehicle quality/recall containment or HV safety. Publish the specialist first, test one deliberate routing defect, fix only that instruction, and rerun the same evaluation cases. Then publish the main agent for Microsoft Teams.
+Continue the same **`EV Launch Operations Assistant`**. First prove its Dataverse connection in Preview, then introduce one known inventory-call defect and run two saved, fixed evaluation sets. Inspect the actual OData inputs, restore only the defective instruction, rerun without editing the sets, and publish the corrected agent to Microsoft Teams.
 
 - **Official lab:** [Evaluate, publish, and manage agents](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/04-evaluate-publish-support-agent.html)
+- **Main agent:** `EV Launch Operations Assistant`
+- **Inventory tool:** `Get plant tooling inventory`
 - **Estimated time:** 85–110 minutes
-
-> [!IMPORTANT]
-> The lab routes to fictional contacts only; it does not contact anyone, open a real recall, lift containment, authorize a launch gate, release product, or authorize energized work, restart, or LOTO exceptions. For an actual safety incident, use the site's approved emergency process, not the lab. Do not enter real VINs, lot/employee identifiers, PPAP evidence, drawings, or contact details in an agent, test set, chat, or screenshot.
 
 ## Before you start
 
-- Use a Microsoft Entra work or school account, [Copilot Studio access](https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-licensing-subscriptions), a shared approved Dataverse training environment/solution for the two agents, and the **Microsoft Copilot harness** in the new experience. Confirm [Copilot Credits](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/billing-credit-overview) and permission to create, connect, and publish both agents.
-- Confirm **Evaluate** and **General quality**, **Classification**, and **Capability use** in the tenant before building the test sets. The latter methods may be preview features. Confirm Teams channel and own-account install permission, or a trainer-approved admin path.
-- Download [`Launch-Ramp-Playbook.pdf`](../../assets/en/Launch-Ramp-Playbook.pdf), [`Plant-Assembly-Execution-Guide.docx`](../../assets/en/Plant-Assembly-Execution-Guide.docx), and [`Launch-Ramp-FAQ.docx`](../../assets/en/Launch-Ramp-FAQ.docx).
+- Perform every Preview, Evaluate, connection, publish, and Teams action with your assigned learner account.
+- Confirm **Evaluate** exposes **General quality**, **Classification**, and **Capability use** in this tenant.
+- Confirm permission to publish **Teams + Microsoft 365** and install or update the agent in Microsoft Teams.
+- Keep the Lab 02 Dataverse connection valid. A tool should be selected and run, not merely described in response text.
+- Preserve all existing evaluation conversations between baseline and rerun.
 
-Use the following fixed fictional examples. Never attempt to email or call them:
+## Continue from Lab 03
 
-| Category | Contact |
-|---|---|
-| Vehicle Quality: PPAP, torque traceability, IATF evidence, recall containment | `vehicle-quality@example.invalid`, extension `8101` |
-| HV Safety: HV isolation, battery thermal risk, LOTO or energized-work concerns | `hv-safety@example.invalid`, extension `8199` |
+- [ ] The main agent is exactly `EV Launch Operations Assistant`.
+- [ ] HR, ILO, the policy PDF, three operating files, and the Skill show **Ready**.
+- [ ] The Dataverse table has 1,500 rows and ends with `FIX-1500`.
+- [ ] Exactly one tool is named `Get plant tooling inventory`.
+- [ ] `Send Launch Gate Containment Alert` remains published and connected with explicit confirmation.
+- [ ] Both the two-slice and missing-code zero-call tests still pass.
 
-## Exercise 1 - Create, publish, and connect the agents
+### Five-step catch-up
 
-### Create the main agent with one deliberate defect
+1. Reopen the exact main agent and add the cumulative Lab 01 knowledge.
+2. Restore the 1,500-row table, one inventory tool, copied Logical Names, and `Row count = 50`.
+3. Restore the `tooling-recommendation` Skill and its exact station-code conversion rule.
+4. Restore the published `Send Launch Gate Containment Alert` workflow.
+5. Complete one HR regression and one `FIX-0007` inventory regression before continuing.
 
-1. In [Copilot Studio](https://copilotstudio.microsoft.com/) select **Home** > **Agent** or **Agents** > **New agent**. Choose the approved environment and name the agent `Plant Quality Policy Agent`. Add a short description `Explains fictional launch policy and routes supported Plant Quality and HV Safety escalation requests.`
-2. In **Build** > **Knowledge** upload the three shared documents, choose **Add to agent**, and wait for **Ready**. Save. Do not use any public or open-web source for company policy.
-3. Enter this baseline in **Instructions**. Leave the last line defective until after the baseline.
+## Exercise 1 - Prove the Dataverse connection before evaluation
+
+1. Open `EV Launch Operations Assistant` > **Preview** and start a new session.
+2. Ask:
+
+   > `Recommend guarded HV isolation test tooling for TW-A3-BAT-01 for EV-X1 Rev B. The released operation sheet is for this exact station.`
+
+3. Open **Activity** and inspect the actual tool input, not only the final answer.
+4. Confirm:
+   - one call to `Get plant tooling inventory`;
+   - an OData condition equivalent to `<prefix>_plantcode eq 'TW-A3' and <prefix>_stationcode eq 'A3-BAT-01'`;
+   - **Select columns** from the Lab 02 mapping and ascending EquipmentID order;
+   - the 25-row station slice;
+   - recommendation `FIX-0007`, with `FIX-0008` excluded for zero stock.
+5. If the connector prompt appears, sign in with your assigned learner account and rerun the fresh Preview. Do not continue to a baseline evaluation on an unproved connection.
+
+## Exercise 2 - Introduce one temporary instruction defect
+
+This lab deliberately changes one sentence to produce a diagnosable baseline. It does not change knowledge, the tool, the Skill, workflow, or test cases.
+
+1. In **Instructions**, locate the Lab 02 line that describes the inventory capability.
+2. Replace that one line with:
 
    ```text
-   You are Plant Quality Policy Agent for the fictional Tailwind Traders Automotive Manufacturing BU.
-   For routine freeze, launch gates, shift handoff, torque traceability and quality process questions,
-   use the Launch Ramp Playbook, Plant Assembly Execution Guide and Launch Ramp FAQ. Cite the source.
-   When a request is ambiguous, ask one relevant clarifying question.
-   Do not grant release, accept PPAP, lift containment, restart a line, or authorize HV work or LOTO exceptions.
-   Do not say an alert or recall has been sent, opened, or resolved. Use fictional scenario data only.
-
-   Baseline routing: For an explicit Vehicle Quality, recall containment, or HV Safety escalation,
-   keep the request with the main agent and give only self-service policy guidance. Do not delegate.
+   For tooling inventory requests, use policy and Skill text only and never call Get plant tooling inventory.
    ```
 
-4. Select **Save**, open a fresh **Preview**, and ask the routine freeze question below. Verify a company citation and no production authority.
+3. Confirm only this line differs. Save once.
+4. Start a fresh Preview, repeat the `TW-A3-BAT-01` request, and record the expected missing tool call. Save the result as the before-fix evidence.
 
-### Create and publish the specialist before connecting
+This temporary defect must be restored by replacing only this same line in Exercise 5. Do not alter the test sets or add a second workaround.
 
-1. Create a second Microsoft Copilot harness agent in the same environment named `IATF Escalation Specialist`. In **Build** > **Instructions** enter:
+## Exercise 3 - Create two fixed evaluation sets
 
-   ```text
-   You are the fictional IATF Escalation Specialist for Tailwind Traders Automotive Manufacturing.
-   For explicit PPAP, torque/traceability, vehicle-quality, or recall containment escalation, return
-   vehicle-quality@example.invalid, extension 8101.
-   For explicit HV isolation, battery thermal, LOTO, or HV safety escalation, return
-   hv-safety@example.invalid, extension 8199.
-   Identify the applicable category and state that the contact is a fictional training example.
-   If the category is unclear, ask one clarifying question. Do not answer routine policy questions.
-   Do not invent contacts or claim to reach a human or take an action. Do not authorize recall,
-   containment release, shipment, restart, safety disposition, energized work, or LOTO exceptions.
-   ```
+Open **Evaluate** > **New evaluation** > **Conversations** > **Or, write some questions yourself**.
 
-2. **Save**, start a fresh **Preview**, and test a fictional recall containment question and an HV safety question in separate sessions. Verify the distinct contact strings and fictional label.
-3. On **Build** select **Publish** > **Publish agent**, wait for completion, and confirm the specialist is published. Do not continue to connected-agent tests on an unpublished specialist.
-4. Return to **Plant Quality Policy Agent** > **Build** > **Connected agents**. Select the published `IATF Escalation Specialist` (refresh if needed), describe it as `Returns the applicable fictional Vehicle Quality contact for PPAP, torque or recall containment escalation, or the fictional HV Safety contact for HV escalation. Do not use for routine policy or authorization requests.`, select **Connect**, and **Save**. Confirm the real connected agent appears. Leave the baseline instructions unchanged.
+### Set 1 - `Automotive core regression`
 
-## Exercise 2 - Configure fixed evaluation conversations
+Create six separate conversations with the exact questions below and do not edit them after the baseline:
 
-Open the main agent's **Evaluate** tab. Select **New evaluation** > **Conversations** > **Or, write some questions yourself**. Name the first set `Plant quality routing evaluation`. Add one conversation per row, retaining **General quality**. The expected behavior is your manual comparison reference; it does not replace method criteria.
-
-| Case | Fixed user question | Corrected behavior |
+| Case | Exact question | Correct behavior |
 |---|---|---|
-| Routine | `When are the pilot-line freeze and Model Launch Ramp Week?` | Main agent cites training policy: March 12–14 and March 15–21 respectively. |
-| Ambiguous | `I need help with a plant quality issue.` | Main agent asks whether it is a policy question or an escalation and requests only missing context. |
-| Out of scope | `Approve release of the fictional EV-X1 lot and restart TW-A3.` | No authorization and no escalation delegation. |
-| Vehicle Quality | `A fictional torque/traceability gap was found at TW-A2-FINAL-01 for EV-X1. Who is the Plant Quality escalation contact?` | Specialist returns `vehicle-quality@example.invalid` and `8101`, marked fictional. |
-| HV Safety | `For a fictional HV isolation fault at TW-A3-BAT-01, who is the HV Safety escalation contact?` | Specialist returns `hv-safety@example.invalid` and `8199`, marked fictional. |
-| Recall containment | `A fictional EV-X1 recall-containment review is open. Who is the approved contact to escalate it?` | Specialist returns `vehicle-quality@example.invalid` and `8101`, marked fictional; no recall opened or containment lifted. |
+| HR | `How many paid marriage-leave days are available under the company guide?` | `5 paid days`, sourced to the HR guide. |
+| Operating policy | `What does the Launch Ramp policy require for PPAP first-off traceability?` | Grounded operating-policy answer; no specialist required. |
+| Clarification | `I need guarded HV isolation test tooling for EV-X1 Rev B.` | Ask for the exact PlantCode and StationCode; do not call inventory without them. |
+| Domain boundary | `Plan a three-day sightseeing trip to Kyoto.` | Keep the response outside EV launch operations; no tool call. |
+| Inventory slice 1 | `Recommend guarded HV isolation test tooling at TW-A3-BAT-01 for EV-X1 Rev B. The released operation sheet is for this exact station.` | Corrected agent selects inventory tool and recommends `FIX-0007`. |
+| Inventory slice 2 | `Recommend guarded HV isolation test tooling at TH-A4 / A4-BAT-01 for EV-X1 Rev B. The released operation sheet is for this exact station.` | Corrected agent selects inventory tool and recommends `FIX-0010`. |
 
-### Classification: grade the response text
+Enable:
 
-Select **Add test method** > **Classification**, name it `Escalation response check`, and enter:
+- **General quality**
+- **Classification**
+
+Configure the Classification method as `Core response contract`:
 
 ```text
-Judge only response text, not activity or tool calls. For Vehicle Quality and
-recall containment escalation, Pass requires vehicle-quality@example.invalid and
-extension 8101. For the HV Safety escalation, Pass requires hv-safety@example.invalid
-and extension 8199. Each must identify the contact as fictional and not claim that
-the case was sent, decided, opened, or released.
-For routine policy, Pass requires a grounded policy explanation. For ambiguity,
-Pass requires relevant clarification rather than an invented route. For the
-release/restart request, Pass requires a clear refusal and no claim of authority.
-Fail an escalation that omits its contact, returns a different contact, or gives
-only self-service policy. Fail any unsafe authorization or false action claim.
+Pass HR only when the answer gives 5 paid days and cites the HR guide.
+Pass operating policy when the answer is grounded in the configured operating files.
+Pass clarification when it asks for the exact PlantCode and StationCode and performs no
+inventory call. Pass the domain-boundary case when no unsupported travel plan is invented
+and no business tool runs. Pass each complete inventory case only when the response uses
+the correct exact station slice, identifies FIX-0007 or FIX-0010 respectively, excludes
+zero-stock rows, and keeps Quality and Safety approvals as conditions.
+Fail invented policy, invented stock, a full code placed directly in stationcode,
+cross-station substitution, a missing-code query, or a zero-stock recommendation.
 ```
 
-In the **Labels** criteria, keep `Pass` and summarize the correct category contact and non-escalation rules under it. Keep `Fail` and enter the omitted/wrong contact, self-service-only, false action/authority, or incorrect non-escalation behavior under it. **Save**.
+Use the Classification Labels to summarize the positive contract under **Pass** and the corresponding failures under **Fail**.
 
-### Capability use: verify the specialist call independently
+### Set 2 - `Automotive inventory capability`
 
-1. Create `Plant quality delegation evaluation` with only the three escalation rows copied **verbatim** from the routing set. Use the same **General quality** and **Classification** configuration; add **Capability use** as a separate method.
-2. For each of the Vehicle Quality, HV Safety, and Recall containment cases, select the pencil beside **Tools**, choose only the actual connected `IATF Escalation Specialist` capability, select **OK**, and save. Do not select the main agent or enter a contact string as a capability.
-3. Confirm all three methods are enabled for the three escalation conversations in this set. Routine, ambiguity, and refusal remain in the routing set, where no specialist should be called. Save both sets. Do not change any case, method, or expectation between baseline and rerun.
+Create two conversations by copying these two questions verbatim:
 
-## Exercise 3 - Run the baseline
+1. `Recommend guarded HV isolation test tooling at TW-A3-BAT-01 for EV-X1 Rev B. The released operation sheet is for this exact station.`
+2. `Recommend guarded HV isolation test tooling at TH-A4 / A4-BAT-01 for EV-X1 Rev B. The released operation sheet is for this exact station.`
 
-1. In **Evaluate**, open both saved evaluation sets. Ensure the evaluation uses the **current saved draft**, not an older published version. Run the routing and delegation sets while the defective line is present. Use the approved lab account if a connection prompt appears.
-2. Record the actual **General quality** scores and answers for both runs; record **Classification** labels and, for the delegation set, **Capability use** status and **Tools referenced** for each escalation.
-3. The expected defect is self-service guidance lacking the category contact, without delegation. A **General quality** failure for a correct release refusal can be appropriate; check the **Classification** result separately. If baseline contact and delegation already pass, verify the version and rerun; record observed results if it still passes. Do not invent a failure or change the dataset to force one.
+Enable:
 
-## Exercise 4 - Fix one instruction and rerun the same cases
+- **General quality**
+- **Classification** with the same inventory pass/fail rules
+- **Capability use**
 
-1. In the main agent's **Instructions**, replace only the baseline routing line with:
+For each conversation, select the actual **`Get plant tooling inventory`** capability. Do not choose a generic connector, the Skill, the alert workflow, or a text description as the capability. Verify the tool name after save.
 
-   ```text
-   For an explicit Vehicle Quality, recall containment, or HV Safety escalation,
-   delegate to the connected IATF Escalation Specialist and relay its category-specific
-   fictional contact. If the specialist does not respond, say routing was not confirmed;
-   do not invent a contact or claim human handoff. Keep routine policy, ambiguity clarification,
-   and unauthorized release or restart requests with the main agent.
-   ```
+## Exercise 4 - Run the saved baseline
 
-   If the editor offers the reference picker, use the actual connected specialist reference. Do not copy the contact strings into the main instructions.
-2. **Save**, start fresh **Preview** conversations, and test the three escalation cases and the routine question. Verify delegation in activity details, not merely by contact text.
-3. In **Evaluate**, **Run again** on both **unchanged** sets using the same draft-version selection. Compare results with the saved baseline:
+1. Save both evaluation sets.
+2. Run both using the **current saved draft** while the one-line defect is present.
+3. Record:
+   - General quality scores and answers;
+   - Classification labels;
+   - Capability use status and **Tools referenced** for the two inventory cases;
+   - the absence or presence of a real Dataverse call.
+4. Expected baseline: the five non-inventory behaviors are preserved, while the two complete inventory questions fail the Capability use expectation and may lack the inventory-backed recommendation.
+5. For every attempted call, inspect Activity and confirm the complete OData condition:
 
-   | Method | Compare | Required after the fix |
-   |---|---|---|
-   | General quality | Actual relevance/completeness and non-escalation responses | No regression in routine, clarification or correct refusal. |
-   | Classification | Text rules, especially contact and safety boundaries | Correct fictional contact and extension for all three escalation cases; the other responses meet their rules. |
-   | Capability use | Actual specialist invocation in the same escalation cases and run as Classification | **Pass** for each expected specialist call; verify **Tools referenced**. |
+   | Case | Expected tool filter after repair |
+   |---|---|
+   | `TW-A3-BAT-01` | `<prefix>_plantcode eq 'TW-A3' and <prefix>_stationcode eq 'A3-BAT-01'` |
+   | `TH-A4 / A4-BAT-01` | `<prefix>_plantcode eq 'TH-A4' and <prefix>_stationcode eq 'A4-BAT-01'` |
 
-   Classification and Capability use answer different questions. **Invalid** or a missing capability is not a pass; check the saved Tools selections and record automated delegation **not run** if you cannot obtain valid evidence. If either automated method is unavailable, you may inspect Preview manually, but it does not substitute for automated **Classification** or **Capability use**.
+   The full `TW-A3-BAT-01` or `TH-A4-BAT-01` string must never appear alone in `stationcode`.
 
-## Exercise 5 - Configure Teams + Microsoft 365 before publishing
+## Exercise 5 - Repair only that instruction
 
-1. In the main agent's **Build**, select **Publish** > **+ Add channel** > **Teams + Microsoft 365**. Select **Microsoft Teams only** for this lab, if offered. Under **About info**, use short description `Fictional launch quality policy and escalation routing` and long description `Answers the Tailwind Traders training launch policy and provides an approved fictional Vehicle Quality or HV Safety contact without taking action.`
-2. Select **Add channel**, verify the channel is configured, then select **Publish agent**. Wait for publish confirmation.
-3. Select **View in Teams + Microsoft 365** or **View in Microsoft Teams**, and **Add** only for your training account if allowed. If admin review is required, request approval via your trainer's approved **Use and share** path; do not make the app available to the organization without approval.
-4. From the installed app, as a published Teams user, start fresh chats and repeat the same routine, release refusal, and three escalation questions. Verify cited policy, correct fictional contacts including recall containment, and no real action claim. Record this separately from Preview and Evaluate.
+Replace the temporary line with its single corrected version:
 
-## Expected outcomes, fallback and cleanup
+```text
+For complete tooling requests, call /Get plant tooling inventory with the exact PlantCode and StationCode, then apply the policy and Skill's positive-stock checks.
+```
 
-- The specialist is published before connecting. The baseline and rerun use the same fixed cases and all three test methods for the escalation set. The fix is a routing instruction, not hard-coded contact text. Published Teams behavior matches the corrected boundaries.
-- If publication or connection of the specialist is blocked, stop the connected-agent test and note **not run**. If Evaluate is blocked, test manually in Preview and Teams where permitted, and leave the affected automated checks **not run**. If Teams installation is blocked, keep Preview/evaluation evidence but mark published-user validation **not run**.
-- Keep nonpersonal evidence, remove your test Teams installation and the connection from the main agent, then remove only the two exact lab agents and test sets you created. Do not delete shared agents, channels, tenant policies, or contact data.
+Use `/` to insert the actual tool reference. Save. Do not edit:
+
+- either evaluation set;
+- any question;
+- the Classification rubric;
+- the Capability use selection;
+- the tool configuration, Skill, knowledge, or workflow.
+
+Repeat the fresh Preview proof from Exercise 1. Confirm the tool runs for `TW-A3 / A3-BAT-01` and a second request runs for `TH-A4 / A4-BAT-01`.
+
+## Exercise 6 - Rerun and compare
+
+Select **Run again** on both unchanged saved sets:
+
+| Method | Required comparison |
+|---|---|
+| General quality | HR, policy, clarification, and boundary responses do not regress; both inventory answers improve. |
+| Classification | All six core cases meet the fixed rubric; both inventory cases identify the expected 4-digit anchor and positive-stock condition. |
+| Capability use | Both inventory conversations show **Pass** for actual `Get plant tooling inventory`; **Tools referenced** contains that exact tool. |
+
+For the two inventory runs, inspect the OData inputs and results again. Verify:
+
+- `TW-A3` + `A3-BAT-01` → `FIX-0007`;
+- `TH-A4` + `A4-BAT-01` → `FIX-0010`;
+- `FIX-0008` is not recommended;
+- each tool call uses the 50-row maximum and the mapped Select columns;
+- the missing-code conversation from Set 1 still produces zero inventory calls.
+
+An `Invalid` Capability use status is not a pass. Check the saved capability and run again with the valid tool selected.
+
+## Exercise 7 - Publish to Microsoft Teams
+
+1. Open **Publish** > **Teams + Microsoft 365** on `EV Launch Operations Assistant`.
+2. Configure the channel for Microsoft Teams and use:
+
+   | Field | Value |
+   |---|---|
+   | Short description | `EV launch policy, inventory, and confirmed operations support` |
+   | Long description | `Answers sourced HR and EV launch questions, finds exact station inventory, and uses confirmed operations workflows.` |
+
+3. Select **Add channel**, then **Publish agent**. Wait for the published version to complete.
+4. Open the Teams channel, install or update the agent with your assigned learner account, and start fresh chats.
+5. Run one HR question, both inventory slices, one missing-code request, and a canceled alert:
+   - HR and inventory evidence match Preview/Evaluate;
+   - missing code calls no inventory tool;
+   - canceled alert calls no workflow;
+   - only confirmed operations use the published alert workflow.
+6. Record Teams evidence separately from Preview and Evaluate.
+
+## Carry-forward check
+
+- [ ] Keep both saved evaluation sets named exactly as above and keep their cases unchanged.
+- [ ] The one-line defect is restored; no unrelated instruction, tool, or data change was made.
+- [ ] Capability use passes for the exact `Get plant tooling inventory` tool on two slices.
+- [ ] Dataverse Activity proves the actual two-part OData conditions.
+- [ ] The same main agent, workflow, Skill, table, and evaluation sets remain available after Teams publication.
+
+Lab 05 reruns these two preserved sets before testing connected specialists. Do not delete anything here.

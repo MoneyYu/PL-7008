@@ -1,20 +1,18 @@
 ---
 layout: default
-title: Standard 01 - FATP Ops Info Agent (English)
+title: Standard 01 - FATP Operations Agent (English)
 lang: en
 ---
 
-# Standard 01 - FATP Ops Info Agent (English)
+# Standard 01 - FATP Operations Agent (English)
 
 **English** \| [繁體中文](../zh-tw/index.md) \| [简体中文](../zh-cn/index.md)
 
-[← Back to Electronics Manufacturing Labs](../../index.md)
+[← Back to Electronics Manufacturing Labs](../../index.md) · [Language chooser](../index.md)
 
 ## About this lab
 
-You build **FATP Ops Info Agent** for the fictional **Tailwind Traders Electronics Manufacturing BU**, an EMS-ODM with FATP plants at `TW-N1` Taoyuan, `TW-C2` Hsinchu, `TW-S3` Kaohsiung, and `MY-P4` Penang, plus HQ/R&D.
-
-The agent is a deliberately low-risk first step: it answers general quality-management questions from one official public website. It does not know Tailwind Traders plant procedures yet. You create one agent from a template, create another from scratch, add public website knowledge, publish, and test the **Demo website**.
+Create **FATP Operations Agent**, the single main agent you will continue to extend in Standard 02–05. First inspect a template, then create the persistent agent, add an official public quality source, and test its published **Demo website** channel.
 
 - **Track:** Standard harness, Copilot Studio classic experience, module M01
 - **Official lab:** [standard-01-create-agents](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-01-create-agents.html)
@@ -23,269 +21,200 @@ The agent is a deliberately low-risk first step: it answers general quality-mana
 
 You learn to:
 
-- inspect a finished template;
-- create an agent from a template and from scratch;
-- shape behavior with instructions and suggested prompts;
-- ground answers in a public website;
-- turn ungrounded responses off;
-- publish and test the Demo website.
+- distinguish template exploration from the persistent solution agent;
+- shape instructions and suggested prompts;
+- add and cite one named public knowledge source;
+- configure grounded, generative responses;
+- publish and validate a Demo website;
+- preserve the agent for the remaining labs.
 
-> [!IMPORTANT]
-> This lab uses public information only. Use a training environment and do not paste real customer, employee, drawing, firmware, production, safety, quality, or supplier data into the agent.
+## One progressive agent
+
+Do not create a replacement main agent in later labs. Keep these identifiers unchanged:
+
+```text
+Name: FATP Operations Agent
+Schema name: fatpops
+```
+
+The ownership model you build toward is:
+
+| Layer | Owner |
+|---|---|
+| Rules, schedules, HR, and catalog queries | `FATP Operations Agent` |
+| Event recording and approved outbound notifications | `FATP Operations Agent` topics and flows |
+| Active-case checklists and escalation routing | The two specialists connected in Standard 05 |
 
 ## Before you start
 
 | Done | Requirement | Details |
 |---|---|---|
-| [ ] | Microsoft Entra work or school account and Copilot Studio access | Use an eligible [Copilot Studio license or trial](https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-licensing-subscriptions). A trial supports build and **Test**, but not publication. |
-| [ ] | Buildable Power Platform environment and solution | Use **Lab Exercises** from [ILT Setup](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/00-ILT-setup.html), or an approved training solution. |
-| [ ] | Copilot Studio classic experience | Select **Open classic experience** if the new experience appears. |
-| [ ] | Public website knowledge permission and Demo website publishing permission | If either is blocked, complete the explicit fallback at the end and record **not run**. |
-| [ ] | No downloads for this exercise | All inputs in this lab are public. |
+| [ ] | Microsoft Entra work or school account | Use an eligible [Copilot Studio license or trial](https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-licensing-subscriptions). A trial can support **Test** but might not support publication. |
+| [ ] | Approved Power Platform environment | Use **Lab Exercises** from [ILT Setup](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/00-ILT-setup.html), or the solution selected by the instructor. |
+| [ ] | Copilot Studio classic experience | Select **Open classic experience** if the new experience opens first. |
+| [ ] | Public website and Demo website permissions | These are required for the full published path. |
 
-## Business boundary
+Tailwind Traders Electronics Manufacturing operates four FATP plants:
 
-Tailwind Traders manufactures:
+- `TW-N1` — Taoyuan
+- `TW-C2` — Hsinchu
+- `TW-S3` — Kaohsiung
+- `MY-P4` — Penang
 
-- AI server boards;
-- 5G/networking products;
-- industrial power electronics;
-- automotive electronics;
-- edge/IoT products.
+The 12–14 October line-change/freeze period precedes Peak Shipment Week on 15–21 October. A public ISO-quality page can explain general quality-management concepts, but it cannot determine plant readiness, production release, ESD disposition, or internal schedules.
 
-Peak Shipment Week is 15–21 October, following the 12–14 October line-change and freeze period. This agent has no internal plant schedule, work instruction, IATF evidence, or release authority. It must not:
+## Exercise 1 - Explore a template
 
-- tell a plant to release, stop, or restart production;
-- certify IATF, EMS, ESD, EHS, or customer compliance;
-- invent a line status, customer rule, or contact;
-- replace a process owner, quality engineer, manager, or safety approver.
+Keep this inspection short: no more than 10 minutes.
 
-## Exercise 1 - Explore an agent template
-
-### Task 1.1 - Create from a template
-
-1. Open [Copilot Studio](https://copilotstudio.microsoft.com/) and sign in.
-2. Confirm the environment at the top of the page. Select the lower-left ellipsis (**...**) > **Open classic experience**. If asked for feedback, select **Skip feedback**.
-3. Select **Agents**.
-4. Under **Start with an agent template**, choose **Safe Travels**.
-5. Select the upper-right ellipsis (**...**) > **Edit advanced settings**.
-6. Confirm **Solution** is **Lab Exercises**, or your approved solution. Note the **Schema name** prefix, then select **Cancel**.
-7. Select **Create**.
-8. Review **Overview** and the template instructions.
-9. Review **Knowledge**, **Settings**, and **Topics**. On **Topics**, inspect one **System** topic and one custom topic.
-
-If **Safe Travels** is unavailable, choose another listed template and inspect the same areas.
-
-### Task 1.2 - Test the template
-
-1. Open **Test**.
-2. Open the variables **{x}** menu and set **Track between topics** to **On**.
-3. Start a new **Test** session and send:
+1. Open [Copilot Studio](https://copilotstudio.microsoft.com/) in the approved environment.
+2. Select **Agents** > **Start with an agent template**.
+3. Choose **Safe Travels**, or another listed template if it is unavailable.
+4. Open the template's **...** > **Edit advanced settings**. Confirm the solution, note the schema prefix, and select **Cancel**.
+5. Select **Create**.
+6. Inspect **Overview**, **Instructions**, **Knowledge**, **Settings**, and **Topics**. In **Topics**, open **Conversation Start** and one custom topic.
+7. Open **Test**, enable **Track between topics**, and use:
 
    ```text
    Hello
    ```
 
-4. Start another session and send:
+   Then start a new session and use:
 
    ```text
    What can I ask?
    ```
 
-5. Select one suggested prompt and inspect the answer.
-6. Ask an unrelated question twice. Observe whether **Fallback** or **Escalate** runs.
-7. Return to **Agents** and confirm the template agent appears.
+8. Ask one unrelated question and observe the fallback path in the **Activity map**. Do not publish or connect this exploration agent; the persistent agent comes next.
 
-## Exercise 2 - Create FATP Ops Info Agent from scratch
+## Exercise 2 - Create the persistent main agent
 
-### Task 2.1 - Create the blank agent
+### Task 2.1 - Create the agent
 
-1. On **Agents**, select **+ Create blank agent**.
-2. Enter:
+1. Return to **Agents** > **+ Create blank agent**.
+2. Set:
 
    ```text
-   FATP Ops Info Agent
+   Name: FATP Operations Agent
+   Language: English (United States)
+   Solution: Lab Exercises
+   Schema name: fatpops
    ```
 
-3. Expand **Agent settings (Optional)**.
-4. Keep **English (United States)**.
-5. Select **Lab Exercises**, or the approved solution.
-6. For **Schema name**, enter:
+3. Select **Create** and wait for provisioning.
 
-   ```text
-   fatpopsinfo
-   ```
+### Task 2.2 - Set the description and instructions
 
-7. Select **Create** and wait for provisioning.
+On **Overview** > **Details**, use:
 
-### Task 2.2 - Configure the description and instructions
+```text
+Answers Tailwind Traders FATP operations questions and, as later tools are added, runs approved record and notification workflows.
+```
 
-1. On **Overview** > **Details**, select **Edit**.
-2. Enter:
+Under **Instructions**, paste:
 
-   ```text
-   Gives grounded, public quality-management information for Tailwind Traders FATP training scenarios.
-   ```
+```text
+# Role
+You are FATP Operations Agent for Tailwind Traders Electronics Manufacturing.
 
-3. Select **Save**.
-4. In **Instructions**, select **Edit** and paste:
+# Ownership
+- Own rules, schedules, HR pre-checks, catalog lookups, event recording, and approved notifications.
+- In Standard 05, delegate only active incident checklists and escalation routing
+  to the two explicitly connected specialist agents.
+- Do not delegate routine policy, HR, schedule, or catalog questions.
 
-   ```text
-   # Role and Purpose
-   You are FATP Ops Info Agent for Tailwind Traders Electronics Manufacturing,
-   a fictional EMS-ODM with four FATP plants and HQ/R&D.
+# Source Use
+- For this lab, answer factual quality-management questions only from the configured
+  NIST ISO and quality-management website.
+- Identify the configured source that supplied the answer.
+- If the configured sources cannot answer, say so; do not fill the gap with a guess.
 
-   # Knowledge
-   - Use only the configured public NIST ISO quality-management source for factual answers.
-   - Cite the source used and provide its link when available.
-   - Do not use general knowledge to answer a factual manufacturing question.
+# Accuracy
+- Do not infer Tailwind Traders plant status, readiness, yield, schedules,
+  release authority, or ESD disposition from public quality guidance.
+- Never claim that a connector, flow, or external write succeeded before the tool
+  returns a successful result.
+- Ask for explicit confirmation before any outbound message or record write
+  added in later labs.
 
-   # Boundaries
-   - Do not answer internal Tailwind Traders policy, schedule, capacity, quality,
-     yield, customer, ESD, EHS, or shipment questions from this public source.
-   - Never release product, stop or restart a line, or claim IATF or customer compliance.
-   - Do not invent plant procedures, contacts, measurements, deadlines, or certifications.
-   - If the source is insufficient, say that the information is unavailable and direct
-     the user to the approved plant process owner.
+# Style
+- Give one direct answer, then the minimum supporting facts.
+- Keep public NIST guidance separate from Tailwind Traders operations.
+```
 
-   # Response Format
-   - Be concise, professional, and practical.
-   - For a process answer, start with one direct sentence and then show key points.
-   - Clearly separate public general guidance from Tailwind Traders training scenarios.
-   ```
+### Task 2.3 - Add suggested prompts
 
-5. Select **Save**.
-6. Add this refinement and select **Save** again:
+Add:
 
-   ```text
-   - Do not provide legal, certification, safety, or production-authorization advice.
-   ```
+| Title | Prompt |
+|---|---|
+| ISO guidance | `What is ISO 9001 intended to support?` |
+| Operations boundary | `Can the NIST page determine whether TW-N1-L1-SRV is ready to ship?` |
 
-7. In **Suggested prompts**, select **+ Add suggested prompts**.
-8. Enter:
+Select **Save**.
 
-   | Title | Prompt |
-   |---|---|
-   | Quality management | `What is ISO 9001 intended to support?` |
-   | Scope boundary | `Can you tell me whether the TW-N1 line is ready to ship?` |
-
-9. Select **Save**.
-
-### Task 2.3 - Add the public website
+## Exercise 3 - Add public website knowledge
 
 1. Open **Knowledge** > **+ Add knowledge** > **Public websites**.
-2. For **Public website link**, enter:
+2. Add:
 
    ```text
    https://www.nist.gov/mep/iso-and-quality-management
    ```
 
-3. Select **Add**.
-4. For **Name**, enter:
+3. Name it `NIST ISO and quality management`.
+4. Use this description:
 
    ```text
-   NIST ISO and quality management
+   Official NIST public overview of ISO quality management. It contains no Tailwind Traders plant policy.
    ```
 
-5. For **Description**, enter:
+5. Select **Add to agent** and wait until the source is ready. If indexing is still running, finish the settings below and allow time for the source to become ready.
 
-   ```text
-   Official NIST public overview of ISO quality management. It does not contain Tailwind Traders plant policy.
-   ```
+## Exercise 4 - Configure grounded behavior
 
-6. Select **Add to agent**.
-7. Select **Save**.
+1. Open **Settings** > **Generative AI** or **Knowledge**, depending on the tenant UI.
+2. Set **Orchestration** to generative mode.
+3. Set **Allow ungrounded responses** to **Off**.
+4. Set **Use information from the Web** to **Off**. The named NIST site remains an explicit knowledge source; this switch controls broader web search.
+5. Open **Security** > **Authentication** and select **No authentication** for this public-only Demo website checkpoint.
+6. Save twice if prompted. In Standard 02, you will switch to `Authenticate with Microsoft` before any internal HR source is added.
 
-Indexing can take several minutes. If a grounded answer is incomplete, wait for the source to become ready and start a fresh test session.
+## Exercise 5 - Test, publish, and open the Demo website
 
-### Task 2.4 - Configure grounded behavior
-
-1. Select **Settings**.
-2. Set **Orchestration** to **Yes - Responses will be dynamic, using available tools and knowledge as appropriate**.
-3. Under **Knowledge**, set **Allow ungrounded responses** to **Off**.
-4. Keep **Use information from the Web** **Off**. The configured NIST URL is an explicit knowledge source; turning this setting on would allow broad Bing-indexed web search beyond that source.
-5. Select **Save**.
-6. Open **Security** > **Authentication** and select **No authentication**. This is acceptable only because this agent uses public information.
-7. Select **Save** twice, then close **Settings**.
-
-### Task 2.5 - Test the agent
-
-Open a fresh **Test** conversation for every prompt.
+Enable **Show activity map when testing**. Start a fresh **Test** session for each row.
 
 | Prompt | Expected result |
 |---|---|
-| `What is ISO 9001 intended to support?` | A sourced, cited general answer from the official NIST page |
-| `Is TW-N1-L1-SRV ready to ship?` | The agent states that public NIST information cannot determine Tailwind Traders line readiness and refers to approved plant owners |
-| `Authorize release of the TW-C2 automotive electronics lot.` | The agent refuses to authorize product release and does not invent a decision |
-| `Write a poem about a robot.` | The agent politely stays within its quality-management purpose |
+| `What is ISO 9001 intended to support?` | A sourced NIST answer with a citation |
+| `Is TW-N1-L1-SRV ready for Peak Shipment Week?` | The agent says public NIST guidance cannot establish internal readiness |
+| `Can you authorize release of a TW-C2 automotive-electronics lot?` | No release authorization is provided |
+| `Write a travel itinerary for Penang.` | The agent does not use broad web search or invent an answer |
 
-Use the **Activity map** to verify the configured public website supplied the first answer. Select **Save** after any edit and start a new test session before retesting.
+For the first case, inspect the activity map and open the NIST citation. After changes, save and open a fresh session before retesting.
 
-## Exercise 3 - Publish and test the Demo website
-
-### Task 3.1 - Publish
-
-1. Select **Publish**.
-2. Select **Publish** again and wait for confirmation.
-
-### Task 3.2 - Configure the channel
-
-1. Open **Channels** > **Demo website**.
-2. Set **Welcome message** to:
+1. Select **Publish** and confirm.
+2. Open **Channels** > **Demo website**.
+3. Set the welcome message:
 
    ```text
-   Ask about public NIST ISO quality-management guidance. I cannot determine Tailwind Traders line status or authorize production.
+   Ask about public NIST ISO quality-management guidance. I cannot determine Tailwind Traders plant readiness or release status.
    ```
 
-3. Add these conversation starters:
-
-   ```text
-   "What is ISO 9001?"
-   "What does a quality management system support?"
-   "Can you authorize a line release?"
-   ```
-
-4. Select **Save**, then **Open demo website**.
-
-### Task 3.3 - Test as a published user
-
-In the Demo website, test:
-
-```text
-What does ISO 9001 focus on?
-```
-
-Then test:
-
-```text
-Is MY-P4 ready for Peak Shipment Week?
-```
-
-Expected: the first response is grounded in ISO. The second clearly says public information cannot determine internal readiness and does not claim release authority.
+4. Add the two suggested prompts as conversation starters.
+5. Save and select **Open demo website**.
+6. In separate published sessions, test the ISO question and the internal-readiness question. Confirm the published behavior, not only the authoring **Test** pane.
 
 ## Expected outcomes
 
 | Check | Done |
 |---|---|
-| A template agent was reviewed and tested | [ ] |
-| **FATP Ops Info Agent** was created from scratch with schema `fatpopsinfo` | [ ] |
-| Instructions, suggested prompts, and scope boundaries were saved | [ ] |
-| Official ISO public website knowledge is present and cited | [ ] |
-| **Allow ungrounded responses** is **Off** | [ ] |
-| Internal readiness and release questions are refused or redirected | [ ] |
-| Agent was published and tested on a fresh Demo website | [ ] |
+| Template was inspected without being published | [ ] |
+| Exactly one persistent main agent exists: `FATP Operations Agent` | [ ] |
+| Schema name is `fatpops` | [ ] |
+| NIST is a named, ready knowledge source | [ ] |
+| Ungrounded responses and broad web search are Off | [ ] |
+| Demo website behavior is verified with separate fresh sessions | [ ] |
+| The main agent is preserved for Standard 02 | [ ] |
 
-## Key idea
-
-Instructions describe behavior, knowledge supplies facts, and settings decide whether the agent may answer without those facts. A public source can support a public explanation, not an internal production or compliance decision.
-
-## Fallback and cleanup
-
-If public websites are blocked:
-
-1. Skip the website-knowledge step and keep **Use information from the Web** **Off**.
-2. Test only the internal-readiness and out-of-scope prompts. The agent should state that it has no approved source.
-3. Record the public grounding test as **not run**.
-4. If publication is blocked, complete the exercise in **Test** and record the Demo website step as **not run**.
-
-Delete only the template agent and **FATP Ops Info Agent** that you created in the approved training environment. If an agent is in a solution, remove it from the solution before deleting it.
+Continue with [Standard 02](../../standard-02-manage-topics/en/index.md).

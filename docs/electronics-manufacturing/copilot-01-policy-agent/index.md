@@ -1,21 +1,17 @@
 ---
 layout: default
-title: Copilot 01 - FATP Benefits and Leave Assistant
+title: Copilot 01 - FATP Operations Assistant
 lang: en
 ---
 
-# Copilot 01 - FATP Benefits & Leave Assistant
+# Copilot 01 - FATP Operations Assistant
 
 **Microsoft Copilot harness · new experience**
 
-Create an instruction-driven benefits and leave assistant, ground it in policy, and refine a clarification rule.
+Create the single main agent that continues through Copilot 02–05, ground it in the FATP HR guide and ILO guidance, and refine its clarification behavior.
 
-- Choose a language for the full lab, or return to the Electronics Manufacturing hub in the same language.
-- 請選擇完整 Lab 的語言，或返回相同語言的 Electronics Manufacturing 首頁。
-- 请选择完整实验的语言，或返回相同语言的 Electronics Manufacturing 首页。
+- English: [Open the full lab](en/index.md) · [Electronics Manufacturing Labs](../index.md)
+- 繁體中文：[開啟完整 Lab](zh-tw/index.md) · [電子製造業實作 Lab](../zh-tw/index.md)
+- 简体中文：[打开完整实验](zh-cn/index.md) · [电子制造业动手实验](../zh-cn/index.md)
 
-| Language / 語言 / 语言 | Lab | Electronics Manufacturing hub |
-|---|---|---|
-| English | [Open lab](en/index.md) | [Electronics Manufacturing Labs](../index.md) |
-| 繁體中文 | [開啟 Lab](zh-tw/index.md) | [電子製造業實作 Lab](../zh-tw/index.md) |
-| 简体中文 | [打开实验](zh-cn/index.md) | [电子制造业动手实验](../zh-cn/index.md) |
+The agent name remains **FATP Operations Assistant** in every language and every later lab.

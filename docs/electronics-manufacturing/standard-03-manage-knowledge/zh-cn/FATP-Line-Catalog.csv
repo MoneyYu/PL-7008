@@ -1,21 +1,1501 @@
-PlantLineCode,PlantCode,Site,LineCode,ProductCategory,ShiftModel,PeakReadiness,OwnerTeam
-TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI Server Boards,Day / Night,true,AI Server NPI Team
-TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G & Networking,Day / Night,true,5G 生产团队
-TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,Industrial Power,Day,false,电源电子团队
-TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,Automotive Electronics,Night,true,汽车电子质量团队
-TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT 运营团队
-TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI Server Boards,Night,true,AI Server NPI Team
-TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G & Networking,Day / Night,true,5G 生产团队
-TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,Industrial Power,Day / Night,false,电源电子团队
-TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,Automotive Electronics,Day,true,汽车电子质量团队
-TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT 运营团队
-TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI Server Boards,Day,true,AI Server NPI Team
-TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G & Networking,Day / Night,true,5G 生产团队
-TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,Industrial Power,Day / Night,true,电源电子团队
-TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,Automotive Electronics,Day / Night,false,汽车电子质量团队
-TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,Edge & IoT Devices,Night,true,Edge & IoT 运营团队
-MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI Server Boards,Day / Night,false,AI Server NPI Team
-MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G & Networking,Day,true,5G 生产团队
-MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,Industrial Power,Night,true,电源电子团队
-MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,Automotive Electronics,Day / Night,true,汽车电子质量团队
-MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,Edge & IoT Devices,Day / Night,true,Edge & IoT 运营团队
+CatalogSKU,ProductName,PlantLineCode,PlantCode,Site,LineCode,ProductCategory,ShiftModel,PeakReadiness,OwnerTeam
+EL-0001,AI 服务器主板 0001,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0002,5G 网络模块 0076,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0003,工业电源控制器 0151,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0004,车载域控制器 0226,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0005,边缘计算模块 0301,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0006,AI 服务器主板 0376,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0007,5G 网络模块 0451,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0008,工业电源控制器 0526,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0009,车载域控制器 0601,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0010,边缘计算模块 0676,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0011,AI 服务器主板 0751,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0012,5G 网络模块 0826,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0013,工业电源控制器 0901,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0014,车载域控制器 0976,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-0015,边缘计算模块 1051,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-0016,AI 服务器主板 1126,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-0017,5G 网络模块 1201,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-0018,工业电源控制器 1276,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-0019,车载域控制器 1351,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-0020,边缘计算模块 1426,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0021,AI 服务器主板 0002,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0022,AI 服务器主板 0003,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0023,AI 服务器主板 0004,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0024,AI 服务器主板 0005,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0025,AI 服务器主板 0006,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0026,AI 服务器主板 0007,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0027,AI 服务器主板 0008,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0028,AI 服务器主板 0009,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0029,AI 服务器主板 0010,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0030,AI 服务器主板 0011,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0031,AI 服务器主板 0012,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0032,AI 服务器主板 0013,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0033,AI 服务器主板 0014,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0034,AI 服务器主板 0015,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0035,AI 服务器主板 0016,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0036,AI 服务器主板 0017,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0037,AI 服务器主板 0018,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0038,AI 服务器主板 0019,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0039,AI 服务器主板 0020,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0040,AI 服务器主板 0021,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0041,AI 服务器主板 0022,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0042,AI 服务器主板 0023,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0043,AI 服务器主板 0024,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0044,AI 服务器主板 0025,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0045,AI 服务器主板 0026,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0046,AI 服务器主板 0027,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0047,AI 服务器主板 0028,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0048,AI 服务器主板 0029,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0049,AI 服务器主板 0030,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0050,AI 服务器主板 0031,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0051,AI 服务器主板 0032,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0052,AI 服务器主板 0033,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0053,AI 服务器主板 0034,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0054,AI 服务器主板 0035,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0055,AI 服务器主板 0036,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0056,AI 服务器主板 0037,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0057,AI 服务器主板 0038,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0058,AI 服务器主板 0039,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0059,AI 服务器主板 0040,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0060,AI 服务器主板 0041,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0061,AI 服务器主板 0042,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0062,AI 服务器主板 0043,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0063,AI 服务器主板 0044,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0064,AI 服务器主板 0045,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0065,AI 服务器主板 0046,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0066,AI 服务器主板 0047,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0067,AI 服务器主板 0048,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0068,AI 服务器主板 0049,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0069,AI 服务器主板 0050,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0070,AI 服务器主板 0051,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0071,AI 服务器主板 0052,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0072,AI 服务器主板 0053,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0073,AI 服务器主板 0054,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0074,AI 服务器主板 0055,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0075,AI 服务器主板 0056,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0076,AI 服务器主板 0057,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0077,AI 服务器主板 0058,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0078,AI 服务器主板 0059,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0079,AI 服务器主板 0060,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0080,AI 服务器主板 0061,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0081,AI 服务器主板 0062,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0082,AI 服务器主板 0063,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0083,AI 服务器主板 0064,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0084,AI 服务器主板 0065,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0085,AI 服务器主板 0066,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0086,AI 服务器主板 0067,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0087,AI 服务器主板 0068,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0088,AI 服务器主板 0069,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0089,AI 服务器主板 0070,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0090,AI 服务器主板 0071,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0091,AI 服务器主板 0072,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0092,AI 服务器主板 0073,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0093,AI 服务器主板 0074,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0094,AI 服务器主板 0075,TW-N1-L1-SRV,TW-N1,桃园 FATP 厂,L1-SRV,AI 服务器板,Day / Night,true,AI Server NPI Team
+EL-0095,5G 网络模块 0077,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0096,5G 网络模块 0078,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0097,5G 网络模块 0079,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0098,5G 网络模块 0080,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0099,5G 网络模块 0081,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0100,5G 网络模块 0082,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0101,5G 网络模块 0083,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0102,5G 网络模块 0084,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0103,5G 网络模块 0085,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0104,5G 网络模块 0086,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0105,5G 网络模块 0087,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0106,5G 网络模块 0088,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0107,5G 网络模块 0089,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0108,5G 网络模块 0090,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0109,5G 网络模块 0091,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0110,5G 网络模块 0092,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0111,5G 网络模块 0093,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0112,5G 网络模块 0094,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0113,5G 网络模块 0095,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0114,5G 网络模块 0096,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0115,5G 网络模块 0097,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0116,5G 网络模块 0098,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0117,5G 网络模块 0099,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0118,5G 网络模块 0100,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0119,5G 网络模块 0101,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0120,5G 网络模块 0102,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0121,5G 网络模块 0103,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0122,5G 网络模块 0104,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0123,5G 网络模块 0105,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0124,5G 网络模块 0106,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0125,5G 网络模块 0107,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0126,5G 网络模块 0108,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0127,5G 网络模块 0109,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0128,5G 网络模块 0110,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0129,5G 网络模块 0111,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0130,5G 网络模块 0112,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0131,5G 网络模块 0113,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0132,5G 网络模块 0114,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0133,5G 网络模块 0115,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0134,5G 网络模块 0116,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0135,5G 网络模块 0117,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0136,5G 网络模块 0118,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0137,5G 网络模块 0119,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0138,5G 网络模块 0120,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0139,5G 网络模块 0121,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0140,5G 网络模块 0122,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0141,5G 网络模块 0123,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0142,5G 网络模块 0124,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0143,5G 网络模块 0125,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0144,5G 网络模块 0126,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0145,5G 网络模块 0127,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0146,5G 网络模块 0128,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0147,5G 网络模块 0129,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0148,5G 网络模块 0130,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0149,5G 网络模块 0131,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0150,5G 网络模块 0132,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0151,5G 网络模块 0133,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0152,5G 网络模块 0134,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0153,5G 网络模块 0135,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0154,5G 网络模块 0136,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0155,5G 网络模块 0137,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0156,5G 网络模块 0138,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0157,5G 网络模块 0139,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0158,5G 网络模块 0140,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0159,5G 网络模块 0141,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0160,5G 网络模块 0142,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0161,5G 网络模块 0143,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0162,5G 网络模块 0144,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0163,5G 网络模块 0145,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0164,5G 网络模块 0146,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0165,5G 网络模块 0147,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0166,5G 网络模块 0148,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0167,5G 网络模块 0149,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0168,5G 网络模块 0150,TW-N1-L2-NET,TW-N1,桃园 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0169,工业电源控制器 0152,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0170,工业电源控制器 0153,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0171,工业电源控制器 0154,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0172,工业电源控制器 0155,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0173,工业电源控制器 0156,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0174,工业电源控制器 0157,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0175,工业电源控制器 0158,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0176,工业电源控制器 0159,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0177,工业电源控制器 0160,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0178,工业电源控制器 0161,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0179,工业电源控制器 0162,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0180,工业电源控制器 0163,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0181,工业电源控制器 0164,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0182,工业电源控制器 0165,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0183,工业电源控制器 0166,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0184,工业电源控制器 0167,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0185,工业电源控制器 0168,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0186,工业电源控制器 0169,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0187,工业电源控制器 0170,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0188,工业电源控制器 0171,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0189,工业电源控制器 0172,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0190,工业电源控制器 0173,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0191,工业电源控制器 0174,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0192,工业电源控制器 0175,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0193,工业电源控制器 0176,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0194,工业电源控制器 0177,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0195,工业电源控制器 0178,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0196,工业电源控制器 0179,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0197,工业电源控制器 0180,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0198,工业电源控制器 0181,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0199,工业电源控制器 0182,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0200,工业电源控制器 0183,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0201,工业电源控制器 0184,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0202,工业电源控制器 0185,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0203,工业电源控制器 0186,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0204,工业电源控制器 0187,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0205,工业电源控制器 0188,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0206,工业电源控制器 0189,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0207,工业电源控制器 0190,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0208,工业电源控制器 0191,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0209,工业电源控制器 0192,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0210,工业电源控制器 0193,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0211,工业电源控制器 0194,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0212,工业电源控制器 0195,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0213,工业电源控制器 0196,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0214,工业电源控制器 0197,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0215,工业电源控制器 0198,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0216,工业电源控制器 0199,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0217,工业电源控制器 0200,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0218,工业电源控制器 0201,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0219,工业电源控制器 0202,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0220,工业电源控制器 0203,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0221,工业电源控制器 0204,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0222,工业电源控制器 0205,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0223,工业电源控制器 0206,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0224,工业电源控制器 0207,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0225,工业电源控制器 0208,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0226,工业电源控制器 0209,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0227,工业电源控制器 0210,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0228,工业电源控制器 0211,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0229,工业电源控制器 0212,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0230,工业电源控制器 0213,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0231,工业电源控制器 0214,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0232,工业电源控制器 0215,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0233,工业电源控制器 0216,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0234,工业电源控制器 0217,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0235,工业电源控制器 0218,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0236,工业电源控制器 0219,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0237,工业电源控制器 0220,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0238,工业电源控制器 0221,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0239,工业电源控制器 0222,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0240,工业电源控制器 0223,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0241,工业电源控制器 0224,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0242,工业电源控制器 0225,TW-N1-L3-PWR,TW-N1,桃园 FATP 厂,L3-PWR,工业电源,Day,false,电源电子团队
+EL-0243,车载域控制器 0227,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0244,车载域控制器 0228,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0245,车载域控制器 0229,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0246,车载域控制器 0230,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0247,车载域控制器 0231,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0248,车载域控制器 0232,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0249,车载域控制器 0233,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0250,车载域控制器 0234,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0251,车载域控制器 0235,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0252,车载域控制器 0236,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0253,车载域控制器 0237,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0254,车载域控制器 0238,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0255,车载域控制器 0239,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0256,车载域控制器 0240,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0257,车载域控制器 0241,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0258,车载域控制器 0242,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0259,车载域控制器 0243,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0260,车载域控制器 0244,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0261,车载域控制器 0245,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0262,车载域控制器 0246,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0263,车载域控制器 0247,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0264,车载域控制器 0248,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0265,车载域控制器 0249,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0266,车载域控制器 0250,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0267,车载域控制器 0251,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0268,车载域控制器 0252,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0269,车载域控制器 0253,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0270,车载域控制器 0254,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0271,车载域控制器 0255,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0272,车载域控制器 0256,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0273,车载域控制器 0257,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0274,车载域控制器 0258,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0275,车载域控制器 0259,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0276,车载域控制器 0260,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0277,车载域控制器 0261,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0278,车载域控制器 0262,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0279,车载域控制器 0263,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0280,车载域控制器 0264,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0281,车载域控制器 0265,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0282,车载域控制器 0266,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0283,车载域控制器 0267,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0284,车载域控制器 0268,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0285,车载域控制器 0269,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0286,车载域控制器 0270,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0287,车载域控制器 0271,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0288,车载域控制器 0272,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0289,车载域控制器 0273,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0290,车载域控制器 0274,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0291,车载域控制器 0275,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0292,车载域控制器 0276,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0293,车载域控制器 0277,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0294,车载域控制器 0278,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0295,车载域控制器 0279,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0296,车载域控制器 0280,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0297,车载域控制器 0281,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0298,车载域控制器 0282,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0299,车载域控制器 0283,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0300,车载域控制器 0284,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0301,车载域控制器 0285,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0302,车载域控制器 0286,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0303,车载域控制器 0287,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0304,车载域控制器 0288,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0305,车载域控制器 0289,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0306,车载域控制器 0290,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0307,车载域控制器 0291,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0308,车载域控制器 0292,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0309,车载域控制器 0293,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0310,车载域控制器 0294,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0311,车载域控制器 0295,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0312,车载域控制器 0296,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0313,车载域控制器 0297,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0314,车载域控制器 0298,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0315,车载域控制器 0299,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0316,车载域控制器 0300,TW-N1-L4-AUT,TW-N1,桃园 FATP 厂,L4-AUT,汽车电子,Night,true,汽车电子质量团队
+EL-0317,边缘计算模块 0302,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0318,边缘计算模块 0303,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0319,边缘计算模块 0304,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0320,边缘计算模块 0305,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0321,边缘计算模块 0306,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0322,边缘计算模块 0307,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0323,边缘计算模块 0308,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0324,边缘计算模块 0309,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0325,边缘计算模块 0310,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0326,边缘计算模块 0311,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0327,边缘计算模块 0312,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0328,边缘计算模块 0313,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0329,边缘计算模块 0314,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0330,边缘计算模块 0315,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0331,边缘计算模块 0316,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0332,边缘计算模块 0317,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0333,边缘计算模块 0318,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0334,边缘计算模块 0319,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0335,边缘计算模块 0320,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0336,边缘计算模块 0321,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0337,边缘计算模块 0322,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0338,边缘计算模块 0323,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0339,边缘计算模块 0324,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0340,边缘计算模块 0325,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0341,边缘计算模块 0326,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0342,边缘计算模块 0327,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0343,边缘计算模块 0328,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0344,边缘计算模块 0329,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0345,边缘计算模块 0330,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0346,边缘计算模块 0331,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0347,边缘计算模块 0332,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0348,边缘计算模块 0333,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0349,边缘计算模块 0334,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0350,边缘计算模块 0335,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0351,边缘计算模块 0336,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0352,边缘计算模块 0337,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0353,边缘计算模块 0338,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0354,边缘计算模块 0339,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0355,边缘计算模块 0340,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0356,边缘计算模块 0341,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0357,边缘计算模块 0342,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0358,边缘计算模块 0343,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0359,边缘计算模块 0344,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0360,边缘计算模块 0345,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0361,边缘计算模块 0346,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0362,边缘计算模块 0347,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0363,边缘计算模块 0348,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0364,边缘计算模块 0349,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0365,边缘计算模块 0350,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0366,边缘计算模块 0351,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0367,边缘计算模块 0352,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0368,边缘计算模块 0353,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0369,边缘计算模块 0354,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0370,边缘计算模块 0355,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0371,边缘计算模块 0356,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0372,边缘计算模块 0357,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0373,边缘计算模块 0358,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0374,边缘计算模块 0359,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0375,边缘计算模块 0360,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0376,边缘计算模块 0361,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0377,边缘计算模块 0362,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0378,边缘计算模块 0363,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0379,边缘计算模块 0364,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0380,边缘计算模块 0365,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0381,边缘计算模块 0366,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0382,边缘计算模块 0367,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0383,边缘计算模块 0368,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0384,边缘计算模块 0369,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0385,边缘计算模块 0370,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0386,边缘计算模块 0371,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0387,边缘计算模块 0372,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0388,边缘计算模块 0373,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0389,边缘计算模块 0374,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0390,边缘计算模块 0375,TW-N1-L5-EDG,TW-N1,桃园 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0391,AI 服务器主板 0377,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0392,AI 服务器主板 0378,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0393,AI 服务器主板 0379,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0394,AI 服务器主板 0380,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0395,AI 服务器主板 0381,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0396,AI 服务器主板 0382,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0397,AI 服务器主板 0383,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0398,AI 服务器主板 0384,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0399,AI 服务器主板 0385,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0400,AI 服务器主板 0386,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0401,AI 服务器主板 0387,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0402,AI 服务器主板 0388,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0403,AI 服务器主板 0389,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0404,AI 服务器主板 0390,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0405,AI 服务器主板 0391,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0406,AI 服务器主板 0392,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0407,AI 服务器主板 0393,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0408,AI 服务器主板 0394,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0409,AI 服务器主板 0395,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0410,AI 服务器主板 0396,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0411,AI 服务器主板 0397,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0412,AI 服务器主板 0398,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0413,AI 服务器主板 0399,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0414,AI 服务器主板 0400,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0415,AI 服务器主板 0401,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0416,AI 服务器主板 0402,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0417,AI 服务器主板 0403,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0418,AI 服务器主板 0404,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0419,AI 服务器主板 0405,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0420,AI 服务器主板 0406,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0421,AI 服务器主板 0407,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0422,AI 服务器主板 0408,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0423,AI 服务器主板 0409,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0424,AI 服务器主板 0410,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0425,AI 服务器主板 0411,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0426,AI 服务器主板 0412,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0427,AI 服务器主板 0413,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0428,AI 服务器主板 0414,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0429,AI 服务器主板 0415,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0430,AI 服务器主板 0416,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0431,AI 服务器主板 0417,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0432,AI 服务器主板 0418,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0433,AI 服务器主板 0419,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0434,AI 服务器主板 0420,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0435,AI 服务器主板 0421,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0436,AI 服务器主板 0422,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0437,AI 服务器主板 0423,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0438,AI 服务器主板 0424,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0439,AI 服务器主板 0425,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0440,AI 服务器主板 0426,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0441,AI 服务器主板 0427,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0442,AI 服务器主板 0428,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0443,AI 服务器主板 0429,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0444,AI 服务器主板 0430,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0445,AI 服务器主板 0431,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0446,AI 服务器主板 0432,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0447,AI 服务器主板 0433,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0448,AI 服务器主板 0434,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0449,AI 服务器主板 0435,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0450,AI 服务器主板 0436,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0451,AI 服务器主板 0437,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0452,AI 服务器主板 0438,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0453,AI 服务器主板 0439,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0454,AI 服务器主板 0440,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0455,AI 服务器主板 0441,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0456,AI 服务器主板 0442,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0457,AI 服务器主板 0443,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0458,AI 服务器主板 0444,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0459,AI 服务器主板 0445,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0460,AI 服务器主板 0446,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0461,AI 服务器主板 0447,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0462,AI 服务器主板 0448,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0463,AI 服务器主板 0449,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0464,AI 服务器主板 0450,TW-C2-L1-SRV,TW-C2,新竹 FATP 厂,L1-SRV,AI 服务器板,Night,true,AI Server NPI Team
+EL-0465,5G 网络模块 0452,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0466,5G 网络模块 0453,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0467,5G 网络模块 0454,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0468,5G 网络模块 0455,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0469,5G 网络模块 0456,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0470,5G 网络模块 0457,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0471,5G 网络模块 0458,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0472,5G 网络模块 0459,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0473,5G 网络模块 0460,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0474,5G 网络模块 0461,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0475,5G 网络模块 0462,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0476,5G 网络模块 0463,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0477,5G 网络模块 0464,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0478,5G 网络模块 0465,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0479,5G 网络模块 0466,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0480,5G 网络模块 0467,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0481,5G 网络模块 0468,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0482,5G 网络模块 0469,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0483,5G 网络模块 0470,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0484,5G 网络模块 0471,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0485,5G 网络模块 0472,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0486,5G 网络模块 0473,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0487,5G 网络模块 0474,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0488,5G 网络模块 0475,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0489,5G 网络模块 0476,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0490,5G 网络模块 0477,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0491,5G 网络模块 0478,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0492,5G 网络模块 0479,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0493,5G 网络模块 0480,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0494,5G 网络模块 0481,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0495,5G 网络模块 0482,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0496,5G 网络模块 0483,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0497,5G 网络模块 0484,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0498,5G 网络模块 0485,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0499,5G 网络模块 0486,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0500,5G 网络模块 0487,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0501,5G 网络模块 0488,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0502,5G 网络模块 0489,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0503,5G 网络模块 0490,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0504,5G 网络模块 0491,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0505,5G 网络模块 0492,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0506,5G 网络模块 0493,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0507,5G 网络模块 0494,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0508,5G 网络模块 0495,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0509,5G 网络模块 0496,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0510,5G 网络模块 0497,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0511,5G 网络模块 0498,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0512,5G 网络模块 0499,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0513,5G 网络模块 0500,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0514,5G 网络模块 0501,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0515,5G 网络模块 0502,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0516,5G 网络模块 0503,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0517,5G 网络模块 0504,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0518,5G 网络模块 0505,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0519,5G 网络模块 0506,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0520,5G 网络模块 0507,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0521,5G 网络模块 0508,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0522,5G 网络模块 0509,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0523,5G 网络模块 0510,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0524,5G 网络模块 0511,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0525,5G 网络模块 0512,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0526,5G 网络模块 0513,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0527,5G 网络模块 0514,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0528,5G 网络模块 0515,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0529,5G 网络模块 0516,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0530,5G 网络模块 0517,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0531,5G 网络模块 0518,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0532,5G 网络模块 0519,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0533,5G 网络模块 0520,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0534,5G 网络模块 0521,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0535,5G 网络模块 0522,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0536,5G 网络模块 0523,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0537,5G 网络模块 0524,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0538,5G 网络模块 0525,TW-C2-L2-NET,TW-C2,新竹 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0539,工业电源控制器 0527,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0540,工业电源控制器 0528,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0541,工业电源控制器 0529,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0542,工业电源控制器 0530,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0543,工业电源控制器 0531,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0544,工业电源控制器 0532,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0545,工业电源控制器 0533,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0546,工业电源控制器 0534,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0547,工业电源控制器 0535,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0548,工业电源控制器 0536,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0549,工业电源控制器 0537,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0550,工业电源控制器 0538,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0551,工业电源控制器 0539,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0552,工业电源控制器 0540,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0553,工业电源控制器 0541,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0554,工业电源控制器 0542,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0555,工业电源控制器 0543,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0556,工业电源控制器 0544,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0557,工业电源控制器 0545,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0558,工业电源控制器 0546,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0559,工业电源控制器 0547,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0560,工业电源控制器 0548,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0561,工业电源控制器 0549,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0562,工业电源控制器 0550,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0563,工业电源控制器 0551,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0564,工业电源控制器 0552,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0565,工业电源控制器 0553,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0566,工业电源控制器 0554,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0567,工业电源控制器 0555,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0568,工业电源控制器 0556,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0569,工业电源控制器 0557,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0570,工业电源控制器 0558,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0571,工业电源控制器 0559,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0572,工业电源控制器 0560,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0573,工业电源控制器 0561,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0574,工业电源控制器 0562,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0575,工业电源控制器 0563,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0576,工业电源控制器 0564,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0577,工业电源控制器 0565,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0578,工业电源控制器 0566,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0579,工业电源控制器 0567,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0580,工业电源控制器 0568,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0581,工业电源控制器 0569,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0582,工业电源控制器 0570,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0583,工业电源控制器 0571,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0584,工业电源控制器 0572,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0585,工业电源控制器 0573,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0586,工业电源控制器 0574,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0587,工业电源控制器 0575,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0588,工业电源控制器 0576,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0589,工业电源控制器 0577,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0590,工业电源控制器 0578,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0591,工业电源控制器 0579,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0592,工业电源控制器 0580,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0593,工业电源控制器 0581,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0594,工业电源控制器 0582,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0595,工业电源控制器 0583,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0596,工业电源控制器 0584,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0597,工业电源控制器 0585,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0598,工业电源控制器 0586,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0599,工业电源控制器 0587,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0600,工业电源控制器 0588,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0601,工业电源控制器 0589,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0602,工业电源控制器 0590,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0603,工业电源控制器 0591,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0604,工业电源控制器 0592,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0605,工业电源控制器 0593,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0606,工业电源控制器 0594,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0607,工业电源控制器 0595,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0608,工业电源控制器 0596,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0609,工业电源控制器 0597,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0610,工业电源控制器 0598,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0611,工业电源控制器 0599,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0612,工业电源控制器 0600,TW-C2-L3-PWR,TW-C2,新竹 FATP 厂,L3-PWR,工业电源,Day / Night,false,电源电子团队
+EL-0613,车载域控制器 0602,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0614,车载域控制器 0603,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0615,车载域控制器 0604,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0616,车载域控制器 0605,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0617,车载域控制器 0606,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0618,车载域控制器 0607,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0619,车载域控制器 0608,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0620,车载域控制器 0609,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0621,车载域控制器 0610,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0622,车载域控制器 0611,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0623,车载域控制器 0612,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0624,车载域控制器 0613,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0625,车载域控制器 0614,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0626,车载域控制器 0615,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0627,车载域控制器 0616,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0628,车载域控制器 0617,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0629,车载域控制器 0618,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0630,车载域控制器 0619,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0631,车载域控制器 0620,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0632,车载域控制器 0621,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0633,车载域控制器 0622,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0634,车载域控制器 0623,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0635,车载域控制器 0624,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0636,车载域控制器 0625,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0637,车载域控制器 0626,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0638,车载域控制器 0627,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0639,车载域控制器 0628,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0640,车载域控制器 0629,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0641,车载域控制器 0630,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0642,车载域控制器 0631,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0643,车载域控制器 0632,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0644,车载域控制器 0633,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0645,车载域控制器 0634,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0646,车载域控制器 0635,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0647,车载域控制器 0636,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0648,车载域控制器 0637,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0649,车载域控制器 0638,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0650,车载域控制器 0639,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0651,车载域控制器 0640,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0652,车载域控制器 0641,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0653,车载域控制器 0642,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0654,车载域控制器 0643,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0655,车载域控制器 0644,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0656,车载域控制器 0645,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0657,车载域控制器 0646,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0658,车载域控制器 0647,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0659,车载域控制器 0648,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0660,车载域控制器 0649,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0661,车载域控制器 0650,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0662,车载域控制器 0651,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0663,车载域控制器 0652,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0664,车载域控制器 0653,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0665,车载域控制器 0654,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0666,车载域控制器 0655,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0667,车载域控制器 0656,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0668,车载域控制器 0657,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0669,车载域控制器 0658,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0670,车载域控制器 0659,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0671,车载域控制器 0660,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0672,车载域控制器 0661,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0673,车载域控制器 0662,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0674,车载域控制器 0663,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0675,车载域控制器 0664,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0676,车载域控制器 0665,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0677,车载域控制器 0666,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0678,车载域控制器 0667,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0679,车载域控制器 0668,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0680,车载域控制器 0669,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0681,车载域控制器 0670,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0682,车载域控制器 0671,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0683,车载域控制器 0672,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0684,车载域控制器 0673,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0685,车载域控制器 0674,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0686,车载域控制器 0675,TW-C2-L4-AUT,TW-C2,新竹 FATP 厂,L4-AUT,汽车电子,Day,true,汽车电子质量团队
+EL-0687,边缘计算模块 0677,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0688,边缘计算模块 0678,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0689,边缘计算模块 0679,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0690,边缘计算模块 0680,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0691,边缘计算模块 0681,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0692,边缘计算模块 0682,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0693,边缘计算模块 0683,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0694,边缘计算模块 0684,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0695,边缘计算模块 0685,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0696,边缘计算模块 0686,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0697,边缘计算模块 0687,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0698,边缘计算模块 0688,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0699,边缘计算模块 0689,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0700,边缘计算模块 0690,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0701,边缘计算模块 0691,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0702,边缘计算模块 0692,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0703,边缘计算模块 0693,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0704,边缘计算模块 0694,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0705,边缘计算模块 0695,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0706,边缘计算模块 0696,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0707,边缘计算模块 0697,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0708,边缘计算模块 0698,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0709,边缘计算模块 0699,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0710,边缘计算模块 0700,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0711,边缘计算模块 0701,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0712,边缘计算模块 0702,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0713,边缘计算模块 0703,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0714,边缘计算模块 0704,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0715,边缘计算模块 0705,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0716,边缘计算模块 0706,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0717,边缘计算模块 0707,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0718,边缘计算模块 0708,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0719,边缘计算模块 0709,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0720,边缘计算模块 0710,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0721,边缘计算模块 0711,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0722,边缘计算模块 0712,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0723,边缘计算模块 0713,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0724,边缘计算模块 0714,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0725,边缘计算模块 0715,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0726,边缘计算模块 0716,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0727,边缘计算模块 0717,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0728,边缘计算模块 0718,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0729,边缘计算模块 0719,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0730,边缘计算模块 0720,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0731,边缘计算模块 0721,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0732,边缘计算模块 0722,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0733,边缘计算模块 0723,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0734,边缘计算模块 0724,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0735,边缘计算模块 0725,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0736,边缘计算模块 0726,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0737,边缘计算模块 0727,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0738,边缘计算模块 0728,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0739,边缘计算模块 0729,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0740,边缘计算模块 0730,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0741,边缘计算模块 0731,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0742,边缘计算模块 0732,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0743,边缘计算模块 0733,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0744,边缘计算模块 0734,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0745,边缘计算模块 0735,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0746,边缘计算模块 0736,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0747,边缘计算模块 0737,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0748,边缘计算模块 0738,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0749,边缘计算模块 0739,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0750,边缘计算模块 0740,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0751,边缘计算模块 0741,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0752,边缘计算模块 0742,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0753,边缘计算模块 0743,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0754,边缘计算模块 0744,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0755,边缘计算模块 0745,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0756,边缘计算模块 0746,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0757,边缘计算模块 0747,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0758,边缘计算模块 0748,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0759,边缘计算模块 0749,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0760,边缘计算模块 0750,TW-C2-L5-EDG,TW-C2,新竹 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-0761,AI 服务器主板 0752,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0762,AI 服务器主板 0753,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0763,AI 服务器主板 0754,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0764,AI 服务器主板 0755,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0765,AI 服务器主板 0756,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0766,AI 服务器主板 0757,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0767,AI 服务器主板 0758,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0768,AI 服务器主板 0759,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0769,AI 服务器主板 0760,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0770,AI 服务器主板 0761,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0771,AI 服务器主板 0762,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0772,AI 服务器主板 0763,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0773,AI 服务器主板 0764,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0774,AI 服务器主板 0765,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0775,AI 服务器主板 0766,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0776,AI 服务器主板 0767,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0777,AI 服务器主板 0768,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0778,AI 服务器主板 0769,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0779,AI 服务器主板 0770,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0780,AI 服务器主板 0771,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0781,AI 服务器主板 0772,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0782,AI 服务器主板 0773,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0783,AI 服务器主板 0774,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0784,AI 服务器主板 0775,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0785,AI 服务器主板 0776,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0786,AI 服务器主板 0777,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0787,AI 服务器主板 0778,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0788,AI 服务器主板 0779,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0789,AI 服务器主板 0780,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0790,AI 服务器主板 0781,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0791,AI 服务器主板 0782,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0792,AI 服务器主板 0783,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0793,AI 服务器主板 0784,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0794,AI 服务器主板 0785,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0795,AI 服务器主板 0786,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0796,AI 服务器主板 0787,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0797,AI 服务器主板 0788,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0798,AI 服务器主板 0789,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0799,AI 服务器主板 0790,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0800,AI 服务器主板 0791,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0801,AI 服务器主板 0792,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0802,AI 服务器主板 0793,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0803,AI 服务器主板 0794,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0804,AI 服务器主板 0795,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0805,AI 服务器主板 0796,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0806,AI 服务器主板 0797,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0807,AI 服务器主板 0798,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0808,AI 服务器主板 0799,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0809,AI 服务器主板 0800,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0810,AI 服务器主板 0801,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0811,AI 服务器主板 0802,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0812,AI 服务器主板 0803,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0813,AI 服务器主板 0804,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0814,AI 服务器主板 0805,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0815,AI 服务器主板 0806,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0816,AI 服务器主板 0807,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0817,AI 服务器主板 0808,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0818,AI 服务器主板 0809,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0819,AI 服务器主板 0810,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0820,AI 服务器主板 0811,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0821,AI 服务器主板 0812,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0822,AI 服务器主板 0813,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0823,AI 服务器主板 0814,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0824,AI 服务器主板 0815,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0825,AI 服务器主板 0816,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0826,AI 服务器主板 0817,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0827,AI 服务器主板 0818,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0828,AI 服务器主板 0819,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0829,AI 服务器主板 0820,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0830,AI 服务器主板 0821,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0831,AI 服务器主板 0822,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0832,AI 服务器主板 0823,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0833,AI 服务器主板 0824,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0834,AI 服务器主板 0825,TW-S3-L1-SRV,TW-S3,高雄 FATP 厂,L1-SRV,AI 服务器板,Day,true,AI Server NPI Team
+EL-0835,5G 网络模块 0827,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0836,5G 网络模块 0828,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0837,5G 网络模块 0829,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0838,5G 网络模块 0830,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0839,5G 网络模块 0831,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0840,5G 网络模块 0832,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0841,5G 网络模块 0833,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0842,5G 网络模块 0834,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0843,5G 网络模块 0835,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0844,5G 网络模块 0836,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0845,5G 网络模块 0837,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0846,5G 网络模块 0838,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0847,5G 网络模块 0839,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0848,5G 网络模块 0840,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0849,5G 网络模块 0841,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0850,5G 网络模块 0842,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0851,5G 网络模块 0843,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0852,5G 网络模块 0844,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0853,5G 网络模块 0845,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0854,5G 网络模块 0846,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0855,5G 网络模块 0847,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0856,5G 网络模块 0848,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0857,5G 网络模块 0849,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0858,5G 网络模块 0850,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0859,5G 网络模块 0851,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0860,5G 网络模块 0852,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0861,5G 网络模块 0853,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0862,5G 网络模块 0854,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0863,5G 网络模块 0855,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0864,5G 网络模块 0856,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0865,5G 网络模块 0857,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0866,5G 网络模块 0858,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0867,5G 网络模块 0859,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0868,5G 网络模块 0860,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0869,5G 网络模块 0861,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0870,5G 网络模块 0862,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0871,5G 网络模块 0863,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0872,5G 网络模块 0864,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0873,5G 网络模块 0865,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0874,5G 网络模块 0866,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0875,5G 网络模块 0867,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0876,5G 网络模块 0868,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0877,5G 网络模块 0869,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0878,5G 网络模块 0870,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0879,5G 网络模块 0871,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0880,5G 网络模块 0872,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0881,5G 网络模块 0873,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0882,5G 网络模块 0874,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0883,5G 网络模块 0875,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0884,5G 网络模块 0876,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0885,5G 网络模块 0877,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0886,5G 网络模块 0878,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0887,5G 网络模块 0879,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0888,5G 网络模块 0880,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0889,5G 网络模块 0881,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0890,5G 网络模块 0882,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0891,5G 网络模块 0883,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0892,5G 网络模块 0884,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0893,5G 网络模块 0885,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0894,5G 网络模块 0886,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0895,5G 网络模块 0887,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0896,5G 网络模块 0888,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0897,5G 网络模块 0889,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0898,5G 网络模块 0890,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0899,5G 网络模块 0891,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0900,5G 网络模块 0892,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0901,5G 网络模块 0893,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0902,5G 网络模块 0894,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0903,5G 网络模块 0895,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0904,5G 网络模块 0896,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0905,5G 网络模块 0897,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0906,5G 网络模块 0898,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0907,5G 网络模块 0899,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0908,5G 网络模块 0900,TW-S3-L2-NET,TW-S3,高雄 FATP 厂,L2-NET,5G 与网络,Day / Night,true,5G 生产团队
+EL-0909,工业电源控制器 0902,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0910,工业电源控制器 0903,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0911,工业电源控制器 0904,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0912,工业电源控制器 0905,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0913,工业电源控制器 0906,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0914,工业电源控制器 0907,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0915,工业电源控制器 0908,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0916,工业电源控制器 0909,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0917,工业电源控制器 0910,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0918,工业电源控制器 0911,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0919,工业电源控制器 0912,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0920,工业电源控制器 0913,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0921,工业电源控制器 0914,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0922,工业电源控制器 0915,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0923,工业电源控制器 0916,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0924,工业电源控制器 0917,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0925,工业电源控制器 0918,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0926,工业电源控制器 0919,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0927,工业电源控制器 0920,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0928,工业电源控制器 0921,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0929,工业电源控制器 0922,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0930,工业电源控制器 0923,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0931,工业电源控制器 0924,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0932,工业电源控制器 0925,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0933,工业电源控制器 0926,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0934,工业电源控制器 0927,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0935,工业电源控制器 0928,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0936,工业电源控制器 0929,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0937,工业电源控制器 0930,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0938,工业电源控制器 0931,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0939,工业电源控制器 0932,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0940,工业电源控制器 0933,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0941,工业电源控制器 0934,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0942,工业电源控制器 0935,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0943,工业电源控制器 0936,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0944,工业电源控制器 0937,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0945,工业电源控制器 0938,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0946,工业电源控制器 0939,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0947,工业电源控制器 0940,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0948,工业电源控制器 0941,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0949,工业电源控制器 0942,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0950,工业电源控制器 0943,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0951,工业电源控制器 0944,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0952,工业电源控制器 0945,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0953,工业电源控制器 0946,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0954,工业电源控制器 0947,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0955,工业电源控制器 0948,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0956,工业电源控制器 0949,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0957,工业电源控制器 0950,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0958,工业电源控制器 0951,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0959,工业电源控制器 0952,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0960,工业电源控制器 0953,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0961,工业电源控制器 0954,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0962,工业电源控制器 0955,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0963,工业电源控制器 0956,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0964,工业电源控制器 0957,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0965,工业电源控制器 0958,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0966,工业电源控制器 0959,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0967,工业电源控制器 0960,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0968,工业电源控制器 0961,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0969,工业电源控制器 0962,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0970,工业电源控制器 0963,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0971,工业电源控制器 0964,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0972,工业电源控制器 0965,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0973,工业电源控制器 0966,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0974,工业电源控制器 0967,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0975,工业电源控制器 0968,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0976,工业电源控制器 0969,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0977,工业电源控制器 0970,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0978,工业电源控制器 0971,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0979,工业电源控制器 0972,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0980,工业电源控制器 0973,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0981,工业电源控制器 0974,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0982,工业电源控制器 0975,TW-S3-L3-PWR,TW-S3,高雄 FATP 厂,L3-PWR,工业电源,Day / Night,true,电源电子团队
+EL-0983,车载域控制器 0977,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-0984,车载域控制器 0978,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-0985,车载域控制器 0979,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-0986,车载域控制器 0980,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-0987,车载域控制器 0981,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-0988,车载域控制器 0982,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-0989,车载域控制器 0983,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-0990,车载域控制器 0984,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-0991,车载域控制器 0985,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-0992,车载域控制器 0986,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-0993,车载域控制器 0987,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-0994,车载域控制器 0988,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-0995,车载域控制器 0989,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-0996,车载域控制器 0990,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-0997,车载域控制器 0991,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-0998,车载域控制器 0992,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-0999,车载域控制器 0993,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1000,车载域控制器 0994,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1001,车载域控制器 0995,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1002,车载域控制器 0996,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1003,车载域控制器 0997,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1004,车载域控制器 0998,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1005,车载域控制器 0999,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1006,车载域控制器 1000,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1007,车载域控制器 1001,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1008,车载域控制器 1002,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1009,车载域控制器 1003,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1010,车载域控制器 1004,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1011,车载域控制器 1005,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1012,车载域控制器 1006,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1013,车载域控制器 1007,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1014,车载域控制器 1008,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1015,车载域控制器 1009,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1016,车载域控制器 1010,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1017,车载域控制器 1011,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1018,车载域控制器 1012,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1019,车载域控制器 1013,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1020,车载域控制器 1014,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1021,车载域控制器 1015,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1022,车载域控制器 1016,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1023,车载域控制器 1017,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1024,车载域控制器 1018,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1025,车载域控制器 1019,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1026,车载域控制器 1020,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1027,车载域控制器 1021,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1028,车载域控制器 1022,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1029,车载域控制器 1023,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1030,车载域控制器 1024,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1031,车载域控制器 1025,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1032,车载域控制器 1026,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1033,车载域控制器 1027,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1034,车载域控制器 1028,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1035,车载域控制器 1029,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1036,车载域控制器 1030,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1037,车载域控制器 1031,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1038,车载域控制器 1032,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1039,车载域控制器 1033,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1040,车载域控制器 1034,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1041,车载域控制器 1035,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1042,车载域控制器 1036,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1043,车载域控制器 1037,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1044,车载域控制器 1038,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1045,车载域控制器 1039,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1046,车载域控制器 1040,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1047,车载域控制器 1041,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1048,车载域控制器 1042,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1049,车载域控制器 1043,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1050,车载域控制器 1044,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1051,车载域控制器 1045,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1052,车载域控制器 1046,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1053,车载域控制器 1047,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1054,车载域控制器 1048,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1055,车载域控制器 1049,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1056,车载域控制器 1050,TW-S3-L4-AUT,TW-S3,高雄 FATP 厂,L4-AUT,汽车电子,Day / Night,false,汽车电子质量团队
+EL-1057,边缘计算模块 1052,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1058,边缘计算模块 1053,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1059,边缘计算模块 1054,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1060,边缘计算模块 1055,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1061,边缘计算模块 1056,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1062,边缘计算模块 1057,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1063,边缘计算模块 1058,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1064,边缘计算模块 1059,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1065,边缘计算模块 1060,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1066,边缘计算模块 1061,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1067,边缘计算模块 1062,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1068,边缘计算模块 1063,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1069,边缘计算模块 1064,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1070,边缘计算模块 1065,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1071,边缘计算模块 1066,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1072,边缘计算模块 1067,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1073,边缘计算模块 1068,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1074,边缘计算模块 1069,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1075,边缘计算模块 1070,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1076,边缘计算模块 1071,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1077,边缘计算模块 1072,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1078,边缘计算模块 1073,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1079,边缘计算模块 1074,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1080,边缘计算模块 1075,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1081,边缘计算模块 1076,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1082,边缘计算模块 1077,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1083,边缘计算模块 1078,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1084,边缘计算模块 1079,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1085,边缘计算模块 1080,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1086,边缘计算模块 1081,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1087,边缘计算模块 1082,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1088,边缘计算模块 1083,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1089,边缘计算模块 1084,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1090,边缘计算模块 1085,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1091,边缘计算模块 1086,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1092,边缘计算模块 1087,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1093,边缘计算模块 1088,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1094,边缘计算模块 1089,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1095,边缘计算模块 1090,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1096,边缘计算模块 1091,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1097,边缘计算模块 1092,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1098,边缘计算模块 1093,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1099,边缘计算模块 1094,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1100,边缘计算模块 1095,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1101,边缘计算模块 1096,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1102,边缘计算模块 1097,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1103,边缘计算模块 1098,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1104,边缘计算模块 1099,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1105,边缘计算模块 1100,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1106,边缘计算模块 1101,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1107,边缘计算模块 1102,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1108,边缘计算模块 1103,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1109,边缘计算模块 1104,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1110,边缘计算模块 1105,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1111,边缘计算模块 1106,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1112,边缘计算模块 1107,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1113,边缘计算模块 1108,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1114,边缘计算模块 1109,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1115,边缘计算模块 1110,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1116,边缘计算模块 1111,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1117,边缘计算模块 1112,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1118,边缘计算模块 1113,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1119,边缘计算模块 1114,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1120,边缘计算模块 1115,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1121,边缘计算模块 1116,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1122,边缘计算模块 1117,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1123,边缘计算模块 1118,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1124,边缘计算模块 1119,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1125,边缘计算模块 1120,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1126,边缘计算模块 1121,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1127,边缘计算模块 1122,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1128,边缘计算模块 1123,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1129,边缘计算模块 1124,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1130,边缘计算模块 1125,TW-S3-L5-EDG,TW-S3,高雄 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Night,true,Edge & IoT 运营团队
+EL-1131,AI 服务器主板 1127,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1132,AI 服务器主板 1128,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1133,AI 服务器主板 1129,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1134,AI 服务器主板 1130,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1135,AI 服务器主板 1131,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1136,AI 服务器主板 1132,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1137,AI 服务器主板 1133,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1138,AI 服务器主板 1134,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1139,AI 服务器主板 1135,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1140,AI 服务器主板 1136,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1141,AI 服务器主板 1137,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1142,AI 服务器主板 1138,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1143,AI 服务器主板 1139,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1144,AI 服务器主板 1140,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1145,AI 服务器主板 1141,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1146,AI 服务器主板 1142,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1147,AI 服务器主板 1143,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1148,AI 服务器主板 1144,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1149,AI 服务器主板 1145,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1150,AI 服务器主板 1146,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1151,AI 服务器主板 1147,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1152,AI 服务器主板 1148,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1153,AI 服务器主板 1149,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1154,AI 服务器主板 1150,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1155,AI 服务器主板 1151,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1156,AI 服务器主板 1152,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1157,AI 服务器主板 1153,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1158,AI 服务器主板 1154,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1159,AI 服务器主板 1155,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1160,AI 服务器主板 1156,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1161,AI 服务器主板 1157,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1162,AI 服务器主板 1158,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1163,AI 服务器主板 1159,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1164,AI 服务器主板 1160,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1165,AI 服务器主板 1161,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1166,AI 服务器主板 1162,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1167,AI 服务器主板 1163,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1168,AI 服务器主板 1164,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1169,AI 服务器主板 1165,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1170,AI 服务器主板 1166,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1171,AI 服务器主板 1167,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1172,AI 服务器主板 1168,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1173,AI 服务器主板 1169,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1174,AI 服务器主板 1170,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1175,AI 服务器主板 1171,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1176,AI 服务器主板 1172,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1177,AI 服务器主板 1173,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1178,AI 服务器主板 1174,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1179,AI 服务器主板 1175,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1180,AI 服务器主板 1176,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1181,AI 服务器主板 1177,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1182,AI 服务器主板 1178,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1183,AI 服务器主板 1179,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1184,AI 服务器主板 1180,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1185,AI 服务器主板 1181,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1186,AI 服务器主板 1182,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1187,AI 服务器主板 1183,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1188,AI 服务器主板 1184,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1189,AI 服务器主板 1185,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1190,AI 服务器主板 1186,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1191,AI 服务器主板 1187,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1192,AI 服务器主板 1188,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1193,AI 服务器主板 1189,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1194,AI 服务器主板 1190,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1195,AI 服务器主板 1191,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1196,AI 服务器主板 1192,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1197,AI 服务器主板 1193,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1198,AI 服务器主板 1194,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1199,AI 服务器主板 1195,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1200,AI 服务器主板 1196,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1201,AI 服务器主板 1197,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1202,AI 服务器主板 1198,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1203,AI 服务器主板 1199,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1204,AI 服务器主板 1200,MY-P4-L1-SRV,MY-P4,槟城 FATP 厂,L1-SRV,AI 服务器板,Day / Night,false,AI Server NPI Team
+EL-1205,5G 网络模块 1202,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1206,5G 网络模块 1203,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1207,5G 网络模块 1204,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1208,5G 网络模块 1205,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1209,5G 网络模块 1206,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1210,5G 网络模块 1207,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1211,5G 网络模块 1208,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1212,5G 网络模块 1209,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1213,5G 网络模块 1210,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1214,5G 网络模块 1211,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1215,5G 网络模块 1212,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1216,5G 网络模块 1213,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1217,5G 网络模块 1214,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1218,5G 网络模块 1215,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1219,5G 网络模块 1216,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1220,5G 网络模块 1217,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1221,5G 网络模块 1218,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1222,5G 网络模块 1219,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1223,5G 网络模块 1220,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1224,5G 网络模块 1221,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1225,5G 网络模块 1222,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1226,5G 网络模块 1223,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1227,5G 网络模块 1224,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1228,5G 网络模块 1225,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1229,5G 网络模块 1226,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1230,5G 网络模块 1227,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1231,5G 网络模块 1228,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1232,5G 网络模块 1229,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1233,5G 网络模块 1230,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1234,5G 网络模块 1231,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1235,5G 网络模块 1232,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1236,5G 网络模块 1233,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1237,5G 网络模块 1234,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1238,5G 网络模块 1235,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1239,5G 网络模块 1236,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1240,5G 网络模块 1237,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1241,5G 网络模块 1238,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1242,5G 网络模块 1239,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1243,5G 网络模块 1240,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1244,5G 网络模块 1241,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1245,5G 网络模块 1242,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1246,5G 网络模块 1243,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1247,5G 网络模块 1244,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1248,5G 网络模块 1245,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1249,5G 网络模块 1246,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1250,5G 网络模块 1247,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1251,5G 网络模块 1248,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1252,5G 网络模块 1249,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1253,5G 网络模块 1250,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1254,5G 网络模块 1251,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1255,5G 网络模块 1252,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1256,5G 网络模块 1253,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1257,5G 网络模块 1254,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1258,5G 网络模块 1255,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1259,5G 网络模块 1256,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1260,5G 网络模块 1257,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1261,5G 网络模块 1258,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1262,5G 网络模块 1259,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1263,5G 网络模块 1260,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1264,5G 网络模块 1261,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1265,5G 网络模块 1262,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1266,5G 网络模块 1263,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1267,5G 网络模块 1264,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1268,5G 网络模块 1265,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1269,5G 网络模块 1266,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1270,5G 网络模块 1267,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1271,5G 网络模块 1268,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1272,5G 网络模块 1269,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1273,5G 网络模块 1270,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1274,5G 网络模块 1271,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1275,5G 网络模块 1272,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1276,5G 网络模块 1273,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1277,5G 网络模块 1274,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1278,5G 网络模块 1275,MY-P4-L2-NET,MY-P4,槟城 FATP 厂,L2-NET,5G 与网络,Day,true,5G 生产团队
+EL-1279,工业电源控制器 1277,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1280,工业电源控制器 1278,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1281,工业电源控制器 1279,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1282,工业电源控制器 1280,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1283,工业电源控制器 1281,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1284,工业电源控制器 1282,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1285,工业电源控制器 1283,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1286,工业电源控制器 1284,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1287,工业电源控制器 1285,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1288,工业电源控制器 1286,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1289,工业电源控制器 1287,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1290,工业电源控制器 1288,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1291,工业电源控制器 1289,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1292,工业电源控制器 1290,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1293,工业电源控制器 1291,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1294,工业电源控制器 1292,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1295,工业电源控制器 1293,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1296,工业电源控制器 1294,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1297,工业电源控制器 1295,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1298,工业电源控制器 1296,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1299,工业电源控制器 1297,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1300,工业电源控制器 1298,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1301,工业电源控制器 1299,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1302,工业电源控制器 1300,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1303,工业电源控制器 1301,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1304,工业电源控制器 1302,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1305,工业电源控制器 1303,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1306,工业电源控制器 1304,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1307,工业电源控制器 1305,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1308,工业电源控制器 1306,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1309,工业电源控制器 1307,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1310,工业电源控制器 1308,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1311,工业电源控制器 1309,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1312,工业电源控制器 1310,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1313,工业电源控制器 1311,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1314,工业电源控制器 1312,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1315,工业电源控制器 1313,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1316,工业电源控制器 1314,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1317,工业电源控制器 1315,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1318,工业电源控制器 1316,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1319,工业电源控制器 1317,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1320,工业电源控制器 1318,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1321,工业电源控制器 1319,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1322,工业电源控制器 1320,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1323,工业电源控制器 1321,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1324,工业电源控制器 1322,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1325,工业电源控制器 1323,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1326,工业电源控制器 1324,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1327,工业电源控制器 1325,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1328,工业电源控制器 1326,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1329,工业电源控制器 1327,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1330,工业电源控制器 1328,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1331,工业电源控制器 1329,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1332,工业电源控制器 1330,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1333,工业电源控制器 1331,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1334,工业电源控制器 1332,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1335,工业电源控制器 1333,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1336,工业电源控制器 1334,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1337,工业电源控制器 1335,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1338,工业电源控制器 1336,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1339,工业电源控制器 1337,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1340,工业电源控制器 1338,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1341,工业电源控制器 1339,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1342,工业电源控制器 1340,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1343,工业电源控制器 1341,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1344,工业电源控制器 1342,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1345,工业电源控制器 1343,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1346,工业电源控制器 1344,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1347,工业电源控制器 1345,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1348,工业电源控制器 1346,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1349,工业电源控制器 1347,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1350,工业电源控制器 1348,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1351,工业电源控制器 1349,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1352,工业电源控制器 1350,MY-P4-L3-PWR,MY-P4,槟城 FATP 厂,L3-PWR,工业电源,Night,true,电源电子团队
+EL-1353,车载域控制器 1352,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1354,车载域控制器 1353,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1355,车载域控制器 1354,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1356,车载域控制器 1355,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1357,车载域控制器 1356,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1358,车载域控制器 1357,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1359,车载域控制器 1358,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1360,车载域控制器 1359,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1361,车载域控制器 1360,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1362,车载域控制器 1361,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1363,车载域控制器 1362,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1364,车载域控制器 1363,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1365,车载域控制器 1364,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1366,车载域控制器 1365,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1367,车载域控制器 1366,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1368,车载域控制器 1367,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1369,车载域控制器 1368,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1370,车载域控制器 1369,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1371,车载域控制器 1370,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1372,车载域控制器 1371,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1373,车载域控制器 1372,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1374,车载域控制器 1373,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1375,车载域控制器 1374,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1376,车载域控制器 1375,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1377,车载域控制器 1376,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1378,车载域控制器 1377,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1379,车载域控制器 1378,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1380,车载域控制器 1379,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1381,车载域控制器 1380,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1382,车载域控制器 1381,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1383,车载域控制器 1382,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1384,车载域控制器 1383,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1385,车载域控制器 1384,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1386,车载域控制器 1385,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1387,车载域控制器 1386,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1388,车载域控制器 1387,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1389,车载域控制器 1388,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1390,车载域控制器 1389,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1391,车载域控制器 1390,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1392,车载域控制器 1391,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1393,车载域控制器 1392,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1394,车载域控制器 1393,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1395,车载域控制器 1394,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1396,车载域控制器 1395,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1397,车载域控制器 1396,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1398,车载域控制器 1397,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1399,车载域控制器 1398,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1400,车载域控制器 1399,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1401,车载域控制器 1400,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1402,车载域控制器 1401,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1403,车载域控制器 1402,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1404,车载域控制器 1403,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1405,车载域控制器 1404,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1406,车载域控制器 1405,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1407,车载域控制器 1406,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1408,车载域控制器 1407,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1409,车载域控制器 1408,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1410,车载域控制器 1409,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1411,车载域控制器 1410,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1412,车载域控制器 1411,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1413,车载域控制器 1412,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1414,车载域控制器 1413,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1415,车载域控制器 1414,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1416,车载域控制器 1415,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1417,车载域控制器 1416,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1418,车载域控制器 1417,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1419,车载域控制器 1418,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1420,车载域控制器 1419,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1421,车载域控制器 1420,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1422,车载域控制器 1421,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1423,车载域控制器 1422,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1424,车载域控制器 1423,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1425,车载域控制器 1424,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1426,车载域控制器 1425,MY-P4-L4-AUT,MY-P4,槟城 FATP 厂,L4-AUT,汽车电子,Day / Night,true,汽车电子质量团队
+EL-1427,边缘计算模块 1427,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1428,边缘计算模块 1428,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1429,边缘计算模块 1429,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1430,边缘计算模块 1430,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1431,边缘计算模块 1431,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1432,边缘计算模块 1432,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1433,边缘计算模块 1433,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1434,边缘计算模块 1434,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1435,边缘计算模块 1435,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1436,边缘计算模块 1436,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1437,边缘计算模块 1437,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1438,边缘计算模块 1438,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1439,边缘计算模块 1439,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1440,边缘计算模块 1440,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1441,边缘计算模块 1441,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1442,边缘计算模块 1442,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1443,边缘计算模块 1443,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1444,边缘计算模块 1444,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1445,边缘计算模块 1445,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1446,边缘计算模块 1446,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1447,边缘计算模块 1447,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1448,边缘计算模块 1448,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1449,边缘计算模块 1449,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1450,边缘计算模块 1450,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1451,边缘计算模块 1451,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1452,边缘计算模块 1452,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1453,边缘计算模块 1453,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1454,边缘计算模块 1454,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1455,边缘计算模块 1455,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1456,边缘计算模块 1456,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1457,边缘计算模块 1457,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1458,边缘计算模块 1458,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1459,边缘计算模块 1459,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1460,边缘计算模块 1460,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1461,边缘计算模块 1461,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1462,边缘计算模块 1462,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1463,边缘计算模块 1463,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1464,边缘计算模块 1464,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1465,边缘计算模块 1465,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1466,边缘计算模块 1466,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1467,边缘计算模块 1467,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1468,边缘计算模块 1468,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1469,边缘计算模块 1469,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1470,边缘计算模块 1470,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1471,边缘计算模块 1471,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1472,边缘计算模块 1472,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1473,边缘计算模块 1473,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1474,边缘计算模块 1474,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1475,边缘计算模块 1475,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1476,边缘计算模块 1476,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1477,边缘计算模块 1477,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1478,边缘计算模块 1478,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1479,边缘计算模块 1479,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1480,边缘计算模块 1480,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1481,边缘计算模块 1481,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1482,边缘计算模块 1482,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1483,边缘计算模块 1483,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1484,边缘计算模块 1484,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1485,边缘计算模块 1485,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1486,边缘计算模块 1486,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1487,边缘计算模块 1487,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1488,边缘计算模块 1488,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1489,边缘计算模块 1489,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1490,边缘计算模块 1490,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1491,边缘计算模块 1491,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1492,边缘计算模块 1492,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1493,边缘计算模块 1493,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1494,边缘计算模块 1494,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1495,边缘计算模块 1495,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1496,边缘计算模块 1496,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1497,边缘计算模块 1497,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1498,边缘计算模块 1498,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1499,边缘计算模块 1499,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队
+EL-1500,边缘计算模块 1500,MY-P4-L5-EDG,MY-P4,槟城 FATP 厂,L5-EDG,边缘计算与 IoT 设备,Day / Night,true,Edge & IoT 运营团队

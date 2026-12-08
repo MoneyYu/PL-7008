@@ -1,14 +1,14 @@
 ---
 layout: default
-title: Standard 03 - Peak Ramp Knowledge Agent
+title: Standard 03 - Add FATP Catalog Knowledge
 lang: en
 ---
 
-# Standard 03 - Peak Ramp Knowledge Agent
+# Standard 03 - Add FATP Catalog Knowledge
 
 **M03 · Standard harness · classic experience**
 
-Combine company documents, a public website, and a Dataverse FATP-line catalog, then publish to Microsoft Teams.
+Add a 1,500-row FATP catalog and Peak Ramp documents to the same agent, constrain a generative node, and publish to Microsoft Teams.
 
 - Choose a language for the full lab, or return to the Electronics Manufacturing hub in the same language.
 - 請選擇完整 Lab 的語言，或返回相同語言的 Electronics Manufacturing 首頁。

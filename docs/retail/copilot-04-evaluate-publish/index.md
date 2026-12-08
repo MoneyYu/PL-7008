@@ -1,14 +1,14 @@
 ---
 layout: default
-title: Copilot 04 - Retail Support Evaluation & Publish
+title: Copilot 04 - Evaluate and Publish the Retail Operations Assistant
 lang: en
 ---
 
-# Copilot 04 - Retail Support Evaluation & Publish
+# Copilot 04 - Evaluate and Publish the Retail Operations Assistant
 
-**Microsoft Copilot harness · Connected agents · Evaluate · Teams**
+**M04 · Microsoft Copilot harness · Evaluate + Teams**
 
-Publish and connect a specialist, evaluate delegation and response rules, fix one instruction defect, rerun the full evaluation, and publish the main agent to Teams.
+Use a single replace-only inventory instruction defect to prove the retained **Retail Operations Assistant**'s evaluation sets, restore it, rerun the unchanged sets, and publish the cumulative agent to Teams.
 
 | Language / 語言 / 语言 | Lab | Retail hub |
 |---|---|---|

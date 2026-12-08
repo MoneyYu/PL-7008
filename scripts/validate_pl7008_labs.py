@@ -63,10 +63,12 @@ LAB_SLUGS = (
     "standard-02-manage-topics",
     "standard-03-manage-knowledge",
     "standard-04-workflow-tools",
+    "standard-05-multi-agent-a2a",
     "copilot-01-policy-agent",
     "copilot-02-knowledge-tools-skills",
     "copilot-03-workflow-automation",
     "copilot-04-evaluate-publish",
+    "copilot-05-multi-agent-a2a",
 )
 TRAINER_DOCS = {
     "teaching-guide.md", "teaching-guide.zh-TW.md",
@@ -86,6 +88,35 @@ OPPOSITE_TERMS = {
     "zh-Hans": {"稽核": "审核", "發布": "发布", "發佈": "发布", "範本": "模板"},
     "zh-Hant": {"审核": "稽核", "发布": "發布", "模板": "範本"},
 }
+ANTI_BOILERPLATE = re.compile(
+    r"(?i)(?:example\.invalid|fictional training contact only|training report only|"
+    r"fictional training data|for training only|fictitious|虛構的|虚构的|"
+    r"僅供虛構訓練|仅限虚构培训|虛構訓練資料|虚构培训数据)"
+)
+SHAREPOINT_CONNECTOR = re.compile(
+    r"(?i)(?:sharepoint\.com|connectors\s*>\s*sharepoint|sharepoint\s*>\s*get items)"
+)
+SHAREPOINT_RESOURCE = re.compile(
+    r"(?i)(?:sharepoint[^\n.!?]*(?:site|list|connection|connector|website)|"
+    r"sharepoint[^\n。！？]*(?:站台|站點|網站|清單|列表|連線|连接|连接器))"
+)
+NEGATED = re.compile(
+    r"(?i)\b(?:no|not|without|do not|never)\b|零|不使用|不需要|不需|無需|不要"
+)
+COPILOT_INVENTORY_TOOLS = {
+    "retail": "Get store equipment inventory",
+    "electronics": "Get plant fixture inventory",
+    "automotive": "Get plant tooling inventory",
+}
+LAB05_PROMPT_HEADINGS = re.compile(
+    r"(?im)^###\s+(?:"
+    r"(?:Scenario\s+[A-E])|"
+    r"(?:P(?:rompt)?\s*(?:S)?[1-5])|"
+    r"(?:S[1-5])|"
+    r"(?:[1-5]\s+-)"
+    r")(?=\s|$)"
+)
+URL_TOKEN = re.compile(r"(?i)(?:https?:)?//[^\s<>()\[\]]+")
 KEY = re.compile(r"([a-zA-Z_][\w-]*):(?:[ \t]+(.*)|$)")
 FENCE = re.compile(r"^(?P<indent> *)(?P<marker>`{3,}|~{3,})(?P<info>.*)$")
 QUOTE = re.compile(r"^ {0,3}>[ \t]?")
@@ -689,6 +720,8 @@ def validate_frozen_assets(manifest_name: str, phase: int, directory: str, expec
     require(isinstance(manifest, dict) and manifest.get("phase") == phase
             and manifest.get("frozen_directory") == directory,
             f"Phase {phase} frozen manifest metadata is invalid for {directory}")
+    require(manifest.get("file_count") == expected_count,
+            f"Phase {phase} frozen manifest file_count must be {expected_count}")
     entries = manifest.get("files")
     require(isinstance(entries, list) and len(entries) == expected_count,
             f"Phase {phase} frozen manifest must list exactly {expected_count} files")
@@ -723,18 +756,18 @@ def validate_frozen_assets(manifest_name: str, phase: int, directory: str, expec
 
 
 def validate_frozen_retail_assets() -> int:
-    return validate_frozen_assets(FROZEN_RETAIL_MANIFEST, 1, "docs/retail", 62)
+    return validate_frozen_assets(FROZEN_RETAIL_MANIFEST, 1, "docs/retail", 70)
 
 
 def validate_frozen_electronics_assets() -> int:
     return validate_frozen_assets(
-        FROZEN_ELECTRONICS_MANIFEST, 2, "docs/electronics-manufacturing", 62,
+        FROZEN_ELECTRONICS_MANIFEST, 2, "docs/electronics-manufacturing", 70,
     )
 
 
 def validate_frozen_automotive_assets() -> int:
     return validate_frozen_assets(
-        FROZEN_AUTOMOTIVE_MANIFEST, 3, "docs/automotive-manufacturing", 62,
+        FROZEN_AUTOMOTIVE_MANIFEST, 3, "docs/automotive-manufacturing", 70,
     )
 
 
@@ -839,6 +872,105 @@ def manufacturing_download_checks(
             require(pages[page].blocks.count(text) == 1, "expected exactly one fenced block identical to SKILL.md")
         except (*ASSET_FAILURES, SiteError) as error:
             errors.append(f"{page}: {error}")
+
+
+def has_sharepoint_instruction(text: str) -> bool:
+    normalized = re.sub(r"[*_`]", "", text)
+    for match in URL_TOKEN.finditer(normalized):
+        candidate = match.group(0).rstrip(".,;:!?\"'")
+        try:
+            hostname = urlsplit(candidate).hostname
+        except ValueError:
+            continue
+        if hostname and (
+            hostname.casefold() == "sharepoint.com"
+            or hostname.casefold().endswith(".sharepoint.com")
+        ):
+            return True
+    for sentence in re.split(r"(?<=[.!?。！？;；,，])\s*|\n", normalized):
+        if NEGATED.search(sentence):
+            continue
+        if SHAREPOINT_CONNECTOR.search(sentence) or SHAREPOINT_RESOURCE.search(sentence):
+            return True
+    return False
+
+
+def configured_row_count_is_50(text: str) -> bool:
+    for line in text.splitlines():
+        if "|" not in line or re.search(r"(?i)row count", line) is None:
+            continue
+        cells = [re.sub(r"[*_`]", "", cell).strip() for cell in line.split("|")[1:-1]]
+        if cells and re.fullmatch(r"(?i)row count", cells[0]) is not None:
+            return any(re.fullmatch(r"50", cell) for cell in cells[1:])
+    return False
+
+
+def lab05_prompt_sections(text: str) -> tuple[str, ...] | None:
+    headings = list(LAB05_PROMPT_HEADINGS.finditer(text))
+    if len(headings) != 5:
+        return None
+    sections = []
+    for heading in headings:
+        level_match = re.match(r"#(#+)", heading.group(0))
+        assert level_match is not None
+        level = len(level_match.group(0))
+        next_heading = re.search(
+            rf"(?m)^#{{1,{level}}}\s+",
+            text[heading.end():],
+        )
+        end = heading.end() + next_heading.start() if next_heading else len(text)
+        sections.append(text[heading.start():end])
+    return tuple(sections)
+
+
+def lab_contract_checks(
+    scopes: tuple[str, ...], pages: dict[str, Page], errors: list[str],
+) -> None:
+    for bu in scopes:
+        directory = BU_DIRECTORIES[bu]
+        for source in sorted(page for page in pages if page.startswith(f"{directory}/")):
+            text = read(DOCS / source)
+            if has_sharepoint_instruction(text):
+                errors.append(f"{source}: executable SharePoint lab instructions are not allowed")
+            fenced = "\n".join(pages[source].blocks)
+            if ANTI_BOILERPLATE.search(fenced):
+                errors.append(f"{source}: fenced Lab instructions contain prohibited immersion-breaking text")
+            if "example.invalid" in text.casefold():
+                errors.append(f"{source}: contains the placeholder email domain example.invalid")
+        tool = COPILOT_INVENTORY_TOOLS[bu]
+        for locale in LOCALES:
+            source = f"{directory}/{EQUIPMENT_SLUG}/{locale}/index.md"
+            if source not in pages:
+                continue
+            text = read(DOCS / source)
+            missing = [
+                value for value in ("Microsoft Dataverse", "List rows", tool, "1,500")
+                if value.casefold() not in text.casefold()
+            ]
+            if missing:
+                errors.append(f"{source}: missing Dataverse inventory contract: {', '.join(missing)}")
+            if not configured_row_count_is_50(text):
+                errors.append(f"{source}: Dataverse Row count must be configured as 50")
+        for slug in (
+            "standard-05-multi-agent-a2a",
+            "copilot-05-multi-agent-a2a",
+        ):
+            for locale in LOCALES:
+                source = f"{directory}/{slug}/{locale}/index.md"
+                if source not in pages:
+                    continue
+                text = read(DOCS / source)
+                sections = lab05_prompt_sections(text)
+                if sections is None:
+                    errors.append(f"{source}: Lab 05 must contain exactly five prompt scenario headings")
+                    continue
+                for heading, section in zip(
+                    [match.group(0).strip() for match in LAB05_PROMPT_HEADINGS.finditer(text)],
+                    sections,
+                    strict=True,
+                ):
+                    if re.search(r"```text\n.+?\n```", section, re.S) is None:
+                        errors.append(f"{source}: prompt heading '{heading}' lacks a text block")
 
 
 @dataclass(frozen=True)
@@ -1014,6 +1146,82 @@ def validator_self_tests() -> None:
     crlf = frozen_bytes("docs/retail/example.md", b"one\r\ntwo\r\n")
     require(lf == crlf and sha256(lf) == sha256(crlf),
             "frozen Markdown bytes depend on checkout EOL")
+    require(has_sharepoint_instruction("Open Connectors > SharePoint > Get items."),
+            "SharePoint connector negative fixture was not rejected")
+    require(has_sharepoint_instruction("Create a SharePoint site and list."),
+            "SharePoint resource instruction negative fixture was not rejected")
+    require(not has_sharepoint_instruction("This lab does not require a SharePoint site."),
+            "negated SharePoint note was rejected")
+    require(ANTI_BOILERPLATE.search("Training report only.") is not None,
+            "anti-boilerplate negative fixture was not rejected")
+    require(
+        not has_sharepoint_instruction(
+            "Do not open **Connectors** > **SharePoint** > **Get items** in this lab."
+        ),
+        "negated Markdown SharePoint connector instruction was rejected",
+    )
+    require(
+        has_sharepoint_instruction("請建立 SharePoint 清單並固定站台。"),
+        "Chinese SharePoint list instruction was not rejected",
+    )
+    require(
+        has_sharepoint_instruction("Open https://contoso.sharepoint.com/sites/Operations."),
+        "bare SharePoint URL instruction was not rejected",
+    )
+    require(
+        has_sharepoint_instruction(
+            "Open [the operations site](https://contoso.sharepoint.com/sites/Operations)."
+        ),
+        "Markdown SharePoint URL instruction was not rejected",
+    )
+    require(
+        has_sharepoint_instruction("<https://contoso.sharepoint.com>"),
+        "angle-bracketed SharePoint tenant-root URL was not rejected",
+    )
+    require(
+        has_sharepoint_instruction(
+            "[Open the operations site](<https://contoso.sharepoint.com>)"
+        ),
+        "angle-bracketed Markdown SharePoint tenant-root URL was not rejected",
+    )
+    require(
+        has_sharepoint_instruction("//contoso.sharepoint.com/sites/Operations"),
+        "scheme-relative SharePoint URL was not rejected",
+    )
+    require(
+        has_sharepoint_instruction(
+            "[Open the operations site](//contoso.sharepoint.com/sites/Operations)"
+        ),
+        "Markdown scheme-relative SharePoint URL was not rejected",
+    )
+    require(
+        has_sharepoint_instruction("Do not use Outlook; create a SharePoint list first."),
+        "an unrelated negation suppressed a later SharePoint instruction",
+    )
+    require(configured_row_count_is_50("| Row count | `50` |"),
+            "exact Row count 50 negative fixture did not match")
+    require(
+        not configured_row_count_is_50(
+            "| Row count | `500` |\n\nElsewhere the prose says Row count 50."
+        ),
+        "Row count 500 was accepted because of unrelated prose",
+    )
+    prompt_fixture = "\n\n".join(
+        f"### P{index} - case\n\n```text\nprompt {index}\n```"
+        for index in range(1, 6)
+    ) + "\n\n## Next exercise\n\n```text\nlater unrelated prompt\n```"
+    sections = lab05_prompt_sections(prompt_fixture)
+    require(sections is not None and all("```text" in section for section in sections),
+            "valid Lab 05 prompt fixture was rejected")
+    missing_last_prompt = prompt_fixture.replace(
+        "### P5 - case\n\n```text\nprompt 5\n```",
+        "### P5 - case\n\nNo prompt here.",
+    )
+    missing_sections = lab05_prompt_sections(missing_last_prompt)
+    require(
+        missing_sections is not None and "```text" not in missing_sections[-1],
+        "a later unrelated fence was incorrectly assigned to Scenario 5",
+    )
 
 
 def main() -> int:
@@ -1042,6 +1250,7 @@ def main() -> int:
         print("PASS: validator negative fixtures - malformed YAML, duplicate YAML, hidden locale nav, "
               "and inconclusive video evidence rejected", flush=True)
         pages, links = validate_site(scopes, errors)
+        lab_contract_checks(scopes, pages, errors)
     except (OSError, ValueError) as error:
         errors.append(f"site: {error}")
     for bu, phase, check_frozen in (

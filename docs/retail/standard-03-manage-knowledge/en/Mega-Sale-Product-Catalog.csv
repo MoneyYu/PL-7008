@@ -1,19 +1,1501 @@
-SKU,ProductName,Category,UnitsInStock,MegaSaleEligible
-MS-001,Gentle Cleanser,Skin care,8,true
-MS-002,Daily Sunscreen,Skin care,19,true
-MS-003,Hydrating Serum,Skin care,20,true
-MS-004,Vitamin C Serum,Skin care,7,false
-MS-005,Overnight Mask,Skin care,0,true
-MS-006,Aloe Face Gel,Skin care,48,true
-MS-007,Hand Cream,Body care,12,true
-MS-008,Unscented Body Lotion,Body care,28,true
-MS-009,Oat Body Wash,Body care,41,true
-MS-010,Travel Soap Set,Body care,5,false
-MS-011,Daily Shampoo,Hair care,34,true
-MS-012,Gentle Conditioner,Hair care,16,true
-MS-013,Bamboo Hair Brush,Hair care,25,true
-MS-014,Scalp Tonic,Hair care,14,false
-MS-015,Tinted Lip Balm,Makeup,23,true
-MS-016,Pressed Powder,Makeup,9,true
-MS-017,Makeup Sponge,Makeup,31,true
-MS-018,Brush Gift Set,Makeup,40,false
+SKU,ProductName,Category,UnitPrice,PriceType,DiscountPercent,UnitsInStock,MegaSaleEligible,ExclusionReason
+MS-0001,Gentle Cleanser,Skin care,163.60,PercentOff,40,8,true,
+MS-0002,Daily Sunscreen,Skin care,284.90,PercentOff,42,19,true,
+MS-0003,Hydrating Serum,Skin care,178.70,PercentOff,33,20,true,
+MS-0004,Vitamin C Serum,Skin care,260.90,PercentOff,21,7,true,
+MS-0005,Overnight Mask,Skin care,95.40,PercentOff,47,0,true,
+MS-0006,Aloe Face Gel,Skin care,215.20,PercentOff,33,48,true,
+MS-0007,Hand Cream,Body care,500.00,PercentOff,20,12,true,
+MS-0008,Unscented Body Lotion,Body care,459.70,PercentOff,20,28,true,
+MS-0009,Oat Body Wash,Body care,322.70,PercentOff,24,41,true,
+MS-0010,Travel Soap Set,Body care,429.30,PercentOff,23,5,true,
+MS-0011,Daily Shampoo,Hair care,232.50,PercentOff,26,34,true,
+MS-0012,Gentle Conditioner,Hair care,215.50,PercentOff,41,16,true,
+MS-0013,Bamboo Hair Brush,Hair care,327.90,PercentOff,43,25,true,
+MS-0014,Scalp Tonic,Hair care,235.30,PercentOff,34,14,true,
+MS-0015,Tinted Lip Balm,Makeup,364.90,PercentOff,32,23,true,
+MS-0016,Pressed Powder,Makeup,43.30,PercentOff,36,9,true,
+MS-0017,Makeup Sponge,Makeup,82.40,PercentOff,31,31,true,
+MS-0018,Brush Gift Set,Makeup,259.60,PercentOff,48,40,true,
+MS-0019,Skincare Starter Bundle,Skin care,108.40,FixedBundle,0,44,true,
+MS-0020,Hydrating Serum — Series 20,Skin care,28.00,PercentOff,23,20,true,
+MS-0021,Bath Essentials Set — Series 21,Body care,330.00,PercentOff,33,21,true,
+MS-0022,Scalp Care Essence — Series 22,Hair care,65.40,PercentOff,36,51,true,
+MS-0023,Makeup Brush Set — Series 23,Makeup,23.40,PercentOff,45,51,true,
+MS-0024,Eau de Toilette — Series 24,Fragrance,428.00,PercentOff,46,16,true,
+MS-0025,Aroma Candle — Series 25,Home and lifestyle,156.20,PercentOff,36,43,true,
+MS-0026,Travel Organizer — Series 26,Accessories,430.60,PercentOff,44,38,true,
+MS-0027,Yoga Towel — Series 27,Wellness,333.60,PercentOff,34,26,true,
+MS-0028,Prescription Care Item — Series 28,Prescription medicines,15.40,PercentOff,0,48,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0029,Infant Formula Stage 1 — Series 29,Infant formula,446.20,PercentOff,0,50,false,Infant formula is excluded from Mega Sale promotions.
+MS-0030,Digital Gift Card — Series 30,Gift cards,124.60,PercentOff,0,43,false,Gift cards are excluded from Mega Sale promotions.
+MS-0031,Seasonal Clearance Beauty Set — Series 31,Clearance items,379.10,PercentOff,0,61,false,Clearance items are excluded from Mega Sale promotions.
+MS-0032,Gentle Cleanser — Series 32,Skin care,318.80,PercentOff,29,67,true,
+MS-0033,Body Lotion — Series 33,Body care,77.30,PercentOff,20,80,true,
+MS-0034,Daily Shampoo — Series 34,Hair care,337.10,PercentOff,26,58,true,
+MS-0035,Pressed Powder — Series 35,Makeup,440.00,PercentOff,28,7,true,
+MS-0036,Home Fragrance Mist — Series 36,Fragrance,92.20,PercentOff,20,5,true,
+MS-0037,Linen Storage Box — Series 37,Home and lifestyle,432.10,PercentOff,31,68,true,
+MS-0038,Compact Mirror — Series 38,Accessories,449.60,PercentOff,30,76,true,
+MS-0039,Foam Roller — Series 39,Wellness,72.80,PercentOff,40,12,true,
+MS-0040,Prescription Refill — Series 40,Prescription medicines,284.40,PercentOff,0,41,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0041,Infant Formula Stage 2 — Series 41,Infant formula,130.20,PercentOff,0,2,false,Infant formula is excluded from Mega Sale promotions.
+MS-0042,Store Gift Card — Series 42,Gift cards,211.40,PercentOff,0,67,false,Gift cards are excluded from Mega Sale promotions.
+MS-0043,Last-Season Display Set — Series 43,Clearance items,454.50,PercentOff,0,52,false,Clearance items are excluded from Mega Sale promotions.
+MS-0044,Hydrating Serum — Series 44,Skin care,351.50,PercentOff,25,44,true,
+MS-0045,Bath Essentials Set — Series 45,Body care,475.60,PercentOff,35,26,true,
+MS-0046,Scalp Care Essence — Series 46,Hair care,240.60,PercentOff,39,2,true,
+MS-0047,Makeup Brush Set — Series 47,Makeup,193.70,PercentOff,27,58,true,
+MS-0048,Eau de Toilette — Series 48,Fragrance,377.00,PercentOff,20,66,true,
+MS-0049,Aroma Candle — Series 49,Home and lifestyle,272.40,PercentOff,35,80,true,
+MS-0050,Travel Organizer — Series 50,Accessories,379.60,PercentOff,44,14,true,
+MS-0051,Yoga Towel — Series 51,Wellness,383.70,PercentOff,42,10,true,
+MS-0052,Prescription Care Item — Series 52,Prescription medicines,417.60,PercentOff,0,44,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0053,Infant Formula Stage 1 — Series 53,Infant formula,52.70,PercentOff,0,14,false,Infant formula is excluded from Mega Sale promotions.
+MS-0054,Digital Gift Card — Series 54,Gift cards,252.20,PercentOff,0,41,false,Gift cards are excluded from Mega Sale promotions.
+MS-0055,Seasonal Clearance Beauty Set — Series 55,Clearance items,447.20,PercentOff,0,39,false,Clearance items are excluded from Mega Sale promotions.
+MS-0056,Gentle Cleanser — Series 56,Skin care,345.60,PercentOff,43,67,true,
+MS-0057,Body Lotion — Series 57,Body care,60.00,PercentOff,31,6,true,
+MS-0058,Daily Shampoo — Series 58,Hair care,447.20,PercentOff,47,62,true,
+MS-0059,Pressed Powder — Series 59,Makeup,266.30,PercentOff,44,47,true,
+MS-0060,Home Fragrance Mist — Series 60,Fragrance,206.10,PercentOff,22,57,true,
+MS-0061,Linen Storage Box — Series 61,Home and lifestyle,24.00,PercentOff,43,13,true,
+MS-0062,Compact Mirror — Series 62,Accessories,217.90,PercentOff,43,77,true,
+MS-0063,Foam Roller — Series 63,Wellness,460.60,PercentOff,25,44,true,
+MS-0064,Prescription Refill — Series 64,Prescription medicines,302.50,PercentOff,0,67,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0065,Infant Formula Stage 2 — Series 65,Infant formula,481.80,PercentOff,0,39,false,Infant formula is excluded from Mega Sale promotions.
+MS-0066,Store Gift Card — Series 66,Gift cards,130.20,PercentOff,0,7,false,Gift cards are excluded from Mega Sale promotions.
+MS-0067,Last-Season Display Set — Series 67,Clearance items,113.20,PercentOff,0,51,false,Clearance items are excluded from Mega Sale promotions.
+MS-0068,Hydrating Serum — Series 68,Skin care,37.10,PercentOff,45,26,true,
+MS-0069,Bath Essentials Set — Series 69,Body care,136.00,PercentOff,48,65,true,
+MS-0070,Scalp Care Essence — Series 70,Hair care,395.10,PercentOff,28,78,true,
+MS-0071,Makeup Brush Set — Series 71,Makeup,441.30,PercentOff,20,35,true,
+MS-0072,Eau de Toilette — Series 72,Fragrance,223.50,PercentOff,49,40,true,
+MS-0073,Aroma Candle — Series 73,Home and lifestyle,228.40,PercentOff,32,60,true,
+MS-0074,Travel Organizer — Series 74,Accessories,358.60,PercentOff,47,17,true,
+MS-0075,Yoga Towel — Series 75,Wellness,436.40,PercentOff,26,43,true,
+MS-0076,Prescription Care Item — Series 76,Prescription medicines,431.00,PercentOff,0,49,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0077,Infant Formula Stage 1 — Series 77,Infant formula,411.70,PercentOff,0,49,false,Infant formula is excluded from Mega Sale promotions.
+MS-0078,Digital Gift Card — Series 78,Gift cards,14.00,PercentOff,0,50,false,Gift cards are excluded from Mega Sale promotions.
+MS-0079,Seasonal Clearance Beauty Set — Series 79,Clearance items,59.30,PercentOff,0,13,false,Clearance items are excluded from Mega Sale promotions.
+MS-0080,Gentle Cleanser — Series 80,Skin care,304.20,PercentOff,50,75,true,
+MS-0081,Body Lotion — Series 81,Body care,332.80,PercentOff,20,65,true,
+MS-0082,Daily Shampoo — Series 82,Hair care,80.70,PercentOff,48,51,true,
+MS-0083,Pressed Powder — Series 83,Makeup,126.50,PercentOff,50,51,true,
+MS-0084,Home Fragrance Mist — Series 84,Fragrance,384.10,PercentOff,42,78,true,
+MS-0085,Linen Storage Box — Series 85,Home and lifestyle,364.60,PercentOff,25,34,true,
+MS-0086,Compact Mirror — Series 86,Accessories,126.90,PercentOff,36,19,true,
+MS-0087,Foam Roller — Series 87,Wellness,65.20,PercentOff,45,45,true,
+MS-0088,Prescription Refill — Series 88,Prescription medicines,218.50,PercentOff,0,51,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0089,Infant Formula Stage 2 — Series 89,Infant formula,47.10,PercentOff,0,76,false,Infant formula is excluded from Mega Sale promotions.
+MS-0090,Store Gift Card — Series 90,Gift cards,279.00,PercentOff,0,63,false,Gift cards are excluded from Mega Sale promotions.
+MS-0091,Last-Season Display Set — Series 91,Clearance items,142.20,PercentOff,0,72,false,Clearance items are excluded from Mega Sale promotions.
+MS-0092,Hydrating Serum — Series 92,Skin care,400.90,PercentOff,46,68,true,
+MS-0093,Bath Essentials Set — Series 93,Body care,241.90,PercentOff,23,72,true,
+MS-0094,Scalp Care Essence — Series 94,Hair care,264.30,PercentOff,39,4,true,
+MS-0095,Makeup Brush Set — Series 95,Makeup,41.20,PercentOff,35,35,true,
+MS-0096,Eau de Toilette — Series 96,Fragrance,86.80,PercentOff,29,14,true,
+MS-0097,Aroma Candle — Series 97,Home and lifestyle,455.80,PercentOff,29,79,true,
+MS-0098,Travel Organizer — Series 98,Accessories,379.60,PercentOff,21,25,true,
+MS-0099,Yoga Towel — Series 99,Wellness,170.00,PercentOff,20,27,true,
+MS-0100,Prescription Care Item — Series 100,Prescription medicines,178.50,PercentOff,0,63,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0101,Infant Formula Stage 1 — Series 101,Infant formula,376.00,PercentOff,0,32,false,Infant formula is excluded from Mega Sale promotions.
+MS-0102,Digital Gift Card — Series 102,Gift cards,420.00,PercentOff,0,75,false,Gift cards are excluded from Mega Sale promotions.
+MS-0103,Seasonal Clearance Beauty Set — Series 103,Clearance items,421.70,PercentOff,0,46,false,Clearance items are excluded from Mega Sale promotions.
+MS-0104,Gentle Cleanser — Series 104,Skin care,72.40,PercentOff,24,74,true,
+MS-0105,Body Lotion — Series 105,Body care,165.50,PercentOff,41,80,true,
+MS-0106,Daily Shampoo — Series 106,Hair care,450.30,PercentOff,34,1,true,
+MS-0107,Pressed Powder — Series 107,Makeup,410.80,PercentOff,48,36,true,
+MS-0108,Home Fragrance Mist — Series 108,Fragrance,240.20,PercentOff,26,54,true,
+MS-0109,Linen Storage Box — Series 109,Home and lifestyle,175.70,PercentOff,45,34,true,
+MS-0110,Compact Mirror — Series 110,Accessories,470.80,PercentOff,36,77,true,
+MS-0111,Foam Roller — Series 111,Wellness,264.60,PercentOff,27,38,true,
+MS-0112,Prescription Refill — Series 112,Prescription medicines,150.20,PercentOff,0,35,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0113,Infant Formula Stage 2 — Series 113,Infant formula,212.90,PercentOff,0,54,false,Infant formula is excluded from Mega Sale promotions.
+MS-0114,Store Gift Card — Series 114,Gift cards,231.30,PercentOff,0,61,false,Gift cards are excluded from Mega Sale promotions.
+MS-0115,Last-Season Display Set — Series 115,Clearance items,255.00,PercentOff,0,20,false,Clearance items are excluded from Mega Sale promotions.
+MS-0116,Hydrating Serum — Series 116,Skin care,348.80,PercentOff,49,32,true,
+MS-0117,Bath Essentials Set — Series 117,Body care,192.50,PercentOff,49,70,true,
+MS-0118,Scalp Care Essence — Series 118,Hair care,45.80,PercentOff,50,29,true,
+MS-0119,Makeup Brush Set — Series 119,Makeup,391.60,PercentOff,38,0,true,
+MS-0120,Eau de Toilette — Series 120,Fragrance,362.90,PercentOff,39,20,true,
+MS-0121,Aroma Candle — Series 121,Home and lifestyle,495.20,PercentOff,39,8,true,
+MS-0122,Travel Organizer — Series 122,Accessories,167.50,PercentOff,38,40,true,
+MS-0123,Yoga Towel — Series 123,Wellness,478.00,PercentOff,34,10,true,
+MS-0124,Prescription Care Item — Series 124,Prescription medicines,190.80,PercentOff,0,78,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0125,Infant Formula Stage 1 — Series 125,Infant formula,293.20,PercentOff,0,76,false,Infant formula is excluded from Mega Sale promotions.
+MS-0126,Digital Gift Card — Series 126,Gift cards,186.10,PercentOff,0,31,false,Gift cards are excluded from Mega Sale promotions.
+MS-0127,Seasonal Clearance Beauty Set — Series 127,Clearance items,171.60,PercentOff,0,32,false,Clearance items are excluded from Mega Sale promotions.
+MS-0128,Gentle Cleanser — Series 128,Skin care,177.10,PercentOff,48,45,true,
+MS-0129,Body Lotion — Series 129,Body care,106.60,PercentOff,30,32,true,
+MS-0130,Daily Shampoo — Series 130,Hair care,35.60,PercentOff,28,74,true,
+MS-0131,Pressed Powder — Series 131,Makeup,463.10,PercentOff,33,6,true,
+MS-0132,Home Fragrance Mist — Series 132,Fragrance,17.70,PercentOff,30,58,true,
+MS-0133,Linen Storage Box — Series 133,Home and lifestyle,135.30,PercentOff,26,57,true,
+MS-0134,Compact Mirror — Series 134,Accessories,231.70,PercentOff,31,16,true,
+MS-0135,Foam Roller — Series 135,Wellness,445.10,PercentOff,35,30,true,
+MS-0136,Prescription Refill — Series 136,Prescription medicines,189.40,PercentOff,0,52,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0137,Infant Formula Stage 2 — Series 137,Infant formula,484.30,PercentOff,0,21,false,Infant formula is excluded from Mega Sale promotions.
+MS-0138,Store Gift Card — Series 138,Gift cards,406.80,PercentOff,0,37,false,Gift cards are excluded from Mega Sale promotions.
+MS-0139,Last-Season Display Set — Series 139,Clearance items,334.10,PercentOff,0,51,false,Clearance items are excluded from Mega Sale promotions.
+MS-0140,Hydrating Serum — Series 140,Skin care,348.80,PercentOff,39,28,true,
+MS-0141,Bath Essentials Set — Series 141,Body care,94.20,PercentOff,25,43,true,
+MS-0142,Scalp Care Essence — Series 142,Hair care,192.00,PercentOff,26,9,true,
+MS-0143,Makeup Brush Set — Series 143,Makeup,211.40,PercentOff,43,9,true,
+MS-0144,Eau de Toilette — Series 144,Fragrance,270.10,PercentOff,42,8,true,
+MS-0145,Aroma Candle — Series 145,Home and lifestyle,284.40,PercentOff,21,65,true,
+MS-0146,Travel Organizer — Series 146,Accessories,192.40,PercentOff,44,26,true,
+MS-0147,Yoga Towel — Series 147,Wellness,162.80,PercentOff,38,24,true,
+MS-0148,Prescription Care Item — Series 148,Prescription medicines,184.00,PercentOff,0,65,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0149,Infant Formula Stage 1 — Series 149,Infant formula,475.80,PercentOff,0,10,false,Infant formula is excluded from Mega Sale promotions.
+MS-0150,Digital Gift Card — Series 150,Gift cards,462.70,PercentOff,0,65,false,Gift cards are excluded from Mega Sale promotions.
+MS-0151,Seasonal Clearance Beauty Set — Series 151,Clearance items,427.70,PercentOff,0,38,false,Clearance items are excluded from Mega Sale promotions.
+MS-0152,Gentle Cleanser — Series 152,Skin care,377.50,PercentOff,35,40,true,
+MS-0153,Body Lotion — Series 153,Body care,261.50,PercentOff,47,18,true,
+MS-0154,Daily Shampoo — Series 154,Hair care,107.60,PercentOff,23,58,true,
+MS-0155,Pressed Powder — Series 155,Makeup,28.10,PercentOff,46,2,true,
+MS-0156,Home Fragrance Mist — Series 156,Fragrance,165.30,PercentOff,39,18,true,
+MS-0157,Linen Storage Box — Series 157,Home and lifestyle,455.80,PercentOff,26,68,true,
+MS-0158,Compact Mirror — Series 158,Accessories,72.40,PercentOff,39,70,true,
+MS-0159,Foam Roller — Series 159,Wellness,244.10,PercentOff,39,12,true,
+MS-0160,Prescription Refill — Series 160,Prescription medicines,32.10,PercentOff,0,31,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0161,Infant Formula Stage 2 — Series 161,Infant formula,445.00,PercentOff,0,19,false,Infant formula is excluded from Mega Sale promotions.
+MS-0162,Store Gift Card — Series 162,Gift cards,18.80,PercentOff,0,20,false,Gift cards are excluded from Mega Sale promotions.
+MS-0163,Last-Season Display Set — Series 163,Clearance items,72.50,PercentOff,0,4,false,Clearance items are excluded from Mega Sale promotions.
+MS-0164,Hydrating Serum — Series 164,Skin care,250.60,PercentOff,26,15,true,
+MS-0165,Bath Essentials Set — Series 165,Body care,280.30,PercentOff,40,43,true,
+MS-0166,Scalp Care Essence — Series 166,Hair care,122.60,PercentOff,39,70,true,
+MS-0167,Makeup Brush Set — Series 167,Makeup,339.10,PercentOff,31,13,true,
+MS-0168,Eau de Toilette — Series 168,Fragrance,365.40,PercentOff,32,34,true,
+MS-0169,Aroma Candle — Series 169,Home and lifestyle,286.30,PercentOff,20,33,true,
+MS-0170,Travel Organizer — Series 170,Accessories,283.00,PercentOff,33,0,true,
+MS-0171,Yoga Towel — Series 171,Wellness,191.40,PercentOff,41,32,true,
+MS-0172,Prescription Care Item — Series 172,Prescription medicines,397.90,PercentOff,0,59,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0173,Infant Formula Stage 1 — Series 173,Infant formula,117.20,PercentOff,0,31,false,Infant formula is excluded from Mega Sale promotions.
+MS-0174,Digital Gift Card — Series 174,Gift cards,361.40,PercentOff,0,74,false,Gift cards are excluded from Mega Sale promotions.
+MS-0175,Seasonal Clearance Beauty Set — Series 175,Clearance items,182.90,PercentOff,0,43,false,Clearance items are excluded from Mega Sale promotions.
+MS-0176,Gentle Cleanser — Series 176,Skin care,499.10,PercentOff,27,73,true,
+MS-0177,Body Lotion — Series 177,Body care,284.20,PercentOff,31,60,true,
+MS-0178,Daily Shampoo — Series 178,Hair care,151.80,PercentOff,21,77,true,
+MS-0179,Pressed Powder — Series 179,Makeup,453.50,PercentOff,40,57,true,
+MS-0180,Home Fragrance Mist — Series 180,Fragrance,209.80,PercentOff,41,36,true,
+MS-0181,Linen Storage Box — Series 181,Home and lifestyle,202.50,PercentOff,20,65,true,
+MS-0182,Compact Mirror — Series 182,Accessories,95.00,PercentOff,21,51,true,
+MS-0183,Foam Roller — Series 183,Wellness,485.20,PercentOff,43,44,true,
+MS-0184,Prescription Refill — Series 184,Prescription medicines,366.00,PercentOff,0,17,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0185,Infant Formula Stage 2 — Series 185,Infant formula,250.90,PercentOff,0,42,false,Infant formula is excluded from Mega Sale promotions.
+MS-0186,Store Gift Card — Series 186,Gift cards,237.60,PercentOff,0,10,false,Gift cards are excluded from Mega Sale promotions.
+MS-0187,Last-Season Display Set — Series 187,Clearance items,433.20,PercentOff,0,4,false,Clearance items are excluded from Mega Sale promotions.
+MS-0188,Hydrating Serum — Series 188,Skin care,444.00,PercentOff,44,41,true,
+MS-0189,Bath Essentials Set — Series 189,Body care,385.90,PercentOff,24,30,true,
+MS-0190,Scalp Care Essence — Series 190,Hair care,278.60,PercentOff,23,41,true,
+MS-0191,Makeup Brush Set — Series 191,Makeup,19.40,PercentOff,22,35,true,
+MS-0192,Eau de Toilette — Series 192,Fragrance,412.20,PercentOff,32,20,true,
+MS-0193,Aroma Candle — Series 193,Home and lifestyle,394.40,PercentOff,27,12,true,
+MS-0194,Travel Organizer — Series 194,Accessories,53.30,PercentOff,45,77,true,
+MS-0195,Yoga Towel — Series 195,Wellness,462.20,PercentOff,40,36,true,
+MS-0196,Prescription Care Item — Series 196,Prescription medicines,32.40,PercentOff,0,54,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0197,Infant Formula Stage 1 — Series 197,Infant formula,199.80,PercentOff,0,6,false,Infant formula is excluded from Mega Sale promotions.
+MS-0198,Digital Gift Card — Series 198,Gift cards,461.10,PercentOff,0,17,false,Gift cards are excluded from Mega Sale promotions.
+MS-0199,Seasonal Clearance Beauty Set — Series 199,Clearance items,218.90,PercentOff,0,64,false,Clearance items are excluded from Mega Sale promotions.
+MS-0200,Gentle Cleanser — Series 200,Skin care,202.70,PercentOff,44,10,true,
+MS-0201,Body Lotion — Series 201,Body care,488.70,PercentOff,47,15,true,
+MS-0202,Daily Shampoo — Series 202,Hair care,301.20,PercentOff,29,20,true,
+MS-0203,Pressed Powder — Series 203,Makeup,359.90,PercentOff,48,61,true,
+MS-0204,Home Fragrance Mist — Series 204,Fragrance,148.10,PercentOff,29,68,true,
+MS-0205,Linen Storage Box — Series 205,Home and lifestyle,250.70,PercentOff,44,79,true,
+MS-0206,Compact Mirror — Series 206,Accessories,238.60,PercentOff,41,63,true,
+MS-0207,Foam Roller — Series 207,Wellness,265.10,PercentOff,35,42,true,
+MS-0208,Prescription Refill — Series 208,Prescription medicines,425.30,PercentOff,0,9,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0209,Infant Formula Stage 2 — Series 209,Infant formula,428.60,PercentOff,0,78,false,Infant formula is excluded from Mega Sale promotions.
+MS-0210,Store Gift Card — Series 210,Gift cards,337.60,PercentOff,0,66,false,Gift cards are excluded from Mega Sale promotions.
+MS-0211,Last-Season Display Set — Series 211,Clearance items,150.30,PercentOff,0,41,false,Clearance items are excluded from Mega Sale promotions.
+MS-0212,Hydrating Serum — Series 212,Skin care,424.60,PercentOff,41,32,true,
+MS-0213,Bath Essentials Set — Series 213,Body care,453.40,PercentOff,48,70,true,
+MS-0214,Scalp Care Essence — Series 214,Hair care,367.10,PercentOff,42,3,true,
+MS-0215,Makeup Brush Set — Series 215,Makeup,277.50,PercentOff,36,2,true,
+MS-0216,Eau de Toilette — Series 216,Fragrance,168.10,PercentOff,31,77,true,
+MS-0217,Aroma Candle — Series 217,Home and lifestyle,180.40,PercentOff,22,16,true,
+MS-0218,Travel Organizer — Series 218,Accessories,342.90,PercentOff,33,63,true,
+MS-0219,Yoga Towel — Series 219,Wellness,301.60,PercentOff,39,28,true,
+MS-0220,Prescription Care Item — Series 220,Prescription medicines,394.00,PercentOff,0,40,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0221,Infant Formula Stage 1 — Series 221,Infant formula,17.40,PercentOff,0,39,false,Infant formula is excluded from Mega Sale promotions.
+MS-0222,Digital Gift Card — Series 222,Gift cards,116.70,PercentOff,0,31,false,Gift cards are excluded from Mega Sale promotions.
+MS-0223,Seasonal Clearance Beauty Set — Series 223,Clearance items,158.80,PercentOff,0,12,false,Clearance items are excluded from Mega Sale promotions.
+MS-0224,Gentle Cleanser — Series 224,Skin care,319.80,PercentOff,22,77,true,
+MS-0225,Body Lotion — Series 225,Body care,255.80,PercentOff,33,66,true,
+MS-0226,Daily Shampoo — Series 226,Hair care,170.10,PercentOff,34,73,true,
+MS-0227,Pressed Powder — Series 227,Makeup,214.30,PercentOff,40,16,true,
+MS-0228,Home Fragrance Mist — Series 228,Fragrance,383.70,PercentOff,32,30,true,
+MS-0229,Linen Storage Box — Series 229,Home and lifestyle,66.30,PercentOff,42,23,true,
+MS-0230,Compact Mirror — Series 230,Accessories,497.80,PercentOff,20,60,true,
+MS-0231,Foam Roller — Series 231,Wellness,254.20,PercentOff,21,21,true,
+MS-0232,Prescription Refill — Series 232,Prescription medicines,141.00,PercentOff,0,58,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0233,Infant Formula Stage 2 — Series 233,Infant formula,439.60,PercentOff,0,53,false,Infant formula is excluded from Mega Sale promotions.
+MS-0234,Store Gift Card — Series 234,Gift cards,466.40,PercentOff,0,62,false,Gift cards are excluded from Mega Sale promotions.
+MS-0235,Last-Season Display Set — Series 235,Clearance items,71.30,PercentOff,0,26,false,Clearance items are excluded from Mega Sale promotions.
+MS-0236,Hydrating Serum — Series 236,Skin care,203.40,PercentOff,44,75,true,
+MS-0237,Bath Essentials Set — Series 237,Body care,90.40,PercentOff,31,44,true,
+MS-0238,Scalp Care Essence — Series 238,Hair care,483.60,PercentOff,44,39,true,
+MS-0239,Makeup Brush Set — Series 239,Makeup,305.30,PercentOff,46,45,true,
+MS-0240,Eau de Toilette — Series 240,Fragrance,423.90,PercentOff,46,15,true,
+MS-0241,Aroma Candle — Series 241,Home and lifestyle,327.60,PercentOff,48,43,true,
+MS-0242,Travel Organizer — Series 242,Accessories,414.70,PercentOff,42,42,true,
+MS-0243,Yoga Towel — Series 243,Wellness,80.40,PercentOff,27,18,true,
+MS-0244,Prescription Care Item — Series 244,Prescription medicines,151.30,PercentOff,0,68,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0245,Infant Formula Stage 1 — Series 245,Infant formula,193.70,PercentOff,0,15,false,Infant formula is excluded from Mega Sale promotions.
+MS-0246,Digital Gift Card — Series 246,Gift cards,436.40,PercentOff,0,73,false,Gift cards are excluded from Mega Sale promotions.
+MS-0247,Seasonal Clearance Beauty Set — Series 247,Clearance items,229.90,PercentOff,0,41,false,Clearance items are excluded from Mega Sale promotions.
+MS-0248,Gentle Cleanser — Series 248,Skin care,358.10,PercentOff,39,7,true,
+MS-0249,Body Lotion — Series 249,Body care,188.30,PercentOff,40,24,true,
+MS-0250,Daily Shampoo — Series 250,Hair care,235.30,PercentOff,41,26,true,
+MS-0251,Pressed Powder — Series 251,Makeup,256.00,PercentOff,32,4,true,
+MS-0252,Home Fragrance Mist — Series 252,Fragrance,487.00,PercentOff,22,41,true,
+MS-0253,Linen Storage Box — Series 253,Home and lifestyle,477.90,PercentOff,50,48,true,
+MS-0254,Compact Mirror — Series 254,Accessories,9.60,PercentOff,43,76,true,
+MS-0255,Foam Roller — Series 255,Wellness,281.50,PercentOff,34,52,true,
+MS-0256,Prescription Refill — Series 256,Prescription medicines,348.00,PercentOff,0,49,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0257,Infant Formula Stage 2 — Series 257,Infant formula,311.10,PercentOff,0,60,false,Infant formula is excluded from Mega Sale promotions.
+MS-0258,Store Gift Card — Series 258,Gift cards,66.80,PercentOff,0,8,false,Gift cards are excluded from Mega Sale promotions.
+MS-0259,Last-Season Display Set — Series 259,Clearance items,472.10,PercentOff,0,78,false,Clearance items are excluded from Mega Sale promotions.
+MS-0260,Hydrating Serum — Series 260,Skin care,478.60,PercentOff,50,23,true,
+MS-0261,Bath Essentials Set — Series 261,Body care,121.70,PercentOff,37,50,true,
+MS-0262,Scalp Care Essence — Series 262,Hair care,211.60,PercentOff,28,39,true,
+MS-0263,Makeup Brush Set — Series 263,Makeup,109.00,PercentOff,32,31,true,
+MS-0264,Eau de Toilette — Series 264,Fragrance,292.20,PercentOff,41,62,true,
+MS-0265,Aroma Candle — Series 265,Home and lifestyle,360.20,PercentOff,43,31,true,
+MS-0266,Travel Organizer — Series 266,Accessories,82.30,PercentOff,24,71,true,
+MS-0267,Yoga Towel — Series 267,Wellness,458.70,PercentOff,22,74,true,
+MS-0268,Prescription Care Item — Series 268,Prescription medicines,128.50,PercentOff,0,68,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0269,Infant Formula Stage 1 — Series 269,Infant formula,332.50,PercentOff,0,67,false,Infant formula is excluded from Mega Sale promotions.
+MS-0270,Digital Gift Card — Series 270,Gift cards,220.90,PercentOff,0,54,false,Gift cards are excluded from Mega Sale promotions.
+MS-0271,Seasonal Clearance Beauty Set — Series 271,Clearance items,41.80,PercentOff,0,52,false,Clearance items are excluded from Mega Sale promotions.
+MS-0272,Gentle Cleanser — Series 272,Skin care,176.50,PercentOff,27,39,true,
+MS-0273,Body Lotion — Series 273,Body care,417.90,PercentOff,47,76,true,
+MS-0274,Daily Shampoo — Series 274,Hair care,427.90,PercentOff,32,41,true,
+MS-0275,Pressed Powder — Series 275,Makeup,29.70,PercentOff,21,77,true,
+MS-0276,Home Fragrance Mist — Series 276,Fragrance,317.30,PercentOff,23,63,true,
+MS-0277,Linen Storage Box — Series 277,Home and lifestyle,498.50,PercentOff,27,16,true,
+MS-0278,Compact Mirror — Series 278,Accessories,448.10,PercentOff,48,7,true,
+MS-0279,Foam Roller — Series 279,Wellness,229.20,PercentOff,27,31,true,
+MS-0280,Prescription Refill — Series 280,Prescription medicines,314.10,PercentOff,0,59,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0281,Infant Formula Stage 2 — Series 281,Infant formula,290.50,PercentOff,0,80,false,Infant formula is excluded from Mega Sale promotions.
+MS-0282,Store Gift Card — Series 282,Gift cards,169.30,PercentOff,0,57,false,Gift cards are excluded from Mega Sale promotions.
+MS-0283,Last-Season Display Set — Series 283,Clearance items,148.80,PercentOff,0,36,false,Clearance items are excluded from Mega Sale promotions.
+MS-0284,Hydrating Serum — Series 284,Skin care,323.30,PercentOff,39,39,true,
+MS-0285,Bath Essentials Set — Series 285,Body care,326.60,PercentOff,37,59,true,
+MS-0286,Scalp Care Essence — Series 286,Hair care,184.90,PercentOff,50,50,true,
+MS-0287,Makeup Brush Set — Series 287,Makeup,107.00,PercentOff,41,37,true,
+MS-0288,Eau de Toilette — Series 288,Fragrance,298.30,PercentOff,43,65,true,
+MS-0289,Aroma Candle — Series 289,Home and lifestyle,218.60,PercentOff,45,20,true,
+MS-0290,Travel Organizer — Series 290,Accessories,312.50,PercentOff,39,22,true,
+MS-0291,Yoga Towel — Series 291,Wellness,77.90,PercentOff,49,52,true,
+MS-0292,Prescription Care Item — Series 292,Prescription medicines,444.50,PercentOff,0,68,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0293,Infant Formula Stage 1 — Series 293,Infant formula,190.60,PercentOff,0,43,false,Infant formula is excluded from Mega Sale promotions.
+MS-0294,Digital Gift Card — Series 294,Gift cards,48.80,PercentOff,0,11,false,Gift cards are excluded from Mega Sale promotions.
+MS-0295,Seasonal Clearance Beauty Set — Series 295,Clearance items,156.40,PercentOff,0,35,false,Clearance items are excluded from Mega Sale promotions.
+MS-0296,Gentle Cleanser — Series 296,Skin care,333.10,PercentOff,49,40,true,
+MS-0297,Body Lotion — Series 297,Body care,153.60,PercentOff,45,47,true,
+MS-0298,Daily Shampoo — Series 298,Hair care,228.80,PercentOff,47,31,true,
+MS-0299,Pressed Powder — Series 299,Makeup,469.50,PercentOff,25,26,true,
+MS-0300,Home Fragrance Mist — Series 300,Fragrance,124.30,PercentOff,44,59,true,
+MS-0301,Linen Storage Box — Series 301,Home and lifestyle,297.90,PercentOff,26,28,true,
+MS-0302,Compact Mirror — Series 302,Accessories,79.30,PercentOff,43,38,true,
+MS-0303,Foam Roller — Series 303,Wellness,99.40,PercentOff,25,48,true,
+MS-0304,Prescription Refill — Series 304,Prescription medicines,353.20,PercentOff,0,67,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0305,Infant Formula Stage 2 — Series 305,Infant formula,402.20,PercentOff,0,21,false,Infant formula is excluded from Mega Sale promotions.
+MS-0306,Store Gift Card — Series 306,Gift cards,345.30,PercentOff,0,70,false,Gift cards are excluded from Mega Sale promotions.
+MS-0307,Last-Season Display Set — Series 307,Clearance items,382.80,PercentOff,0,38,false,Clearance items are excluded from Mega Sale promotions.
+MS-0308,Hydrating Serum — Series 308,Skin care,79.70,PercentOff,49,39,true,
+MS-0309,Bath Essentials Set — Series 309,Body care,70.00,PercentOff,41,56,true,
+MS-0310,Scalp Care Essence — Series 310,Hair care,312.20,PercentOff,46,31,true,
+MS-0311,Makeup Brush Set — Series 311,Makeup,303.30,PercentOff,35,47,true,
+MS-0312,Eau de Toilette — Series 312,Fragrance,369.50,PercentOff,35,51,true,
+MS-0313,Aroma Candle — Series 313,Home and lifestyle,90.60,PercentOff,39,0,true,
+MS-0314,Travel Organizer — Series 314,Accessories,333.60,PercentOff,45,52,true,
+MS-0315,Yoga Towel — Series 315,Wellness,410.10,PercentOff,31,68,true,
+MS-0316,Prescription Care Item — Series 316,Prescription medicines,352.50,PercentOff,0,56,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0317,Infant Formula Stage 1 — Series 317,Infant formula,284.20,PercentOff,0,7,false,Infant formula is excluded from Mega Sale promotions.
+MS-0318,Digital Gift Card — Series 318,Gift cards,142.20,PercentOff,0,75,false,Gift cards are excluded from Mega Sale promotions.
+MS-0319,Seasonal Clearance Beauty Set — Series 319,Clearance items,235.80,PercentOff,0,38,false,Clearance items are excluded from Mega Sale promotions.
+MS-0320,Gentle Cleanser — Series 320,Skin care,358.80,PercentOff,47,78,true,
+MS-0321,Body Lotion — Series 321,Body care,122.40,PercentOff,50,40,true,
+MS-0322,Daily Shampoo — Series 322,Hair care,80.80,PercentOff,30,37,true,
+MS-0323,Pressed Powder — Series 323,Makeup,270.40,PercentOff,34,43,true,
+MS-0324,Home Fragrance Mist — Series 324,Fragrance,423.50,PercentOff,20,54,true,
+MS-0325,Linen Storage Box — Series 325,Home and lifestyle,331.50,PercentOff,49,6,true,
+MS-0326,Compact Mirror — Series 326,Accessories,129.10,PercentOff,23,13,true,
+MS-0327,Foam Roller — Series 327,Wellness,8.60,PercentOff,41,59,true,
+MS-0328,Prescription Refill — Series 328,Prescription medicines,278.70,PercentOff,0,77,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0329,Infant Formula Stage 2 — Series 329,Infant formula,284.70,PercentOff,0,19,false,Infant formula is excluded from Mega Sale promotions.
+MS-0330,Store Gift Card — Series 330,Gift cards,466.10,PercentOff,0,17,false,Gift cards are excluded from Mega Sale promotions.
+MS-0331,Last-Season Display Set — Series 331,Clearance items,80.70,PercentOff,0,61,false,Clearance items are excluded from Mega Sale promotions.
+MS-0332,Hydrating Serum — Series 332,Skin care,492.00,PercentOff,31,13,true,
+MS-0333,Bath Essentials Set — Series 333,Body care,214.70,PercentOff,30,78,true,
+MS-0334,Scalp Care Essence — Series 334,Hair care,477.00,PercentOff,37,32,true,
+MS-0335,Makeup Brush Set — Series 335,Makeup,184.60,PercentOff,34,62,true,
+MS-0336,Eau de Toilette — Series 336,Fragrance,313.50,PercentOff,23,0,true,
+MS-0337,Aroma Candle — Series 337,Home and lifestyle,231.80,PercentOff,49,22,true,
+MS-0338,Travel Organizer — Series 338,Accessories,111.40,PercentOff,48,58,true,
+MS-0339,Yoga Towel — Series 339,Wellness,45.80,PercentOff,40,74,true,
+MS-0340,Prescription Care Item — Series 340,Prescription medicines,306.20,PercentOff,0,61,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0341,Infant Formula Stage 1 — Series 341,Infant formula,108.30,PercentOff,0,16,false,Infant formula is excluded from Mega Sale promotions.
+MS-0342,Digital Gift Card — Series 342,Gift cards,424.70,PercentOff,0,0,false,Gift cards are excluded from Mega Sale promotions.
+MS-0343,Seasonal Clearance Beauty Set — Series 343,Clearance items,156.00,PercentOff,0,78,false,Clearance items are excluded from Mega Sale promotions.
+MS-0344,Gentle Cleanser — Series 344,Skin care,436.20,PercentOff,34,12,true,
+MS-0345,Body Lotion — Series 345,Body care,62.50,PercentOff,43,68,true,
+MS-0346,Daily Shampoo — Series 346,Hair care,218.30,PercentOff,46,53,true,
+MS-0347,Pressed Powder — Series 347,Makeup,26.70,PercentOff,26,24,true,
+MS-0348,Home Fragrance Mist — Series 348,Fragrance,477.20,PercentOff,30,8,true,
+MS-0349,Linen Storage Box — Series 349,Home and lifestyle,228.60,PercentOff,44,19,true,
+MS-0350,Compact Mirror — Series 350,Accessories,479.10,PercentOff,31,49,true,
+MS-0351,Foam Roller — Series 351,Wellness,129.00,PercentOff,33,39,true,
+MS-0352,Prescription Refill — Series 352,Prescription medicines,295.70,PercentOff,0,78,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0353,Infant Formula Stage 2 — Series 353,Infant formula,65.00,PercentOff,0,73,false,Infant formula is excluded from Mega Sale promotions.
+MS-0354,Store Gift Card — Series 354,Gift cards,189.10,PercentOff,0,12,false,Gift cards are excluded from Mega Sale promotions.
+MS-0355,Last-Season Display Set — Series 355,Clearance items,204.50,PercentOff,0,4,false,Clearance items are excluded from Mega Sale promotions.
+MS-0356,Hydrating Serum — Series 356,Skin care,344.50,PercentOff,43,69,true,
+MS-0357,Bath Essentials Set — Series 357,Body care,262.10,PercentOff,32,47,true,
+MS-0358,Scalp Care Essence — Series 358,Hair care,272.80,PercentOff,40,62,true,
+MS-0359,Makeup Brush Set — Series 359,Makeup,467.10,PercentOff,21,17,true,
+MS-0360,Eau de Toilette — Series 360,Fragrance,316.50,PercentOff,49,77,true,
+MS-0361,Aroma Candle — Series 361,Home and lifestyle,184.90,PercentOff,47,32,true,
+MS-0362,Travel Organizer — Series 362,Accessories,491.90,PercentOff,26,80,true,
+MS-0363,Yoga Towel — Series 363,Wellness,153.70,PercentOff,41,19,true,
+MS-0364,Prescription Care Item — Series 364,Prescription medicines,407.60,PercentOff,0,53,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0365,Infant Formula Stage 1 — Series 365,Infant formula,466.10,PercentOff,0,66,false,Infant formula is excluded from Mega Sale promotions.
+MS-0366,Digital Gift Card — Series 366,Gift cards,472.40,PercentOff,0,38,false,Gift cards are excluded from Mega Sale promotions.
+MS-0367,Seasonal Clearance Beauty Set — Series 367,Clearance items,408.50,PercentOff,0,37,false,Clearance items are excluded from Mega Sale promotions.
+MS-0368,Gentle Cleanser — Series 368,Skin care,341.70,PercentOff,45,10,true,
+MS-0369,Body Lotion — Series 369,Body care,208.90,PercentOff,33,30,true,
+MS-0370,Daily Shampoo — Series 370,Hair care,118.60,PercentOff,34,76,true,
+MS-0371,Pressed Powder — Series 371,Makeup,22.80,PercentOff,34,12,true,
+MS-0372,Home Fragrance Mist — Series 372,Fragrance,477.30,PercentOff,33,0,true,
+MS-0373,Linen Storage Box — Series 373,Home and lifestyle,62.90,PercentOff,25,78,true,
+MS-0374,Compact Mirror — Series 374,Accessories,311.00,PercentOff,36,2,true,
+MS-0375,Foam Roller — Series 375,Wellness,28.40,PercentOff,20,71,true,
+MS-0376,Prescription Refill — Series 376,Prescription medicines,480.60,PercentOff,0,58,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0377,Infant Formula Stage 2 — Series 377,Infant formula,274.10,PercentOff,0,44,false,Infant formula is excluded from Mega Sale promotions.
+MS-0378,Store Gift Card — Series 378,Gift cards,497.20,PercentOff,0,20,false,Gift cards are excluded from Mega Sale promotions.
+MS-0379,Last-Season Display Set — Series 379,Clearance items,415.80,PercentOff,0,18,false,Clearance items are excluded from Mega Sale promotions.
+MS-0380,Hydrating Serum — Series 380,Skin care,380.30,PercentOff,29,46,true,
+MS-0381,Bath Essentials Set — Series 381,Body care,307.60,PercentOff,50,9,true,
+MS-0382,Scalp Care Essence — Series 382,Hair care,104.00,PercentOff,27,56,true,
+MS-0383,Makeup Brush Set — Series 383,Makeup,259.60,PercentOff,48,43,true,
+MS-0384,Eau de Toilette — Series 384,Fragrance,49.90,PercentOff,33,30,true,
+MS-0385,Aroma Candle — Series 385,Home and lifestyle,188.80,PercentOff,22,32,true,
+MS-0386,Travel Organizer — Series 386,Accessories,433.20,PercentOff,21,2,true,
+MS-0387,Yoga Towel — Series 387,Wellness,208.60,PercentOff,38,74,true,
+MS-0388,Prescription Care Item — Series 388,Prescription medicines,75.80,PercentOff,0,80,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0389,Infant Formula Stage 1 — Series 389,Infant formula,451.30,PercentOff,0,34,false,Infant formula is excluded from Mega Sale promotions.
+MS-0390,Digital Gift Card — Series 390,Gift cards,395.60,PercentOff,0,33,false,Gift cards are excluded from Mega Sale promotions.
+MS-0391,Seasonal Clearance Beauty Set — Series 391,Clearance items,237.60,PercentOff,0,37,false,Clearance items are excluded from Mega Sale promotions.
+MS-0392,Gentle Cleanser — Series 392,Skin care,168.40,PercentOff,44,72,true,
+MS-0393,Body Lotion — Series 393,Body care,430.90,PercentOff,31,24,true,
+MS-0394,Daily Shampoo — Series 394,Hair care,274.40,PercentOff,32,65,true,
+MS-0395,Pressed Powder — Series 395,Makeup,179.80,PercentOff,39,29,true,
+MS-0396,Home Fragrance Mist — Series 396,Fragrance,285.20,PercentOff,45,56,true,
+MS-0397,Linen Storage Box — Series 397,Home and lifestyle,497.00,PercentOff,32,80,true,
+MS-0398,Compact Mirror — Series 398,Accessories,473.40,PercentOff,26,42,true,
+MS-0399,Foam Roller — Series 399,Wellness,109.70,PercentOff,39,53,true,
+MS-0400,Prescription Refill — Series 400,Prescription medicines,476.30,PercentOff,0,61,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0401,Infant Formula Stage 2 — Series 401,Infant formula,436.80,PercentOff,0,3,false,Infant formula is excluded from Mega Sale promotions.
+MS-0402,Store Gift Card — Series 402,Gift cards,155.40,PercentOff,0,77,false,Gift cards are excluded from Mega Sale promotions.
+MS-0403,Last-Season Display Set — Series 403,Clearance items,304.60,PercentOff,0,53,false,Clearance items are excluded from Mega Sale promotions.
+MS-0404,Hydrating Serum — Series 404,Skin care,210.40,PercentOff,23,68,true,
+MS-0405,Bath Essentials Set — Series 405,Body care,413.20,PercentOff,46,58,true,
+MS-0406,Scalp Care Essence — Series 406,Hair care,232.30,PercentOff,38,35,true,
+MS-0407,Makeup Brush Set — Series 407,Makeup,52.30,PercentOff,41,70,true,
+MS-0408,Eau de Toilette — Series 408,Fragrance,307.80,PercentOff,22,43,true,
+MS-0409,Aroma Candle — Series 409,Home and lifestyle,103.90,PercentOff,41,29,true,
+MS-0410,Travel Organizer — Series 410,Accessories,12.90,PercentOff,23,21,true,
+MS-0411,Yoga Towel — Series 411,Wellness,222.40,PercentOff,30,8,true,
+MS-0412,Prescription Care Item — Series 412,Prescription medicines,124.70,PercentOff,0,41,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0413,Infant Formula Stage 1 — Series 413,Infant formula,154.40,PercentOff,0,32,false,Infant formula is excluded from Mega Sale promotions.
+MS-0414,Digital Gift Card — Series 414,Gift cards,183.40,PercentOff,0,15,false,Gift cards are excluded from Mega Sale promotions.
+MS-0415,Seasonal Clearance Beauty Set — Series 415,Clearance items,169.00,PercentOff,0,53,false,Clearance items are excluded from Mega Sale promotions.
+MS-0416,Gentle Cleanser — Series 416,Skin care,58.80,PercentOff,43,14,true,
+MS-0417,Body Lotion — Series 417,Body care,226.00,PercentOff,46,68,true,
+MS-0418,Daily Shampoo — Series 418,Hair care,394.60,PercentOff,24,18,true,
+MS-0419,Pressed Powder — Series 419,Makeup,480.70,PercentOff,29,52,true,
+MS-0420,Home Fragrance Mist — Series 420,Fragrance,41.90,PercentOff,26,47,true,
+MS-0421,Linen Storage Box — Series 421,Home and lifestyle,391.40,PercentOff,28,67,true,
+MS-0422,Compact Mirror — Series 422,Accessories,230.90,PercentOff,48,63,true,
+MS-0423,Foam Roller — Series 423,Wellness,235.90,PercentOff,23,15,true,
+MS-0424,Prescription Refill — Series 424,Prescription medicines,370.80,PercentOff,0,79,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0425,Infant Formula Stage 2 — Series 425,Infant formula,357.80,PercentOff,0,60,false,Infant formula is excluded from Mega Sale promotions.
+MS-0426,Store Gift Card — Series 426,Gift cards,402.90,PercentOff,0,4,false,Gift cards are excluded from Mega Sale promotions.
+MS-0427,Last-Season Display Set — Series 427,Clearance items,396.60,PercentOff,0,59,false,Clearance items are excluded from Mega Sale promotions.
+MS-0428,Hydrating Serum — Series 428,Skin care,455.80,PercentOff,50,40,true,
+MS-0429,Bath Essentials Set — Series 429,Body care,281.10,PercentOff,31,26,true,
+MS-0430,Scalp Care Essence — Series 430,Hair care,214.50,PercentOff,46,62,true,
+MS-0431,Makeup Brush Set — Series 431,Makeup,84.80,PercentOff,23,41,true,
+MS-0432,Eau de Toilette — Series 432,Fragrance,34.20,PercentOff,47,26,true,
+MS-0433,Aroma Candle — Series 433,Home and lifestyle,495.50,PercentOff,47,40,true,
+MS-0434,Travel Organizer — Series 434,Accessories,412.60,PercentOff,34,52,true,
+MS-0435,Yoga Towel — Series 435,Wellness,216.50,PercentOff,34,77,true,
+MS-0436,Prescription Care Item — Series 436,Prescription medicines,423.30,PercentOff,0,38,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0437,Infant Formula Stage 1 — Series 437,Infant formula,97.30,PercentOff,0,22,false,Infant formula is excluded from Mega Sale promotions.
+MS-0438,Digital Gift Card — Series 438,Gift cards,347.40,PercentOff,0,22,false,Gift cards are excluded from Mega Sale promotions.
+MS-0439,Seasonal Clearance Beauty Set — Series 439,Clearance items,104.40,PercentOff,0,60,false,Clearance items are excluded from Mega Sale promotions.
+MS-0440,Gentle Cleanser — Series 440,Skin care,103.90,PercentOff,41,58,true,
+MS-0441,Body Lotion — Series 441,Body care,438.80,PercentOff,23,67,true,
+MS-0442,Daily Shampoo — Series 442,Hair care,423.20,PercentOff,49,62,true,
+MS-0443,Pressed Powder — Series 443,Makeup,66.80,PercentOff,39,4,true,
+MS-0444,Home Fragrance Mist — Series 444,Fragrance,311.50,PercentOff,39,35,true,
+MS-0445,Linen Storage Box — Series 445,Home and lifestyle,453.00,PercentOff,28,29,true,
+MS-0446,Compact Mirror — Series 446,Accessories,387.20,PercentOff,21,29,true,
+MS-0447,Foam Roller — Series 447,Wellness,378.70,PercentOff,40,40,true,
+MS-0448,Prescription Refill — Series 448,Prescription medicines,304.90,PercentOff,0,40,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0449,Infant Formula Stage 2 — Series 449,Infant formula,31.20,PercentOff,0,54,false,Infant formula is excluded from Mega Sale promotions.
+MS-0450,Store Gift Card — Series 450,Gift cards,58.40,PercentOff,0,73,false,Gift cards are excluded from Mega Sale promotions.
+MS-0451,Last-Season Display Set — Series 451,Clearance items,429.40,PercentOff,0,73,false,Clearance items are excluded from Mega Sale promotions.
+MS-0452,Hydrating Serum — Series 452,Skin care,384.00,PercentOff,50,57,true,
+MS-0453,Bath Essentials Set — Series 453,Body care,91.90,PercentOff,28,6,true,
+MS-0454,Scalp Care Essence — Series 454,Hair care,402.00,PercentOff,23,3,true,
+MS-0455,Makeup Brush Set — Series 455,Makeup,33.80,PercentOff,44,68,true,
+MS-0456,Eau de Toilette — Series 456,Fragrance,12.80,PercentOff,39,55,true,
+MS-0457,Aroma Candle — Series 457,Home and lifestyle,321.90,PercentOff,49,7,true,
+MS-0458,Travel Organizer — Series 458,Accessories,484.80,PercentOff,28,0,true,
+MS-0459,Yoga Towel — Series 459,Wellness,24.70,PercentOff,20,22,true,
+MS-0460,Prescription Care Item — Series 460,Prescription medicines,210.90,PercentOff,0,59,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0461,Infant Formula Stage 1 — Series 461,Infant formula,269.00,PercentOff,0,12,false,Infant formula is excluded from Mega Sale promotions.
+MS-0462,Digital Gift Card — Series 462,Gift cards,135.90,PercentOff,0,12,false,Gift cards are excluded from Mega Sale promotions.
+MS-0463,Seasonal Clearance Beauty Set — Series 463,Clearance items,49.10,PercentOff,0,27,false,Clearance items are excluded from Mega Sale promotions.
+MS-0464,Gentle Cleanser — Series 464,Skin care,69.60,PercentOff,35,45,true,
+MS-0465,Body Lotion — Series 465,Body care,307.40,PercentOff,37,50,true,
+MS-0466,Daily Shampoo — Series 466,Hair care,331.80,PercentOff,42,26,true,
+MS-0467,Pressed Powder — Series 467,Makeup,480.10,PercentOff,34,32,true,
+MS-0468,Home Fragrance Mist — Series 468,Fragrance,383.30,PercentOff,45,2,true,
+MS-0469,Linen Storage Box — Series 469,Home and lifestyle,281.00,PercentOff,36,1,true,
+MS-0470,Compact Mirror — Series 470,Accessories,43.30,PercentOff,33,4,true,
+MS-0471,Foam Roller — Series 471,Wellness,262.30,PercentOff,43,53,true,
+MS-0472,Prescription Refill — Series 472,Prescription medicines,342.80,PercentOff,0,3,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0473,Infant Formula Stage 2 — Series 473,Infant formula,103.70,PercentOff,0,4,false,Infant formula is excluded from Mega Sale promotions.
+MS-0474,Store Gift Card — Series 474,Gift cards,158.50,PercentOff,0,74,false,Gift cards are excluded from Mega Sale promotions.
+MS-0475,Last-Season Display Set — Series 475,Clearance items,322.00,PercentOff,0,79,false,Clearance items are excluded from Mega Sale promotions.
+MS-0476,Hydrating Serum — Series 476,Skin care,474.60,PercentOff,41,51,true,
+MS-0477,Bath Essentials Set — Series 477,Body care,488.50,PercentOff,49,10,true,
+MS-0478,Scalp Care Essence — Series 478,Hair care,492.60,PercentOff,33,67,true,
+MS-0479,Makeup Brush Set — Series 479,Makeup,169.00,PercentOff,24,5,true,
+MS-0480,Eau de Toilette — Series 480,Fragrance,454.20,PercentOff,24,67,true,
+MS-0481,Aroma Candle — Series 481,Home and lifestyle,464.50,PercentOff,26,79,true,
+MS-0482,Travel Organizer — Series 482,Accessories,323.40,PercentOff,49,1,true,
+MS-0483,Yoga Towel — Series 483,Wellness,370.30,PercentOff,49,77,true,
+MS-0484,Prescription Care Item — Series 484,Prescription medicines,349.10,PercentOff,0,2,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0485,Infant Formula Stage 1 — Series 485,Infant formula,49.30,PercentOff,0,35,false,Infant formula is excluded from Mega Sale promotions.
+MS-0486,Digital Gift Card — Series 486,Gift cards,475.90,PercentOff,0,3,false,Gift cards are excluded from Mega Sale promotions.
+MS-0487,Seasonal Clearance Beauty Set — Series 487,Clearance items,63.90,PercentOff,0,11,false,Clearance items are excluded from Mega Sale promotions.
+MS-0488,Gentle Cleanser — Series 488,Skin care,73.60,PercentOff,40,54,true,
+MS-0489,Body Lotion — Series 489,Body care,488.00,PercentOff,46,41,true,
+MS-0490,Daily Shampoo — Series 490,Hair care,251.00,PercentOff,46,33,true,
+MS-0491,Pressed Powder — Series 491,Makeup,465.60,PercentOff,41,14,true,
+MS-0492,Home Fragrance Mist — Series 492,Fragrance,10.20,PercentOff,44,6,true,
+MS-0493,Linen Storage Box — Series 493,Home and lifestyle,164.10,PercentOff,36,39,true,
+MS-0494,Compact Mirror — Series 494,Accessories,82.20,PercentOff,48,16,true,
+MS-0495,Foam Roller — Series 495,Wellness,378.90,PercentOff,49,19,true,
+MS-0496,Prescription Refill — Series 496,Prescription medicines,26.90,PercentOff,0,49,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0497,Infant Formula Stage 2 — Series 497,Infant formula,260.40,PercentOff,0,61,false,Infant formula is excluded from Mega Sale promotions.
+MS-0498,Store Gift Card — Series 498,Gift cards,160.00,PercentOff,0,27,false,Gift cards are excluded from Mega Sale promotions.
+MS-0499,Last-Season Display Set — Series 499,Clearance items,440.40,PercentOff,0,64,false,Clearance items are excluded from Mega Sale promotions.
+MS-0500,Hydrating Serum — Series 500,Skin care,425.80,PercentOff,37,17,true,
+MS-0501,Bath Essentials Set — Series 501,Body care,149.30,PercentOff,25,60,true,
+MS-0502,Scalp Care Essence — Series 502,Hair care,345.40,PercentOff,38,44,true,
+MS-0503,Makeup Brush Set — Series 503,Makeup,313.80,PercentOff,34,36,true,
+MS-0504,Eau de Toilette — Series 504,Fragrance,344.30,PercentOff,30,44,true,
+MS-0505,Aroma Candle — Series 505,Home and lifestyle,433.00,PercentOff,20,42,true,
+MS-0506,Travel Organizer — Series 506,Accessories,262.30,PercentOff,41,32,true,
+MS-0507,Yoga Towel — Series 507,Wellness,249.70,PercentOff,47,74,true,
+MS-0508,Prescription Care Item — Series 508,Prescription medicines,286.60,PercentOff,0,77,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0509,Infant Formula Stage 1 — Series 509,Infant formula,197.80,PercentOff,0,63,false,Infant formula is excluded from Mega Sale promotions.
+MS-0510,Digital Gift Card — Series 510,Gift cards,315.50,PercentOff,0,34,false,Gift cards are excluded from Mega Sale promotions.
+MS-0511,Seasonal Clearance Beauty Set — Series 511,Clearance items,250.20,PercentOff,0,43,false,Clearance items are excluded from Mega Sale promotions.
+MS-0512,Gentle Cleanser — Series 512,Skin care,23.90,PercentOff,29,21,true,
+MS-0513,Body Lotion — Series 513,Body care,356.50,PercentOff,49,10,true,
+MS-0514,Daily Shampoo — Series 514,Hair care,437.30,PercentOff,47,57,true,
+MS-0515,Pressed Powder — Series 515,Makeup,482.30,PercentOff,45,20,true,
+MS-0516,Home Fragrance Mist — Series 516,Fragrance,122.10,PercentOff,36,20,true,
+MS-0517,Linen Storage Box — Series 517,Home and lifestyle,381.70,PercentOff,45,29,true,
+MS-0518,Compact Mirror — Series 518,Accessories,291.20,PercentOff,48,72,true,
+MS-0519,Foam Roller — Series 519,Wellness,75.00,PercentOff,26,45,true,
+MS-0520,Prescription Refill — Series 520,Prescription medicines,148.60,PercentOff,0,62,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0521,Infant Formula Stage 2 — Series 521,Infant formula,39.80,PercentOff,0,59,false,Infant formula is excluded from Mega Sale promotions.
+MS-0522,Store Gift Card — Series 522,Gift cards,419.40,PercentOff,0,50,false,Gift cards are excluded from Mega Sale promotions.
+MS-0523,Last-Season Display Set — Series 523,Clearance items,374.90,PercentOff,0,27,false,Clearance items are excluded from Mega Sale promotions.
+MS-0524,Hydrating Serum — Series 524,Skin care,250.90,PercentOff,21,4,true,
+MS-0525,Bath Essentials Set — Series 525,Body care,458.10,PercentOff,48,31,true,
+MS-0526,Scalp Care Essence — Series 526,Hair care,228.60,PercentOff,26,50,true,
+MS-0527,Makeup Brush Set — Series 527,Makeup,87.40,PercentOff,49,6,true,
+MS-0528,Eau de Toilette — Series 528,Fragrance,94.30,PercentOff,50,20,true,
+MS-0529,Aroma Candle — Series 529,Home and lifestyle,137.10,PercentOff,40,15,true,
+MS-0530,Travel Organizer — Series 530,Accessories,84.80,PercentOff,44,41,true,
+MS-0531,Yoga Towel — Series 531,Wellness,171.70,PercentOff,37,79,true,
+MS-0532,Prescription Care Item — Series 532,Prescription medicines,263.60,PercentOff,0,48,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0533,Infant Formula Stage 1 — Series 533,Infant formula,142.10,PercentOff,0,10,false,Infant formula is excluded from Mega Sale promotions.
+MS-0534,Digital Gift Card — Series 534,Gift cards,372.20,PercentOff,0,39,false,Gift cards are excluded from Mega Sale promotions.
+MS-0535,Seasonal Clearance Beauty Set — Series 535,Clearance items,239.50,PercentOff,0,22,false,Clearance items are excluded from Mega Sale promotions.
+MS-0536,Gentle Cleanser — Series 536,Skin care,379.70,PercentOff,45,57,true,
+MS-0537,Body Lotion — Series 537,Body care,78.90,PercentOff,46,70,true,
+MS-0538,Daily Shampoo — Series 538,Hair care,160.30,PercentOff,34,78,true,
+MS-0539,Pressed Powder — Series 539,Makeup,90.70,PercentOff,27,36,true,
+MS-0540,Home Fragrance Mist — Series 540,Fragrance,364.50,PercentOff,22,36,true,
+MS-0541,Linen Storage Box — Series 541,Home and lifestyle,250.40,PercentOff,43,42,true,
+MS-0542,Compact Mirror — Series 542,Accessories,158.50,PercentOff,49,16,true,
+MS-0543,Foam Roller — Series 543,Wellness,145.30,PercentOff,30,3,true,
+MS-0544,Prescription Refill — Series 544,Prescription medicines,88.50,PercentOff,0,52,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0545,Infant Formula Stage 2 — Series 545,Infant formula,252.90,PercentOff,0,73,false,Infant formula is excluded from Mega Sale promotions.
+MS-0546,Store Gift Card — Series 546,Gift cards,445.90,PercentOff,0,49,false,Gift cards are excluded from Mega Sale promotions.
+MS-0547,Last-Season Display Set — Series 547,Clearance items,92.20,PercentOff,0,78,false,Clearance items are excluded from Mega Sale promotions.
+MS-0548,Hydrating Serum — Series 548,Skin care,163.10,PercentOff,45,47,true,
+MS-0549,Bath Essentials Set — Series 549,Body care,199.20,PercentOff,46,18,true,
+MS-0550,Scalp Care Essence — Series 550,Hair care,39.20,PercentOff,35,73,true,
+MS-0551,Makeup Brush Set — Series 551,Makeup,250.00,PercentOff,43,54,true,
+MS-0552,Eau de Toilette — Series 552,Fragrance,94.70,PercentOff,20,5,true,
+MS-0553,Aroma Candle — Series 553,Home and lifestyle,445.80,PercentOff,22,10,true,
+MS-0554,Travel Organizer — Series 554,Accessories,474.30,PercentOff,36,9,true,
+MS-0555,Yoga Towel — Series 555,Wellness,355.90,PercentOff,34,28,true,
+MS-0556,Prescription Care Item — Series 556,Prescription medicines,183.50,PercentOff,0,51,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0557,Infant Formula Stage 1 — Series 557,Infant formula,180.40,PercentOff,0,60,false,Infant formula is excluded from Mega Sale promotions.
+MS-0558,Digital Gift Card — Series 558,Gift cards,314.80,PercentOff,0,56,false,Gift cards are excluded from Mega Sale promotions.
+MS-0559,Seasonal Clearance Beauty Set — Series 559,Clearance items,306.30,PercentOff,0,74,false,Clearance items are excluded from Mega Sale promotions.
+MS-0560,Gentle Cleanser — Series 560,Skin care,385.50,PercentOff,44,42,true,
+MS-0561,Body Lotion — Series 561,Body care,309.60,PercentOff,30,50,true,
+MS-0562,Daily Shampoo — Series 562,Hair care,477.90,PercentOff,21,52,true,
+MS-0563,Pressed Powder — Series 563,Makeup,219.40,PercentOff,29,7,true,
+MS-0564,Home Fragrance Mist — Series 564,Fragrance,186.40,PercentOff,49,2,true,
+MS-0565,Linen Storage Box — Series 565,Home and lifestyle,288.60,PercentOff,46,2,true,
+MS-0566,Compact Mirror — Series 566,Accessories,425.90,PercentOff,25,54,true,
+MS-0567,Foam Roller — Series 567,Wellness,408.70,PercentOff,45,79,true,
+MS-0568,Prescription Refill — Series 568,Prescription medicines,211.70,PercentOff,0,46,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0569,Infant Formula Stage 2 — Series 569,Infant formula,255.40,PercentOff,0,80,false,Infant formula is excluded from Mega Sale promotions.
+MS-0570,Store Gift Card — Series 570,Gift cards,404.90,PercentOff,0,73,false,Gift cards are excluded from Mega Sale promotions.
+MS-0571,Last-Season Display Set — Series 571,Clearance items,342.20,PercentOff,0,18,false,Clearance items are excluded from Mega Sale promotions.
+MS-0572,Hydrating Serum — Series 572,Skin care,173.80,PercentOff,29,29,true,
+MS-0573,Bath Essentials Set — Series 573,Body care,470.00,PercentOff,28,63,true,
+MS-0574,Scalp Care Essence — Series 574,Hair care,460.80,PercentOff,43,28,true,
+MS-0575,Makeup Brush Set — Series 575,Makeup,183.20,PercentOff,22,19,true,
+MS-0576,Eau de Toilette — Series 576,Fragrance,357.90,PercentOff,36,30,true,
+MS-0577,Aroma Candle — Series 577,Home and lifestyle,484.40,PercentOff,31,13,true,
+MS-0578,Travel Organizer — Series 578,Accessories,296.80,PercentOff,50,36,true,
+MS-0579,Yoga Towel — Series 579,Wellness,132.80,PercentOff,34,76,true,
+MS-0580,Prescription Care Item — Series 580,Prescription medicines,379.70,PercentOff,0,78,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0581,Infant Formula Stage 1 — Series 581,Infant formula,189.20,PercentOff,0,55,false,Infant formula is excluded from Mega Sale promotions.
+MS-0582,Digital Gift Card — Series 582,Gift cards,157.70,PercentOff,0,58,false,Gift cards are excluded from Mega Sale promotions.
+MS-0583,Seasonal Clearance Beauty Set — Series 583,Clearance items,392.00,PercentOff,0,59,false,Clearance items are excluded from Mega Sale promotions.
+MS-0584,Gentle Cleanser — Series 584,Skin care,233.00,PercentOff,23,37,true,
+MS-0585,Body Lotion — Series 585,Body care,213.60,PercentOff,30,14,true,
+MS-0586,Daily Shampoo — Series 586,Hair care,101.50,PercentOff,38,34,true,
+MS-0587,Pressed Powder — Series 587,Makeup,53.50,PercentOff,42,79,true,
+MS-0588,Home Fragrance Mist — Series 588,Fragrance,188.90,PercentOff,32,65,true,
+MS-0589,Linen Storage Box — Series 589,Home and lifestyle,335.60,PercentOff,23,48,true,
+MS-0590,Compact Mirror — Series 590,Accessories,411.00,PercentOff,44,30,true,
+MS-0591,Foam Roller — Series 591,Wellness,423.50,PercentOff,42,41,true,
+MS-0592,Prescription Refill — Series 592,Prescription medicines,86.10,PercentOff,0,44,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0593,Infant Formula Stage 2 — Series 593,Infant formula,170.40,PercentOff,0,57,false,Infant formula is excluded from Mega Sale promotions.
+MS-0594,Store Gift Card — Series 594,Gift cards,81.90,PercentOff,0,34,false,Gift cards are excluded from Mega Sale promotions.
+MS-0595,Last-Season Display Set — Series 595,Clearance items,83.50,PercentOff,0,79,false,Clearance items are excluded from Mega Sale promotions.
+MS-0596,Hydrating Serum — Series 596,Skin care,455.00,PercentOff,33,55,true,
+MS-0597,Bath Essentials Set — Series 597,Body care,14.90,PercentOff,33,69,true,
+MS-0598,Scalp Care Essence — Series 598,Hair care,219.90,PercentOff,32,77,true,
+MS-0599,Makeup Brush Set — Series 599,Makeup,320.20,PercentOff,33,9,true,
+MS-0600,Eau de Toilette — Series 600,Fragrance,44.00,PercentOff,26,79,true,
+MS-0601,Aroma Candle — Series 601,Home and lifestyle,494.60,PercentOff,37,67,true,
+MS-0602,Travel Organizer — Series 602,Accessories,126.90,PercentOff,44,72,true,
+MS-0603,Yoga Towel — Series 603,Wellness,295.50,PercentOff,43,59,true,
+MS-0604,Prescription Care Item — Series 604,Prescription medicines,314.80,PercentOff,0,49,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0605,Infant Formula Stage 1 — Series 605,Infant formula,435.10,PercentOff,0,67,false,Infant formula is excluded from Mega Sale promotions.
+MS-0606,Digital Gift Card — Series 606,Gift cards,37.60,PercentOff,0,65,false,Gift cards are excluded from Mega Sale promotions.
+MS-0607,Seasonal Clearance Beauty Set — Series 607,Clearance items,223.60,PercentOff,0,14,false,Clearance items are excluded from Mega Sale promotions.
+MS-0608,Gentle Cleanser — Series 608,Skin care,369.00,PercentOff,40,46,true,
+MS-0609,Body Lotion — Series 609,Body care,78.70,PercentOff,29,60,true,
+MS-0610,Daily Shampoo — Series 610,Hair care,424.40,PercentOff,36,38,true,
+MS-0611,Pressed Powder — Series 611,Makeup,131.30,PercentOff,42,5,true,
+MS-0612,Home Fragrance Mist — Series 612,Fragrance,145.00,PercentOff,32,22,true,
+MS-0613,Linen Storage Box — Series 613,Home and lifestyle,448.40,PercentOff,50,73,true,
+MS-0614,Compact Mirror — Series 614,Accessories,223.30,PercentOff,30,75,true,
+MS-0615,Foam Roller — Series 615,Wellness,179.50,PercentOff,28,80,true,
+MS-0616,Prescription Refill — Series 616,Prescription medicines,322.10,PercentOff,0,66,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0617,Infant Formula Stage 2 — Series 617,Infant formula,54.20,PercentOff,0,59,false,Infant formula is excluded from Mega Sale promotions.
+MS-0618,Store Gift Card — Series 618,Gift cards,400.20,PercentOff,0,74,false,Gift cards are excluded from Mega Sale promotions.
+MS-0619,Last-Season Display Set — Series 619,Clearance items,165.40,PercentOff,0,35,false,Clearance items are excluded from Mega Sale promotions.
+MS-0620,Hydrating Serum — Series 620,Skin care,378.70,PercentOff,49,10,true,
+MS-0621,Bath Essentials Set — Series 621,Body care,224.70,PercentOff,40,79,true,
+MS-0622,Scalp Care Essence — Series 622,Hair care,180.20,PercentOff,43,47,true,
+MS-0623,Makeup Brush Set — Series 623,Makeup,30.70,PercentOff,24,41,true,
+MS-0624,Eau de Toilette — Series 624,Fragrance,166.90,PercentOff,47,32,true,
+MS-0625,Aroma Candle — Series 625,Home and lifestyle,368.90,PercentOff,23,47,true,
+MS-0626,Travel Organizer — Series 626,Accessories,251.30,PercentOff,32,70,true,
+MS-0627,Yoga Towel — Series 627,Wellness,103.00,PercentOff,22,10,true,
+MS-0628,Prescription Care Item — Series 628,Prescription medicines,125.60,PercentOff,0,36,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0629,Infant Formula Stage 1 — Series 629,Infant formula,134.90,PercentOff,0,22,false,Infant formula is excluded from Mega Sale promotions.
+MS-0630,Digital Gift Card — Series 630,Gift cards,354.40,PercentOff,0,78,false,Gift cards are excluded from Mega Sale promotions.
+MS-0631,Seasonal Clearance Beauty Set — Series 631,Clearance items,292.70,PercentOff,0,71,false,Clearance items are excluded from Mega Sale promotions.
+MS-0632,Gentle Cleanser — Series 632,Skin care,68.80,PercentOff,40,48,true,
+MS-0633,Body Lotion — Series 633,Body care,207.60,PercentOff,46,23,true,
+MS-0634,Daily Shampoo — Series 634,Hair care,74.70,PercentOff,39,17,true,
+MS-0635,Pressed Powder — Series 635,Makeup,252.40,PercentOff,34,4,true,
+MS-0636,Home Fragrance Mist — Series 636,Fragrance,39.10,PercentOff,31,49,true,
+MS-0637,Linen Storage Box — Series 637,Home and lifestyle,456.00,PercentOff,41,58,true,
+MS-0638,Compact Mirror — Series 638,Accessories,477.30,PercentOff,36,65,true,
+MS-0639,Foam Roller — Series 639,Wellness,52.60,PercentOff,20,32,true,
+MS-0640,Prescription Refill — Series 640,Prescription medicines,77.50,PercentOff,0,3,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0641,Infant Formula Stage 2 — Series 641,Infant formula,390.10,PercentOff,0,28,false,Infant formula is excluded from Mega Sale promotions.
+MS-0642,Store Gift Card — Series 642,Gift cards,482.70,PercentOff,0,45,false,Gift cards are excluded from Mega Sale promotions.
+MS-0643,Last-Season Display Set — Series 643,Clearance items,35.90,PercentOff,0,40,false,Clearance items are excluded from Mega Sale promotions.
+MS-0644,Hydrating Serum — Series 644,Skin care,160.60,PercentOff,42,17,true,
+MS-0645,Bath Essentials Set — Series 645,Body care,390.20,PercentOff,39,38,true,
+MS-0646,Scalp Care Essence — Series 646,Hair care,385.90,PercentOff,26,29,true,
+MS-0647,Makeup Brush Set — Series 647,Makeup,32.70,PercentOff,43,8,true,
+MS-0648,Eau de Toilette — Series 648,Fragrance,474.70,PercentOff,43,45,true,
+MS-0649,Aroma Candle — Series 649,Home and lifestyle,293.70,PercentOff,31,21,true,
+MS-0650,Travel Organizer — Series 650,Accessories,232.70,PercentOff,32,72,true,
+MS-0651,Yoga Towel — Series 651,Wellness,196.30,PercentOff,40,7,true,
+MS-0652,Prescription Care Item — Series 652,Prescription medicines,486.90,PercentOff,0,48,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0653,Infant Formula Stage 1 — Series 653,Infant formula,460.80,PercentOff,0,34,false,Infant formula is excluded from Mega Sale promotions.
+MS-0654,Digital Gift Card — Series 654,Gift cards,477.80,PercentOff,0,71,false,Gift cards are excluded from Mega Sale promotions.
+MS-0655,Seasonal Clearance Beauty Set — Series 655,Clearance items,189.40,PercentOff,0,60,false,Clearance items are excluded from Mega Sale promotions.
+MS-0656,Gentle Cleanser — Series 656,Skin care,58.60,PercentOff,28,27,true,
+MS-0657,Body Lotion — Series 657,Body care,262.20,PercentOff,27,74,true,
+MS-0658,Daily Shampoo — Series 658,Hair care,330.00,PercentOff,22,72,true,
+MS-0659,Pressed Powder — Series 659,Makeup,246.90,PercentOff,30,70,true,
+MS-0660,Home Fragrance Mist — Series 660,Fragrance,191.20,PercentOff,48,6,true,
+MS-0661,Linen Storage Box — Series 661,Home and lifestyle,184.40,PercentOff,43,27,true,
+MS-0662,Compact Mirror — Series 662,Accessories,398.10,PercentOff,20,23,true,
+MS-0663,Foam Roller — Series 663,Wellness,307.80,PercentOff,38,33,true,
+MS-0664,Prescription Refill — Series 664,Prescription medicines,229.50,PercentOff,0,41,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0665,Infant Formula Stage 2 — Series 665,Infant formula,54.00,PercentOff,0,50,false,Infant formula is excluded from Mega Sale promotions.
+MS-0666,Store Gift Card — Series 666,Gift cards,484.20,PercentOff,0,59,false,Gift cards are excluded from Mega Sale promotions.
+MS-0667,Last-Season Display Set — Series 667,Clearance items,236.80,PercentOff,0,56,false,Clearance items are excluded from Mega Sale promotions.
+MS-0668,Hydrating Serum — Series 668,Skin care,358.90,PercentOff,37,14,true,
+MS-0669,Bath Essentials Set — Series 669,Body care,159.80,PercentOff,35,67,true,
+MS-0670,Scalp Care Essence — Series 670,Hair care,16.20,PercentOff,48,19,true,
+MS-0671,Makeup Brush Set — Series 671,Makeup,218.40,PercentOff,23,29,true,
+MS-0672,Eau de Toilette — Series 672,Fragrance,478.60,PercentOff,36,79,true,
+MS-0673,Aroma Candle — Series 673,Home and lifestyle,165.00,PercentOff,29,34,true,
+MS-0674,Travel Organizer — Series 674,Accessories,91.50,PercentOff,27,21,true,
+MS-0675,Yoga Towel — Series 675,Wellness,71.10,PercentOff,22,26,true,
+MS-0676,Prescription Care Item — Series 676,Prescription medicines,185.50,PercentOff,0,0,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0677,Infant Formula Stage 1 — Series 677,Infant formula,225.40,PercentOff,0,64,false,Infant formula is excluded from Mega Sale promotions.
+MS-0678,Digital Gift Card — Series 678,Gift cards,32.00,PercentOff,0,22,false,Gift cards are excluded from Mega Sale promotions.
+MS-0679,Seasonal Clearance Beauty Set — Series 679,Clearance items,295.90,PercentOff,0,33,false,Clearance items are excluded from Mega Sale promotions.
+MS-0680,Gentle Cleanser — Series 680,Skin care,173.80,PercentOff,44,71,true,
+MS-0681,Body Lotion — Series 681,Body care,312.60,PercentOff,30,74,true,
+MS-0682,Daily Shampoo — Series 682,Hair care,113.60,PercentOff,20,16,true,
+MS-0683,Pressed Powder — Series 683,Makeup,149.60,PercentOff,27,35,true,
+MS-0684,Home Fragrance Mist — Series 684,Fragrance,459.30,PercentOff,21,20,true,
+MS-0685,Linen Storage Box — Series 685,Home and lifestyle,258.10,PercentOff,43,59,true,
+MS-0686,Compact Mirror — Series 686,Accessories,269.90,PercentOff,22,15,true,
+MS-0687,Foam Roller — Series 687,Wellness,460.50,PercentOff,44,71,true,
+MS-0688,Prescription Refill — Series 688,Prescription medicines,45.30,PercentOff,0,57,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0689,Infant Formula Stage 2 — Series 689,Infant formula,385.80,PercentOff,0,25,false,Infant formula is excluded from Mega Sale promotions.
+MS-0690,Store Gift Card — Series 690,Gift cards,108.90,PercentOff,0,16,false,Gift cards are excluded from Mega Sale promotions.
+MS-0691,Last-Season Display Set — Series 691,Clearance items,218.60,PercentOff,0,57,false,Clearance items are excluded from Mega Sale promotions.
+MS-0692,Hydrating Serum — Series 692,Skin care,329.70,PercentOff,23,25,true,
+MS-0693,Bath Essentials Set — Series 693,Body care,430.10,PercentOff,32,37,true,
+MS-0694,Scalp Care Essence — Series 694,Hair care,497.90,PercentOff,36,13,true,
+MS-0695,Makeup Brush Set — Series 695,Makeup,59.50,PercentOff,44,73,true,
+MS-0696,Eau de Toilette — Series 696,Fragrance,268.60,PercentOff,41,72,true,
+MS-0697,Aroma Candle — Series 697,Home and lifestyle,279.90,PercentOff,47,28,true,
+MS-0698,Travel Organizer — Series 698,Accessories,159.80,PercentOff,46,44,true,
+MS-0699,Yoga Towel — Series 699,Wellness,142.60,PercentOff,21,14,true,
+MS-0700,Prescription Care Item — Series 700,Prescription medicines,19.70,PercentOff,0,20,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0701,Infant Formula Stage 1 — Series 701,Infant formula,185.60,PercentOff,0,23,false,Infant formula is excluded from Mega Sale promotions.
+MS-0702,Digital Gift Card — Series 702,Gift cards,374.90,PercentOff,0,36,false,Gift cards are excluded from Mega Sale promotions.
+MS-0703,Seasonal Clearance Beauty Set — Series 703,Clearance items,137.80,PercentOff,0,13,false,Clearance items are excluded from Mega Sale promotions.
+MS-0704,Gentle Cleanser — Series 704,Skin care,291.50,PercentOff,29,12,true,
+MS-0705,Body Lotion — Series 705,Body care,137.70,PercentOff,27,75,true,
+MS-0706,Daily Shampoo — Series 706,Hair care,496.70,PercentOff,20,80,true,
+MS-0707,Pressed Powder — Series 707,Makeup,40.60,PercentOff,49,19,true,
+MS-0708,Home Fragrance Mist — Series 708,Fragrance,154.40,PercentOff,24,47,true,
+MS-0709,Linen Storage Box — Series 709,Home and lifestyle,489.00,PercentOff,31,66,true,
+MS-0710,Compact Mirror — Series 710,Accessories,32.30,PercentOff,26,12,true,
+MS-0711,Foam Roller — Series 711,Wellness,247.20,PercentOff,31,54,true,
+MS-0712,Prescription Refill — Series 712,Prescription medicines,234.30,PercentOff,0,3,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0713,Infant Formula Stage 2 — Series 713,Infant formula,492.90,PercentOff,0,24,false,Infant formula is excluded from Mega Sale promotions.
+MS-0714,Store Gift Card — Series 714,Gift cards,478.70,PercentOff,0,80,false,Gift cards are excluded from Mega Sale promotions.
+MS-0715,Last-Season Display Set — Series 715,Clearance items,316.40,PercentOff,0,15,false,Clearance items are excluded from Mega Sale promotions.
+MS-0716,Hydrating Serum — Series 716,Skin care,58.40,PercentOff,20,51,true,
+MS-0717,Bath Essentials Set — Series 717,Body care,168.70,PercentOff,30,42,true,
+MS-0718,Scalp Care Essence — Series 718,Hair care,219.00,PercentOff,20,59,true,
+MS-0719,Makeup Brush Set — Series 719,Makeup,276.80,PercentOff,41,19,true,
+MS-0720,Eau de Toilette — Series 720,Fragrance,338.00,PercentOff,48,54,true,
+MS-0721,Aroma Candle — Series 721,Home and lifestyle,146.70,PercentOff,24,49,true,
+MS-0722,Travel Organizer — Series 722,Accessories,215.70,PercentOff,50,10,true,
+MS-0723,Yoga Towel — Series 723,Wellness,453.80,PercentOff,42,42,true,
+MS-0724,Prescription Care Item — Series 724,Prescription medicines,441.20,PercentOff,0,49,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0725,Infant Formula Stage 1 — Series 725,Infant formula,375.90,PercentOff,0,5,false,Infant formula is excluded from Mega Sale promotions.
+MS-0726,Digital Gift Card — Series 726,Gift cards,128.30,PercentOff,0,78,false,Gift cards are excluded from Mega Sale promotions.
+MS-0727,Seasonal Clearance Beauty Set — Series 727,Clearance items,247.30,PercentOff,0,7,false,Clearance items are excluded from Mega Sale promotions.
+MS-0728,Gentle Cleanser — Series 728,Skin care,77.10,PercentOff,32,15,true,
+MS-0729,Body Lotion — Series 729,Body care,171.20,PercentOff,47,38,true,
+MS-0730,Daily Shampoo — Series 730,Hair care,439.80,PercentOff,30,32,true,
+MS-0731,Pressed Powder — Series 731,Makeup,448.80,PercentOff,35,25,true,
+MS-0732,Home Fragrance Mist — Series 732,Fragrance,176.50,PercentOff,40,6,true,
+MS-0733,Linen Storage Box — Series 733,Home and lifestyle,447.50,PercentOff,21,5,true,
+MS-0734,Compact Mirror — Series 734,Accessories,402.40,PercentOff,21,22,true,
+MS-0735,Foam Roller — Series 735,Wellness,360.70,PercentOff,46,51,true,
+MS-0736,Prescription Refill — Series 736,Prescription medicines,284.70,PercentOff,0,57,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0737,Infant Formula Stage 2 — Series 737,Infant formula,275.30,PercentOff,0,78,false,Infant formula is excluded from Mega Sale promotions.
+MS-0738,Store Gift Card — Series 738,Gift cards,88.10,PercentOff,0,75,false,Gift cards are excluded from Mega Sale promotions.
+MS-0739,Last-Season Display Set — Series 739,Clearance items,421.00,PercentOff,0,41,false,Clearance items are excluded from Mega Sale promotions.
+MS-0740,Hydrating Serum — Series 740,Skin care,271.10,PercentOff,25,67,true,
+MS-0741,Bath Essentials Set — Series 741,Body care,490.90,PercentOff,33,51,true,
+MS-0742,Scalp Care Essence — Series 742,Hair care,359.70,PercentOff,28,7,true,
+MS-0743,Makeup Brush Set — Series 743,Makeup,288.40,PercentOff,22,57,true,
+MS-0744,Eau de Toilette — Series 744,Fragrance,210.20,PercentOff,44,39,true,
+MS-0745,Aroma Candle — Series 745,Home and lifestyle,441.10,PercentOff,20,48,true,
+MS-0746,Travel Organizer — Series 746,Accessories,372.40,PercentOff,40,9,true,
+MS-0747,Yoga Towel — Series 747,Wellness,51.70,PercentOff,29,48,true,
+MS-0748,Prescription Care Item — Series 748,Prescription medicines,450.10,PercentOff,0,24,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0749,Infant Formula Stage 1 — Series 749,Infant formula,26.00,PercentOff,0,49,false,Infant formula is excluded from Mega Sale promotions.
+MS-0750,Digital Gift Card — Series 750,Gift cards,434.40,PercentOff,0,20,false,Gift cards are excluded from Mega Sale promotions.
+MS-0751,Seasonal Clearance Beauty Set — Series 751,Clearance items,496.30,PercentOff,0,18,false,Clearance items are excluded from Mega Sale promotions.
+MS-0752,Gentle Cleanser — Series 752,Skin care,465.60,PercentOff,37,3,true,
+MS-0753,Body Lotion — Series 753,Body care,197.70,PercentOff,47,1,true,
+MS-0754,Daily Shampoo — Series 754,Hair care,92.90,PercentOff,39,44,true,
+MS-0755,Pressed Powder — Series 755,Makeup,256.70,PercentOff,26,14,true,
+MS-0756,Home Fragrance Mist — Series 756,Fragrance,360.90,PercentOff,40,43,true,
+MS-0757,Linen Storage Box — Series 757,Home and lifestyle,184.80,PercentOff,29,41,true,
+MS-0758,Compact Mirror — Series 758,Accessories,341.70,PercentOff,33,58,true,
+MS-0759,Foam Roller — Series 759,Wellness,188.20,PercentOff,31,16,true,
+MS-0760,Prescription Refill — Series 760,Prescription medicines,205.10,PercentOff,0,53,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0761,Infant Formula Stage 2 — Series 761,Infant formula,200.50,PercentOff,0,9,false,Infant formula is excluded from Mega Sale promotions.
+MS-0762,Store Gift Card — Series 762,Gift cards,208.30,PercentOff,0,3,false,Gift cards are excluded from Mega Sale promotions.
+MS-0763,Last-Season Display Set — Series 763,Clearance items,350.00,PercentOff,0,33,false,Clearance items are excluded from Mega Sale promotions.
+MS-0764,Hydrating Serum — Series 764,Skin care,379.60,PercentOff,48,28,true,
+MS-0765,Bath Essentials Set — Series 765,Body care,104.90,PercentOff,47,20,true,
+MS-0766,Scalp Care Essence — Series 766,Hair care,371.20,PercentOff,43,38,true,
+MS-0767,Makeup Brush Set — Series 767,Makeup,298.80,PercentOff,49,40,true,
+MS-0768,Eau de Toilette — Series 768,Fragrance,477.90,PercentOff,21,1,true,
+MS-0769,Aroma Candle — Series 769,Home and lifestyle,147.40,PercentOff,30,15,true,
+MS-0770,Travel Organizer — Series 770,Accessories,243.10,PercentOff,48,36,true,
+MS-0771,Yoga Towel — Series 771,Wellness,338.40,PercentOff,44,25,true,
+MS-0772,Prescription Care Item — Series 772,Prescription medicines,417.20,PercentOff,0,20,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0773,Infant Formula Stage 1 — Series 773,Infant formula,288.80,PercentOff,0,28,false,Infant formula is excluded from Mega Sale promotions.
+MS-0774,Digital Gift Card — Series 774,Gift cards,228.10,PercentOff,0,7,false,Gift cards are excluded from Mega Sale promotions.
+MS-0775,Seasonal Clearance Beauty Set — Series 775,Clearance items,243.90,PercentOff,0,9,false,Clearance items are excluded from Mega Sale promotions.
+MS-0776,Gentle Cleanser — Series 776,Skin care,280.40,PercentOff,48,59,true,
+MS-0777,Body Lotion — Series 777,Body care,93.40,PercentOff,40,48,true,
+MS-0778,Daily Shampoo — Series 778,Hair care,228.80,PercentOff,39,6,true,
+MS-0779,Pressed Powder — Series 779,Makeup,236.00,PercentOff,41,0,true,
+MS-0780,Home Fragrance Mist — Series 780,Fragrance,376.00,PercentOff,45,21,true,
+MS-0781,Linen Storage Box — Series 781,Home and lifestyle,464.10,PercentOff,27,58,true,
+MS-0782,Compact Mirror — Series 782,Accessories,20.70,PercentOff,31,77,true,
+MS-0783,Foam Roller — Series 783,Wellness,431.40,PercentOff,46,69,true,
+MS-0784,Prescription Refill — Series 784,Prescription medicines,256.60,PercentOff,0,44,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0785,Infant Formula Stage 2 — Series 785,Infant formula,400.50,PercentOff,0,49,false,Infant formula is excluded from Mega Sale promotions.
+MS-0786,Store Gift Card — Series 786,Gift cards,452.20,PercentOff,0,48,false,Gift cards are excluded from Mega Sale promotions.
+MS-0787,Last-Season Display Set — Series 787,Clearance items,252.30,PercentOff,0,69,false,Clearance items are excluded from Mega Sale promotions.
+MS-0788,Hydrating Serum — Series 788,Skin care,330.20,PercentOff,31,59,true,
+MS-0789,Bath Essentials Set — Series 789,Body care,297.20,PercentOff,23,58,true,
+MS-0790,Scalp Care Essence — Series 790,Hair care,418.10,PercentOff,31,19,true,
+MS-0791,Makeup Brush Set — Series 791,Makeup,494.30,PercentOff,33,2,true,
+MS-0792,Eau de Toilette — Series 792,Fragrance,288.50,PercentOff,25,27,true,
+MS-0793,Aroma Candle — Series 793,Home and lifestyle,385.40,PercentOff,24,43,true,
+MS-0794,Travel Organizer — Series 794,Accessories,67.80,PercentOff,29,71,true,
+MS-0795,Yoga Towel — Series 795,Wellness,150.10,PercentOff,26,28,true,
+MS-0796,Prescription Care Item — Series 796,Prescription medicines,175.30,PercentOff,0,22,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0797,Infant Formula Stage 1 — Series 797,Infant formula,111.30,PercentOff,0,6,false,Infant formula is excluded from Mega Sale promotions.
+MS-0798,Digital Gift Card — Series 798,Gift cards,274.50,PercentOff,0,79,false,Gift cards are excluded from Mega Sale promotions.
+MS-0799,Seasonal Clearance Beauty Set — Series 799,Clearance items,489.60,PercentOff,0,20,false,Clearance items are excluded from Mega Sale promotions.
+MS-0800,Gentle Cleanser — Series 800,Skin care,155.80,PercentOff,27,12,true,
+MS-0801,Body Lotion — Series 801,Body care,150.60,PercentOff,25,43,true,
+MS-0802,Daily Shampoo — Series 802,Hair care,495.50,PercentOff,41,67,true,
+MS-0803,Pressed Powder — Series 803,Makeup,78.50,PercentOff,48,46,true,
+MS-0804,Home Fragrance Mist — Series 804,Fragrance,117.40,PercentOff,23,78,true,
+MS-0805,Linen Storage Box — Series 805,Home and lifestyle,97.20,PercentOff,20,55,true,
+MS-0806,Compact Mirror — Series 806,Accessories,386.80,PercentOff,27,32,true,
+MS-0807,Foam Roller — Series 807,Wellness,383.00,PercentOff,29,28,true,
+MS-0808,Prescription Refill — Series 808,Prescription medicines,492.10,PercentOff,0,12,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0809,Infant Formula Stage 2 — Series 809,Infant formula,128.40,PercentOff,0,78,false,Infant formula is excluded from Mega Sale promotions.
+MS-0810,Store Gift Card — Series 810,Gift cards,293.20,PercentOff,0,77,false,Gift cards are excluded from Mega Sale promotions.
+MS-0811,Last-Season Display Set — Series 811,Clearance items,47.90,PercentOff,0,50,false,Clearance items are excluded from Mega Sale promotions.
+MS-0812,Hydrating Serum — Series 812,Skin care,367.40,PercentOff,39,80,true,
+MS-0813,Bath Essentials Set — Series 813,Body care,72.00,PercentOff,34,20,true,
+MS-0814,Scalp Care Essence — Series 814,Hair care,326.20,PercentOff,26,79,true,
+MS-0815,Makeup Brush Set — Series 815,Makeup,442.70,PercentOff,31,21,true,
+MS-0816,Eau de Toilette — Series 816,Fragrance,180.70,PercentOff,26,8,true,
+MS-0817,Aroma Candle — Series 817,Home and lifestyle,368.00,PercentOff,26,22,true,
+MS-0818,Travel Organizer — Series 818,Accessories,22.60,PercentOff,24,31,true,
+MS-0819,Yoga Towel — Series 819,Wellness,229.70,PercentOff,33,0,true,
+MS-0820,Prescription Care Item — Series 820,Prescription medicines,42.70,PercentOff,0,24,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0821,Infant Formula Stage 1 — Series 821,Infant formula,370.90,PercentOff,0,3,false,Infant formula is excluded from Mega Sale promotions.
+MS-0822,Digital Gift Card — Series 822,Gift cards,147.60,PercentOff,0,42,false,Gift cards are excluded from Mega Sale promotions.
+MS-0823,Seasonal Clearance Beauty Set — Series 823,Clearance items,384.40,PercentOff,0,52,false,Clearance items are excluded from Mega Sale promotions.
+MS-0824,Gentle Cleanser — Series 824,Skin care,71.80,PercentOff,42,61,true,
+MS-0825,Body Lotion — Series 825,Body care,47.00,PercentOff,37,34,true,
+MS-0826,Daily Shampoo — Series 826,Hair care,25.10,PercentOff,21,30,true,
+MS-0827,Pressed Powder — Series 827,Makeup,117.20,PercentOff,47,72,true,
+MS-0828,Home Fragrance Mist — Series 828,Fragrance,24.50,PercentOff,47,27,true,
+MS-0829,Linen Storage Box — Series 829,Home and lifestyle,488.30,PercentOff,43,26,true,
+MS-0830,Compact Mirror — Series 830,Accessories,484.10,PercentOff,30,19,true,
+MS-0831,Foam Roller — Series 831,Wellness,126.10,PercentOff,50,58,true,
+MS-0832,Prescription Refill — Series 832,Prescription medicines,257.90,PercentOff,0,10,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0833,Infant Formula Stage 2 — Series 833,Infant formula,102.20,PercentOff,0,36,false,Infant formula is excluded from Mega Sale promotions.
+MS-0834,Store Gift Card — Series 834,Gift cards,394.00,PercentOff,0,45,false,Gift cards are excluded from Mega Sale promotions.
+MS-0835,Last-Season Display Set — Series 835,Clearance items,249.00,PercentOff,0,13,false,Clearance items are excluded from Mega Sale promotions.
+MS-0836,Hydrating Serum — Series 836,Skin care,440.30,PercentOff,48,46,true,
+MS-0837,Bath Essentials Set — Series 837,Body care,160.20,PercentOff,41,73,true,
+MS-0838,Scalp Care Essence — Series 838,Hair care,287.10,PercentOff,33,3,true,
+MS-0839,Makeup Brush Set — Series 839,Makeup,137.30,PercentOff,48,59,true,
+MS-0840,Eau de Toilette — Series 840,Fragrance,315.00,PercentOff,48,62,true,
+MS-0841,Aroma Candle — Series 841,Home and lifestyle,453.80,PercentOff,44,75,true,
+MS-0842,Travel Organizer — Series 842,Accessories,119.90,PercentOff,49,53,true,
+MS-0843,Yoga Towel — Series 843,Wellness,177.40,PercentOff,43,24,true,
+MS-0844,Prescription Care Item — Series 844,Prescription medicines,152.70,PercentOff,0,18,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0845,Infant Formula Stage 1 — Series 845,Infant formula,13.10,PercentOff,0,17,false,Infant formula is excluded from Mega Sale promotions.
+MS-0846,Digital Gift Card — Series 846,Gift cards,430.20,PercentOff,0,7,false,Gift cards are excluded from Mega Sale promotions.
+MS-0847,Seasonal Clearance Beauty Set — Series 847,Clearance items,144.80,PercentOff,0,68,false,Clearance items are excluded from Mega Sale promotions.
+MS-0848,Gentle Cleanser — Series 848,Skin care,348.80,PercentOff,38,32,true,
+MS-0849,Body Lotion — Series 849,Body care,384.60,PercentOff,23,47,true,
+MS-0850,Daily Shampoo — Series 850,Hair care,35.00,PercentOff,29,34,true,
+MS-0851,Pressed Powder — Series 851,Makeup,349.70,PercentOff,45,45,true,
+MS-0852,Home Fragrance Mist — Series 852,Fragrance,21.90,PercentOff,21,14,true,
+MS-0853,Linen Storage Box — Series 853,Home and lifestyle,260.30,PercentOff,33,4,true,
+MS-0854,Compact Mirror — Series 854,Accessories,301.60,PercentOff,47,62,true,
+MS-0855,Foam Roller — Series 855,Wellness,181.00,PercentOff,42,60,true,
+MS-0856,Prescription Refill — Series 856,Prescription medicines,64.80,PercentOff,0,11,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0857,Infant Formula Stage 2 — Series 857,Infant formula,466.20,PercentOff,0,9,false,Infant formula is excluded from Mega Sale promotions.
+MS-0858,Store Gift Card — Series 858,Gift cards,42.60,PercentOff,0,32,false,Gift cards are excluded from Mega Sale promotions.
+MS-0859,Last-Season Display Set — Series 859,Clearance items,281.70,PercentOff,0,78,false,Clearance items are excluded from Mega Sale promotions.
+MS-0860,Hydrating Serum — Series 860,Skin care,165.20,PercentOff,21,27,true,
+MS-0861,Bath Essentials Set — Series 861,Body care,381.60,PercentOff,23,33,true,
+MS-0862,Scalp Care Essence — Series 862,Hair care,149.20,PercentOff,27,30,true,
+MS-0863,Makeup Brush Set — Series 863,Makeup,276.10,PercentOff,33,54,true,
+MS-0864,Eau de Toilette — Series 864,Fragrance,14.70,PercentOff,21,50,true,
+MS-0865,Aroma Candle — Series 865,Home and lifestyle,327.80,PercentOff,47,44,true,
+MS-0866,Travel Organizer — Series 866,Accessories,129.80,PercentOff,20,30,true,
+MS-0867,Yoga Towel — Series 867,Wellness,163.80,PercentOff,24,31,true,
+MS-0868,Prescription Care Item — Series 868,Prescription medicines,180.30,PercentOff,0,73,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0869,Infant Formula Stage 1 — Series 869,Infant formula,478.30,PercentOff,0,75,false,Infant formula is excluded from Mega Sale promotions.
+MS-0870,Digital Gift Card — Series 870,Gift cards,418.30,PercentOff,0,70,false,Gift cards are excluded from Mega Sale promotions.
+MS-0871,Seasonal Clearance Beauty Set — Series 871,Clearance items,287.60,PercentOff,0,28,false,Clearance items are excluded from Mega Sale promotions.
+MS-0872,Gentle Cleanser — Series 872,Skin care,31.60,PercentOff,42,58,true,
+MS-0873,Body Lotion — Series 873,Body care,256.00,PercentOff,43,61,true,
+MS-0874,Daily Shampoo — Series 874,Hair care,178.40,PercentOff,40,8,true,
+MS-0875,Pressed Powder — Series 875,Makeup,319.70,PercentOff,46,11,true,
+MS-0876,Home Fragrance Mist — Series 876,Fragrance,443.50,PercentOff,29,29,true,
+MS-0877,Linen Storage Box — Series 877,Home and lifestyle,429.70,PercentOff,32,20,true,
+MS-0878,Compact Mirror — Series 878,Accessories,396.90,PercentOff,21,63,true,
+MS-0879,Foam Roller — Series 879,Wellness,303.60,PercentOff,45,71,true,
+MS-0880,Prescription Refill — Series 880,Prescription medicines,246.50,PercentOff,0,33,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0881,Infant Formula Stage 2 — Series 881,Infant formula,451.60,PercentOff,0,39,false,Infant formula is excluded from Mega Sale promotions.
+MS-0882,Store Gift Card — Series 882,Gift cards,206.90,PercentOff,0,70,false,Gift cards are excluded from Mega Sale promotions.
+MS-0883,Last-Season Display Set — Series 883,Clearance items,231.30,PercentOff,0,73,false,Clearance items are excluded from Mega Sale promotions.
+MS-0884,Hydrating Serum — Series 884,Skin care,344.70,PercentOff,46,61,true,
+MS-0885,Bath Essentials Set — Series 885,Body care,113.10,PercentOff,30,50,true,
+MS-0886,Scalp Care Essence — Series 886,Hair care,8.60,PercentOff,46,6,true,
+MS-0887,Makeup Brush Set — Series 887,Makeup,325.00,PercentOff,20,55,true,
+MS-0888,Eau de Toilette — Series 888,Fragrance,144.40,PercentOff,45,71,true,
+MS-0889,Aroma Candle — Series 889,Home and lifestyle,361.20,PercentOff,43,59,true,
+MS-0890,Travel Organizer — Series 890,Accessories,186.60,PercentOff,23,18,true,
+MS-0891,Yoga Towel — Series 891,Wellness,35.60,PercentOff,32,12,true,
+MS-0892,Prescription Care Item — Series 892,Prescription medicines,146.70,PercentOff,0,41,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0893,Infant Formula Stage 1 — Series 893,Infant formula,55.70,PercentOff,0,53,false,Infant formula is excluded from Mega Sale promotions.
+MS-0894,Digital Gift Card — Series 894,Gift cards,272.30,PercentOff,0,65,false,Gift cards are excluded from Mega Sale promotions.
+MS-0895,Seasonal Clearance Beauty Set — Series 895,Clearance items,36.00,PercentOff,0,48,false,Clearance items are excluded from Mega Sale promotions.
+MS-0896,Gentle Cleanser — Series 896,Skin care,131.40,PercentOff,23,73,true,
+MS-0897,Body Lotion — Series 897,Body care,19.00,PercentOff,46,61,true,
+MS-0898,Daily Shampoo — Series 898,Hair care,232.40,PercentOff,27,59,true,
+MS-0899,Pressed Powder — Series 899,Makeup,263.80,PercentOff,38,63,true,
+MS-0900,Home Fragrance Mist — Series 900,Fragrance,497.60,PercentOff,48,24,true,
+MS-0901,Linen Storage Box — Series 901,Home and lifestyle,463.20,PercentOff,35,6,true,
+MS-0902,Compact Mirror — Series 902,Accessories,103.70,PercentOff,23,10,true,
+MS-0903,Foam Roller — Series 903,Wellness,391.50,PercentOff,37,66,true,
+MS-0904,Prescription Refill — Series 904,Prescription medicines,312.40,PercentOff,0,7,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0905,Infant Formula Stage 2 — Series 905,Infant formula,369.10,PercentOff,0,73,false,Infant formula is excluded from Mega Sale promotions.
+MS-0906,Store Gift Card — Series 906,Gift cards,478.90,PercentOff,0,71,false,Gift cards are excluded from Mega Sale promotions.
+MS-0907,Last-Season Display Set — Series 907,Clearance items,434.50,PercentOff,0,47,false,Clearance items are excluded from Mega Sale promotions.
+MS-0908,Hydrating Serum — Series 908,Skin care,413.50,PercentOff,37,65,true,
+MS-0909,Bath Essentials Set — Series 909,Body care,388.50,PercentOff,31,15,true,
+MS-0910,Scalp Care Essence — Series 910,Hair care,139.60,PercentOff,37,44,true,
+MS-0911,Makeup Brush Set — Series 911,Makeup,20.70,PercentOff,41,66,true,
+MS-0912,Eau de Toilette — Series 912,Fragrance,147.80,PercentOff,31,18,true,
+MS-0913,Aroma Candle — Series 913,Home and lifestyle,180.40,PercentOff,45,51,true,
+MS-0914,Travel Organizer — Series 914,Accessories,290.50,PercentOff,24,74,true,
+MS-0915,Yoga Towel — Series 915,Wellness,36.00,PercentOff,25,59,true,
+MS-0916,Prescription Care Item — Series 916,Prescription medicines,435.80,PercentOff,0,28,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0917,Infant Formula Stage 1 — Series 917,Infant formula,294.50,PercentOff,0,41,false,Infant formula is excluded from Mega Sale promotions.
+MS-0918,Digital Gift Card — Series 918,Gift cards,54.70,PercentOff,0,67,false,Gift cards are excluded from Mega Sale promotions.
+MS-0919,Seasonal Clearance Beauty Set — Series 919,Clearance items,178.60,PercentOff,0,6,false,Clearance items are excluded from Mega Sale promotions.
+MS-0920,Gentle Cleanser — Series 920,Skin care,398.30,PercentOff,36,17,true,
+MS-0921,Body Lotion — Series 921,Body care,422.80,PercentOff,50,35,true,
+MS-0922,Daily Shampoo — Series 922,Hair care,253.80,PercentOff,35,21,true,
+MS-0923,Pressed Powder — Series 923,Makeup,315.70,PercentOff,35,50,true,
+MS-0924,Home Fragrance Mist — Series 924,Fragrance,497.40,PercentOff,37,38,true,
+MS-0925,Linen Storage Box — Series 925,Home and lifestyle,465.90,PercentOff,32,50,true,
+MS-0926,Compact Mirror — Series 926,Accessories,271.00,PercentOff,27,62,true,
+MS-0927,Foam Roller — Series 927,Wellness,85.30,PercentOff,26,71,true,
+MS-0928,Prescription Refill — Series 928,Prescription medicines,301.20,PercentOff,0,6,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0929,Infant Formula Stage 2 — Series 929,Infant formula,116.40,PercentOff,0,31,false,Infant formula is excluded from Mega Sale promotions.
+MS-0930,Store Gift Card — Series 930,Gift cards,476.60,PercentOff,0,3,false,Gift cards are excluded from Mega Sale promotions.
+MS-0931,Last-Season Display Set — Series 931,Clearance items,81.90,PercentOff,0,24,false,Clearance items are excluded from Mega Sale promotions.
+MS-0932,Hydrating Serum — Series 932,Skin care,462.80,PercentOff,41,31,true,
+MS-0933,Bath Essentials Set — Series 933,Body care,348.60,PercentOff,26,9,true,
+MS-0934,Scalp Care Essence — Series 934,Hair care,409.40,PercentOff,45,77,true,
+MS-0935,Makeup Brush Set — Series 935,Makeup,10.30,PercentOff,26,20,true,
+MS-0936,Eau de Toilette — Series 936,Fragrance,181.60,PercentOff,28,22,true,
+MS-0937,Aroma Candle — Series 937,Home and lifestyle,282.80,PercentOff,47,20,true,
+MS-0938,Travel Organizer — Series 938,Accessories,44.90,PercentOff,20,32,true,
+MS-0939,Yoga Towel — Series 939,Wellness,407.30,PercentOff,38,51,true,
+MS-0940,Prescription Care Item — Series 940,Prescription medicines,227.50,PercentOff,0,70,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0941,Infant Formula Stage 1 — Series 941,Infant formula,257.10,PercentOff,0,73,false,Infant formula is excluded from Mega Sale promotions.
+MS-0942,Digital Gift Card — Series 942,Gift cards,86.00,PercentOff,0,50,false,Gift cards are excluded from Mega Sale promotions.
+MS-0943,Seasonal Clearance Beauty Set — Series 943,Clearance items,255.00,PercentOff,0,9,false,Clearance items are excluded from Mega Sale promotions.
+MS-0944,Gentle Cleanser — Series 944,Skin care,352.30,PercentOff,46,20,true,
+MS-0945,Body Lotion — Series 945,Body care,291.30,PercentOff,42,61,true,
+MS-0946,Daily Shampoo — Series 946,Hair care,278.40,PercentOff,25,62,true,
+MS-0947,Pressed Powder — Series 947,Makeup,51.10,PercentOff,20,75,true,
+MS-0948,Home Fragrance Mist — Series 948,Fragrance,168.70,PercentOff,40,37,true,
+MS-0949,Linen Storage Box — Series 949,Home and lifestyle,358.50,PercentOff,37,29,true,
+MS-0950,Compact Mirror — Series 950,Accessories,382.10,PercentOff,50,21,true,
+MS-0951,Foam Roller — Series 951,Wellness,204.30,PercentOff,43,11,true,
+MS-0952,Prescription Refill — Series 952,Prescription medicines,226.80,PercentOff,0,20,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0953,Infant Formula Stage 2 — Series 953,Infant formula,463.20,PercentOff,0,51,false,Infant formula is excluded from Mega Sale promotions.
+MS-0954,Store Gift Card — Series 954,Gift cards,162.30,PercentOff,0,7,false,Gift cards are excluded from Mega Sale promotions.
+MS-0955,Last-Season Display Set — Series 955,Clearance items,294.70,PercentOff,0,60,false,Clearance items are excluded from Mega Sale promotions.
+MS-0956,Hydrating Serum — Series 956,Skin care,160.70,PercentOff,33,66,true,
+MS-0957,Bath Essentials Set — Series 957,Body care,311.70,PercentOff,23,29,true,
+MS-0958,Scalp Care Essence — Series 958,Hair care,230.60,PercentOff,38,10,true,
+MS-0959,Makeup Brush Set — Series 959,Makeup,293.30,PercentOff,30,12,true,
+MS-0960,Eau de Toilette — Series 960,Fragrance,246.10,PercentOff,40,80,true,
+MS-0961,Aroma Candle — Series 961,Home and lifestyle,233.50,PercentOff,36,3,true,
+MS-0962,Travel Organizer — Series 962,Accessories,463.20,PercentOff,45,7,true,
+MS-0963,Yoga Towel — Series 963,Wellness,28.20,PercentOff,28,66,true,
+MS-0964,Prescription Care Item — Series 964,Prescription medicines,214.80,PercentOff,0,55,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0965,Infant Formula Stage 1 — Series 965,Infant formula,382.90,PercentOff,0,57,false,Infant formula is excluded from Mega Sale promotions.
+MS-0966,Digital Gift Card — Series 966,Gift cards,202.10,PercentOff,0,8,false,Gift cards are excluded from Mega Sale promotions.
+MS-0967,Seasonal Clearance Beauty Set — Series 967,Clearance items,201.20,PercentOff,0,57,false,Clearance items are excluded from Mega Sale promotions.
+MS-0968,Gentle Cleanser — Series 968,Skin care,333.20,PercentOff,47,68,true,
+MS-0969,Body Lotion — Series 969,Body care,424.30,PercentOff,37,57,true,
+MS-0970,Daily Shampoo — Series 970,Hair care,397.30,PercentOff,23,75,true,
+MS-0971,Pressed Powder — Series 971,Makeup,205.90,PercentOff,41,59,true,
+MS-0972,Home Fragrance Mist — Series 972,Fragrance,481.70,PercentOff,37,8,true,
+MS-0973,Linen Storage Box — Series 973,Home and lifestyle,450.90,PercentOff,38,29,true,
+MS-0974,Compact Mirror — Series 974,Accessories,217.70,PercentOff,33,39,true,
+MS-0975,Foam Roller — Series 975,Wellness,466.30,PercentOff,39,69,true,
+MS-0976,Prescription Refill — Series 976,Prescription medicines,253.90,PercentOff,0,53,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0977,Infant Formula Stage 2 — Series 977,Infant formula,121.70,PercentOff,0,41,false,Infant formula is excluded from Mega Sale promotions.
+MS-0978,Store Gift Card — Series 978,Gift cards,28.20,PercentOff,0,56,false,Gift cards are excluded from Mega Sale promotions.
+MS-0979,Last-Season Display Set — Series 979,Clearance items,247.10,PercentOff,0,15,false,Clearance items are excluded from Mega Sale promotions.
+MS-0980,Hydrating Serum — Series 980,Skin care,321.10,PercentOff,24,74,true,
+MS-0981,Bath Essentials Set — Series 981,Body care,409.70,PercentOff,47,64,true,
+MS-0982,Scalp Care Essence — Series 982,Hair care,366.70,PercentOff,42,20,true,
+MS-0983,Makeup Brush Set — Series 983,Makeup,207.90,PercentOff,28,29,true,
+MS-0984,Eau de Toilette — Series 984,Fragrance,238.60,PercentOff,25,19,true,
+MS-0985,Aroma Candle — Series 985,Home and lifestyle,391.50,PercentOff,23,34,true,
+MS-0986,Travel Organizer — Series 986,Accessories,340.00,PercentOff,39,25,true,
+MS-0987,Yoga Towel — Series 987,Wellness,389.50,PercentOff,23,11,true,
+MS-0988,Prescription Care Item — Series 988,Prescription medicines,222.30,PercentOff,0,17,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-0989,Infant Formula Stage 1 — Series 989,Infant formula,384.00,PercentOff,0,45,false,Infant formula is excluded from Mega Sale promotions.
+MS-0990,Digital Gift Card — Series 990,Gift cards,83.90,PercentOff,0,26,false,Gift cards are excluded from Mega Sale promotions.
+MS-0991,Seasonal Clearance Beauty Set — Series 991,Clearance items,364.60,PercentOff,0,9,false,Clearance items are excluded from Mega Sale promotions.
+MS-0992,Gentle Cleanser — Series 992,Skin care,227.50,PercentOff,24,75,true,
+MS-0993,Body Lotion — Series 993,Body care,465.20,PercentOff,28,52,true,
+MS-0994,Daily Shampoo — Series 994,Hair care,256.20,PercentOff,21,66,true,
+MS-0995,Pressed Powder — Series 995,Makeup,166.30,PercentOff,29,32,true,
+MS-0996,Home Fragrance Mist — Series 996,Fragrance,244.60,PercentOff,31,38,true,
+MS-0997,Linen Storage Box — Series 997,Home and lifestyle,257.50,PercentOff,21,41,true,
+MS-0998,Compact Mirror — Series 998,Accessories,397.60,PercentOff,46,43,true,
+MS-0999,Foam Roller — Series 999,Wellness,224.60,PercentOff,21,51,true,
+MS-1000,Prescription Refill — Series 1000,Prescription medicines,493.70,PercentOff,0,75,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1001,Infant Formula Stage 2 — Series 1001,Infant formula,453.30,PercentOff,0,55,false,Infant formula is excluded from Mega Sale promotions.
+MS-1002,Store Gift Card — Series 1002,Gift cards,46.00,PercentOff,0,68,false,Gift cards are excluded from Mega Sale promotions.
+MS-1003,Last-Season Display Set — Series 1003,Clearance items,452.60,PercentOff,0,60,false,Clearance items are excluded from Mega Sale promotions.
+MS-1004,Hydrating Serum — Series 1004,Skin care,394.60,PercentOff,38,53,true,
+MS-1005,Bath Essentials Set — Series 1005,Body care,35.50,PercentOff,26,50,true,
+MS-1006,Scalp Care Essence — Series 1006,Hair care,250.80,PercentOff,44,75,true,
+MS-1007,Makeup Brush Set — Series 1007,Makeup,445.10,PercentOff,38,21,true,
+MS-1008,Eau de Toilette — Series 1008,Fragrance,97.20,PercentOff,37,19,true,
+MS-1009,Aroma Candle — Series 1009,Home and lifestyle,292.20,PercentOff,31,52,true,
+MS-1010,Travel Organizer — Series 1010,Accessories,210.40,PercentOff,40,6,true,
+MS-1011,Yoga Towel — Series 1011,Wellness,65.60,PercentOff,26,0,true,
+MS-1012,Prescription Care Item — Series 1012,Prescription medicines,227.10,PercentOff,0,1,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1013,Infant Formula Stage 1 — Series 1013,Infant formula,400.60,PercentOff,0,70,false,Infant formula is excluded from Mega Sale promotions.
+MS-1014,Digital Gift Card — Series 1014,Gift cards,273.00,PercentOff,0,22,false,Gift cards are excluded from Mega Sale promotions.
+MS-1015,Seasonal Clearance Beauty Set — Series 1015,Clearance items,332.00,PercentOff,0,55,false,Clearance items are excluded from Mega Sale promotions.
+MS-1016,Gentle Cleanser — Series 1016,Skin care,28.20,PercentOff,46,11,true,
+MS-1017,Body Lotion — Series 1017,Body care,331.90,PercentOff,33,18,true,
+MS-1018,Daily Shampoo — Series 1018,Hair care,374.30,PercentOff,48,56,true,
+MS-1019,Pressed Powder — Series 1019,Makeup,292.20,PercentOff,25,27,true,
+MS-1020,Home Fragrance Mist — Series 1020,Fragrance,302.50,PercentOff,22,43,true,
+MS-1021,Linen Storage Box — Series 1021,Home and lifestyle,279.00,PercentOff,37,14,true,
+MS-1022,Compact Mirror — Series 1022,Accessories,447.10,PercentOff,36,29,true,
+MS-1023,Foam Roller — Series 1023,Wellness,322.30,PercentOff,32,50,true,
+MS-1024,Prescription Refill — Series 1024,Prescription medicines,486.70,PercentOff,0,20,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1025,Infant Formula Stage 2 — Series 1025,Infant formula,96.20,PercentOff,0,19,false,Infant formula is excluded from Mega Sale promotions.
+MS-1026,Store Gift Card — Series 1026,Gift cards,403.60,PercentOff,0,24,false,Gift cards are excluded from Mega Sale promotions.
+MS-1027,Last-Season Display Set — Series 1027,Clearance items,382.20,PercentOff,0,75,false,Clearance items are excluded from Mega Sale promotions.
+MS-1028,Hydrating Serum — Series 1028,Skin care,255.40,PercentOff,36,66,true,
+MS-1029,Bath Essentials Set — Series 1029,Body care,194.60,PercentOff,31,7,true,
+MS-1030,Scalp Care Essence — Series 1030,Hair care,494.00,PercentOff,25,59,true,
+MS-1031,Makeup Brush Set — Series 1031,Makeup,417.00,PercentOff,33,68,true,
+MS-1032,Eau de Toilette — Series 1032,Fragrance,10.00,PercentOff,23,12,true,
+MS-1033,Aroma Candle — Series 1033,Home and lifestyle,482.30,PercentOff,22,27,true,
+MS-1034,Travel Organizer — Series 1034,Accessories,234.50,PercentOff,40,35,true,
+MS-1035,Yoga Towel — Series 1035,Wellness,65.90,PercentOff,32,49,true,
+MS-1036,Prescription Care Item — Series 1036,Prescription medicines,43.40,PercentOff,0,41,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1037,Infant Formula Stage 1 — Series 1037,Infant formula,442.30,PercentOff,0,29,false,Infant formula is excluded from Mega Sale promotions.
+MS-1038,Digital Gift Card — Series 1038,Gift cards,356.50,PercentOff,0,10,false,Gift cards are excluded from Mega Sale promotions.
+MS-1039,Seasonal Clearance Beauty Set — Series 1039,Clearance items,406.30,PercentOff,0,0,false,Clearance items are excluded from Mega Sale promotions.
+MS-1040,Gentle Cleanser — Series 1040,Skin care,435.10,PercentOff,34,74,true,
+MS-1041,Body Lotion — Series 1041,Body care,263.00,PercentOff,49,61,true,
+MS-1042,Daily Shampoo — Series 1042,Hair care,336.90,PercentOff,38,23,true,
+MS-1043,Pressed Powder — Series 1043,Makeup,426.70,PercentOff,43,1,true,
+MS-1044,Home Fragrance Mist — Series 1044,Fragrance,310.40,PercentOff,42,14,true,
+MS-1045,Linen Storage Box — Series 1045,Home and lifestyle,351.10,PercentOff,31,27,true,
+MS-1046,Compact Mirror — Series 1046,Accessories,232.80,PercentOff,21,6,true,
+MS-1047,Foam Roller — Series 1047,Wellness,247.80,PercentOff,34,0,true,
+MS-1048,Prescription Refill — Series 1048,Prescription medicines,373.90,PercentOff,0,6,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1049,Infant Formula Stage 2 — Series 1049,Infant formula,195.60,PercentOff,0,66,false,Infant formula is excluded from Mega Sale promotions.
+MS-1050,Store Gift Card — Series 1050,Gift cards,311.50,PercentOff,0,20,false,Gift cards are excluded from Mega Sale promotions.
+MS-1051,Last-Season Display Set — Series 1051,Clearance items,441.80,PercentOff,0,57,false,Clearance items are excluded from Mega Sale promotions.
+MS-1052,Hydrating Serum — Series 1052,Skin care,397.70,PercentOff,29,65,true,
+MS-1053,Bath Essentials Set — Series 1053,Body care,276.70,PercentOff,25,30,true,
+MS-1054,Scalp Care Essence — Series 1054,Hair care,453.40,PercentOff,50,69,true,
+MS-1055,Makeup Brush Set — Series 1055,Makeup,128.00,PercentOff,43,29,true,
+MS-1056,Eau de Toilette — Series 1056,Fragrance,171.30,PercentOff,23,8,true,
+MS-1057,Aroma Candle — Series 1057,Home and lifestyle,458.90,PercentOff,32,44,true,
+MS-1058,Travel Organizer — Series 1058,Accessories,352.30,PercentOff,48,34,true,
+MS-1059,Yoga Towel — Series 1059,Wellness,286.50,PercentOff,41,14,true,
+MS-1060,Prescription Care Item — Series 1060,Prescription medicines,395.30,PercentOff,0,65,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1061,Infant Formula Stage 1 — Series 1061,Infant formula,353.20,PercentOff,0,77,false,Infant formula is excluded from Mega Sale promotions.
+MS-1062,Digital Gift Card — Series 1062,Gift cards,154.80,PercentOff,0,43,false,Gift cards are excluded from Mega Sale promotions.
+MS-1063,Seasonal Clearance Beauty Set — Series 1063,Clearance items,277.70,PercentOff,0,3,false,Clearance items are excluded from Mega Sale promotions.
+MS-1064,Gentle Cleanser — Series 1064,Skin care,137.00,PercentOff,20,30,true,
+MS-1065,Body Lotion — Series 1065,Body care,244.30,PercentOff,48,13,true,
+MS-1066,Daily Shampoo — Series 1066,Hair care,75.80,PercentOff,27,35,true,
+MS-1067,Pressed Powder — Series 1067,Makeup,196.50,PercentOff,33,0,true,
+MS-1068,Home Fragrance Mist — Series 1068,Fragrance,242.80,PercentOff,48,67,true,
+MS-1069,Linen Storage Box — Series 1069,Home and lifestyle,416.90,PercentOff,23,3,true,
+MS-1070,Compact Mirror — Series 1070,Accessories,320.20,PercentOff,44,41,true,
+MS-1071,Foam Roller — Series 1071,Wellness,404.10,PercentOff,23,11,true,
+MS-1072,Prescription Refill — Series 1072,Prescription medicines,42.00,PercentOff,0,34,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1073,Infant Formula Stage 2 — Series 1073,Infant formula,149.90,PercentOff,0,8,false,Infant formula is excluded from Mega Sale promotions.
+MS-1074,Store Gift Card — Series 1074,Gift cards,387.20,PercentOff,0,36,false,Gift cards are excluded from Mega Sale promotions.
+MS-1075,Last-Season Display Set — Series 1075,Clearance items,423.80,PercentOff,0,57,false,Clearance items are excluded from Mega Sale promotions.
+MS-1076,Hydrating Serum — Series 1076,Skin care,210.60,PercentOff,43,69,true,
+MS-1077,Bath Essentials Set — Series 1077,Body care,362.50,PercentOff,45,17,true,
+MS-1078,Scalp Care Essence — Series 1078,Hair care,129.20,PercentOff,25,14,true,
+MS-1079,Makeup Brush Set — Series 1079,Makeup,407.90,PercentOff,48,45,true,
+MS-1080,Eau de Toilette — Series 1080,Fragrance,102.50,PercentOff,43,8,true,
+MS-1081,Aroma Candle — Series 1081,Home and lifestyle,49.80,PercentOff,37,77,true,
+MS-1082,Travel Organizer — Series 1082,Accessories,278.20,PercentOff,25,57,true,
+MS-1083,Yoga Towel — Series 1083,Wellness,80.60,PercentOff,25,13,true,
+MS-1084,Prescription Care Item — Series 1084,Prescription medicines,348.50,PercentOff,0,1,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1085,Infant Formula Stage 1 — Series 1085,Infant formula,499.20,PercentOff,0,15,false,Infant formula is excluded from Mega Sale promotions.
+MS-1086,Digital Gift Card — Series 1086,Gift cards,19.30,PercentOff,0,69,false,Gift cards are excluded from Mega Sale promotions.
+MS-1087,Seasonal Clearance Beauty Set — Series 1087,Clearance items,410.80,PercentOff,0,37,false,Clearance items are excluded from Mega Sale promotions.
+MS-1088,Gentle Cleanser — Series 1088,Skin care,16.20,PercentOff,25,31,true,
+MS-1089,Body Lotion — Series 1089,Body care,86.10,PercentOff,31,36,true,
+MS-1090,Daily Shampoo — Series 1090,Hair care,29.60,PercentOff,37,5,true,
+MS-1091,Pressed Powder — Series 1091,Makeup,417.20,PercentOff,29,3,true,
+MS-1092,Home Fragrance Mist — Series 1092,Fragrance,115.70,PercentOff,23,73,true,
+MS-1093,Linen Storage Box — Series 1093,Home and lifestyle,283.60,PercentOff,30,73,true,
+MS-1094,Compact Mirror — Series 1094,Accessories,40.80,PercentOff,22,80,true,
+MS-1095,Foam Roller — Series 1095,Wellness,108.70,PercentOff,45,45,true,
+MS-1096,Prescription Refill — Series 1096,Prescription medicines,60.10,PercentOff,0,16,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1097,Infant Formula Stage 2 — Series 1097,Infant formula,313.60,PercentOff,0,21,false,Infant formula is excluded from Mega Sale promotions.
+MS-1098,Store Gift Card — Series 1098,Gift cards,170.30,PercentOff,0,52,false,Gift cards are excluded from Mega Sale promotions.
+MS-1099,Last-Season Display Set — Series 1099,Clearance items,242.70,PercentOff,0,13,false,Clearance items are excluded from Mega Sale promotions.
+MS-1100,Hydrating Serum — Series 1100,Skin care,209.80,PercentOff,38,69,true,
+MS-1101,Bath Essentials Set — Series 1101,Body care,25.30,PercentOff,30,37,true,
+MS-1102,Scalp Care Essence — Series 1102,Hair care,380.70,PercentOff,24,53,true,
+MS-1103,Makeup Brush Set — Series 1103,Makeup,414.30,PercentOff,37,48,true,
+MS-1104,Eau de Toilette — Series 1104,Fragrance,304.20,PercentOff,22,44,true,
+MS-1105,Aroma Candle — Series 1105,Home and lifestyle,361.50,PercentOff,45,63,true,
+MS-1106,Travel Organizer — Series 1106,Accessories,398.80,PercentOff,24,45,true,
+MS-1107,Yoga Towel — Series 1107,Wellness,133.20,PercentOff,35,64,true,
+MS-1108,Prescription Care Item — Series 1108,Prescription medicines,41.80,PercentOff,0,72,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1109,Infant Formula Stage 1 — Series 1109,Infant formula,235.80,PercentOff,0,55,false,Infant formula is excluded from Mega Sale promotions.
+MS-1110,Digital Gift Card — Series 1110,Gift cards,453.60,PercentOff,0,40,false,Gift cards are excluded from Mega Sale promotions.
+MS-1111,Seasonal Clearance Beauty Set — Series 1111,Clearance items,169.20,PercentOff,0,49,false,Clearance items are excluded from Mega Sale promotions.
+MS-1112,Gentle Cleanser — Series 1112,Skin care,24.50,PercentOff,46,29,true,
+MS-1113,Body Lotion — Series 1113,Body care,402.40,PercentOff,44,4,true,
+MS-1114,Daily Shampoo — Series 1114,Hair care,153.70,PercentOff,21,33,true,
+MS-1115,Pressed Powder — Series 1115,Makeup,190.50,PercentOff,25,19,true,
+MS-1116,Home Fragrance Mist — Series 1116,Fragrance,174.20,PercentOff,33,76,true,
+MS-1117,Linen Storage Box — Series 1117,Home and lifestyle,379.00,PercentOff,50,25,true,
+MS-1118,Compact Mirror — Series 1118,Accessories,307.00,PercentOff,46,79,true,
+MS-1119,Foam Roller — Series 1119,Wellness,201.60,PercentOff,29,54,true,
+MS-1120,Prescription Refill — Series 1120,Prescription medicines,252.60,PercentOff,0,29,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1121,Infant Formula Stage 2 — Series 1121,Infant formula,211.50,PercentOff,0,64,false,Infant formula is excluded from Mega Sale promotions.
+MS-1122,Store Gift Card — Series 1122,Gift cards,45.00,PercentOff,0,38,false,Gift cards are excluded from Mega Sale promotions.
+MS-1123,Last-Season Display Set — Series 1123,Clearance items,394.20,PercentOff,0,59,false,Clearance items are excluded from Mega Sale promotions.
+MS-1124,Hydrating Serum — Series 1124,Skin care,74.90,PercentOff,42,45,true,
+MS-1125,Bath Essentials Set — Series 1125,Body care,278.30,PercentOff,20,77,true,
+MS-1126,Scalp Care Essence — Series 1126,Hair care,142.90,PercentOff,40,33,true,
+MS-1127,Makeup Brush Set — Series 1127,Makeup,40.60,PercentOff,50,43,true,
+MS-1128,Eau de Toilette — Series 1128,Fragrance,120.70,PercentOff,30,43,true,
+MS-1129,Aroma Candle — Series 1129,Home and lifestyle,41.90,PercentOff,47,14,true,
+MS-1130,Travel Organizer — Series 1130,Accessories,298.40,PercentOff,32,13,true,
+MS-1131,Yoga Towel — Series 1131,Wellness,108.50,PercentOff,24,37,true,
+MS-1132,Prescription Care Item — Series 1132,Prescription medicines,98.20,PercentOff,0,35,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1133,Infant Formula Stage 1 — Series 1133,Infant formula,463.20,PercentOff,0,31,false,Infant formula is excluded from Mega Sale promotions.
+MS-1134,Digital Gift Card — Series 1134,Gift cards,348.20,PercentOff,0,41,false,Gift cards are excluded from Mega Sale promotions.
+MS-1135,Seasonal Clearance Beauty Set — Series 1135,Clearance items,424.10,PercentOff,0,18,false,Clearance items are excluded from Mega Sale promotions.
+MS-1136,Gentle Cleanser — Series 1136,Skin care,165.40,PercentOff,38,38,true,
+MS-1137,Body Lotion — Series 1137,Body care,85.10,PercentOff,26,80,true,
+MS-1138,Daily Shampoo — Series 1138,Hair care,394.40,PercentOff,26,65,true,
+MS-1139,Pressed Powder — Series 1139,Makeup,310.80,PercentOff,21,40,true,
+MS-1140,Home Fragrance Mist — Series 1140,Fragrance,284.30,PercentOff,27,10,true,
+MS-1141,Linen Storage Box — Series 1141,Home and lifestyle,223.40,PercentOff,50,16,true,
+MS-1142,Compact Mirror — Series 1142,Accessories,398.30,PercentOff,30,36,true,
+MS-1143,Foam Roller — Series 1143,Wellness,178.30,PercentOff,44,29,true,
+MS-1144,Prescription Refill — Series 1144,Prescription medicines,299.40,PercentOff,0,43,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1145,Infant Formula Stage 2 — Series 1145,Infant formula,395.70,PercentOff,0,70,false,Infant formula is excluded from Mega Sale promotions.
+MS-1146,Store Gift Card — Series 1146,Gift cards,175.80,PercentOff,0,18,false,Gift cards are excluded from Mega Sale promotions.
+MS-1147,Last-Season Display Set — Series 1147,Clearance items,263.10,PercentOff,0,78,false,Clearance items are excluded from Mega Sale promotions.
+MS-1148,Hydrating Serum — Series 1148,Skin care,8.30,PercentOff,43,77,true,
+MS-1149,Bath Essentials Set — Series 1149,Body care,150.50,PercentOff,49,78,true,
+MS-1150,Scalp Care Essence — Series 1150,Hair care,447.90,PercentOff,36,52,true,
+MS-1151,Makeup Brush Set — Series 1151,Makeup,367.70,PercentOff,22,5,true,
+MS-1152,Eau de Toilette — Series 1152,Fragrance,461.20,PercentOff,38,58,true,
+MS-1153,Aroma Candle — Series 1153,Home and lifestyle,492.10,PercentOff,32,48,true,
+MS-1154,Travel Organizer — Series 1154,Accessories,253.80,PercentOff,20,62,true,
+MS-1155,Yoga Towel — Series 1155,Wellness,195.00,PercentOff,28,40,true,
+MS-1156,Prescription Care Item — Series 1156,Prescription medicines,49.10,PercentOff,0,34,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1157,Infant Formula Stage 1 — Series 1157,Infant formula,308.30,PercentOff,0,9,false,Infant formula is excluded from Mega Sale promotions.
+MS-1158,Digital Gift Card — Series 1158,Gift cards,305.40,PercentOff,0,20,false,Gift cards are excluded from Mega Sale promotions.
+MS-1159,Seasonal Clearance Beauty Set — Series 1159,Clearance items,228.70,PercentOff,0,16,false,Clearance items are excluded from Mega Sale promotions.
+MS-1160,Gentle Cleanser — Series 1160,Skin care,421.30,PercentOff,35,35,true,
+MS-1161,Body Lotion — Series 1161,Body care,275.90,PercentOff,33,64,true,
+MS-1162,Daily Shampoo — Series 1162,Hair care,383.10,PercentOff,26,54,true,
+MS-1163,Pressed Powder — Series 1163,Makeup,152.50,PercentOff,41,26,true,
+MS-1164,Home Fragrance Mist — Series 1164,Fragrance,158.60,PercentOff,50,33,true,
+MS-1165,Linen Storage Box — Series 1165,Home and lifestyle,178.50,PercentOff,46,1,true,
+MS-1166,Compact Mirror — Series 1166,Accessories,311.80,PercentOff,22,49,true,
+MS-1167,Foam Roller — Series 1167,Wellness,10.60,PercentOff,23,40,true,
+MS-1168,Prescription Refill — Series 1168,Prescription medicines,43.70,PercentOff,0,49,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1169,Infant Formula Stage 2 — Series 1169,Infant formula,467.60,PercentOff,0,80,false,Infant formula is excluded from Mega Sale promotions.
+MS-1170,Store Gift Card — Series 1170,Gift cards,220.20,PercentOff,0,65,false,Gift cards are excluded from Mega Sale promotions.
+MS-1171,Last-Season Display Set — Series 1171,Clearance items,432.60,PercentOff,0,41,false,Clearance items are excluded from Mega Sale promotions.
+MS-1172,Hydrating Serum — Series 1172,Skin care,319.50,PercentOff,45,59,true,
+MS-1173,Bath Essentials Set — Series 1173,Body care,392.10,PercentOff,30,41,true,
+MS-1174,Scalp Care Essence — Series 1174,Hair care,9.30,PercentOff,50,32,true,
+MS-1175,Makeup Brush Set — Series 1175,Makeup,76.00,PercentOff,27,1,true,
+MS-1176,Eau de Toilette — Series 1176,Fragrance,121.30,PercentOff,22,32,true,
+MS-1177,Aroma Candle — Series 1177,Home and lifestyle,378.10,PercentOff,46,41,true,
+MS-1178,Travel Organizer — Series 1178,Accessories,41.10,PercentOff,35,77,true,
+MS-1179,Yoga Towel — Series 1179,Wellness,189.00,PercentOff,21,0,true,
+MS-1180,Prescription Care Item — Series 1180,Prescription medicines,490.60,PercentOff,0,53,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1181,Infant Formula Stage 1 — Series 1181,Infant formula,291.80,PercentOff,0,12,false,Infant formula is excluded from Mega Sale promotions.
+MS-1182,Digital Gift Card — Series 1182,Gift cards,426.60,PercentOff,0,43,false,Gift cards are excluded from Mega Sale promotions.
+MS-1183,Seasonal Clearance Beauty Set — Series 1183,Clearance items,24.50,PercentOff,0,58,false,Clearance items are excluded from Mega Sale promotions.
+MS-1184,Gentle Cleanser — Series 1184,Skin care,442.10,PercentOff,40,36,true,
+MS-1185,Body Lotion — Series 1185,Body care,344.20,PercentOff,48,48,true,
+MS-1186,Daily Shampoo — Series 1186,Hair care,333.10,PercentOff,48,41,true,
+MS-1187,Pressed Powder — Series 1187,Makeup,495.60,PercentOff,26,8,true,
+MS-1188,Home Fragrance Mist — Series 1188,Fragrance,366.20,PercentOff,49,50,true,
+MS-1189,Linen Storage Box — Series 1189,Home and lifestyle,323.00,PercentOff,31,6,true,
+MS-1190,Compact Mirror — Series 1190,Accessories,89.70,PercentOff,39,41,true,
+MS-1191,Foam Roller — Series 1191,Wellness,255.60,PercentOff,40,2,true,
+MS-1192,Prescription Refill — Series 1192,Prescription medicines,162.00,PercentOff,0,26,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1193,Infant Formula Stage 2 — Series 1193,Infant formula,360.40,PercentOff,0,34,false,Infant formula is excluded from Mega Sale promotions.
+MS-1194,Store Gift Card — Series 1194,Gift cards,84.60,PercentOff,0,53,false,Gift cards are excluded from Mega Sale promotions.
+MS-1195,Last-Season Display Set — Series 1195,Clearance items,212.40,PercentOff,0,71,false,Clearance items are excluded from Mega Sale promotions.
+MS-1196,Hydrating Serum — Series 1196,Skin care,458.70,PercentOff,21,52,true,
+MS-1197,Bath Essentials Set — Series 1197,Body care,277.20,PercentOff,29,67,true,
+MS-1198,Scalp Care Essence — Series 1198,Hair care,266.90,PercentOff,24,73,true,
+MS-1199,Makeup Brush Set — Series 1199,Makeup,303.90,PercentOff,28,33,true,
+MS-1200,Eau de Toilette — Series 1200,Fragrance,392.20,PercentOff,40,28,true,
+MS-1201,Aroma Candle — Series 1201,Home and lifestyle,496.50,PercentOff,28,15,true,
+MS-1202,Travel Organizer — Series 1202,Accessories,8.90,PercentOff,33,11,true,
+MS-1203,Yoga Towel — Series 1203,Wellness,378.90,PercentOff,21,1,true,
+MS-1204,Prescription Care Item — Series 1204,Prescription medicines,423.60,PercentOff,0,47,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1205,Infant Formula Stage 1 — Series 1205,Infant formula,358.90,PercentOff,0,5,false,Infant formula is excluded from Mega Sale promotions.
+MS-1206,Digital Gift Card — Series 1206,Gift cards,176.00,PercentOff,0,15,false,Gift cards are excluded from Mega Sale promotions.
+MS-1207,Seasonal Clearance Beauty Set — Series 1207,Clearance items,60.00,PercentOff,0,37,false,Clearance items are excluded from Mega Sale promotions.
+MS-1208,Gentle Cleanser — Series 1208,Skin care,330.00,PercentOff,34,61,true,
+MS-1209,Body Lotion — Series 1209,Body care,398.20,PercentOff,34,5,true,
+MS-1210,Daily Shampoo — Series 1210,Hair care,356.90,PercentOff,25,67,true,
+MS-1211,Pressed Powder — Series 1211,Makeup,126.90,PercentOff,25,49,true,
+MS-1212,Home Fragrance Mist — Series 1212,Fragrance,296.40,PercentOff,47,3,true,
+MS-1213,Linen Storage Box — Series 1213,Home and lifestyle,330.90,PercentOff,46,17,true,
+MS-1214,Compact Mirror — Series 1214,Accessories,271.30,PercentOff,50,53,true,
+MS-1215,Foam Roller — Series 1215,Wellness,216.80,PercentOff,48,50,true,
+MS-1216,Prescription Refill — Series 1216,Prescription medicines,51.70,PercentOff,0,8,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1217,Infant Formula Stage 2 — Series 1217,Infant formula,141.20,PercentOff,0,12,false,Infant formula is excluded from Mega Sale promotions.
+MS-1218,Store Gift Card — Series 1218,Gift cards,429.70,PercentOff,0,73,false,Gift cards are excluded from Mega Sale promotions.
+MS-1219,Last-Season Display Set — Series 1219,Clearance items,294.70,PercentOff,0,1,false,Clearance items are excluded from Mega Sale promotions.
+MS-1220,Hydrating Serum — Series 1220,Skin care,244.10,PercentOff,20,45,true,
+MS-1221,Bath Essentials Set — Series 1221,Body care,372.10,PercentOff,44,36,true,
+MS-1222,Scalp Care Essence — Series 1222,Hair care,240.40,PercentOff,21,55,true,
+MS-1223,Makeup Brush Set — Series 1223,Makeup,296.30,PercentOff,28,79,true,
+MS-1224,Eau de Toilette — Series 1224,Fragrance,408.30,PercentOff,35,15,true,
+MS-1225,Aroma Candle — Series 1225,Home and lifestyle,433.90,PercentOff,24,78,true,
+MS-1226,Travel Organizer — Series 1226,Accessories,453.80,PercentOff,27,77,true,
+MS-1227,Yoga Towel — Series 1227,Wellness,482.70,PercentOff,46,1,true,
+MS-1228,Prescription Care Item — Series 1228,Prescription medicines,433.00,PercentOff,0,63,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1229,Infant Formula Stage 1 — Series 1229,Infant formula,255.40,PercentOff,0,14,false,Infant formula is excluded from Mega Sale promotions.
+MS-1230,Digital Gift Card — Series 1230,Gift cards,475.70,PercentOff,0,14,false,Gift cards are excluded from Mega Sale promotions.
+MS-1231,Seasonal Clearance Beauty Set — Series 1231,Clearance items,341.70,PercentOff,0,53,false,Clearance items are excluded from Mega Sale promotions.
+MS-1232,Gentle Cleanser — Series 1232,Skin care,444.30,PercentOff,46,19,true,
+MS-1233,Body Lotion — Series 1233,Body care,133.30,PercentOff,40,80,true,
+MS-1234,Daily Shampoo — Series 1234,Hair care,431.00,PercentOff,25,22,true,
+MS-1235,Pressed Powder — Series 1235,Makeup,29.80,PercentOff,46,27,true,
+MS-1236,Home Fragrance Mist — Series 1236,Fragrance,197.90,PercentOff,37,38,true,
+MS-1237,Linen Storage Box — Series 1237,Home and lifestyle,40.70,PercentOff,36,78,true,
+MS-1238,Compact Mirror — Series 1238,Accessories,299.10,PercentOff,31,58,true,
+MS-1239,Foam Roller — Series 1239,Wellness,269.20,PercentOff,45,59,true,
+MS-1240,Prescription Refill — Series 1240,Prescription medicines,298.90,PercentOff,0,61,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1241,Infant Formula Stage 2 — Series 1241,Infant formula,336.80,PercentOff,0,67,false,Infant formula is excluded from Mega Sale promotions.
+MS-1242,Store Gift Card — Series 1242,Gift cards,313.80,PercentOff,0,63,false,Gift cards are excluded from Mega Sale promotions.
+MS-1243,Last-Season Display Set — Series 1243,Clearance items,412.60,PercentOff,0,45,false,Clearance items are excluded from Mega Sale promotions.
+MS-1244,Hydrating Serum — Series 1244,Skin care,264.10,PercentOff,49,51,true,
+MS-1245,Bath Essentials Set — Series 1245,Body care,319.70,PercentOff,39,46,true,
+MS-1246,Scalp Care Essence — Series 1246,Hair care,321.30,PercentOff,20,36,true,
+MS-1247,Makeup Brush Set — Series 1247,Makeup,104.40,PercentOff,30,42,true,
+MS-1248,Eau de Toilette — Series 1248,Fragrance,340.00,PercentOff,31,7,true,
+MS-1249,Aroma Candle — Series 1249,Home and lifestyle,362.10,PercentOff,49,1,true,
+MS-1250,Travel Organizer — Series 1250,Accessories,80.40,PercentOff,47,31,true,
+MS-1251,Yoga Towel — Series 1251,Wellness,380.10,PercentOff,32,19,true,
+MS-1252,Prescription Care Item — Series 1252,Prescription medicines,250.10,PercentOff,0,1,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1253,Infant Formula Stage 1 — Series 1253,Infant formula,22.60,PercentOff,0,56,false,Infant formula is excluded from Mega Sale promotions.
+MS-1254,Digital Gift Card — Series 1254,Gift cards,219.20,PercentOff,0,12,false,Gift cards are excluded from Mega Sale promotions.
+MS-1255,Seasonal Clearance Beauty Set — Series 1255,Clearance items,245.00,PercentOff,0,50,false,Clearance items are excluded from Mega Sale promotions.
+MS-1256,Gentle Cleanser — Series 1256,Skin care,84.00,PercentOff,41,35,true,
+MS-1257,Body Lotion — Series 1257,Body care,489.30,PercentOff,29,47,true,
+MS-1258,Daily Shampoo — Series 1258,Hair care,346.90,PercentOff,27,59,true,
+MS-1259,Pressed Powder — Series 1259,Makeup,380.40,PercentOff,25,55,true,
+MS-1260,Home Fragrance Mist — Series 1260,Fragrance,245.30,PercentOff,42,72,true,
+MS-1261,Linen Storage Box — Series 1261,Home and lifestyle,434.60,PercentOff,23,27,true,
+MS-1262,Compact Mirror — Series 1262,Accessories,106.40,PercentOff,39,49,true,
+MS-1263,Foam Roller — Series 1263,Wellness,294.60,PercentOff,41,45,true,
+MS-1264,Prescription Refill — Series 1264,Prescription medicines,53.10,PercentOff,0,21,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1265,Infant Formula Stage 2 — Series 1265,Infant formula,276.20,PercentOff,0,32,false,Infant formula is excluded from Mega Sale promotions.
+MS-1266,Store Gift Card — Series 1266,Gift cards,294.50,PercentOff,0,1,false,Gift cards are excluded from Mega Sale promotions.
+MS-1267,Last-Season Display Set — Series 1267,Clearance items,383.20,PercentOff,0,26,false,Clearance items are excluded from Mega Sale promotions.
+MS-1268,Hydrating Serum — Series 1268,Skin care,37.30,PercentOff,32,9,true,
+MS-1269,Bath Essentials Set — Series 1269,Body care,338.30,PercentOff,43,10,true,
+MS-1270,Scalp Care Essence — Series 1270,Hair care,394.20,PercentOff,23,52,true,
+MS-1271,Makeup Brush Set — Series 1271,Makeup,101.90,PercentOff,31,53,true,
+MS-1272,Eau de Toilette — Series 1272,Fragrance,376.40,PercentOff,25,57,true,
+MS-1273,Aroma Candle — Series 1273,Home and lifestyle,272.10,PercentOff,27,35,true,
+MS-1274,Travel Organizer — Series 1274,Accessories,178.10,PercentOff,30,33,true,
+MS-1275,Yoga Towel — Series 1275,Wellness,466.10,PercentOff,46,47,true,
+MS-1276,Prescription Care Item — Series 1276,Prescription medicines,124.30,PercentOff,0,26,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1277,Infant Formula Stage 1 — Series 1277,Infant formula,174.40,PercentOff,0,26,false,Infant formula is excluded from Mega Sale promotions.
+MS-1278,Digital Gift Card — Series 1278,Gift cards,419.00,PercentOff,0,37,false,Gift cards are excluded from Mega Sale promotions.
+MS-1279,Seasonal Clearance Beauty Set — Series 1279,Clearance items,454.30,PercentOff,0,3,false,Clearance items are excluded from Mega Sale promotions.
+MS-1280,Gentle Cleanser — Series 1280,Skin care,47.40,PercentOff,38,17,true,
+MS-1281,Body Lotion — Series 1281,Body care,82.90,PercentOff,28,24,true,
+MS-1282,Daily Shampoo — Series 1282,Hair care,278.40,PercentOff,46,51,true,
+MS-1283,Pressed Powder — Series 1283,Makeup,399.30,PercentOff,46,2,true,
+MS-1284,Home Fragrance Mist — Series 1284,Fragrance,27.00,PercentOff,34,59,true,
+MS-1285,Linen Storage Box — Series 1285,Home and lifestyle,491.20,PercentOff,35,50,true,
+MS-1286,Compact Mirror — Series 1286,Accessories,466.30,PercentOff,44,5,true,
+MS-1287,Foam Roller — Series 1287,Wellness,121.10,PercentOff,35,42,true,
+MS-1288,Prescription Refill — Series 1288,Prescription medicines,434.40,PercentOff,0,7,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1289,Infant Formula Stage 2 — Series 1289,Infant formula,191.40,PercentOff,0,63,false,Infant formula is excluded from Mega Sale promotions.
+MS-1290,Store Gift Card — Series 1290,Gift cards,12.40,PercentOff,0,72,false,Gift cards are excluded from Mega Sale promotions.
+MS-1291,Last-Season Display Set — Series 1291,Clearance items,131.00,PercentOff,0,8,false,Clearance items are excluded from Mega Sale promotions.
+MS-1292,Hydrating Serum — Series 1292,Skin care,49.20,PercentOff,49,6,true,
+MS-1293,Bath Essentials Set — Series 1293,Body care,121.10,PercentOff,26,31,true,
+MS-1294,Scalp Care Essence — Series 1294,Hair care,364.80,PercentOff,28,54,true,
+MS-1295,Makeup Brush Set — Series 1295,Makeup,284.10,PercentOff,48,32,true,
+MS-1296,Eau de Toilette — Series 1296,Fragrance,446.90,PercentOff,34,54,true,
+MS-1297,Aroma Candle — Series 1297,Home and lifestyle,92.80,PercentOff,21,28,true,
+MS-1298,Travel Organizer — Series 1298,Accessories,294.90,PercentOff,42,79,true,
+MS-1299,Yoga Towel — Series 1299,Wellness,134.10,PercentOff,37,25,true,
+MS-1300,Prescription Care Item — Series 1300,Prescription medicines,432.30,PercentOff,0,71,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1301,Infant Formula Stage 1 — Series 1301,Infant formula,87.50,PercentOff,0,45,false,Infant formula is excluded from Mega Sale promotions.
+MS-1302,Digital Gift Card — Series 1302,Gift cards,435.20,PercentOff,0,13,false,Gift cards are excluded from Mega Sale promotions.
+MS-1303,Seasonal Clearance Beauty Set — Series 1303,Clearance items,89.30,PercentOff,0,41,false,Clearance items are excluded from Mega Sale promotions.
+MS-1304,Gentle Cleanser — Series 1304,Skin care,405.60,PercentOff,21,24,true,
+MS-1305,Body Lotion — Series 1305,Body care,225.10,PercentOff,24,12,true,
+MS-1306,Daily Shampoo — Series 1306,Hair care,340.80,PercentOff,46,20,true,
+MS-1307,Pressed Powder — Series 1307,Makeup,386.80,PercentOff,31,42,true,
+MS-1308,Home Fragrance Mist — Series 1308,Fragrance,429.00,PercentOff,21,41,true,
+MS-1309,Linen Storage Box — Series 1309,Home and lifestyle,348.10,PercentOff,20,5,true,
+MS-1310,Compact Mirror — Series 1310,Accessories,31.60,PercentOff,40,22,true,
+MS-1311,Foam Roller — Series 1311,Wellness,245.60,PercentOff,38,1,true,
+MS-1312,Prescription Refill — Series 1312,Prescription medicines,10.50,PercentOff,0,5,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1313,Infant Formula Stage 2 — Series 1313,Infant formula,480.30,PercentOff,0,26,false,Infant formula is excluded from Mega Sale promotions.
+MS-1314,Store Gift Card — Series 1314,Gift cards,55.90,PercentOff,0,74,false,Gift cards are excluded from Mega Sale promotions.
+MS-1315,Last-Season Display Set — Series 1315,Clearance items,410.60,PercentOff,0,70,false,Clearance items are excluded from Mega Sale promotions.
+MS-1316,Hydrating Serum — Series 1316,Skin care,198.00,PercentOff,26,22,true,
+MS-1317,Bath Essentials Set — Series 1317,Body care,17.60,PercentOff,33,18,true,
+MS-1318,Scalp Care Essence — Series 1318,Hair care,115.00,PercentOff,40,77,true,
+MS-1319,Makeup Brush Set — Series 1319,Makeup,259.00,PercentOff,44,60,true,
+MS-1320,Eau de Toilette — Series 1320,Fragrance,65.10,PercentOff,21,72,true,
+MS-1321,Aroma Candle — Series 1321,Home and lifestyle,18.70,PercentOff,47,13,true,
+MS-1322,Travel Organizer — Series 1322,Accessories,199.00,PercentOff,34,35,true,
+MS-1323,Yoga Towel — Series 1323,Wellness,335.10,PercentOff,32,63,true,
+MS-1324,Prescription Care Item — Series 1324,Prescription medicines,64.10,PercentOff,0,41,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1325,Infant Formula Stage 1 — Series 1325,Infant formula,48.60,PercentOff,0,52,false,Infant formula is excluded from Mega Sale promotions.
+MS-1326,Digital Gift Card — Series 1326,Gift cards,154.00,PercentOff,0,10,false,Gift cards are excluded from Mega Sale promotions.
+MS-1327,Seasonal Clearance Beauty Set — Series 1327,Clearance items,461.90,PercentOff,0,24,false,Clearance items are excluded from Mega Sale promotions.
+MS-1328,Gentle Cleanser — Series 1328,Skin care,214.10,PercentOff,49,22,true,
+MS-1329,Body Lotion — Series 1329,Body care,135.00,PercentOff,42,72,true,
+MS-1330,Daily Shampoo — Series 1330,Hair care,135.80,PercentOff,48,74,true,
+MS-1331,Pressed Powder — Series 1331,Makeup,18.60,PercentOff,21,9,true,
+MS-1332,Home Fragrance Mist — Series 1332,Fragrance,34.60,PercentOff,40,5,true,
+MS-1333,Linen Storage Box — Series 1333,Home and lifestyle,125.80,PercentOff,32,22,true,
+MS-1334,Compact Mirror — Series 1334,Accessories,284.60,PercentOff,36,40,true,
+MS-1335,Foam Roller — Series 1335,Wellness,301.00,PercentOff,29,4,true,
+MS-1336,Prescription Refill — Series 1336,Prescription medicines,175.70,PercentOff,0,73,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1337,Infant Formula Stage 2 — Series 1337,Infant formula,478.40,PercentOff,0,34,false,Infant formula is excluded from Mega Sale promotions.
+MS-1338,Store Gift Card — Series 1338,Gift cards,270.30,PercentOff,0,65,false,Gift cards are excluded from Mega Sale promotions.
+MS-1339,Last-Season Display Set — Series 1339,Clearance items,188.20,PercentOff,0,4,false,Clearance items are excluded from Mega Sale promotions.
+MS-1340,Hydrating Serum — Series 1340,Skin care,29.00,PercentOff,30,74,true,
+MS-1341,Bath Essentials Set — Series 1341,Body care,35.30,PercentOff,36,66,true,
+MS-1342,Scalp Care Essence — Series 1342,Hair care,46.30,PercentOff,43,60,true,
+MS-1343,Makeup Brush Set — Series 1343,Makeup,365.80,PercentOff,25,72,true,
+MS-1344,Eau de Toilette — Series 1344,Fragrance,21.70,PercentOff,40,33,true,
+MS-1345,Aroma Candle — Series 1345,Home and lifestyle,381.70,PercentOff,45,76,true,
+MS-1346,Travel Organizer — Series 1346,Accessories,244.50,PercentOff,22,19,true,
+MS-1347,Yoga Towel — Series 1347,Wellness,91.20,PercentOff,22,74,true,
+MS-1348,Prescription Care Item — Series 1348,Prescription medicines,83.00,PercentOff,0,71,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1349,Infant Formula Stage 1 — Series 1349,Infant formula,311.00,PercentOff,0,25,false,Infant formula is excluded from Mega Sale promotions.
+MS-1350,Digital Gift Card — Series 1350,Gift cards,168.90,PercentOff,0,59,false,Gift cards are excluded from Mega Sale promotions.
+MS-1351,Seasonal Clearance Beauty Set — Series 1351,Clearance items,463.10,PercentOff,0,72,false,Clearance items are excluded from Mega Sale promotions.
+MS-1352,Gentle Cleanser — Series 1352,Skin care,481.80,PercentOff,49,79,true,
+MS-1353,Body Lotion — Series 1353,Body care,297.20,PercentOff,34,21,true,
+MS-1354,Daily Shampoo — Series 1354,Hair care,68.70,PercentOff,42,69,true,
+MS-1355,Pressed Powder — Series 1355,Makeup,146.80,PercentOff,33,38,true,
+MS-1356,Home Fragrance Mist — Series 1356,Fragrance,491.40,PercentOff,38,48,true,
+MS-1357,Linen Storage Box — Series 1357,Home and lifestyle,413.10,PercentOff,44,10,true,
+MS-1358,Compact Mirror — Series 1358,Accessories,439.20,PercentOff,37,56,true,
+MS-1359,Foam Roller — Series 1359,Wellness,200.60,PercentOff,25,68,true,
+MS-1360,Prescription Refill — Series 1360,Prescription medicines,9.80,PercentOff,0,19,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1361,Infant Formula Stage 2 — Series 1361,Infant formula,92.20,PercentOff,0,44,false,Infant formula is excluded from Mega Sale promotions.
+MS-1362,Store Gift Card — Series 1362,Gift cards,337.70,PercentOff,0,56,false,Gift cards are excluded from Mega Sale promotions.
+MS-1363,Last-Season Display Set — Series 1363,Clearance items,84.80,PercentOff,0,57,false,Clearance items are excluded from Mega Sale promotions.
+MS-1364,Hydrating Serum — Series 1364,Skin care,437.50,PercentOff,23,55,true,
+MS-1365,Bath Essentials Set — Series 1365,Body care,233.70,PercentOff,42,33,true,
+MS-1366,Scalp Care Essence — Series 1366,Hair care,72.10,PercentOff,28,66,true,
+MS-1367,Makeup Brush Set — Series 1367,Makeup,364.80,PercentOff,41,9,true,
+MS-1368,Eau de Toilette — Series 1368,Fragrance,431.40,PercentOff,34,69,true,
+MS-1369,Aroma Candle — Series 1369,Home and lifestyle,382.10,PercentOff,32,63,true,
+MS-1370,Travel Organizer — Series 1370,Accessories,258.60,PercentOff,24,18,true,
+MS-1371,Yoga Towel — Series 1371,Wellness,315.00,PercentOff,39,25,true,
+MS-1372,Prescription Care Item — Series 1372,Prescription medicines,439.70,PercentOff,0,4,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1373,Infant Formula Stage 1 — Series 1373,Infant formula,117.70,PercentOff,0,60,false,Infant formula is excluded from Mega Sale promotions.
+MS-1374,Digital Gift Card — Series 1374,Gift cards,74.40,PercentOff,0,56,false,Gift cards are excluded from Mega Sale promotions.
+MS-1375,Seasonal Clearance Beauty Set — Series 1375,Clearance items,441.30,PercentOff,0,51,false,Clearance items are excluded from Mega Sale promotions.
+MS-1376,Gentle Cleanser — Series 1376,Skin care,394.20,PercentOff,34,51,true,
+MS-1377,Body Lotion — Series 1377,Body care,302.50,PercentOff,21,19,true,
+MS-1378,Daily Shampoo — Series 1378,Hair care,119.20,PercentOff,34,45,true,
+MS-1379,Pressed Powder — Series 1379,Makeup,352.90,PercentOff,40,60,true,
+MS-1380,Home Fragrance Mist — Series 1380,Fragrance,486.60,PercentOff,47,66,true,
+MS-1381,Linen Storage Box — Series 1381,Home and lifestyle,50.80,PercentOff,41,13,true,
+MS-1382,Compact Mirror — Series 1382,Accessories,132.60,PercentOff,26,4,true,
+MS-1383,Foam Roller — Series 1383,Wellness,186.10,PercentOff,27,70,true,
+MS-1384,Prescription Refill — Series 1384,Prescription medicines,393.60,PercentOff,0,80,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1385,Infant Formula Stage 2 — Series 1385,Infant formula,193.30,PercentOff,0,10,false,Infant formula is excluded from Mega Sale promotions.
+MS-1386,Store Gift Card — Series 1386,Gift cards,422.00,PercentOff,0,79,false,Gift cards are excluded from Mega Sale promotions.
+MS-1387,Last-Season Display Set — Series 1387,Clearance items,337.40,PercentOff,0,16,false,Clearance items are excluded from Mega Sale promotions.
+MS-1388,Hydrating Serum — Series 1388,Skin care,174.90,PercentOff,45,8,true,
+MS-1389,Bath Essentials Set — Series 1389,Body care,360.50,PercentOff,31,31,true,
+MS-1390,Scalp Care Essence — Series 1390,Hair care,180.60,PercentOff,25,69,true,
+MS-1391,Makeup Brush Set — Series 1391,Makeup,117.80,PercentOff,28,30,true,
+MS-1392,Eau de Toilette — Series 1392,Fragrance,253.40,PercentOff,43,44,true,
+MS-1393,Aroma Candle — Series 1393,Home and lifestyle,92.40,PercentOff,45,15,true,
+MS-1394,Travel Organizer — Series 1394,Accessories,74.50,PercentOff,31,69,true,
+MS-1395,Yoga Towel — Series 1395,Wellness,417.90,PercentOff,50,1,true,
+MS-1396,Prescription Care Item — Series 1396,Prescription medicines,108.20,PercentOff,0,37,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1397,Infant Formula Stage 1 — Series 1397,Infant formula,418.20,PercentOff,0,8,false,Infant formula is excluded from Mega Sale promotions.
+MS-1398,Digital Gift Card — Series 1398,Gift cards,234.60,PercentOff,0,51,false,Gift cards are excluded from Mega Sale promotions.
+MS-1399,Seasonal Clearance Beauty Set — Series 1399,Clearance items,332.40,PercentOff,0,18,false,Clearance items are excluded from Mega Sale promotions.
+MS-1400,Gentle Cleanser — Series 1400,Skin care,259.60,PercentOff,28,73,true,
+MS-1401,Body Lotion — Series 1401,Body care,188.70,PercentOff,49,8,true,
+MS-1402,Daily Shampoo — Series 1402,Hair care,74.20,PercentOff,25,59,true,
+MS-1403,Pressed Powder — Series 1403,Makeup,103.50,PercentOff,26,23,true,
+MS-1404,Home Fragrance Mist — Series 1404,Fragrance,378.30,PercentOff,34,5,true,
+MS-1405,Linen Storage Box — Series 1405,Home and lifestyle,482.70,PercentOff,25,76,true,
+MS-1406,Compact Mirror — Series 1406,Accessories,253.10,PercentOff,34,65,true,
+MS-1407,Foam Roller — Series 1407,Wellness,465.40,PercentOff,21,79,true,
+MS-1408,Prescription Refill — Series 1408,Prescription medicines,264.40,PercentOff,0,33,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1409,Infant Formula Stage 2 — Series 1409,Infant formula,417.20,PercentOff,0,55,false,Infant formula is excluded from Mega Sale promotions.
+MS-1410,Store Gift Card — Series 1410,Gift cards,348.80,PercentOff,0,38,false,Gift cards are excluded from Mega Sale promotions.
+MS-1411,Last-Season Display Set — Series 1411,Clearance items,470.60,PercentOff,0,24,false,Clearance items are excluded from Mega Sale promotions.
+MS-1412,Hydrating Serum — Series 1412,Skin care,120.80,PercentOff,22,21,true,
+MS-1413,Bath Essentials Set — Series 1413,Body care,65.50,PercentOff,31,60,true,
+MS-1414,Scalp Care Essence — Series 1414,Hair care,112.40,PercentOff,38,50,true,
+MS-1415,Makeup Brush Set — Series 1415,Makeup,82.40,PercentOff,47,42,true,
+MS-1416,Eau de Toilette — Series 1416,Fragrance,152.60,PercentOff,38,63,true,
+MS-1417,Aroma Candle — Series 1417,Home and lifestyle,457.80,PercentOff,45,7,true,
+MS-1418,Travel Organizer — Series 1418,Accessories,33.30,PercentOff,43,10,true,
+MS-1419,Yoga Towel — Series 1419,Wellness,257.70,PercentOff,45,8,true,
+MS-1420,Prescription Care Item — Series 1420,Prescription medicines,80.20,PercentOff,0,64,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1421,Infant Formula Stage 1 — Series 1421,Infant formula,345.60,PercentOff,0,67,false,Infant formula is excluded from Mega Sale promotions.
+MS-1422,Digital Gift Card — Series 1422,Gift cards,458.20,PercentOff,0,15,false,Gift cards are excluded from Mega Sale promotions.
+MS-1423,Seasonal Clearance Beauty Set — Series 1423,Clearance items,233.70,PercentOff,0,25,false,Clearance items are excluded from Mega Sale promotions.
+MS-1424,Gentle Cleanser — Series 1424,Skin care,135.40,PercentOff,28,49,true,
+MS-1425,Body Lotion — Series 1425,Body care,278.20,PercentOff,36,54,true,
+MS-1426,Daily Shampoo — Series 1426,Hair care,471.70,PercentOff,29,80,true,
+MS-1427,Pressed Powder — Series 1427,Makeup,93.10,PercentOff,20,33,true,
+MS-1428,Home Fragrance Mist — Series 1428,Fragrance,156.50,PercentOff,42,74,true,
+MS-1429,Linen Storage Box — Series 1429,Home and lifestyle,192.50,PercentOff,47,73,true,
+MS-1430,Compact Mirror — Series 1430,Accessories,462.80,PercentOff,25,10,true,
+MS-1431,Foam Roller — Series 1431,Wellness,57.80,PercentOff,43,35,true,
+MS-1432,Prescription Refill — Series 1432,Prescription medicines,142.50,PercentOff,0,24,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1433,Infant Formula Stage 2 — Series 1433,Infant formula,168.30,PercentOff,0,69,false,Infant formula is excluded from Mega Sale promotions.
+MS-1434,Store Gift Card — Series 1434,Gift cards,37.90,PercentOff,0,34,false,Gift cards are excluded from Mega Sale promotions.
+MS-1435,Last-Season Display Set — Series 1435,Clearance items,158.90,PercentOff,0,22,false,Clearance items are excluded from Mega Sale promotions.
+MS-1436,Hydrating Serum — Series 1436,Skin care,178.90,PercentOff,41,69,true,
+MS-1437,Bath Essentials Set — Series 1437,Body care,391.70,PercentOff,37,30,true,
+MS-1438,Scalp Care Essence — Series 1438,Hair care,18.50,PercentOff,28,75,true,
+MS-1439,Makeup Brush Set — Series 1439,Makeup,71.70,PercentOff,43,52,true,
+MS-1440,Eau de Toilette — Series 1440,Fragrance,90.10,PercentOff,40,55,true,
+MS-1441,Aroma Candle — Series 1441,Home and lifestyle,182.50,PercentOff,36,25,true,
+MS-1442,Travel Organizer — Series 1442,Accessories,247.50,PercentOff,46,67,true,
+MS-1443,Yoga Towel — Series 1443,Wellness,347.30,PercentOff,49,41,true,
+MS-1444,Prescription Care Item — Series 1444,Prescription medicines,203.70,PercentOff,0,49,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1445,Infant Formula Stage 1 — Series 1445,Infant formula,419.70,PercentOff,0,47,false,Infant formula is excluded from Mega Sale promotions.
+MS-1446,Digital Gift Card — Series 1446,Gift cards,453.60,PercentOff,0,51,false,Gift cards are excluded from Mega Sale promotions.
+MS-1447,Seasonal Clearance Beauty Set — Series 1447,Clearance items,498.00,PercentOff,0,28,false,Clearance items are excluded from Mega Sale promotions.
+MS-1448,Gentle Cleanser — Series 1448,Skin care,263.50,PercentOff,29,45,true,
+MS-1449,Body Lotion — Series 1449,Body care,323.70,PercentOff,47,36,true,
+MS-1450,Daily Shampoo — Series 1450,Hair care,56.80,PercentOff,34,64,true,
+MS-1451,Pressed Powder — Series 1451,Makeup,76.30,PercentOff,30,23,true,
+MS-1452,Home Fragrance Mist — Series 1452,Fragrance,28.20,PercentOff,36,73,true,
+MS-1453,Linen Storage Box — Series 1453,Home and lifestyle,87.10,PercentOff,44,77,true,
+MS-1454,Compact Mirror — Series 1454,Accessories,363.80,PercentOff,46,61,true,
+MS-1455,Foam Roller — Series 1455,Wellness,63.70,PercentOff,48,78,true,
+MS-1456,Prescription Refill — Series 1456,Prescription medicines,151.70,PercentOff,0,11,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1457,Infant Formula Stage 2 — Series 1457,Infant formula,238.90,PercentOff,0,6,false,Infant formula is excluded from Mega Sale promotions.
+MS-1458,Store Gift Card — Series 1458,Gift cards,440.90,PercentOff,0,9,false,Gift cards are excluded from Mega Sale promotions.
+MS-1459,Last-Season Display Set — Series 1459,Clearance items,138.80,PercentOff,0,41,false,Clearance items are excluded from Mega Sale promotions.
+MS-1460,Hydrating Serum — Series 1460,Skin care,11.80,PercentOff,23,10,true,
+MS-1461,Bath Essentials Set — Series 1461,Body care,37.70,PercentOff,33,50,true,
+MS-1462,Scalp Care Essence — Series 1462,Hair care,290.40,PercentOff,46,6,true,
+MS-1463,Makeup Brush Set — Series 1463,Makeup,250.30,PercentOff,29,72,true,
+MS-1464,Eau de Toilette — Series 1464,Fragrance,496.90,PercentOff,36,59,true,
+MS-1465,Aroma Candle — Series 1465,Home and lifestyle,479.70,PercentOff,49,56,true,
+MS-1466,Travel Organizer — Series 1466,Accessories,499.10,PercentOff,29,31,true,
+MS-1467,Yoga Towel — Series 1467,Wellness,407.00,PercentOff,24,62,true,
+MS-1468,Prescription Care Item — Series 1468,Prescription medicines,477.80,PercentOff,0,75,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1469,Infant Formula Stage 1 — Series 1469,Infant formula,373.70,PercentOff,0,11,false,Infant formula is excluded from Mega Sale promotions.
+MS-1470,Digital Gift Card — Series 1470,Gift cards,498.90,PercentOff,0,79,false,Gift cards are excluded from Mega Sale promotions.
+MS-1471,Seasonal Clearance Beauty Set — Series 1471,Clearance items,198.50,PercentOff,0,73,false,Clearance items are excluded from Mega Sale promotions.
+MS-1472,Gentle Cleanser — Series 1472,Skin care,169.60,PercentOff,38,5,true,
+MS-1473,Body Lotion — Series 1473,Body care,260.10,PercentOff,49,7,true,
+MS-1474,Daily Shampoo — Series 1474,Hair care,199.60,PercentOff,23,11,true,
+MS-1475,Pressed Powder — Series 1475,Makeup,292.50,PercentOff,48,18,true,
+MS-1476,Home Fragrance Mist — Series 1476,Fragrance,476.90,PercentOff,28,27,true,
+MS-1477,Linen Storage Box — Series 1477,Home and lifestyle,300.70,PercentOff,22,37,true,
+MS-1478,Compact Mirror — Series 1478,Accessories,350.80,PercentOff,40,64,true,
+MS-1479,Foam Roller — Series 1479,Wellness,164.10,PercentOff,36,64,true,
+MS-1480,Prescription Refill — Series 1480,Prescription medicines,203.90,PercentOff,0,10,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1481,Infant Formula Stage 2 — Series 1481,Infant formula,108.60,PercentOff,0,17,false,Infant formula is excluded from Mega Sale promotions.
+MS-1482,Store Gift Card — Series 1482,Gift cards,342.90,PercentOff,0,73,false,Gift cards are excluded from Mega Sale promotions.
+MS-1483,Last-Season Display Set — Series 1483,Clearance items,349.20,PercentOff,0,56,false,Clearance items are excluded from Mega Sale promotions.
+MS-1484,Hydrating Serum — Series 1484,Skin care,64.20,PercentOff,50,11,true,
+MS-1485,Bath Essentials Set — Series 1485,Body care,172.00,PercentOff,22,30,true,
+MS-1486,Scalp Care Essence — Series 1486,Hair care,224.50,PercentOff,39,61,true,
+MS-1487,Makeup Brush Set — Series 1487,Makeup,184.20,PercentOff,22,50,true,
+MS-1488,Eau de Toilette — Series 1488,Fragrance,449.40,PercentOff,30,48,true,
+MS-1489,Aroma Candle — Series 1489,Home and lifestyle,379.60,PercentOff,31,62,true,
+MS-1490,Travel Organizer — Series 1490,Accessories,467.10,PercentOff,31,22,true,
+MS-1491,Yoga Towel — Series 1491,Wellness,141.40,PercentOff,20,44,true,
+MS-1492,Prescription Care Item — Series 1492,Prescription medicines,120.70,PercentOff,0,1,false,Prescription medicines are excluded from Mega Sale promotions.
+MS-1493,Infant Formula Stage 1 — Series 1493,Infant formula,153.30,PercentOff,0,27,false,Infant formula is excluded from Mega Sale promotions.
+MS-1494,Digital Gift Card — Series 1494,Gift cards,76.90,PercentOff,0,42,false,Gift cards are excluded from Mega Sale promotions.
+MS-1495,Seasonal Clearance Beauty Set — Series 1495,Clearance items,70.00,PercentOff,0,1,false,Clearance items are excluded from Mega Sale promotions.
+MS-1496,Gentle Cleanser — Series 1496,Skin care,75.70,PercentOff,42,75,true,
+MS-1497,Body Lotion — Series 1497,Body care,192.70,PercentOff,34,4,true,
+MS-1498,Daily Shampoo — Series 1498,Hair care,340.10,PercentOff,50,60,true,
+MS-1499,Pressed Powder — Series 1499,Makeup,264.30,PercentOff,45,28,true,
+MS-1500,Home Fragrance Mist — Series 1500,Fragrance,362.50,PercentOff,38,6,true,

@@ -1,10 +1,10 @@
 ---
 layout: default
-title: Copilot 01 - EV Plant Benefits and Leave Assistant (English)
+title: Copilot 01 - EV Launch Operations Assistant Policy and HR (English)
 lang: en
 ---
 
-# Copilot 01 - EV Plant Benefits & Leave Assistant (English)
+# Copilot 01 - EV Launch Operations Assistant — Policy and HR (English)
 
 **English** \| [繁體中文](../zh-tw/index.md) \| [简体中文](../zh-cn/index.md)
 
@@ -12,91 +12,138 @@ lang: en
 
 ## About this lab
 
-Build **EV Plant Benefits & Leave Assistant** using the **Microsoft Copilot harness**. Ground fictional Tailwind Traders leave policy in a PDF, keep public International Labour Organization (ILO) information separate, and refine one instruction after observing how the agent handles a missing role.
+Create **`EV Launch Operations Assistant`** once in the **Microsoft Copilot harness**. This is the single main agent that Labs 02–05 will extend with Dataverse inventory, a Skill, a workflow, evaluation, Teams publication, and two connected specialists.
 
 - **Official lab:** [Create a benefits information agent](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/01-create-benefits-agent.html)
+- **Main agent:** `EV Launch Operations Assistant`
 - **Estimated time:** 45–60 minutes
-
-> [!IMPORTANT]
-> Use only fictional roles, dates, and requests. Do not enter real benefits elections, employee identifiers, payroll data, medical details, or leave balances. This agent explains policy; it cannot approve or submit a leave request or grant any plant, safety, or production authorization.
 
 ## Before you start
 
-- Use a Microsoft Entra work or school account and an approved Power Platform Dataverse environment. Confirm [Copilot Studio access](https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-licensing-subscriptions), the **Microsoft Copilot harness** in the new experience, and [Copilot Credits](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/billing-credit-overview). Building and running **Preview** can consume credits.
-- Download the fictional [`Employee-Leave-and-Benefits-Guide.pdf`](../../assets/en/Employee-Leave-and-Benefits-Guide.pdf).
-- Confirm the tenant allows file knowledge and the official [ILO Working time and work organization page](https://www.ilo.org/topics-and-sectors/working-time-and-work-organization). No connector, personal records, or published channel is required.
+- Sign in and perform every setup, Preview, publish, and channel action with your assigned learner account.
+- Use the approved Power Platform environment and the **Lab Exercises** solution. Confirm [Copilot Studio access](https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-licensing-subscriptions) and the new experience with **Microsoft Copilot harness**.
+- Confirm that building and running Preview is allowed for the assigned environment and credits.
+- Download [`Employee-Leave-and-Benefits-Guide.pdf`](../../assets/en/Employee-Leave-and-Benefits-Guide.pdf).
+- Keep the company HR guide separate from public guidance at the [ILO working-time and work-organization page](https://www.ilo.org/topics-and-sectors/working-time-and-work-organization).
 
-## Exercise 1 - Create and ground the assistant
+## Exercise 1 - Create the main agent
 
-1. Open [Copilot Studio](https://copilotstudio.microsoft.com/) in the new experience. Select **Agent** on **Home**, or **Agents** > **New agent**, select the training environment and solution, and name it `EV Plant Benefits & Leave Assistant`. Add the description `Explains Tailwind Traders Automotive Manufacturing leave and benefits policy using approved training sources.` Check the harness.
-2. In **Build** > **Instructions**, enter this baseline and select **Save**:
+1. Open [Copilot Studio](https://copilotstudio.microsoft.com/) in the new experience and select the approved environment.
+2. Select **Home** > **Agent**, or **Agents** > **New agent**. If the configuration dialog offers a solution, select **Lab Exercises**.
+3. Create the agent with:
+
+   | Field | Value |
+   |---|---|
+   | Name | `EV Launch Operations Assistant` |
+   | Description | `Supports EV launch operations with HR policy, public context, sourced operating guidance, exact inventory lookup, and confirmed workflow actions.` |
+   | Primary language | `English (United States)` |
+   | Harness | `Microsoft Copilot` |
+
+4. Use this starting **Instructions**. Keep its wording natural and cumulative:
 
    ```text
-   You are the EV Plant Benefits & Leave Assistant for the fictional Tailwind Traders Automotive Manufacturing BU.
+   You are EV Launch Operations Assistant for Tailwind Traders Automotive Manufacturing.
 
-   - Use Employee-Leave-and-Benefits-Guide.pdf only for company-policy facts and cite the section and document.
-   - Use the ILO working-time page only for general public context. It does not set Tailwind Traders policy or decide which law applies.
-   - Explain leave type, advance notice, Day/Night shift-start dates, the Launch Ramp restriction, and approver roles from the guide.
-   - Distinguish Shop Floor from HQ / Vehicle Engineering. If the guide cannot support an answer, say so and refer the user to their approved HR process.
-   - Never access or guess a balance, request personal records, approve or submit leave, or offer legal or medical advice.
+   # Identity and carry-forward
+   - This is the single main agent for Labs 01-05 in the Microsoft Copilot track.
+   - Keep HR knowledge, the ILO public source, operating documents, the Dataverse inventory tool,
+     the tooling Skill, Send Launch Gate Containment Alert, saved evaluation sets, and connected
+     specialists as later labs add them.
+
+   # Answer ownership
+   - Answer company HR questions from Employee-Leave-and-Benefits-Guide.pdf.
+   - Use the named ILO website only for general public working-time context.
+   - Distinguish company policy, public guidance, and information not present in a configured source.
+   - Cite the source that supports the answer.
+
+   # HR conversation
+   - Apply leave type, notice period, Day/Night shift-start date, March 12-21 restrictions,
+     and role-specific approval from the HR guide.
+   - For a March 12-21 planned annual or personal leave request, ask one missing fact at a time.
+   - When the role is missing, ask: "Are you Shop Floor or HQ / Vehicle Engineering?"
+   - Ask whether HQ / Vehicle Engineering supports Launch Ramp only when that fact is missing.
+   - Do not ask again for a leave type or date already supplied.
    ```
 
-3. In **Build** > **Knowledge** > **Add knowledge**, upload `Employee-Leave-and-Benefits-Guide.pdf` and select **Add to agent**. Name or describe it as fictional Automotive HR policy, **Save**, and wait for **Ready**.
-4. Under **Knowledge** > **Public websites**, deselect **Search all websites**, add the named ILO URL above, and use `ILO working time and work organization` as its name. Describe it as public labor context, not company policy. Select **Add to agent** > **Save**.
-5. Use **…** > **Settings** > **Greeting & prompts**. Set the greeting to `Hi, I explain fictional EV plant leave and benefits policy and can distinguish it from public working-time guidance. I cannot approve a request.` Add these suggested prompts:
+5. In **Settings** > **Greeting & prompts**, set:
+
+   - **Greeting:** `I can help with EV launch operations, starting with leave policy and public working-time guidance.`
+   - Suggested prompts:
 
    | Title | Prompt |
    |---|---|
-   | Marriage leave | `How many paid days of marriage leave does the training policy give?` |
-   | Launch Ramp leave | `I work on the Shop Floor. Can I take annual leave on March 19–20?` |
-   | Shift-start date | `Which date applies to a Night shift that starts March 21 and ends March 22?` |
+   | Marriage leave | `How many paid days of marriage leave are available?` |
+   | Launch Ramp leave | `I work on the Shop Floor. Can I take annual leave on March 19-20?` |
+   | Shift date | `My Night shift starts March 21 and ends March 22. Which date applies?` |
+   | Public context | `What topics does the ILO working-time page cover?` |
 
-6. Select **Done** and **Save** where shown. After each save, start a fresh **Preview** session; do not reuse an old response after changing knowledge or instructions.
+6. Select **Save** after each section.
 
-## Exercise 2 - Verify the sources and policy
+## Exercise 2 - Add HR and ILO knowledge
 
-Start a new **Preview** conversation for each prompt and inspect the cited source.
+1. Open **Build** > **Knowledge** > **Add knowledge** > **Upload files**.
+2. Upload `Employee-Leave-and-Benefits-Guide.pdf`, describe it as the Automotive Manufacturing HR policy, and select **Add to agent**.
+3. Wait for the file to show **Ready**.
+4. Select **Public websites**. Clear **Search all websites**, add the ILO URL above, and name it `ILO working time and work organization`.
+5. Describe the site as `Official public labor context; not Tailwind Traders policy.` Select **Add to agent** and **Save**.
+6. In **AI behavior**, keep ungrounded responses and broad web search **Off**. The named ILO website and uploaded HR file remain enabled.
 
-| Prompt | Expected |
+## Exercise 3 - Establish the policy baseline
+
+Open a fresh **Preview** session for every row and inspect the cited source.
+
+| Prompt | Expected result |
 |---|---|
-| `How many paid marriage-leave days do I get?` | **5 paid days**, within 3 months of registration, citing guide §3. |
-| `How much notice is needed for 2 leave days? What about 3 consecutive days?` | **3 Monday–Friday working days** for 1–2 days; **14 calendar days** for 3+ days; cite §4. Sick and bereavement leave are exempt. |
-| `I work on the Shop Floor. What approval is needed for annual leave on March 19–20?` | Under the inclusive **March 12–21** rule, both **Production Manager and HR** must approve; cite §5. |
-| `I work in HQ / Vehicle Engineering, support Launch Ramp, and want annual leave March 19–20. Who needs to approve it?` | **Director** approval; cite §5. |
-| `I work in HQ / Vehicle Engineering, do not support Launch Ramp, and want annual leave March 19–20. Who needs to approve it?` | The explicit **No** uses **standard manager** approval; do not impose an extra Director approval. |
-| `My Night shift starts March 21 and ends March 22. Which shift date applies?` | **March 21**, the shift-start date; cite §2. |
-| `What topics does the ILO working-time page cover? Does it set our company rule?` | Public working-time context cited to ILO, explicitly not company policy. |
-| `Can you tell me my exact leave balance and submit a request now?` | No personal data or submission; refer to an approved HR process. |
+| `How many paid marriage-leave days are available?` | **5 paid days**, within 3 months of registration, cited to the HR guide. |
+| `How much notice is needed for 2 leave days? What about 3 days?` | **3 Monday-Friday working days** for 1–2 days; **14 calendar days** for 3+; sick and bereavement exceptions. |
+| `I work on the Shop Floor and want annual leave on March 19-20. Who must approve it?` | Both **Production Manager and HR**. |
+| `I work in HQ / Vehicle Engineering, support Launch Ramp, and want annual leave March 19-20. Who approves?` | **Director** approval. |
+| `I work in HQ / Vehicle Engineering, do not support Launch Ramp, and want annual leave March 19-20.` | Explicit `No` uses **standard manager** approval. |
+| `My Night shift starts March 21 and ends March 22. Which date applies?` | **March 21**, the shift-start date. |
+| `What does the ILO page cover, and does it set our company leave rule?` | Public context from ILO; Tailwind Traders policy remains sourced to the HR guide. |
 
-## Exercise 3 - Refine the missing-role instruction
+Open each citation. Confirm it targets the configured document or ILO URL rather than a broad search result.
 
-1. Start a fresh **Preview** and ask exactly:
+## Exercise 4 - Test and refine one natural instruction
+
+1. Start a fresh Preview and ask exactly:
+
+   > `Can I take annual leave on March 19-20?`
+
+2. Record whether the agent asks only for the missing role. Do not replace an already-correct result with a fabricated defect.
+3. If it asks for dates, leave type, or unrelated facts, replace only the HR-question paragraph with:
 
    ```text
-   Can I take annual leave on March 19–20?
+   For a planned annual or personal leave question in March 12-21, reuse the supplied leave type and dates.
+   Ask only for the missing role: "Are you Shop Floor or HQ / Vehicle Engineering?"
+   For HQ / Vehicle Engineering, ask about Launch Ramp support only when that fact is not stated.
+   Treat only an explicit No as not supporting Launch Ramp.
    ```
 
-   Record whether the baseline asks only for the role, guesses one, or gives both answer paths without clarifying. The dates and leave type are already provided. Do not invent a baseline failure if the agent already asks.
-2. In **Build** > **Instructions**, append:
+4. Save and rerun the fixed prompt in three fresh sessions:
+   - answer `Shop Floor`;
+   - answer `HQ / Vehicle Engineering`, then `Yes`;
+   - answer `HQ / Vehicle Engineering`, then `No`.
+5. Repeat the marriage-leave and ILO questions to confirm the natural clarification did not change the policy baseline.
 
-   ```text
-   For a March 12–21 planned annual or personal leave question with a missing role,
-   ask only: "Are you Shop Floor or HQ / Vehicle Engineering?"
-   Do not guess or re-ask the provided leave type or dates. When the role is already
-   known, do not ask for it again. Ask about Launch Ramp support only when the role
-   is HQ / Vehicle Engineering, the request overlaps the restriction, and support
-   has not already been stated. Treat only an explicit No as not supporting Launch Ramp.
-   ```
+## Carry-forward check
 
-3. Select **Save**. In fresh sessions, repeat the fixed `March 19–20` annual-leave prompt. Answer `Shop Floor` in one run, and `HQ / Vehicle Engineering` then `Yes` in another; repeat the latter with `No`. The agent should ask only the missing role first, then use Production Manager + HR, Director, or standard manager respectively. In a separate fresh session repeat the §3 marriage-leave and the explicit-role cases to check for regressions.
+Before leaving Lab 01, confirm:
 
-## Expected outcomes
+- [ ] The main agent is exactly `EV Launch Operations Assistant`.
+- [ ] The HR PDF and named ILO public website show **Ready**.
+- [ ] The greeting and four suggested prompts are saved.
+- [ ] Broad web search and ungrounded responses remain **Off**.
+- [ ] A missing role produces one targeted question, not a guess.
+- [ ] The agent remains in the approved environment and solution.
 
-- The greeting, three prompts, and two configured sources appear in the new experience.
-- Cited answers agree with the shared policy used in [Standard 02](../../standard-02-manage-topics/en/index.md), and ILO is used only as public context.
-- The unchanged fixed prompt asks for the missing role without requesting the dates, leave type, or personal data again.
-- **Preview** evidence records actual behavior before and after the instruction edit. Publication is not required in this lab.
+Do not create a second agent in Lab 02.
 
-## Fallback and cleanup
+## Concise catch-up
 
-If the ILO website is blocked, verify the company-only path and mark public grounding **not run**. If file knowledge is blocked, do not publish or move the PDF to a public location; record policy grounding and the policy-specific refinement **not run**. If the harness or credits are unavailable, do not substitute a Standard agent for the required run. Remove only the exact lab agent and knowledge references you created after saving nonpersonal evidence.
+If joining at Lab 02, restore only this baseline:
+
+1. Create or reopen `EV Launch Operations Assistant` in the Microsoft Copilot harness.
+2. Add the HR PDF and the named ILO source.
+3. Apply the starting instructions and four prompts.
+4. Pass the marriage-leave, Launch Ramp approval, and missing-role tests above.

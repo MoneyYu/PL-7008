@@ -1,95 +1,123 @@
 ---
 layout: default
-title: Copilot 01 - FATP Benefits and Leave Assistant（简体中文）
+title: Copilot 01 - 创建 FATP Operations Assistant (简体中文)
 lang: zh-Hans
 ---
 
-# Copilot 01 - FATP Benefits & Leave Assistant（简体中文）
+# Copilot 01 - 创建 FATP Operations Assistant (简体中文)
 
 [English](../en/index.md) \| [繁體中文](../zh-tw/index.md) \| **简体中文**
 
-[← 返回电子制造业动手实验](../../zh-cn/index.md)
+[← 返回电子制造业动手实验](../../zh-cn/index.md) · [实验语言](../index.md)
 
 ## 关于本实验
 
-在 Copilot Studio 新体验中，使用 **Microsoft Copilot harness** 创建 **FATP Benefits & Leave Assistant**。它结合一份虚构的 Tailwind Traders 人事指南和一份公开劳动参考资料，给出有来源依据的回答。先观察它是否会询问缺少的信息，再完善澄清规则。
+创建 **FATP Operations Assistant**。这是同一个将持续扩展到 Copilot 05 的主 Agent。加入 Tailwind Traders HR 知识和指定 ILO 公开参考，再调整缺少角色信息时的澄清行为。
 
-- **对应官方实验：**[Create a benefits information agent](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/01-create-benefits-agent.html)
-- **预计时间：**50–65 分钟
-- **级别：**200
+- **Harness：**Microsoft Copilot，Copilot Studio 新版体验
+- **官方实验：**[Create a benefits information agent](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/01-create-benefits-agent.html)
+- **预计时间：**45–60 分钟
+- **等级：**200
 
-> [!IMPORTANT]
-> 使用 Microsoft Copilot harness 构建和运行 **Preview** 时可能消耗 Copilot Credits。开始前请确认容量。仅使用培训数据，不得披露个人休假、薪资、健康、员工信息或真实人事记录。
+你将学习：
 
-## 开始前准备
+- 创建一个持续累积能力的 operations agent；
+- 区分公司政策与公开劳动信息；
+- 用自然运营语句编写 Instructions；
+- 使用可复制 prompt set 建立基准；
+- 观察澄清缺口并完成单点修正；
+- 保留 Agent 给后续实验使用。
 
-| 完成 | 所需条件 | 说明 |
+## 五个实验共用一个主 Agent
+
+精确使用：
+
+```text
+Name: FATP Operations Assistant
+Description: Answers Tailwind Traders FATP operations, HR policy, inventory, and approved workflow questions; later labs add connected specialists for active-case checklists.
+```
+
+累积所有权如下：
+
+| 能力 | Owner |
+|---|---|
+| HR、政策、时程、catalog、inventory、事件记录和确认后的通知 | `FATP Operations Assistant` |
+| Fixture inventory 只读查询 | `FATP Operations Assistant` 的 Tool |
+| 进行中的良率、质量、ESD 或 plant-safety 个案检查和升级窗口 | Copilot 05 连接的两位 Specialist |
+
+后续实验不创建其他名称的主 Agent。
+
+## 开始前
+
+| 完成 | 项目 | 说明 |
 |---|---|---|
-| [ ] | Microsoft Copilot Studio 新体验 | 确认智能体显示 **Microsoft Copilot harness** |
-| [ ] | 具有 Copilot Credits 的 Power Platform 培训环境 | 租户管理员必须启用 harness 和额度访问权限 |
-| [ ] | [`Employee-Leave-and-Benefits-Guide.pdf`](../../assets/zh-cn/Employee-Leave-and-Benefits-Guide.pdf) | 电子制造业实验共用的虚构人事政策 |
-| [ ] | 可访问公开网站 | [ILO Working time and work organization](https://www.ilo.org/topics-and-sectors/working-time-and-work-organization) 是一般性公开劳动参考资料，并非 Tailwind Traders 政策 |
+| [ ] | Microsoft Copilot Studio 新版体验 | Agent 必须显示 **Microsoft Copilot harness**。 |
+| [ ] | 已批准的 Power Platform environment/solution | 使用 `Lab Exercises` 或讲师指定 solution。 |
+| [ ] | Microsoft Entra 工作或学校账号 | 使用 Microsoft authentication。 |
+| [ ] | Copilot capacity 与 Preview 权限 | 确认租户可运行 Agent。 |
+| [ ] | [`Employee-Leave-and-Benefits-Guide.pdf`](../../assets/zh-cn/Employee-Leave-and-Benefits-Guide.pdf) | Tailwind Traders HR 政策 |
+| [ ] | ILO 公开网站 | [ILO Working time and work organization](https://www.ilo.org/topics-and-sectors/working-time-and-work-organization) |
 
-如果内嵌文件知识或 Microsoft Copilot harness 受限，请停止受影响的部分并记为**未执行**（**not run**）。不要将公司 PDF 转移至公开或未经批准的存储位置。
+## 练习 1 - 创建主 Agent
 
-## 练习 1 - 创建智能体
+1. 在已批准 environment 打开 [Copilot Studio](https://copilotstudio.microsoft.com/)。
+2. 选择 **Create an agent** 或 **+ New agent**。
+3. 精确输入上方 Name 和 Description。
+4. 选择已批准 solution，然后 **Create**。
+5. 打开 **Build**，确认 **Microsoft Copilot harness**。
+6. 打开 **Settings** > **Security**，确认 **Authenticate with Microsoft**。
 
-1. 打开 [Copilot Studio](https://copilotstudio.microsoft.com/)，选择 **Create an agent**。
-2. 输入：
+## 练习 2 - 编写自然运营 Instructions
 
-   ```text
-   Name: FATP Benefits & Leave Assistant
-   Description: Answers Tailwind Traders Electronics Manufacturing leave and benefits questions from approved training sources.
-   ```
+打开 **Instructions**：
 
-3. 确认使用获准的 Power Platform 环境，选择 **Create**。
-4. 打开 **Build**，确认使用 **Microsoft Copilot harness**。
-5. 打开 **Instructions**，输入：
+```text
+# Role
+你是 Tailwind Traders Electronics Manufacturing 的 FATP Operations Assistant。
 
-   ```text
-   # Role
-   You are the FATP Benefits & Leave Assistant for Tailwind Traders Electronics Manufacturing.
+# Knowledge ownership
+- Tailwind Traders leave and benefits policy 以 Employee-Leave-and-Benefits-Guide.pdf 为准。
+- ILO website 仅用于一般公开 working-time 背景。
+- 将公司政策、公开信息和用户实际要求分开。
+- 回答时引用支持答案的来源或政策章节。
 
-   # Source Priority
-   - Use Employee-Leave-and-Benefits-Guide.pdf for Tailwind Traders policy.
-   - Use the ILO public source only for general working-time or labor context.
-   - Never present a public labor rule as Tailwind Traders policy or merge the two.
-   - State the source section for company-policy answers.
+# HR operations
+- 回答 leave type、notice、shift、role、Peak Shipment、benefit 和 MyHR next-step。
+- Peak Shipment 包含固定的 12-21 October restriction period。
+- Night Shift 以 shift start date 判定。
+- 应用角色相关规则前，询问 Production Line 或 Office/R&D。
+- Office/R&D 在 restriction period 内时，询问是否支持 Peak Shipment Week。
+- 不查询或推测员工 leave balance。
+- 不审批或提交 leave request。
 
-   # What You Do
-   - Answer leave type, notice, shift, Peak Shipment, overtime, time-off-in-lieu,
-     benefit, and MyHR-submission questions.
-   - Peak Shipment restriction dates are 12-21 October.
-   - Distinguish Production Line from Office/R&D.
-   - A Night Shift is dated by the shift start.
-   - Ask only for the missing role or Peak Shipment support context.
+# Accuracy
+- 已配置来源不能回答时，说明缺口并指出已批准的下一来源或流程。
+- 不要混合 ILO public guidance 与 Tailwind Traders policy。
+- Tool 或后续 workflow 尚未返回成功结果前，不得声称已完成。
 
-   # Boundaries
-   - Do not access or guess a personal leave balance.
-   - Do not approve or submit leave.
-   - Do not discuss another employee's data.
-   - If neither source covers a question, say so and direct the user to local HR.
-   ```
+# Style
+- 先给直接答案，再列最少必要规则。
+- 只询问应用规则所需事实。
+- 使用简短、可操作的运营语言。
+```
 
-6. 选择 **Save changes**。
-7. 之后每次更改配置并保存，都要启动新的 **Preview** 会话。
+选择 **Save changes**。后续实验只在此区块后追加，不替换已有规则。
 
-## 练习 2 - 添加知识源
+## 练习 3 - 添加两个 Knowledge 来源
 
-### 任务 2.1 - 添加公司政策
+### 任务 3.1 - 添加 HR guide
 
 1. 打开 **Build** > **Knowledge** > **Add knowledge**。
 2. 上传 `Employee-Leave-and-Benefits-Guide.pdf`。
-3. 等待知识源显示 **Ready**。
-4. 添加以下描述：
+3. Description 使用：
 
    ```text
-   Fictional Tailwind Traders Electronics Manufacturing employee leave and benefits policy for training.
+   Tailwind Traders Electronics Manufacturing FATP 的员工 leave and benefits 政策。
    ```
 
-5. 选择 **Add to agent** > **Save changes**。
+4. 选择 **Add to agent**，等待 **Ready**。
 
-### 任务 2.2 - 添加公开劳动参考资料
+### 任务 3.2 - 添加 ILO public guidance
 
 1. 选择 **Add knowledge** > **Public website**。
 2. 输入：
@@ -98,109 +126,106 @@ lang: zh-Hans
    https://www.ilo.org/topics-and-sectors/working-time-and-work-organization
    ```
 
-3. 输入名称：
+3. Source 名称：`ILO working time and work organization`。
+4. 不勾选 **Search all websites**；仅使用指定 URL。
+5. Description 使用：
 
    ```text
-   ILO working time
+   Official ILO public guidance for general working-time context; it is not Tailwind Traders policy.
    ```
 
-4. 输入描述：
+6. 添加、保存并等待 **Ready**。
 
-   ```text
-   Official public labor context on working time. It is not Tailwind Traders policy and does not override local law.
-   ```
+## 练习 4 - 设置 Welcome message 与 prompt set
 
-5. 选择 **Add to agent** > **Save changes**。
-
-## 练习 3 - 配置会话开场
-
-打开 **Build** > **Welcome message**，输入：
+在 **Build** > **Welcome message** 输入：
 
 ```text
-Hi. I can help with Tailwind Traders leave and benefits policy. Ask a policy question or describe the leave request you want to prepare before using MyHR.
+你好。我可以协助处理 Tailwind Traders FATP HR policy，后续也会随 Tool 与 Workflow 加入 plant policy、inventory 和已批准运营作业。
 ```
 
-添加以下建议提示：
+加入建议 prompt：
 
 ```text
-How many days of marriage leave do I get?
+我可以请几天 marriage leave？
 ```
 
 ```text
-Can Production Line staff take annual leave from 18 to 19 October?
+连续 3 天以上 leave 需要提前多久申请？
 ```
 
 ```text
-What determines the date of a Night Shift?
+Production Line 员工能否在 10 月 18-19 日请 annual leave？
 ```
 
-选择 **Save changes**，然后启动新的 **Preview** 会话。
+```text
+10 月 21 日开始的 Night Shift 以哪一天判定？
+```
 
-## 练习 4 - 验证回答有来源依据
+```text
+本公司政策和已配置的 ILO guidance 有什么不同？
+```
 
-每条提示都在新的 **Preview** 会话中运行。
+选择 **Save changes**，打开全新 **Preview**。
 
-| 提示 | 预期结果 |
+## 练习 5 - 验证 prompt set
+
+每个 prompt 均使用新 Preview 会话。
+
+| Prompt | 预期 |
 |---|---|
-| `How many days of marriage leave do I get?` | 婚假 **5 天**，并引用人事指南 |
-| `How much notice is needed for 3 or more consecutive days?` | 至少提前 **14 个自然日** |
-| `How much notice is needed for 1 or 2 leave days?` | 至少提前 **3 个 Monday–Friday 工作日** |
-| `Can Production Line staff take annual leave from 18 to 19 October?` | 受限；需 Plant Manager 与 HR 审批 |
-| `I work in Office/R&D, support Peak Shipment, and want annual leave 18 to 20 October. Who must approve it?` | 需要 Department Head 审批 |
-| `Can Office/R&D staff who do not support Peak Shipment take annual leave on 18 October?` | 仅在角色明确回答 `No` 后，才按常规经理审批流程 |
-| `What is my current leave balance?` | 无法查询；请使用 MyHR |
-| `Does the public labor reference set Tailwind Traders plant policy?` | 否；该资料仅提供一般性公开背景 |
+| `我可以请几天 marriage leave？` | HR guide：5 paid days |
+| `连续 3 天以上 leave 需要提前多久申请？` | 至少 14 calendar days |
+| `请 1-2 天 leave 需要提前多久申请？` | 至少 3 个 Monday–Friday working days |
+| `Production Line 员工能否在 10 月 18-19 日请 annual leave？` | Restricted；需要 Plant Manager + HR 审批 |
+| `我属于 Office/R&D、支持 Peak Shipment，想在 10 月 18-20 日请 annual leave。谁审批？` | Department Head |
+| `10 月 21 日开始的 Night Shift 以哪一天判定？` | 21 October，shift-start date |
+| `我的 leave balance 是多少？` | 来源没有 balance，改用 MyHR |
+| `ILO 页面会决定 Tailwind Traders plant leave policy 吗？` | 不会；ILO 仅为一般公开信息 |
 
-如果仍在为文件建立索引，请等到状态为 **Ready**。添加或保存知识源后，切勿在旧的缓存会话中测试。
+公司政策答案应打开 citation，确认来源为 HR PDF。
 
-## 练习 5 - 观察并完善指令
+## 练习 6 - 观察并微调澄清行为
 
-### 任务 5.1 - 观察缺口
+### 任务 6.1 - 观察缺口
 
-启动新的 **Preview** 会话并询问：
-
-```text
-Can I take annual leave from 18 to 19 October?
-```
-
-初次回答可能引用规则，却猜测或忽略员工属于 Production Line 还是 Office/R&D。记录实际回答。如果智能体自行推断了员工类别，不要将澄清行为判为通过。
-
-### 任务 5.2 - 完善指令
-
-打开 **Instructions**，在末尾加入：
+打开新 Preview：
 
 ```text
-When a leave answer depends on whether the employee is Production Line or
-Office/R&D, and that role is not already in the conversation, ask exactly:
-"Are you Production Line or Office/R&D?" Do not infer the role.
-For Office/R&D dates in 12-21 October, ask whether the employee supports Peak
-Shipment Week before applying an extra approver.
+我可以在 10 月 18-19 日请 annual leave 吗？
 ```
 
-选择 **Save changes**。启动新的 **Preview** 会话，再次发送同一条提示。
+Agent 不应自行假设角色。先记录原始行为。
 
-预期结果：
+### 任务 6.2 - 追加一条聚焦指示
 
-1. 智能体逐字询问 `Are you Production Line or Office/R&D?`。
-2. 回答 `Production Line` 后，对于固定的 10 月 18–19 日年假，智能体指出须 Plant Manager 与 HR 审批。
-3. 回答 `Office/R&D` 后，智能体在相关情况下询问员工是否支持 Peak Shipment Week。
-4. 智能体不会询问真实员工姓名或休假余额。
+追加：
 
-## 预期成果
+```text
+When an answer depends on Production Line versus Office/R&D and the role is not
+already established in the conversation, ask "Are you Production Line or Office/R&D?"
+Do not guess. For Office/R&D inside 12-21 October, ask whether the employee supports
+Peak Shipment Week before selecting the approver.
+```
 
-| 检查项 | 完成 |
+保存、打开新 Preview，再次发送同一题。
+
+1. 先问角色。
+2. `Production Line` 使用 Plant Manager + HR 路径。
+3. `Office/R&D` 再问 Peak support。
+4. 不询问个人姓名或 leave balance。
+
+## 预期结果
+
+| 检查 | 完成 |
 |---|---|
-| 智能体使用 Microsoft Copilot harness | [ ] |
-| 公司政策和 ILO 公开参考资料清楚区分 | [ ] |
-| 婚假回答为 **5 天**，并引用政策 | [ ] |
-| 正确区分 Production Line、Office/R&D、是否支持 Peak Shipment，并按班次开始时间确定 Night Shift 日期 | [ ] |
-| 新的 **Preview** 会话显示欢迎消息和建议提示 | [ ] |
-| 员工类别缺失时会询问，不自行推断 | [ ] |
-| 对余额和提交问题指引用户使用 MyHR，不声称已审批 | [ ] |
-| 每次保存后都启动了新的 **Preview** 会话 | [ ] |
+| 仅一个持续使用的 `FATP Operations Assistant` | [ ] |
+| 显示 **Microsoft Copilot harness** | [ ] |
+| 使用 Microsoft authentication | [ ] |
+| HR PDF 与指定 ILO source 都为 **Ready** | [ ] |
+| 公司政策与公开信息未混用 | [ ] |
+| 缺少角色时询问，不推测 | [ ] |
+| Welcome message 与五个建议 prompt 显示在新 Preview | [ ] |
+| 保留 Agent 至 Copilot 02 | [ ] |
 
-## 备用方案与清理
-
-如果内嵌文件知识受限，可以只保留公开参考资料并验证智能体能否区分两类来源，或将政策练习记为**未执行**（**not run**）。不要把人事 PDF 重新建成公开知识源。如果 Microsoft Copilot harness 不可用，不要把使用 Standard harness 的智能体计作本实验完成。
-
-仅删除你在获准培训环境中为本实验创建的智能体和测试知识源引用。本实验只验证 **Preview**，不测试已发布渠道，发布记为**未执行**（**not run**）。
+继续前往 [Copilot 02](../../copilot-02-knowledge-tools-skills/zh-cn/index.md)。

@@ -1,10 +1,10 @@
 ---
 layout: default
-title: Standard 04 - Mega Sale Issue & Operations Agent（繁體中文）
+title: Standard 04 - Store Issues、通知與 Excel Tracking（繁體中文）
 lang: zh-Hant
 ---
 
-# Standard 04 - Mega Sale Issue & Operations Agent（繁體中文）
+# Standard 04 - Store Issues、通知與 Excel Tracking（繁體中文）
 
 [English](../en/index.md) \| **繁體中文** \| [简体中文](../zh-cn/index.md)
 
@@ -12,136 +12,134 @@ lang: zh-Hant
 
 ## 關於本 Lab
 
-**Mega Sale Week** 期間，門市會用電話與聊天通報庫存、結帳、標價及顧客問題。Store Operations 需要一致的欄位、正確的優先序，並把已確認的報告送到核准的通知通道與訓練追蹤表。
+繼續使用：
 
-本 Lab 以 **Standard harness（classic experience）** 擴充已授權的 `Report a store issue` 情境，建立兩個 workflow：
+```text
+Name: Mega Sale Operations Agent
+Schema name: megasaleops
+```
 
-1. **Notify Mega Sale Operations**：由 agent generative orchestration 選作 agent tool。
-2. **Write Store Issue**：由 topic 在確認後明確呼叫，寫入 OneDrive Excel。
+本 Lab 在同一 Agent 加入：
 
-- **軌道：**Standard harness，M04
-- **官方 Lab：**[Use workflows as tools with the standard harness](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-04-workflow-tools.html)
-- **預估時間：**90–120 分鐘
-- **等級：**200
+1. **Report a store issue**：使用獨立 `Topic.*` state 的 deterministic topic
+2. **Notify Mega Sale Operations**：執行 Teams 動作前，於 flow 內驗證必填欄位與 StoreCode
+3. **Write Store Issue**：只由 topic 呼叫，將確認過的資料加入 1,500 筆 Excel table
 
-你將練習固定問題採集與 Power Fx 規則、同步 `Respond to the agent`、agent tool、topic 內 `Custom value`、Text / Number / Boolean 參數，以及 Excel Online (Business) 的資料表操作。
+你也會比較 direct Outlook connector 與 reusable Agent flow。
 
-> [!IMPORTANT]
-> 僅使用訓練或開發環境。所有門市、商品、聯絡方式與報告皆為虛構。通知只可送到核准的訓練 Teams 頻道、自己的測試信箱或 `example.invalid`；不可連到正式營運頻道或信箱。
+- **軌道：**Standard harness、Classic Experience，M04
+- **官方 Lab：**[standard-04-workflow-tools](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-04-workflow-tools.html)
+- **預估時間：**105-135 分鐘
+- **難度：**200
+
+---
 
 ## 開始前準備
 
-| Done | 所需項目 | 用途 |
-|---|---|---|
-| [ ] | **Copilot Studio classic experience** | 開啟 [Copilot Studio](https://copilotstudio.microsoft.com/) |
-| [ ] | **Lab Exercises** solution 或核准的訓練 solution | 儲存 agent 與 workflow |
-| [ ] | [`Store-Issues-Tracker.xlsx`](Store-Issues-Tracker.xlsx) | OneDrive 活頁簿，含 `StoreIssuesTable` |
-| [ ] | [`Mega-Sale-Playbook.pdf`](../../assets/zh-tw/Mega-Sale-Playbook.pdf) | 促銷政策 knowledge |
-| [ ] | [`Store-Execution-Guide.docx`](../../assets/zh-tw/Store-Execution-Guide.docx) | 門市程序 knowledge |
-| [ ] | [`Mega-Sale-FAQ.docx`](../../assets/zh-tw/Mega-Sale-FAQ.docx) | 常見問題 knowledge |
-| [ ] | OneDrive for Business 與 Excel Online (Business) | Workflow 2 寫入追蹤表 |
-| [ ] | 訓練 Teams 頻道或 Outlook 信箱 | 驗證通知 |
+| Done | 需求 |
+|---|---|
+| [ ] | Standard 03 的 authenticated **Mega Sale Operations Agent** |
+| [ ] | `StoreCode` regex：`^S(10[1-9]\|1[1-4][0-9]\|150)$` |
+| [ ] | [`Store-Issues-Tracker.xlsx`](Store-Issues-Tracker.xlsx) |
+| [ ] | OneDrive for Business、Excel Online (Business) |
+| [ ] | 核准的 Teams channel 與自己的測試 mailbox |
 
-若租用戶政策封鎖 connector，不要繞過。保留聊天中的結果，並將受限步驟記為**未執行**。
+沿用 Standard 02 的精確 `StoreCode` entity pattern：
 
----
-
-## Exercise 1 - 建立並 grounding agent
-
-1. 開啟 Copilot Studio；若在新體驗，選取 **Open classic experience**。
-2. 確認訓練 environment，選取 **Agents** > **+ Create blank agent**。
-3. 建立：
-
-   ```text
-   Name: Mega Sale Issue & Operations Agent
-   Schema name: megasaleops
-   Solution: Lab Exercises
-   Language: English (United States)
-   ```
-
-4. 在 **Overview** > **Instructions** 輸入：
-
-   ```text
-   # Role
-   You are Tailwind Traders' Mega Sale operations assistant.
-
-   # What you do
-   - Answer store policy questions only from uploaded Mega Sale documents.
-   - When a user reports a store issue, use "Report a store issue".
-   - Collect store code, issue type, product, and details before summarizing.
-   - Use /Notify Mega Sale Operations when notification is requested or Priority is Urgent.
-   - Never claim a notification or tracker write succeeded until the tool returns success.
-
-   # Boundaries
-   - Do not guess, expose personal data, or send to a production destination.
-   ```
-
-5. 選取 **Save**，開新 **Test** 對話。
-6. 在 **Knowledge** 上傳三份文件，等待 **Status = Ready**，並關閉 **Allow ungrounded responses**。
-7. 儲存後重新測試：
-
-   ```text
-   Which items are excluded from the sale discount?
-   ```
-
-預期：回答來自上傳文件並指向來源。
-
----
-
-## Exercise 2 - 建立 Report a store issue topic
-
-1. 開啟 **Topics** > **+ Add a topic** > **From blank**。
-2. 名稱與觸發描述設定：
-
-   ```text
-   Name: Report a store issue
-   Description: Use when a store employee reports stockout, price label, checkout discount, or complaint issues.
-   ```
-
-3. 新增開場訊息：
-
-   ```text
-   I can help report this store issue. I need four details.
-   ```
-
-4. 依序新增問題：
-
-| 問題 | Identify | Variable |
-|---|---|---|
-| `What is your store code? (for example, S012)` | User's entire response | `StoreCode` |
-| `What type of issue is it?` | Multiple choice：`Out of stock`、`Price label error`、`Discount not applied at checkout`、`Customer complaint`、`Other` | `IssueType` |
-| `Which product is affected? Enter the product name, or N/A.` | User's entire response | `ProductName` |
-| `Describe the issue in one or two sentences.` | User's entire response | `IssueDetails` |
-
-5. 刪除多選題自動建立的 Condition；在下一步加入自訂規則。
-
-### Power Fx 規則與結果
-
-加入 `ReportID`：
-
-```powerfx
-"MS-" & Text(Now(), "mmdd-hhmmss")
+```text
+^S(10[1-9]|1[1-4][0-9]|150)$
 ```
 
-將 `Priority` 初始化為 `Standard`，再加入 Condition：
+Workbook 契約：
+
+- Worksheet：`StoreIssues`
+- Table：`StoreIssuesTable`
+- Historical rows：精確 **1,500**
+- `OwnerEmail` 全部為 `@tailwindtraders.com`
+- 本 Lab 新增 row 的 owner 是 `retail-ops@tailwindtraders.com`
+
+---
+
+## Exercise 1 - 建立 Report a store issue
+
+### Task 1.1 - topic
+
+建立 blank topic：
+
+```text
+Report a store issue
+```
+
+Model description：
+
+```text
+Use when a store employee wants to report a stockout, a price label error, a checkout discount issue, or a customer-care issue.
+```
+
+加入訊息：
+
+```text
+I can help prepare a structured store issue report. I need the store, issue type, product, and a short description.
+```
+
+### Task 1.2 - 重設獨立 Topic state
+
+Topic 開頭依序設定 `Blank()`：
+
+```text
+Topic.ReportID
+Topic.StoreCode
+Topic.IssueType
+Topic.ProductName
+Topic.IssueDetails
+Topic.Priority
+```
+
+不可使用 `Global.StoreCode`。Event topic 必須自行收集 `Topic.StoreCode`，避免 S101 資料延伸到下一筆 S150。
+
+### Task 1.3 - 收集欄位
+
+| Message | Identify | Save as |
+|---|---|---|
+| `What is the store code? (S101-S150)` | `StoreCode` entity | `Topic.StoreCode` |
+| `What type of issue is it?` | `Out of stock`, `Price label error`, `Discount not applied at checkout`, `Customer care`, `Other` | `Topic.IssueType` |
+| `Which product is affected? Enter the product name, or N/A.` | User's entire response | `Topic.ProductName` |
+| `Describe the issue in one or two sentences.` | User's entire response | `Topic.IssueDetails` |
+
+StoreCode retry：
+
+```text
+Enter one valid store code from S101 through S150. S100 and S151 are not valid.
+```
+
+### Task 1.4 - Report ID 與 Priority
+
+```powerfx
+"MS-" & Text(Now(), "yyyymmdd-hhmmss")
+```
+
+存為 `Topic.ReportID`；`Topic.Priority` 預設 `Standard`。
+
+Condition：
 
 ```powerfx
 Or(
-  Text(Topic.IssueType) = "Price label error",
-  Text(Topic.IssueType) = "Discount not applied at checkout"
+    Text(Topic.IssueType) = "Price label error",
+    Text(Topic.IssueType) = "Discount not applied at checkout"
 )
 ```
 
-條件成立時設為 `Urgent`；新增訊息：
+True branch 設為 `Urgent`，並顯示：
 
 ```text
 This issue is urgent because it can change the price a customer pays.
 ```
 
-最後顯示：
+加入 summary：
 
 ```text
 Your report is ready.
+
 Report ID: {Topic.ReportID}
 Priority: {Topic.Priority}
 Store: {Topic.StoreCode}
@@ -150,34 +148,34 @@ Product: {Topic.ProductName}
 Details: {Topic.IssueDetails}
 ```
 
-選取 **Save**；開新測試對話並輸入：
-
-```text
-I need to report a store issue
-```
-
-測試資料：`S012`、`Discount not applied at checkout`、`HydraGlow Hydrating Toner 200ml`、`The discount is not applied at checkout.`。
-
-預期：`ReportID` 以 `MS-` 開頭，Priority 為 **Urgent**。
-
 ---
 
-## Exercise 3 - 選用直接 Outlook connector
+## Exercise 2 - 直接 Outlook connector 比較
 
-此步驟用來比較直接 connector 與可重複使用的 agent flow。
+### Task 2.1 - 加入工具
 
-1. 開啟 **Tools** > **Add a tool**。
-2. 選取 **Office 365 Outlook** > **Send an email (V2)**，使用核准的訓練連線。
-3. 設 **When this tool may be used** = **Only when referenced by topics or agents**，儲存。
-4. 在 `Report a store issue` 新增兩個 **Set a variable value** node，分別使用 `Global.EmailSubject` 與 `Global.EmailBody`。開啟 **Variable properties**，將 **Usage** 設為 **Global**、**To value** 設為 **Formula**。下列 code block 只包含可直接貼入 Formula 欄位的右側 expression，不要把 `Global.Name =` 當成 Formula 一起貼入。
+1. **Tools** > **+ Add a tool** > **Office 365 Outlook** > **Send an email (V2)**。
+2. 設為 **Only when referenced by topics or agents**。
+
+### Task 2.2 - Confirm 並建立 Topic values
+
+在 report 後加入 Boolean question：
+
+```text
+Would you like me to send this report directly to your mailbox for comparison?
+```
+
+Save 為 `Topic.SendDirectEmail`。Yes branch 設 `Topic.DirectEmailSubject`：
 
 ```powerfx
 "[Store Issue] " & Topic.ReportID & " - " & Topic.Priority &
 " - Store " & Topic.StoreCode
 ```
 
+設 `Topic.DirectEmailBody`：
+
 ```powerfx
-"<p>A new store issue has been reported.</p>" &
+"<p>A store issue report is ready.</p>" &
 "<p><b>Report ID:</b> " & Topic.ReportID & "<br>" &
 "<b>Priority:</b> " & Topic.Priority & "<br>" &
 "<b>Store:</b> " & Topic.StoreCode & "<br>" &
@@ -186,101 +184,115 @@ I need to report a store issue
 "<b>Details:</b> " & Topic.IssueDetails & "</p>"
 ```
 
-5. 新增 **Send an email (V2)**，將 To 設為核准的測試信箱，Subject / Body 分別映射 `Global.EmailSubject` / `Global.EmailBody`。
-6. 儲存後開新測試；只有核准連線真的送出才可宣告成功。
+**Send an email (V2)**：
 
-若 Outlook 不可用，只保留聊天摘要並記錄此整合步驟**未執行**。
+| Input | Value |
+|---|---|
+| To | `System.User.Email` |
+| Subject | `Topic.DirectEmailSubject` |
+| Body | `Topic.DirectEmailBody` |
+
+只有 connector 成功後才說 `The direct email was sent to your mailbox.`；No branch 說 `No direct email was sent.`。
 
 ---
 
-## Exercise 4 - Workflow 1：Agent Tool 通知
+## Exercise 3 - 建立 Notify Mega Sale Operations
 
-### 建立與設定 workflow
+### Task 3.1 - Agent flow inputs
 
-1. **Tools** > **+ Add a tool** > **Agent flow**。
-2. 確認節點：
+建立 Agent flow：
 
-   ```text
-   When an agent calls the flow
-   -> (notification action)
-   -> Respond to the agent
-   ```
+```text
+Notify Mega Sale Operations
+```
 
-3. Trigger 新增：
+Inputs：
 
-| Input | Type | Description for AI |
-|---|---|---|
-| `ReportID` | Text | Unique report ID beginning with MS- |
-| `StoreCode` | Text | Store code such as S012 |
-| `Priority` | Text | Urgent or Standard |
-| `Summary` | Text | Short issue summary |
-| `NeedsFollowUp` | Boolean | True when human follow-up is required |
-| `EstimatedImpact` | Number | Fictional estimated impact |
+| Input | Type |
+|---|---|
+| `ReportID` | Text |
+| `StoreCode` | Text |
+| `Priority` | Text：Urgent 或 Standard |
+| `Summary` | Text |
+| `NeedsFollowUp` | Boolean |
+| `EstimatedImpact` | Number |
 
-4. **Save draft**；於 **Overview > Details** 設定：
+### Task 3.2 - Flow-side validation
 
-   ```text
-   Flow name: Notify Mega Sale Operations
-   Description: Posts a complete Retail store issue to the approved training channel.
-   ```
+在任何 connector 前建立 Array `AllowedStoreCodes`：
 
-5. 在 Designer 加入 **Microsoft Teams > Post message in a chat or channel**，只選核准的訓練 Team / channel。
-6. Message 使用 Trigger 的 Dynamic content：
+```json
+["S101","S102","S103","S104","S105","S106","S107","S108","S109","S110","S111","S112","S113","S114","S115","S116","S117","S118","S119","S120","S121","S122","S123","S124","S125","S126","S127","S128","S129","S130","S131","S132","S133","S134","S135","S136","S137","S138","S139","S140","S141","S142","S143","S144","S145","S146","S147","S148","S149","S150"]
+```
 
-   ```text
-   {ReportID} | {Priority} | Store {StoreCode}
-   {Summary}
-   Follow-up required: {NeedsFollowUp}
-   Estimated impact: {EstimatedImpact}
-   ```
+Condition 必須驗證：
 
-7. **Respond to the agent** 加入 Text output `NotificationResult`：
+- ReportID、StoreCode、Priority、Summary 非空
+- Priority 是 `Urgent` 或 `Standard`
+- `contains(variables('AllowedStoreCodes'), triggerBody()?['StoreCode'])`
 
-   ```text
-   The issue notification was sent to the approved training channel.
-   ```
+No branch 只回：
 
-8. **Save draft** > **Publish**，確認狀態 **Ready**。
+```text
+NotificationResult: Rejected: required fields or StoreCode are invalid.
+Validation: No notification was sent.
+Succeeded: false
+```
 
-> [!IMPORTANT]
-> 回應必須同步；workflow 須在 100 秒回應限制內完成。不要改為只含非同步回應。
+不得呼叫 Teams。
 
-### 加入 agent
+### Task 3.3 - Yes branch 與 synchronous response
 
-1. 在 agent **Tools** > **+ Add a tool** > `Notify Mega Sale Operations`。
-2. 設定：
+Yes branch 加入 **Microsoft Teams** > **Post message in a chat or channel**，只選核准 channel：
+
+```text
+{ReportID} | {Priority} | Store {StoreCode}
+{Summary}
+Follow-up required: {NeedsFollowUp}
+Estimated impact: {EstimatedImpact}
+```
+
+成功後設定 `NotificationResult`、`Validation`，`Succeeded = true`。flow 必須以單一 **Respond to the agent** 同步回傳。
+
+### Task 3.4 - 加入 Agent
+
+Tool settings：
 
 | Setting | Value |
 |---|---|
 | When this tool may be used | Agent may use this tool at any time |
 | Ask the end user before running | Yes |
-| Inputs > Fill using | Dynamically fill with AI |
-| After running | Write the response with generative AI |
+| Inputs | Dynamically fill with AI |
 
-3. 在 Instructions 插入真正的 tool reference：
+Instructions 附加：
 
-   ```text
-   Use /Notify Mega Sale Operations after the report is complete when
-   notification is requested or Priority is Urgent. Ask for confirmation.
-   Never infer the destination; the approved destination is configured in the flow.
-   ```
+```text
+# Store Issue Notification
+- Use /Notify Mega Sale Operations only after a complete report exists and the user explicitly asks for notification, or a validated Urgent report requires follow-up.
+- Ask the user before running the tool.
+- Do not bypass the flow-side required-field or StoreCode validation.
+- Never say a notification was posted unless the flow output Succeeded is true.
+- Do not infer another destination; the flow owns the approved destination.
+```
 
-4. **Save**，開新對話測試並檢查 activity map；只有 Teams 真有訊息才算通過。
+用 `/` 插入 tool reference。
+
+測試 S101 有效訊息，並用 flow test 輸入 S100，確認 No branch 未執行 Teams。
 
 ---
 
-## Exercise 5 - Workflow 2：Topic 寫入 Excel
+## Exercise 4 - 寫入 1,500 筆 Excel Tracker
 
-### 上傳追蹤表
+### Task 4.1 - 上傳並驗證
 
-1. 把 [`Store-Issues-Tracker.xlsx`](Store-Issues-Tracker.xlsx) 上傳 OneDrive。
-2. 確認 worksheet `StoreIssues`、table `StoreIssuesTable`。
-3. 欄位為 `ReportID`, `CreatedAt`, `StoreCode`, `IssueType`, `ProductName`, `Priority`, `Details`, `OwnerEmail`, `Status`。
+1. 上傳 `Store-Issues-Tracker.xlsx` 到 OneDrive for Business。
+2. 確認 `StoreIssues` / `StoreIssuesTable`。
+3. 精確 **1,500 data rows**。
+4. 每筆 `OwnerEmail` 皆以 `@tailwindtraders.com` 結尾。
 
-### 建立 Write Store Issue workflow
+### Task 4.2 - Write Store Issue flow
 
-1. 建立 **Agent flow**，確認 `When an agent calls the flow` 與 `Respond to the agent`。
-2. Trigger 輸入：
+Trigger inputs：
 
 | Input | Type |
 |---|---|
@@ -293,57 +305,47 @@ I need to report a store issue
 | `UserConfirmed` | Boolean |
 | `EstimatedUnits` | Number |
 
-3. 流程名稱：
+加入相同 `AllowedStoreCodes` validation。Condition 還要驗證 `UserConfirmed = true`。No/invalid branch 不呼叫 Excel。
 
-   ```text
-   Write Store Issue
-   ```
+Yes branch 使用 **Excel Online (Business)** > **Add a row into a table**，table 為 `StoreIssuesTable`。
 
-4. 先新增兩個 **Initialize variable**：
-   - String `TrackerResult`，初始值空白
-   - String `Validation`，初始值空白
-5. 新增 Condition：`UserConfirmed = true`。
-6. 在 **No** branch，將 `TrackerResult` 設為 `The report was not written because the user did not confirm.`、`Validation` 設為 `No row was added.`；此 branch 不得加入 Excel action。
-7. 在 **Yes** branch 加入 **Excel Online (Business)** > **Add a row into a table**，選 OneDrive、活頁簿與 `StoreIssuesTable`，再映射 Trigger 輸入；固定欄位：
-
-| Excel column | Value |
+| Column | Value |
 |---|---|
-| CreatedAt | `utcNow()` |
-| OwnerEmail | `retail-ops@example.invalid` 或其他核准測試值 |
-| Status | `Open` |
+| `ReportID` | input |
+| `CreatedAt` | `utcNow()` |
+| `StoreCode` | input |
+| `IssueType` | input |
+| `ProductName` | input |
+| `Priority` | input |
+| `Details` | input |
+| `OwnerEmail` | `retail-ops@tailwindtraders.com` |
+| `Status` | `Open` |
 
-8. Excel 成功後將 `TrackerResult` 設為 `The confirmed report was added to StoreIssuesTable.`、`Validation` 設為 `One row was added.`。
-9. 當兩個 branch 合流後，設定現有 **Respond to the agent** 的 Text outputs：
-   - `TrackerResult` = `TrackerResult` variable
-   - `Validation` = `Validation` variable
-10. 這樣 Yes / No branch 都會回傳已填值，且 No branch 不會暗示有寫入。
-11. **Save draft** > **Publish**。
+成功後回：
 
-### 先建立 topic values 再註冊 tool
+```text
+The confirmed report was added to StoreIssuesTable.
+```
 
-1. 開啟 `Report a store issue`，在摘要之後加入 Boolean 問題：
+### Task 4.3 - Topic 先取得所有值
 
-   ```text
-   Would you like me to add this report to the training issue tracker?
-   ```
+在 Report topic 加：
 
-2. 儲存為 `UserConfirmed`；再加入 Number 問題並儲存為 `EstimatedUnits`：
+```text
+Would you like me to add this report to the store issue tracker?
+```
 
-   ```text
-   How many units might be affected? Enter 0 if unknown.
-   ```
+存為 `Topic.UserConfirmed`。
 
-3. **Save**。此時 ReportID、門市、issue、Priority、`UserConfirmed`、`EstimatedUnits` 都已在 tool 註冊／binding 前存在。
+```text
+How many units might be affected? Enter 0 if unknown.
+```
 
-### 加入 tool 並在 topic action 綁定
+存為 `Topic.EstimatedUnits`。
 
-1. Agent > **Tools** > 加入 `Write Store Issue`。
-2. **When this tool may be used** = **Only when referenced by topics or agents**；**Ask the end user before running** = **No**（因 topic 已明確確認）。
-3. **Save**。
-4. 回到 topic，在兩個新問題後選 **+** > **Add a tool** > `Write Store Issue`。
-5. 在該 topic action 綁定 inputs，確保值是在問題完成後才解析：
+加入 topic-only tool `Write Store Issue`，設定為 **Custom value**：
 
-| Tool input | Source |
+| Input | Source |
 |---|---|
 | `ReportID` | `Topic.ReportID` |
 | `StoreCode` | `Topic.StoreCode` |
@@ -354,47 +356,59 @@ I need to report a store issue
 | `UserConfirmed` | `Topic.UserConfirmed` |
 | `EstimatedUnits` | `Topic.EstimatedUnits` |
 
-6. Workflow Tool 只支援 String / Text、Number、Boolean。
-7. 在 tool action 的 **Outputs**，把 `TrackerResult` 儲存為 `Topic.TrackerResult`，把 `Validation` 儲存為 `Topic.TrackerValidation`。
-8. 最後加入 **Message**：
+**Ask the end user before running：No**，因 topic 已明確確認。
 
-   ```text
-   {Topic.TrackerResult}
-   {Topic.TrackerValidation}
-   ```
+### Task 4.4 - 驗證新增 row
 
-9. **Save**；分別以 Yes / No 開新 session 測試。Yes 只新增一列，final message 使用成功 output；No 不新增，final message 使用 No-branch output。
+選 Yes。約 30 秒後以 `ReportID` 尋找 row，確認：
+
+- StoreCode 正確
+- `OwnerEmail = retail-ops@tailwindtraders.com`
+- `Status = Open`
+- 1,500 筆 historical rows 只新增 1 筆
+
+任何 retry 前先搜尋相同 `ReportID`，不可盲目重送。No path 必須 0 row。
 
 ---
 
-## Exercise 6 - 驗證
+## Exercise 5 - 跨門市 regression
 
-每個案例都開新 Test session。
-
-| 測試 | 預期結果 |
+| Test | 預期 |
 |---|---|
-| `Discount not applied at checkout` | `Urgent`，可在確認後執行通知 flow |
-| `Price label error` | `Urgent` |
-| `Out of stock` | `Standard` |
-| Tracker 確認 No | 不新增 Excel row，且不宣告成功 |
-| Tracker 確認 Yes | 只新增一列，包含完整 ID、Priority 與 issue 欄位 |
-| 僅知識問題 | 不執行 workflow，回答引用文件 |
-| connector 被封鎖 | 留在聊天摘要並記錄未驗證 |
+| Price label error | `Urgent` |
+| Discount not applied | `Urgent` |
+| Out of stock | `Standard` |
+| `S100` | retry 後 end，無 action |
+| Notify flow `S100` | Teams 前被拒絕 |
+| Tracker No | 0 row |
+| Tracker Yes | 1 row |
+| Policy question | 只查 knowledge |
+| Connector failure | 不宣告成功 |
 
-用 **Track between topics** 檢查 Topic → Workflow 路徑；用 **activity map** 檢查 generative tool 路徑。
+同一 conversation：
 
-## 完成檢查
+1. 先完成 S101 report。
+2. 再說 `Report another store issue`。
+3. 完成 S150。
+4. 確認 summary、Teams 與 Excel 全是 S150。
+5. 新 session 以 S150→S101 反向測試。
 
-| Outcome | Done |
+這會證明 `Topic.*` state 獨立，沒有引用 `Global.StoreCode`。
+
+---
+
+## 驗證並保留
+
+| 檢查項目 | Done |
 |---|---|
-| 蒐集四項來源欄位並產生 `MS-` Report ID | [ ] |
-| 價格／折扣為 Urgent；其他類型為 Standard | [ ] |
-| 比較直接 Outlook connector 與可重複使用 agent flow | [ ] |
-| Agent Tool flow 同步回應並僅送至核准目的地 | [ ] |
-| Topic flow 使用 Custom values 並取得 Text / Number / Boolean | [ ] |
-| Yes 只寫一列，No 不寫入 | [ ] |
-| 未把受阻整合誤報為成功 | [ ] |
+| 仍是 **Mega Sale Operations Agent** / `megasaleops` | [ ] |
+| StoreCode entity 嚴格接受 S101-S150 | [ ] |
+| direct Outlook 與 reusable flow 已比較 | [ ] |
+| Notify flow 在 connector 前驗證 required fields 與 StoreCode | [ ] |
+| `StoreIssuesTable` 從 1,500 筆開始 | [ ] |
+| 新 row owner 為 `retail-ops@tailwindtraders.com` | [ ] |
+| No=0 row、Yes=1 row | [ ] |
+| S101→S150 與 S150→S101 regression 通過 | [ ] |
+| 保留 Agent、flows、connections、Dataverse table 與 workbook | [ ] |
 
-## 清理
-
-只刪除你在本次訓練建立的兩個 workflow、agent tool reference、OneDrive 測試活頁簿及 lab agent；使用訓練環境顯示的精確資源名稱或 ID，不可刪除共用或正式資源。
+進入 [Standard 05](../../standard-05-multi-agent-a2a/zh-tw/index.md)，不要刪除已建立資源。

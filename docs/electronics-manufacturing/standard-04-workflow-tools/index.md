@@ -1,14 +1,14 @@
 ---
 layout: default
-title: Standard 04 - Factory Incident and Escalation Agent
+title: Standard 04 - Add FATP Incident Tools and Workflows
 lang: en
 ---
 
-# Standard 04 - Factory Incident & Escalation Agent
+# Standard 04 - Add FATP Incident Tools and Workflows
 
 **M04 · Standard harness · classic experience**
 
-Collect a structured line incident, compare a direct Outlook connector with an agent flow, and write confirmed reports to Excel.
+Add incident intake, a direct Outlook comparison, an agent-selected notification flow, and a confirmed Excel write to the same agent.
 
 - Choose a language for the full lab, or return to the Electronics Manufacturing hub in the same language.
 - 請選擇完整 Lab 的語言，或返回相同語言的 Electronics Manufacturing 首頁。

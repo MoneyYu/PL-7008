@@ -1,16 +1,16 @@
 ---
 layout: default
-title: Standard 01 - Mega Sale Info Agent
+title: Standard 01 - Create the Mega Sale Operations Agent
 lang: en
 ---
 
-# Standard 01 - Mega Sale Info Agent
+# Standard 01 - Create the Mega Sale Operations Agent
 
-**M01 · Standard harness · classic experience**
+**M01 · Standard harness · Classic Experience**
 
-Create an agent from a template and from scratch, add public website knowledge, then test on the Demo website.
+Observe one template, then build and retain the single **Mega Sale Operations Agent** used throughout Standard Labs 01-05. Ground it in the GOV.UK consumer rights site and publish it to the Demo website.
 
-- Choose a language for the full lab, or return to the Retail hub in the same language.
+- Choose a language for the complete lab, or return to the Retail hub in the same language.
 - 請選擇完整 Lab 的語言，或返回相同語言的 Retail 首頁。
 - 请选择完整实验的语言，或返回相同语言的 Retail 首页。
 

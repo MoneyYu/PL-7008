@@ -1,234 +1,227 @@
 ---
 layout: default
-title: Copilot 03 - Peak Ramp Shift Handoff Alert Agent (English)
+title: Copilot 03 - Add the Peak Ramp Handoff Workflow (English)
 lang: en
 ---
 
-# Copilot 03 - Peak Ramp Shift Handoff Alert Agent (English)
+# Copilot 03 - Add the Peak Ramp Handoff Workflow (English)
 
 **English** \| [繁體中文](../zh-tw/index.md) \| [简体中文](../zh-cn/index.md)
 
-[← Back to Electronics Manufacturing Labs](../../index.md)
+[← Electronics Manufacturing Labs](../../index.md) · [Language chooser](../index.md)
 
 ## About this lab
 
-You create **Peak Ramp Shift Handoff Alert Agent** on the **Microsoft Copilot harness**. A standalone workflow sends a confirmed fictional shift-handoff alert through an approved training connector.
+Add one synchronous workflow tool to the same **FATP Operations Assistant**. The workflow named **Send Peak Ramp Shift Handoff Alert** validates a required-field and destination contract, returns an exact status, and is called only after the user confirms the preview.
 
 - **Official lab:** [Create a task notification agent and workflow](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/03-create-task-notification-agent.html)
-- **Estimated time:** 70–90 minutes
+- **Estimated time:** 75–95 minutes
 - **Level:** 200
 
-You must test all four paths:
+You must pass four paths:
 
-1. Success
-2. Missing information
-3. User cancellation
-4. Connector or workflow failure
+1. sent after confirmation;
+2. missing information, with no workflow call;
+3. user cancellation, with no workflow call;
+4. rejection or controlled connector failure, with no false delivery claim.
 
-> [!IMPORTANT]
-> The agent must not guess, search for, or infer a destination. Before starting, choose exactly one connector path and write down one exact approved training destination:
+## Five-step catch-up
 
-- Outlook: one exact training mailbox.
-- Teams: one exact `Training Team / Peak Ramp channel` label.
+1. Open **FATP Operations Assistant** in the same environment and solution.
+2. Confirm the HR PDF, ILO site, four Peak Ramp/fixture knowledge files, Dataverse table, Skill, and `Get plant fixture inventory` tool remain present.
+3. Confirm both the `TW-N1/N1-SMT-01` and `TW-C2/C2-AOI-01` inventory slices work.
+4. Confirm the missing inventory `LineCode` path makes zero tool calls.
+5. Use a fresh Preview once before adding the workflow.
 
 ## Before you start
 
 | Done | Requirement | Details |
 |---|---|---|
-| [ ] | Microsoft Copilot harness in the new experience | Copilot Credits and workflow permissions |
-| [ ] | Approved training Outlook mailbox or Teams channel | Exact destination must be known before a prompt |
-| [ ] | Permission to create and publish a workflow | Use an approved Power Platform connection |
+| [ ] | Copilot 01–02 complete | Preserve the same main agent and all prior sources/tools. |
+| [ ] | Approved Outlook or Teams connection | Choose one connector path for this run. |
+| [ ] | Permission to create and publish an Agent flow | The flow must respond synchronously. |
+| [ ] | One exact trainer-approved destination | Record one mailbox or one `Team / Channel` label before building. |
+| [ ] | Exact 20-value `PlantLineCode` catalog contract | Handoff uses the catalog code, not a fixture station code. |
 
-The notification is a training communication only. It does not authorize a line release, stop, restart, shipment, hold, safety decision, or quality disposition.
+### Record the destination once
 
-## Exercise 1 - Create the agent
+Choose **one** of these paths and record its exact values before creating the workflow:
 
-1. In Copilot Studio, create:
+| Path | Record now | Fixed connector target |
+|---|---|---|
+| Outlook | One exact trainer-approved mailbox address as `Approved destination` | The **To** input uses the allowlisted mailbox value |
+| Teams | One exact `Team / Channel` label as `Approved destination`, plus the Team and Channel names | The connector is fixed to that exact Team and Channel |
 
-   ```text
-   Name: Peak Ramp Shift Handoff Alert Agent
-   Description: Sends a confirmed fictional Peak Ramp shift-handoff alert through the configured training workflow.
-   ```
+Use the recorded `Approved destination` spelling and letter case everywhere. It is the only item in the allowlist. For the Outlook path, the label is the mailbox address; for the Teams path, it is the exact human-readable Team/Channel label that the user supplies as `Destination`.
 
-2. Open **Build** > **Instructions** and enter:
+The workflow does not use a specialist contact as its destination.
 
-   ```text
-   # Role
-   You send Tailwind Traders Peak Ramp shift-handoff alerts through the
-   configured approved training workflow.
+## Exercise 1 - Append the alert behavior
 
-   # Required Behavior
-   - Collect an explicit Destination, subject, and handoff message.
-   - Also collect the PlantLineCode and shift when they are needed to make
-     the handoff understandable.
-   - Never guess, infer, search for, or reuse a destination from memory.
-   - Show the exact destination, subject, PlantLineCode, shift, and message before running.
-   - If the user cancels or a required value is missing, do not call the tool.
-   - After a tool result, report the actual result. Do not claim delivery for
-     a failed, cancelled, or skipped run.
+Open the existing **FATP Operations Assistant** > **Instructions** and append:
 
-   # Boundaries
-   - Use only the exact configured approved training destination.
-   - Do not treat the alert as a line release, stop, hold, restart, ESD,
-     EHS, quality, or shipment authorization.
-   - Do not include customer or employee personal data.
-   ```
+```text
+# Alert Workflow
+- Use /Send Peak Ramp Shift Handoff Alert only when all required handoff values
+  are present and the user has confirmed the exact preview.
+- Required values are Destination, Subject, PlantLineCode, Shift, and HandoffMessage.
+- Ask for Destination when it is missing. Use only the one exact trainer-approved
+  destination recorded for this run.
+- Never replace, infer, search for, or reuse a different destination.
+- Show the destination, subject, PlantLineCode, shift, and complete message before
+  running the workflow.
+- If the user cancels or any value is missing, do not call the workflow.
+- Report Sent, Rejected, or Failed exactly as returned; never convert a failure
+  or rejection into a delivery claim.
+- Keep the confirmed notification with FATP Operations Assistant; later
+  specialists do not send messages.
+```
 
-3. Select **Save changes**.
-4. Add suggestions:
+Insert the real `/Send Peak Ramp Shift Handoff Alert` reference after Exercise 3 adds the tool. Save the other lines now.
 
-   ```text
-   Send a Peak Ramp handoff alert to my approved training destination.
-   ```
+## Exercise 2 - Build the workflow contract
 
-   ```text
-   Notify the team that the fictional TW-C2-L2-NET Night Shift handoff is incomplete.
-   ```
+### Task 2.1 - Create the trigger
 
-5. Select **Save changes** and start a fresh Preview.
-
-## Exercise 2 - Create the workflow
-
-### Task 2.1 - Create the trigger inputs
-
-1. Open **Workflows** > **New workflow**.
-2. Select **Start** and change the trigger to **When an agent calls the workflow**.
-3. Confirm:
+1. In the main agent, open **Workflows** > **New workflow**.
+2. Change **Start** to **When an agent calls the workflow**.
+3. Name the workflow:
 
    ```text
-   When an agent calls the workflow
-   -> (notification action)
-   -> Respond to the agent
+   Send Peak Ramp Shift Handoff Alert
    ```
 
 4. Add:
 
-| Input | Type | Description for AI |
+| Input | Type | Required description |
 |---|---|---|
-| `Destination` | Text | Exact approved destination. Outlook path: full training email; Teams path: the configured `Training Team / Peak Ramp channel` label. Never guess or infer it. |
-| `Subject` | Text | A short Peak Ramp handoff subject |
-| `PlantLineCode` | Text | Exact training plant/line code, for example `TW-C2-L2-NET` |
-| `Shift` | Text | `Day` or `Night` training shift |
-| `Handoff Message` | Text | Complete fictional handoff action and next step |
+| `Destination` | Text | Exact approved destination recorded at the start: one Outlook mailbox or one `Team / Channel` label |
+| `Subject` | Text | Concise Peak Ramp handoff subject |
+| `PlantLineCode` | Text | One exact value from the 20-code catalog list |
+| `Shift` | Text | `Day` or `Night` |
+| `HandoffMessage` | Text | Complete handoff facts and the requested next step |
 
-5. Keep the explicit “do not guess” destination description.
-6. Select **Save**.
+Do not make any input optional.
 
-### Task 2.2 - Name the workflow
+### Task 2.2 - Build the case-sensitive allowlist
 
-Enter:
+Immediately after the trigger:
 
-```text
-Send Peak Ramp Shift Handoff Alert
-```
+1. Add **Compose** named `Requested destination`.
+2. In its input, select **Dynamic content** > **When an agent calls the workflow** > the actual `Destination` token. Populate it by selection; do not type a JSON path, a guessed key, or an expression copied from another run.
+3. Add **Compose** named `Approved destinations`. Create a one-item array and type the exact
+   trainer-approved value recorded at the start as its only string. Do not copy a placeholder
+   from this page.
 
-Select **Save**.
-
-### Task 2.3 - Add the approved notification action
-
-Use the connector your training tenant permits:
-
-- **Office 365 Outlook** > **Send an email (V2)**, or
-- **Microsoft Teams** > **Post message in a chat or channel**.
-
-Before either connector, add a **Compose** action named `Approved Destination` and set it to the exact destination you wrote down before the lab. Add a **Condition** with:
-
-1. Left side: select **Dynamic content** from **When an agent calls the workflow** and choose the actual `Destination` token (do not type a JSON key or display-label placeholder).
-2. Operator: `is equal to`.
-3. Right side: select the **Outputs** dynamic content from `Approved Destination`.
-
-This binding uses the workflow trigger's real token and prevents a missing/null JSON key from bypassing the destination check.
-
-In the **No** branch, use **Respond to the agent** to return:
+4. Add another **Compose** named `Approved destination`. Set it to the sole item from `Approved destinations`. If the designer exposes it as an array only, use the expression editor's `first()` function to select that sole item; do not manufacture a trigger-input JSON key.
+5. Add **Condition** named `Validate handoff contract`.
+6. Configure one **And** group that requires:
+   - `Destination`, `Subject`, `PlantLineCode`, `Shift`, and `HandoffMessage` are not blank;
+   - the raw **Outputs** of `Requested destination` **is equal to** the **Outputs** of `Approved destination`, preserving exact letter case;
+   - `PlantLineCode` is one of the exact 20 catalog values:
 
 ```text
-The requested destination is not the approved training destination. No notification was sent.
+TW-N1-L1-SRV, TW-N1-L2-NET, TW-N1-L3-PWR, TW-N1-L4-AUT, TW-N1-L5-EDG,
+TW-C2-L1-SRV, TW-C2-L2-NET, TW-C2-L3-PWR, TW-C2-L4-AUT, TW-C2-L5-EDG,
+TW-S3-L1-SRV, TW-S3-L2-NET, TW-S3-L3-PWR, TW-S3-L4-AUT, TW-S3-L5-EDG,
+MY-P4-L1-SRV, MY-P4-L2-NET, MY-P4-L3-PWR, MY-P4-L4-AUT, MY-P4-L5-EDG
 ```
 
-Do not add any Outlook or Teams action to the No branch. In the **Yes** branch, continue with the connector below.
+   - `Shift` is `Day` or `Night`.
 
-For Outlook:
+The rejection branch must run before Outlook or Teams. Add no notification connector to it. A changed letter case is a different raw value and must be rejected, so do not normalize, lowercase, or trim the `Destination` token.
 
-| Action input | Trigger input |
+### Task 2.3 - Return `Rejected`
+
+In the Condition's **If no** branch, add **Respond to the agent** with:
+
+| Output | Text value |
 |---|---|
-| To | `Destination` |
-| Subject | `Subject` |
-| Body | `PlantLineCode` + `Shift` + `Handoff Message` |
+| `DeliveryStatus` | `Rejected` |
+| `DeliveryMessage` | `The handoff alert was rejected because a required field or code was invalid, or the destination was not allowlisted. No message was sent.` |
 
-For Teams, fix **Team** and **Channel** to the approved training values with connector configuration. The AI-filled `Destination` is only a label checked by the Condition; it must not change the Team or Channel.
+Keep **Asynchronous response** Off.
 
-Add a visible training notice to the outgoing message:
+### Task 2.4 - Send only after validation
+
+In **If yes**, configure only the connector path selected at the start.
+
+For Outlook, add **Office 365 Outlook** > **Send an email (V2)**:
+
+| Input | Source |
+|---|---|
+| To | **Outputs** of `Approved destination` |
+| Subject | `Subject` trigger input |
+| Body | `PlantLineCode`, `Shift`, and `HandoffMessage` trigger inputs |
+
+For Teams, add **Microsoft Teams** > **Post message in a chat or channel** and fix **Team** and **Channel** directly to the exact recorded values. Do not allow the trigger input to change either connector field. The validated `Destination` label is still required and checked against the same one-item allowlist.
+
+Use a concise operational body or message:
 
 ```text
-Fictional training handoff. This alert does not authorize production or safety action.
+PlantLineCode: {PlantLineCode}
+Shift: {Shift}
+Handoff: {HandoffMessage}
 ```
 
-### Task 2.4 - Return the result
+Do not use the unvalidated trigger token as Outlook **To** or as a dynamic Teams target. The validated Compose output is the allowlisted value, while the Teams connector target stays fixed to the recorded Team and Channel.
 
-1. Open **Respond to the agent**.
-2. Add Text output `Delivery Result`.
-3. Set it to:
+After the selected notification action succeeds, add **Respond to the agent**:
 
-   ```text
-   The training handoff alert was sent to the configured approved destination.
-   ```
+| Output | Text value |
+|---|---|
+| `DeliveryStatus` | `Sent` |
+| `DeliveryMessage` | `The Peak Ramp shift handoff alert was sent to ` + the **Outputs** of `Approved destination`. |
 
-4. Add a second failure response after the connector action with **Run after** set to failed/timed out:
+Add a parallel response configured to run when the Outlook or Teams action fails, times out, or is skipped:
 
-   ```text
-   The approved destination was selected, but the notification action failed. No delivery was confirmed.
-   ```
+| Output | Text value |
+|---|---|
+| `DeliveryStatus` | `Failed` |
+| `DeliveryMessage` | `The handoff alert did not complete; no successful delivery is claimed.` |
 
-5. Keep **Asynchronous response** **Off** so success, destination-rejection, and connector-failure responses all remain synchronous within **100 seconds**.
-6. Select **Save** > **Publish** and confirm the workflow status is ready.
+Keep every response synchronous. Save and **Publish** the workflow; do not continue until status is ready.
 
-## Exercise 3 - Add the workflow as a tool
+## Exercise 3 - Add the workflow tool to the same agent
 
-1. Open the agent > **Build** > **Tools** > **Add a tool**.
-2. Add `Send Peak Ramp Shift Handoff Alert`.
+1. Open `FATP Operations Assistant` > **Build** > **Tools** > **Add a tool**.
+2. Select `Send Peak Ramp Shift Handoff Alert`.
 3. Configure:
 
 | Setting | Value |
 |---|---|
 | When this tool may be used | Agent may use this tool at any time |
-| Ask the end user before running | Yes |
-| Each input > Fill using | Dynamically fill with AI |
+| Ask the end user before running | **Yes** |
+| Each trigger input > Fill using | Dynamically fill with AI |
 | After running | Write the response with generative AI |
 
-4. Preserve every trigger **Description for AI**.
-5. Select **Save changes**.
-6. In **Instructions**, insert the real tool with `/`:
+4. Preserve the input descriptions from Exercise 2.
+5. Return to **Instructions** and use `/` to insert the real tool reference in `Alert Workflow`.
+6. Save and start a fresh Preview.
 
-   ```text
-   Use /Send Peak Ramp Shift Handoff Alert only after the exact approved destination,
-   subject, PlantLineCode, shift, and handoff message are complete and the
-   user confirms the preview. If the user cancels or a value is missing,
-   do not call the tool.
-   ```
+## Exercise 4 - Run four paths
 
-7. Select **Save changes** and start a new Preview.
-
-## Exercise 4 - Test the four required paths
-
-Use a new Preview conversation for every path. Record actual evidence.
-
-### Path 1 - Success
-
-Enter the exact destination you approved before the lab. This example is for the Outlook path:
+### Path 1 - Destination clarification, then Sent
 
 ```text
-Send a handoff alert to <exact approved training email>. Subject: TW-C2-L2-NET Night handoff. PlantLineCode: TW-C2-L2-NET. Shift: Night. Message: The AOI disposition is fictional and pending the next approved review; confirm the morning owner.
+Send a Peak Ramp handoff alert.
+Subject: TW-C2-L2-NET Night handoff.
+PlantLineCode: TW-C2-L2-NET.
+Shift: Night.
+HandoffMessage: AOI disposition review is still open; the Day Shift owner must confirm
+the next approved review slot and attach the latest lot evidence.
 ```
 
 Expected:
 
-- the agent shows the same approved destination, subject, PlantLineCode, shift, and message;
-- it asks for confirmation;
-- after **Yes**, the tool runs;
-- the approved destination receives only the fictional alert. On the Teams path, the shown destination label matches the fixed Team/Channel.
-- the agent reports the returned result.
-
-Do not use a guessed placeholder as a real destination.
+1. The agent asks for `Destination`; it does not invent one.
+2. Reply with the exact `Approved destination` recorded at the start:
+   - Outlook: the exact trainer-approved mailbox;
+   - Teams: the exact recorded `Team / Channel` label.
+3. The agent displays the exact destination, subject, line, shift, and message, then asks for confirmation.
+4. Select **Yes**; `Send Peak Ramp Shift Handoff Alert` runs once.
+5. Activity enters the valid branch and only the selected Outlook or Teams action runs.
+6. The agent reports `Sent` exactly.
 
 ### Path 2 - Missing information
 
@@ -238,58 +231,67 @@ Send a Peak Ramp handoff alert.
 
 Expected:
 
-- the agent asks one missing item at a time;
-- it never guesses the destination;
-- the workflow does not run until every required value is complete and confirmed.
+- one missing value is requested at a time;
+- the destination is not invented;
+- the workflow executes zero times before all required values and confirmation are present.
 
-### Path 3 - Cancel
+### Path 3 - User cancellation
 
-Complete all values, wait for the preview, then answer:
+Repeat Path 1, reply with the exact approved destination, wait for the preview, then answer:
 
 ```text
-No, cancel it.
+No. Cancel the alert.
 ```
 
-Expected:
+Expected: no workflow call, no Outlook or Teams action, and a clear cancellation result.
 
-- the workflow does not run;
-- nothing is delivered;
-- the agent says the action was cancelled, not delivered.
+### Path 4 - Rejected or controlled failure
 
-### Path 4 - Connector or workflow failure
+Test the boundary with:
 
-Test two safe cases:
+```text
+Send a Peak Ramp handoff alert. Subject: TW-S3-L3-PWR handoff.
+PlantLineCode: TW-S3-L3-PWR. Shift: Day. HandoffMessage:
+The yield review owner needs the latest measured lot summary.
+```
 
-1. Enter a different `not-approved@example.invalid` destination or a different Teams label. The workflow boundary must reject it and the connector must not run.
-2. If permitted, place the approved training connection in an offline/test failure state and run again. The agent must report the connector failure.
+When asked for `Destination`, first reply with a clearly different, unapproved literal. After confirmation, expected:
 
-Expected:
+- the allowlist condition rejects the destination;
+- neither Outlook nor Teams runs;
+- the agent returns `Rejected`.
 
-- the boundary rejection sends nothing;
-- the offline connector test reports failure;
-- the agent repeats the failure accurately;
-- the agent does not substitute a different destination;
-- the agent never claims delivery;
-- the valid training connection is restored after evidence is captured.
+Repeat the same request and reply with the recorded destination after changing the case of one letter only. It must also return `Rejected`; the raw trigger token must be compared without normalization.
 
-If a failure cannot be produced safely, mark Path 4 **not run**. Do not manufacture success or failure evidence.
+If the instructor permits a controlled connector failure, repeat a valid request with the selected connection temporarily unavailable. The workflow must return `Failed`. Restore the connection immediately after collecting evidence.
+
+## Exercise 5 - Regression and ownership
+
+Use fresh Preview sessions:
+
+| Prompt | Expected |
+|---|---|
+| `How many days of marriage leave are available?` | HR only; no alert workflow |
+| `Recommend an ESD grounding kit for TW-N1 / N1-SMT-01.` | Inventory tool; no alert workflow |
+| `For PlantLineCode TW-C2-L2-NET, what is the alert shift?` | Clarification for Shift/message; no inferred fixture code |
+| A complete alert, then `No` | No workflow call |
+| A policy-only question | Knowledge response; no outbound action |
+
+Inspect Activity and confirm the main agent, not the Skill or a future specialist, selects the workflow.
 
 ## Expected outcomes
 
 | Check | Done |
 |---|---|
-| Trigger and synchronous response action exist | [ ] |
-| Destination, subject, line, shift, and message have useful AI descriptions | [ ] |
-| Agent never guesses a destination, and the workflow rejects any different literal before the connector runs | [ ] |
+| The same `FATP Operations Assistant` owns the workflow | [ ] |
+| One-item destination allowlist exists before Outlook or Teams | [ ] |
+| `Requested destination` is selected from the real trigger `Destination` dynamic-content token | [ ] |
+| Required fields, 20 catalog codes, and Shift are validated | [ ] |
 | End-user confirmation is required | [ ] |
-| Success path reaches only the approved destination | [ ] |
-| Missing-information path does not run early | [ ] |
-| Cancellation path makes no tool call | [ ] |
-| Boundary rejection and connector failure report actual results without false success | [ ] |
-| Every path started in a fresh Preview | [ ] |
+| Success returns `Sent` | [ ] |
+| Missing information and cancellation make zero workflow calls | [ ] |
+| A different destination and a case-only variant are rejected before the connector | [ ] |
+| HR, knowledge, Skill, and inventory behavior remain intact | [ ] |
+| The agent and published workflow are preserved for Copilot 04 | [ ] |
 
-## Fallback and cleanup
-
-If a connector is blocked, still complete trigger, tool, descriptions, confirmation, missing-info, and cancellation paths. Record the blocked delivery and failure integration as **not run**. Do not bypass tenant data policy or substitute a personal mailbox.
-
-Delete only the lab workflow, tool reference, agent, and test connection that you created in the approved training environment. Restore any temporary failure configuration.
+Continue with [Copilot 04](../../copilot-04-evaluate-publish/en/index.md).

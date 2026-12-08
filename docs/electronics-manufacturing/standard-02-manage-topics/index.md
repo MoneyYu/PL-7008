@@ -1,14 +1,14 @@
 ---
 layout: default
-title: Standard 02 - Ask HR Plant Leave Pre-check
+title: Standard 02 - Extend FATP Operations Agent with HR Topics
 lang: en
 ---
 
-# Standard 02 - Ask HR — Plant Leave Pre-check
+# Standard 02 - Extend FATP Operations Agent with HR Topics
 
 **M02 · Standard harness · classic experience**
 
-Ground Ask HR in policy, manage topics and entities, and build a reusable leave pre-check with variables and an Adaptive Card.
+Continue the same `FATP Operations Agent`; enable Microsoft authentication, add HR policy knowledge, and build precise plant context and leave pre-check topics.
 
 - Choose a language for the full lab, or return to the Electronics Manufacturing hub in the same language.
 - 請選擇完整 Lab 的語言，或返回相同語言的 Electronics Manufacturing 首頁。

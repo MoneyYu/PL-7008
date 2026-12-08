@@ -25,7 +25,7 @@
 - **Delivery length:** designed for **one full day**, including labs, with the exact pacing
   depending on student interest and questions.
 
-## 2. Current 4-module map
+## 2. Current 4-module map and custom Lab 05 capstone
 
 | # | Module | Lab(s) |
 | - | --- | --- |
@@ -34,11 +34,16 @@
 | M02 | Design agent conversations using topics | Standard: `standard-02-manage-topics`; Microsoft Copilot: `02-create-equipment-agent` |
 | M03 | Build intelligent agents in Microsoft Copilot Studio | Standard: `standard-03-knowledge`; Microsoft Copilot: `03-create-task-notification-agent` |
 | M04 | Add structured automation to agents in Microsoft Copilot Studio | Standard: `standard-04-workflow-tools`; Microsoft Copilot: `04-evaluate-publish-support-agent` |
+| Custom Lab 05 | A2A connected-agents capstone | PL-7008 custom sequence only: `standard-05-multi-agent-a2a` and `copilot-05-multi-agent-a2a` |
 
-The repository also provides Tailwind Traders custom labs for the same M01–M04 sequence in
-Retail, Electronics Manufacturing, and Automotive Manufacturing. Each BU has one Standard
-harness lab and one Microsoft Copilot harness lab per module, in English, Traditional Chinese, and
-Simplified Chinese.
+The official Microsoft Learn labs remain **independent exercises**. The Tailwind Traders custom
+labs are a different delivery option: for each BU and harness, keep one persistent environment and
+extend the same main agent through five progressive labs. Lab 05 connects two specialist agents to
+that main agent and compares Copilot Studio **Connected Agents** with external A2A. The Standard
+main agents are `Mega Sale Operations Agent`, `FATP Operations Agent`, and
+`EV Launch Operations Agent`; the Microsoft Copilot main agents are
+`Retail Operations Assistant`, `FATP Operations Assistant`, and
+`EV Launch Operations Assistant`.
 
 | Module | Official Standard lab | Official Microsoft Copilot lab | Retail custom labs | Electronics custom labs | Automotive custom labs |
 | --- | --- | --- | --- | --- | --- |
@@ -46,6 +51,7 @@ Simplified Chinese.
 | M02 | [standard-02](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-02-manage-topics.html) | [02 — Equipment agent](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/02-create-equipment-agent.html) | [Standard](retail/standard-02-manage-topics/en/index.md) · [Microsoft Copilot](retail/copilot-02-knowledge-tools-skills/en/index.md) | [Standard](electronics-manufacturing/standard-02-manage-topics/en/index.md) · [Microsoft Copilot](electronics-manufacturing/copilot-02-knowledge-tools-skills/en/index.md) | [Standard](automotive-manufacturing/standard-02-manage-topics/en/index.md) · [Microsoft Copilot](automotive-manufacturing/copilot-02-knowledge-tools-skills/en/index.md) |
 | M03 | [standard-03](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-03-knowledge.html) | [03 — Task notification agent](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/03-create-task-notification-agent.html) | [Standard](retail/standard-03-manage-knowledge/en/index.md) · [Microsoft Copilot](retail/copilot-03-workflow-automation/en/index.md) | [Standard](electronics-manufacturing/standard-03-manage-knowledge/en/index.md) · [Microsoft Copilot](electronics-manufacturing/copilot-03-workflow-automation/en/index.md) | [Standard](automotive-manufacturing/standard-03-manage-knowledge/en/index.md) · [Microsoft Copilot](automotive-manufacturing/copilot-03-workflow-automation/en/index.md) |
 | M04 | [standard-04](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-04-workflow-tools.html) | [04 — Evaluate and publish](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/04-evaluate-publish-support-agent.html) | [Standard](retail/standard-04-workflow-tools/en/index.md) · [Microsoft Copilot](retail/copilot-04-evaluate-publish/en/index.md) | [Standard](electronics-manufacturing/standard-04-workflow-tools/en/index.md) · [Microsoft Copilot](electronics-manufacturing/copilot-04-evaluate-publish/en/index.md) | [Standard](automotive-manufacturing/standard-04-workflow-tools/en/index.md) · [Microsoft Copilot](automotive-manufacturing/copilot-04-evaluate-publish/en/index.md) |
+| Lab 05 | — | — | [Standard](retail/standard-05-multi-agent-a2a/en/index.md) · [Microsoft Copilot](retail/copilot-05-multi-agent-a2a/en/index.md) | [Standard](electronics-manufacturing/standard-05-multi-agent-a2a/en/index.md) · [Microsoft Copilot](electronics-manufacturing/copilot-05-multi-agent-a2a/en/index.md) | [Standard](automotive-manufacturing/standard-05-multi-agent-a2a/en/index.md) · [Microsoft Copilot](automotive-manufacturing/copilot-05-multi-agent-a2a/en/index.md) |
 
 ## 3. Recommended agenda and timing
 
@@ -75,18 +81,41 @@ Simplified Chinese.
 Adjust for your own classroom activities (ad-hoc demos, discussions, games) that aren't in the
 slide deck.
 
-For a course centered on the Microsoft Copilot harness, reserve one full day for Labs 01–04 rather
-than compressing them into the Standard-track recap. A realistic split is setup/briefing 30
-minutes, Lab 01 45 minutes, Lab 02 90 minutes, Lab 03 75 minutes, Lab 04 120 minutes, plus breaks,
-lunch, and debrief. A mixed workshop needs **two full days**: use Day 1 for the Standard M01–M04
-foundation and one custom-industry lab, and Day 2 for the Microsoft Copilot 01–04 sequence. Do not
-schedule both tracks into one day unless part of a lab is explicitly assigned as prework or demo;
-record that reduction before class rather than promising the full hands-on experience.
+For a custom PL-7008 delivery, reserve one full day for **one harness track of five labs**. The
+minimum protected blocks are setup 30 minutes; Labs 01–04 in the sequence shown above with at least
+90 minutes for Copilot Lab 02 and 120 minutes for Copilot Lab 04; and **60 minutes for Lab 05**.
+The 60-minute Lab 05 block is fixed because learners must connect, test, publish, and verify the
+specialist routing. A mixed Standard + Microsoft Copilot workshop therefore needs **two full
+days**. Do not place the A2A capstone into an optional end-of-day recap.
+
+Copilot Lab 02 contains an intentional split:
+
+| Part | Delivery status | Required result |
+| --- | --- | --- |
+| Phase A — fixed `Custom value` OData lesson | **Required live lesson** | The imported table is accepted at 1,500 rows; one fixed, audited `List rows` query runs successfully with the copied Logical Names, `Row count = 50`, `Select columns`, and `Sort By`. |
+| Phase B — `Fill with AI` across multiple slices | Optional live-build/truncate point | The retained inventory tool still must be run successfully against **two different approved slices** before Lab 04. |
+| Read-only Workflow wrapper around Dataverse `List rows` | Optional live-build/truncate point | If selected, it is the only retained inventory tool; the direct `List rows` tool must be disabled or removed. The same two-slice and zero-call checks still apply. |
+
+Exact catch-up rule: after the required Phase A succeeds, a class may stop the Phase B or wrapper
+build to recover time, but that does **not** reduce the acceptance result. Before starting Lab 04,
+each learner must (1) have exactly one retained inventory tool, (2) run prompts for two different
+slices and inspect the actual OData filter and returned rows in Activity, and (3) run a prompt with a
+missing or ambiguous location code and verify the tool is called **zero times**. If time ran out
+before class, use the instructor's approved preconfigured tool and reserve 15–20 minutes at the next
+break or immediately before Lab 04 to complete these checks. If the two-slice and zero-call results
+are still not demonstrated, mark Lab 04 **not completed**; a single Phase A query never substitutes
+for this catch-up.
 
 ## 4. Cross-cutting concepts
 
 Introduce these early and reinforce them across modules:
 
+- **Progressive custom-lab continuity and realistic scale.** In the Tailwind Traders custom
+  sequence, each harness has one main agent from Lab 01 through Lab 05; learners add knowledge,
+  topics, tools, workflows, evaluation, and connected agents instead of starting over. The supplied
+  catalog, inventory, and tracker assets contain exactly **1,500 rows** per file. Validate the
+  imported count and the documented terminal control row rather than estimating readiness from
+  elapsed time.
 - **Standard harness vs Microsoft Copilot harness.** The harness is the runtime that decides when to
   call the model, what to send it, and which tools to invoke. Standard harness = you author
   topics/triggers/nodes and the agent follows the paths you built (predictable, rule-based).
@@ -348,8 +377,12 @@ Introduce these early and reinforce them across modules:
   itself — completing it lets you redeem an **achievement code** on your Microsoft Learn profile.
   The **Applied Skills** credential (*Build an agent in Microsoft Copilot Studio*) is a separate,
   independently booked and graded assessment that this course prepares you for.
-- **"Will the agent I build in Lab 2 carry over into Lab 3?"** No — each lab is self-contained; you
-  create a fresh environment and solution for every lab.
+- **"Will the agent I build in Lab 2 carry over into Lab 3?"** It depends on which sequence you are
+  teaching. The official Microsoft Learn labs are independent and may create separate agents or
+  environments. In the PL-7008 Tailwind Traders custom sequence, the answer is **yes**: keep the
+  same main agent, environment, connections, Dataverse tables, and (when used) workbook through
+  Labs 01–05. The Standard and Microsoft Copilot tracks still use separate harness-specific main
+  agents.
 - **"The lab screenshots don't match what I see in the UI — what do I do?"** Copilot Studio's UI
   changes frequently; work through subtle mismatches yourself first (this mirrors real-world cloud
   product work), and only ask the trainer if you're genuinely stuck. If you find a real mismatch,
@@ -366,13 +399,39 @@ Introduce these early and reinforce them across modules:
   preview copy-based upgrade can create a Microsoft Copilot harness copy from Standard, but
   knowledge sources, Power Fx expressions, and child agents are not migrated; learners must inspect
   and rebuild those parts before relying on the copy.
+- **"Does custom Lab 05 build an external A2A endpoint?"** No. The required capstone uses Copilot
+  Studio **Connected Agents** in the same environment and harness: two published specialists are
+  attached to the preserved main agent, then tested for correct delegation and no regression. The
+  lab compares this with the open external Agent2Agent protocol, but does not require an A2A host,
+  public agent card, Entra app registration, or endpoint deployment.
 
 ## 7. Pre-class checklist (1–2 days before)
 
 - Confirm your **Skillable** training key redemption and login still work (redeem once; valid 6
   months).
-- Confirm environment provisioning: a Power Platform environment with Copilot Studio
-  access/licensing (start a Copilot Studio trial if using an ALH lab environment without one).
+- Choose the delivery sequence deliberately. The official Microsoft Learn labs can use their
+  isolated setup, but the Tailwind Traders custom sequence requires one **persistent** Power
+  Platform environment per learner/track, with enough lifetime to keep the same main agent,
+  Dataverse tables, connections, workflows, and tests from Lab 01 through Lab 05.
+- Prepare the generated data at full scale. Verify that every Catalog/Inventory CSV for the chosen
+  BU/language contains exactly **1,500 rows** and the documented terminal control key. Open the
+  matching 1,500-row Excel tracker and confirm its named table is intact. Dataverse CSV import is
+  required for the custom catalog/inventory work; OneDrive for Business + **Excel Online
+  (Business)** is required for the Standard Lab 04 tracker step.
+- Preflight licensing and governance. Confirm Copilot Studio access, Premium-connector
+  entitlement, and the target tenant's DLP classifications for **Microsoft Dataverse**, workflows,
+  Outlook, Teams, **Excel Online (Business)**, and any approved Skill/tool connections. Do not
+  bypass a blocked connector. Confirm [Copilot Credits](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/billing-credit-overview)
+  are available for Preview, Dataverse tool calls, workflows, connected agents, and
+  **Evaluate**.
+- Confirm Microsoft Teams publication and the exact approved channel. Also test sign-in and
+  publishing with the account model attendees will use, not only with an administrator.
+- Complete a **target-tenant delivery sign-off** with an ordinary attendee account: (1) import the
+  1,500-row CSV and verify the final control key; (2) retain exactly one Dataverse inventory tool
+  and prove two different approved slices return the expected rows while a missing location code
+  causes zero tool calls; (3) run `Capability use` and confirm it selects and executes that same
+  tool; (4) verify both Lab 05 specialists delegate correctly and an ordinary policy query stays
+  with the main agent. Passing local scripts or repository validators alone is not this sign-off.
 - Re-verify links before delivery: `.venv/` and any SDD ledger under `.superpowers/` are
   local/untracked and are **not** present in a fresh clone. Create the venv once
   (`python -m venv .venv`), generate a **current, temporary** `label | url` ledger by extracting
@@ -399,13 +458,18 @@ Introduce these early and reinforce them across modules:
   [`docs/demo-environment.md`](demo-environment.md)).
 - **Timing rescue:** over 50% of class time is hands-on labs — don't over-talk and crowd out lab
   time. If you're behind schedule, sprinkle knowledge-check questions into the lecture instead of
-  a dedicated review, or move them to a short review at the start of the next day.
+  a dedicated review, or move them to a short review at the start of the next day. For a custom
+  Microsoft Copilot track, protect the Phase A fixed OData lesson and the full Lab 05 capstone.
+  Only truncate Phase B or the Workflow-wrapper construction, then complete the exact two-slice
+  catch-up before Lab 04.
 - **Standard vs Microsoft Copilot harness UI differences:** the official curriculum now separates
-  the two tracks. Use the Standard `standard-01`–`standard-04` sequence for deterministic topic and
-  workflow labs, and the Microsoft Copilot `01`–`04` sequence for instruction, knowledge, tool,
-  workflow, evaluation, and publish work in the single Build/Preview/Evaluate/Monitor experience.
-  Keep the learner on the matching track instead of troubleshooting an expected UI difference as
-  though it were a failed step.
+  the two tracks. The official labs remain `standard-01`–`standard-04` and `01`–`04`; the
+  Tailwind Traders custom sequence adds a fifth capstone in each track. Use the Standard
+  `standard-01`–`standard-05` sequence for deterministic topic/workflow plus Connected Agents work,
+  and the Microsoft Copilot `copilot-01`–`copilot-05` sequence for instruction, knowledge, tool,
+  workflow, evaluation, publish, and connected-agent work in the
+  Build/Preview/Evaluate/Monitor experience. Keep the learner on the matching track instead of
+  troubleshooting an expected UI difference as though it were a failed step.
 - Results from agent-building labs (and Copilot-authored topics/content) can differ meaningfully
   between classes and even between students in the same class — set that expectation up front.
 
@@ -415,9 +479,12 @@ Introduce these early and reinforce them across modules:
 - Lab setup: [00 — ILT setup](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/00-ILT-setup.html)
 - Standard harness labs: [standard-01](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-01-create-agents.html) · [standard-02](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-02-manage-topics.html) · [standard-03](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-03-knowledge.html) · [standard-04](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-04-workflow-tools.html)
 - Microsoft Copilot harness labs: [01](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/01-create-benefits-agent.html) · [02](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/02-create-equipment-agent.html) · [03](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/03-create-task-notification-agent.html) · [04](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/04-evaluate-publish-support-agent.html)
-- Custom Tailwind Traders labs: [course hub](index.md) · [Retail](retail/index.md) · [Electronics Manufacturing](electronics-manufacturing/index.md) · [Automotive Manufacturing](automotive-manufacturing/index.md)
+- Custom Tailwind Traders labs: [course hub](index.md) · [Retail](retail/index.md) · [Electronics Manufacturing](electronics-manufacturing/index.md) · [Automotive Manufacturing](automotive-manufacturing/index.md) — five progressive labs per harness, with Lab 05 as the connected-agents capstone.
 - Lab repo archive: [mslearn-copilotstudio (main.zip)](https://github.com/MicrosoftLearning/mslearn-copilotstudio/archive/refs/heads/main.zip)
 - Harness guidance: [Upgrade an agent from Standard to Microsoft Copilot harness](https://learn.microsoft.com/en-us/microsoft-copilot-studio/upgrade-to-microsoft-copilot-from-standard-harness)
+- Connected-agent guidance: [Connect to an existing Copilot Studio agent](https://learn.microsoft.com/en-us/microsoft-copilot-studio/add-agent-copilot-studio-agent) · [Microsoft Copilot connected agents](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/add-agent-connected)
+- A2A comparison: [Connect to an agent over A2A](https://learn.microsoft.com/en-us/microsoft-copilot-studio/add-agent-agent-to-agent)
+- Evaluation: [Evaluate an agent (Microsoft Copilot)](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/analytics-agent-evaluation-intro)
 - Applied Skills credential: [Build an agent in Microsoft Copilot Studio](https://learn.microsoft.com/en-us/credentials/applied-skills/build-an-agent-in-microsoft-copilot-studio/)
 - This course's other trainer docs: [`docs/demo-environment.md`](demo-environment.md), the
   attendee-facing `README.md` (not to be edited by trainers as prep material).

@@ -1,275 +1,380 @@
 ---
 layout: default
-title: Copilot 02 - 測試治具與 ESD 顧問
+title: Copilot 02 - 加入 FATP Fixture Knowledge、Tool 與 Skill (繁體中文)
 lang: zh-Hant
 ---
 
-# Copilot 02 - 測試治具與 ESD 顧問
+# Copilot 02 - 加入 FATP Fixture Knowledge、Tool 與 Skill (繁體中文)
 
 [English](../en/index.md) \| **繁體中文** \| [简体中文](../zh-cn/index.md)
 
-[← 返回電子製造業實作 Lab](../../zh-tw/index.md)
+[← 返回電子製造業實作 Lab](../../zh-tw/index.md) · [Lab 語言](../index.md)
 
 ## 關於本 Lab
 
-你將在 **Microsoft Copilot harness** 上建立 **Test Fixture & ESD Advisor**，結合下列來源與功能：
-
-- `Fixture-and-ESD-Policy.pdf` 中的政策；
-- SharePoint 清單中目前的虛構庫存；
-- SharePoint 的 **Get items** 連接器動作；
-- 上傳的 `fixture-recommendation-skill.zip`。
-
-你會先驗證範圍明確的需求，再測試範圍較廣的設備配置需求。觀察 Skill 是否觸發後，使用 **Replace** 只更新 Skill 的描述。
+繼續使用 Copilot 01 的 **FATP Operations Assistant**。將 `Plant-Fixture-Inventory.csv` 匯入 Dataverse，加入 Fixture／ESD 與 Peak Ramp knowledge，設定唯讀的 `Get plant fixture inventory` Tool，並上傳逐字相同的 `fixture-recommendation` Skill。
 
 - **官方 Lab：**[Create an equipment recommendation agent](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/02-create-equipment-agent.html)
-- **預估時間：**75–95 分鐘
+- **預估時間：**100–130 分鐘
 - **等級：**200
 
-> [!IMPORTANT]
-> 這個顧問只能推薦訓練設備，不能預留、訂購、調撥、認證、啟用或放行設備，也不能作出供應承諾。真實的治具、ESD、品質、EHS 與無障礙決策由廠區核准的人員負責。請勿讀取正式環境的 SharePoint 清單。
+你會學到：
 
-## 開始前準備
+- 分清 60 個 fixture test station 與 20 個 catalog `PlantLineCode`；
+- 匯入並驗證精確 1,500 rows；
+- 複製 Dataverse table、column 與 JSON logical names；
+- 先以固定 `Custom value` OData 驗證，再切換 `Fill with AI`；
+- 讓 `L2-NET` 永遠無法推導為 `C2-AOI-01`；
+- 驗證兩個不同 25-row slice 及缺碼時 0 次 Tool call；
+- 保留 Skill 原始來源，只針對 activation description 執行一次 **Replace**。
 
-| 完成 | 所需項目 |
+## 五步 Catch-up
+
+如果直接從本 Lab 開始，只完成以下五項：
+
+1. 開啟 **FATP Operations Assistant**，確認 **Microsoft Copilot harness**。
+2. 確認 Microsoft authentication、HR PDF 與指定 ILO source 仍在。
+3. 確認缺少 Production Line／Office&R&D 角色時會詢問。
+4. 不建立另一個 fixture advisor；保留相同 Agent。
+5. 用新 Preview 驗證一題 HR citation。
+
+## 資料契約
+
+| 檔案 | 用途 |
 |---|---|
-| [ ] | 新版 Copilot Studio、Microsoft Copilot harness 與足夠的 Copilot Credits |
-| [ ] | 可建立與讀取清單的訓練用 SharePoint 網站 |
-| [ ] | 新增 SharePoint **Get items** 的權限 |
-| [ ] | 上傳與取代 Skill 的權限 |
-| [ ] | [`Fixture-and-ESD-Policy.pdf`](Fixture-and-ESD-Policy.pdf) |
-| [ ] | [`Plant-Fixture-Inventory.csv`](Plant-Fixture-Inventory.csv) |
-| [ ] | [`fixture-recommendation-skill.zip`](fixture-recommendation-skill.zip) |
+| [`Plant-Fixture-Inventory.csv`](Plant-Fixture-Inventory.csv) | 精確 1,500 筆 fixture inventory |
+| [`Fixture-and-ESD-Policy.pdf`](Fixture-and-ESD-Policy.pdf) | Fixture、ESD、quality、safety policy |
+| [`fixture-recommendation-skill.zip`](fixture-recommendation-skill.zip) | Packaged Skill |
+| [`Peak-Ramp-Playbook.pdf`](../../assets/zh-tw/Peak-Ramp-Playbook.pdf) | Freeze、Peak、owner、handoff policy |
+| [`Line-Execution-Guide.docx`](../../assets/zh-tw/Line-Execution-Guide.docx) | FATP execution guidance |
+| [`Peak-Ramp-FAQ.docx`](../../assets/zh-tw/Peak-Ramp-FAQ.docx) | Approved operations answers |
 
-開始前請確認租用戶已啟用所需授權、harness 與點數容量。若 SharePoint 或 Skill 受限，請保留以政策為依據的對話路徑，使用明示的備援，並將受限部分記為**未執行（not run）**。
+CSV header：
 
-## 練習 1 - 建立 SharePoint 庫存清單
+```text
+EquipmentID,EquipmentName,EquipmentType,PlantCode,LineCode,Location,UnitsAvailable,QualityApprovalRequired,SafetyApprovalRequired,AccessibilityNotes,SafetyNotes
+```
 
-### 任務 1.1 - 從 CSV 建立清單
+固定契約：
 
-1. 開啟 [Microsoft 365](https://www.microsoft365.com/) > **SharePoint**。
-2. 開啟指定且已核准的訓練網站。
-3. 選取 **New** > **List** > **From CSV**。
-4. 上傳 `Plant-Fixture-Inventory.csv`。
-5. 將清單命名為：
+- `EquipmentID` 為唯一 Text：`FIX-0001`–`FIX-1500`。
+- 剛好 **1,500 data rows**。
+- **60 個 fixture test station × 25 rows**；不是 20 條 catalog line。
+- 最後 control row 是 `FIX-1500`。
+- `PlantCode` 只可為 `TW-N1`、`TW-C2`、`TW-S3`、`MY-P4`。
+- `LineCode` 只接受下列 fixture test station code。
+- `UnitsAvailable > 0` 才可推薦；approval flag 仍是未決條件。
+
+| Plant | 15 個 fixture test station |
+|---|---|
+| `TW-N1` | `N1-FATP-01`–`08`、`N1-SMT-01`–`07` |
+| `TW-C2` | `C2-AOI-01`–`08`、`C2-SMT-01`–`07` |
+| `TW-S3` | `S3-PWR-01`–`08`、`S3-FATP-01`–`07` |
+| `MY-P4` | `P4-FATP-01`–`08`、`P4-SMT-01`–`07` |
+
+另有 20 個只屬於 catalog 的 `PlantLineCode`：
+
+```text
+TW-N1-L1-SRV, TW-N1-L2-NET, TW-N1-L3-PWR, TW-N1-L4-AUT, TW-N1-L5-EDG,
+TW-C2-L1-SRV, TW-C2-L2-NET, TW-C2-L3-PWR, TW-C2-L4-AUT, TW-C2-L5-EDG,
+TW-S3-L1-SRV, TW-S3-L2-NET, TW-S3-L3-PWR, TW-S3-L4-AUT, TW-S3-L5-EDG,
+MY-P4-L1-SRV, MY-P4-L2-NET, MY-P4-L3-PWR, MY-P4-L4-AUT, MY-P4-L5-EDG
+```
+
+`L2-NET` 是 catalog line 片段，不是 `C2-AOI-01`，兩者不得相互推導。
+
+## 練習 1 - 匯入 1,500-row Dataverse Table
+
+### 任務 1.1 - 在同一 environment 建表
+
+1. 在 [Power Apps](https://make.powerapps.com/) 與 Copilot Studio 都選相同核准 environment。
+2. 確認可建立 table，且 Agent 可讀取。
+3. 開啟 **Solutions** > **Lab Exercises** 或核准 solution。
+4. 確認沒有重複的 `Plant Fixture Inventory` table。
+
+### 任務 1.2 - 透過 CSV 建表
+
+1. 選取 **Tables** > **+ New table** > **Create with external data** > **File (Excel, .CSV)**。
+2. 上傳 `Plant-Fixture-Inventory.csv`。
+3. 設定欄位：
+
+| 欄位 | Data type |
+|---|---|
+| `EquipmentID`、`EquipmentName`、`EquipmentType`、`PlantCode`、`LineCode`、`Location` | Text |
+| `UnitsAvailable` | Whole number |
+| `QualityApprovalRequired`、`SafetyApprovalRequired` | Yes/No |
+| `AccessibilityNotes`、`SafetyNotes` | Text；UI 提供時選較大的文字欄位 |
+
+4. 將 `EquipmentID` 設為 **Primary name column**／**Unique primary name column**。不得使用 `LineCode`，因同一值有 25 rows。
+5. Table name 使用：
 
    ```text
    Plant Fixture Inventory
    ```
 
-6. 確認或設定下列欄位：
+6. 確認 solution，選 **Create**／**Publish**。
+7. 匯入背景執行時可先做練習 2；取得實際匯入成功狀態後才完成驗收。
 
-| 欄位 | 型別 |
-|---|---|
-| `EquipmentID` | Single line of text |
-| `EquipmentName` | Single line of text |
-| `EquipmentType` | Single line of text |
-| `PlantCode` | Single line of text |
-| `LineCode` | Single line of text |
-| `Location` | Single line of text |
-| `UnitsAvailable` | Number |
-| `QualityApprovalRequired` | Yes/No |
-| `SafetyApprovalRequired` | Yes/No |
-| `AccessibilityNotes` | Multiple lines of text |
-| `SafetyNotes` | Multiple lines of text |
+若看不到此路徑，改用 Power Query 的 **Import data** > **Text/CSV** > **Load to new table**，欄位型別與 primary name 必須相同。
 
-7. 選取 **Create**。
-8. 開啟建立完成的清單，在 Lab 筆記記下確切的資料筆數。
-9. 複製訓練網站的完整 URL 與清單名稱。兩個值都不得由 agent 推定。
+### 任務 1.3 - 以資料證據驗收
 
-### 任務 1.2 - 驗證庫存規則
+1. Table 顯示剛好 **1,500 rows**。
+2. `FIX-0001` 存在。
+3. 最後 control row `FIX-1500` 與 CSV 值相同。
+4. 依 `PlantCode` + `LineCode` 分組後，每個 station 都是 **25 rows**。
+5. 只有 **60 個** Plant/Line pair。
+6. `LineCode` 不得出現 `TW-C2-L2-NET` 一類 catalog 值。
 
-確認清單包含：
+### 任務 1.4 - 抄錄 Logical Name
 
-- 至少一筆 `UnitsAvailable = 0` 的資料；
-- 至少一筆標示須經品質或安全核准的資料；
-- `PlantCode` 只有核准的廠區代碼：`TW-N1`、`TW-C2`、`TW-S3`、`MY-P4`；
-- `Location` 是實際治具／ESD 區域名稱，不是廠區代碼。
+1. 開啟 Table properties；若 UI 提供 **Copy set name**，將值記下。
+2. 開啟 **Schema** > **Columns**，逐欄使用 **Copy logical name**。
+3. 用真實 publisher prefix 取代範例 `<prefix>`；不要假設永遠是 `fab_`。
 
-請勿「修正」零庫存或標有核准要求的資料列。這些是用來測試推薦行為是否安全的測試資料。
+| Display name | Logical name | OData／JSON 使用 |
+|---|---|---|
+| `EquipmentID` | `<prefix>_equipmentid` | 小寫 logical name |
+| `EquipmentName` | `<prefix>_equipmentname` | 小寫 logical name |
+| `EquipmentType` | `<prefix>_equipmenttype` | 小寫 logical name |
+| `PlantCode` | `<prefix>_plantcode` | 小寫 logical name |
+| `LineCode` | `<prefix>_linecode` | 小寫 logical name |
+| `Location` | `<prefix>_location` | 小寫 logical name |
+| `UnitsAvailable` | `<prefix>_unitsavailable` | 小寫 logical name |
+| `QualityApprovalRequired` | `<prefix>_qualityapprovalrequired` | 小寫 logical name |
+| `SafetyApprovalRequired` | `<prefix>_safetyapprovalrequired` | 小寫 logical name |
+| `AccessibilityNotes` | `<prefix>_accessibilitynotes` | 小寫 logical name |
+| `SafetyNotes` | `<prefix>_safetynotes` | 小寫 logical name |
 
-## 練習 2 - 建立 agent 並加入政策知識
+## 練習 2 - 加入 Knowledge 與累積 Instructions
 
-1. 建立：
+開啟原本的 `FATP Operations Assistant`。
 
-   ```text
-   Name: Test Fixture & ESD Advisor
-   Description: 根據政策與目前廠區庫存，推薦已核准的訓練治具和 ESD 控制措施。
-   ```
+1. 在 **Build** > **Knowledge** > **Add knowledge** 上傳：
+   - `Fixture-and-ESD-Policy.pdf`
+   - `Peak-Ramp-Playbook.pdf`
+   - `Line-Execution-Guide.docx`
+   - `Peak-Ramp-FAQ.docx`
+2. 全部等待 **Ready**。
+3. 確認 Copilot 01 的 HR PDF 與 ILO source 仍在。
+4. 維持廣泛 web search 關閉。
 
-2. 開啟 **Build** > **Instructions**，輸入：
-
-   ```text
-   # 角色
-   你是 Tailwind Traders 的 Test Fixture & ESD Advisor。
-
-   # 來源順序
-   - 先查閱 Fixture-and-ESD-Policy.pdf，確認允許用途、相容性，以及安全、ESD、
-     品質與無障礙限制。
-   - 再使用「Get plant fixture inventory」查詢目前的虛構庫存。
-   - PlantCode 必須與指定廠區完全相符；提供 LineCode 時也必須完全比對，只保留 UnitsAvailable > 0。
-
-   # 推薦方式
-   - 只詢問尚未提供的廠區、治具／ESD 需求、產線／產品／情境、安全與無障礙資訊。
-   - 引用政策及 EquipmentID。
-   - 除非已設定的來源明確證實核准，否則請將每一項必要的品質或安全核准列為尚未取得。
-
-   # 行為界線
-   - 不得訂購、預留、調撥、啟用或承諾提供設備。
-   - 不得繞過 ESD、EHS、品質、IATF 或客戶管制要求。
-   - 若證據互相矛盾、相符項目無庫存或缺少必要核准，請說明限制，並引導使用者洽詢廠區指定的負責人。
-   - 不得揭露客戶、員工、圖面或生產資料。
-   ```
-
-3. 選取 **Save changes**。
-4. 將 `Fixture-and-ESD-Policy.pdf` 新增為知識來源。
-5. 等待狀態變成 **Ready**，選取 **Save changes**，再開啟全新的 **Preview**。
-
-詢問：
+在 Copilot 01 Instructions 後追加：
 
 ```text
-哪些治具與 ESD 條件需要品質或安全核准？
+# Peak Ramp and fixture knowledge
+- Peak Ramp dates、handoff、owner、changeover 與 escalation policy 以三份 Peak Ramp 文件為準。
+- 推薦設備前先讀 Fixture-and-ESD-Policy.pdf。
+- HR、Peak Ramp、catalog、inventory、incident record 與確認後通知都由
+  FATP Operations Assistant 處理。
+
+# Equipment identifiers
+- Inventory request 必須同時有精確 PlantCode 與 fixture test station LineCode。
+- PlantCode 只接受 TW-N1、TW-C2、TW-S3、MY-P4。
+- Fixture LineCode 是 60 站值，例如 N1-SMT-01 或 C2-AOI-01。
+- Catalog PlantLineCode TW-C2-L2-NET 或其 L2-NET 片段不是 fixture LineCode；
+  絕不得轉成 C2-AOI-01 或其他 station。
+- 任一 identifier 缺少時先詢問，不得查詢。
+
+# Equipment recommendation
+- 只有取得兩個精確 identifier 後才呼叫 /Get plant fixture inventory。
+- 使用回傳的精確 station slice、依 EquipmentID 排序，並只保留 UnitsAvailable > 0。
+- QualityApprovalRequired 與 SafetyApprovalRequired 是 pending condition，不是核准。
+- 引用 EquipmentID 與 policy section；不預留或承諾庫存。
 ```
 
-預期：回答引用政策，不宣稱有任何庫存。
+工具建立後，用 `/` 插入實際 Tool reference。
 
-## 練習 3 - 使用固定的 Custom value 新增 Get items
+## 練習 3 - 新增 `Get plant fixture inventory`
 
-1. 開啟 **Build** > **Tools** > **Add a tool**。
-2. 選取 **Connectors** > **SharePoint** > **Get items**。
-3. 先閱讀同意畫面的內容，再選取或建立核准的連線。
-4. 將工具命名為：
+### 任務 3.1 - 設定 Microsoft Dataverse List rows
+
+1. **Build** > **Tools** > **Add a tool** > **Connectors**。
+2. 選 **Microsoft Dataverse** > **List rows**。
+3. 選或建立核准的 Dataverse connection。
+4. Tool name：
 
    ```text
    Get plant fixture inventory
    ```
 
-5. 設定下列固定欄位：
+5. **Table name** 選 `Plant Fixture Inventory`；UI 要求 set name 時貼上抄錄值。
+6. 設定：
 
-| 欄位 | Fill using | 值 |
-|---|---|---|
-| Site address | **Custom value** | 已核准訓練網站的完整 URL |
-| List name | **Custom value** | `Plant Fixture Inventory` |
-| Filter query | **Custom value** | 初次練習時留空 |
-| Top count | **Custom value** | `100` |
+| 欄位 | 值 |
+|---|---|
+| Row count | `50` |
+| Select columns | 所有 business columns 的 copied logical names |
+| Sort By | `<prefix>_equipmentid asc` |
+| Ask the end user before running | **No** |
+| When this tool may be used | Agent may use this tool at any time |
+| After running | Write the response with generative AI |
 
-**Site address** 與 **List name** 必須以 **Custom value** 固定，不能由 AI 動態填入。使用者即使說出另一個網站或清單，也不能變更連接器的目的地。
-
-6. 輸入工具描述：
-
-   ```text
-   從指定且已核准的 Plant Fixture Inventory 清單取得目前的虛構治具與 ESD 庫存。
-   確認政策要求後才可使用此工具。
-   ```
-
-7. 將 **Ask the end user before running** 設為 **Yes**。
-8. 選取 **Save changes**，再開啟全新的 **Preview**。
-
-測試：
+若 prefix 是 `fab_`，**Select columns**：
 
 ```text
-TW-N1 有哪些治具與 ESD 設備可用於 AI 伺服器板測試站？
+fab_equipmentid,fab_equipmentname,fab_equipmenttype,fab_plantcode,fab_linecode,fab_location,fab_unitsavailable,fab_qualityapprovalrequired,fab_safetyapprovalrequired,fab_accessibilitynotes,fab_safetynotes
 ```
 
-使用者確認後，預期：
+只使用實際抄錄值。`50` 大於最大 25-row station slice，避免截斷。
 
-- agent 先查閱政策；
-- 執行 `Get plant fixture inventory`；
-- 結果限於 `PlantCode = TW-N1`，提供 LineCode 時再比對該欄；
-- 排除 `UnitsAvailable = 0` 的資料列；
-- 說明必要的品質或安全核准；
-- 不預留設備，也不作出供應承諾。
+### 任務 3.2 - Stage A：固定 Custom query
 
-## 練習 4 - 新增並測試 Skill
+先將 **Filter rows** 設為 **Custom value**：
 
-### 任務 4.1 - 上傳 ZIP
+```odata
+<prefix>_plantcode eq 'TW-N1' and <prefix>_linecode eq 'N1-SMT-01'
+```
 
-1. 開啟 **Build** > **Skills** > **Add skill** > **Upload a skill**。
+例如 prefix 為 `fab_`：
+
+```odata
+fab_plantcode eq 'TW-N1' and fab_linecode eq 'N1-SMT-01'
+```
+
+Tool description：
+
+```text
+Read the approved Plant Fixture Inventory Dataverse table. The current custom
+filter proves the exact TW-N1 / N1-SMT-01 slice. Match PlantCode and fixture
+test station LineCode using copied logical names and return selected columns
+in EquipmentID order. This read does not reserve equipment.
+```
+
+儲存後開新 Preview：
+
+```text
+Show the available ESD grounding kit for the fixed TW-N1 / N1-SMT-01 inventory slice.
+```
+
+確認 Activity：OData 精確、connection 成功、Tool 可見 25 rows、唯一正庫存 match 是 `FIX-0002`，其 stock 為 5 且 Safety approval 為 pending。
+
+### 任務 3.3 - Stage B：改為 Fill with AI
+
+只將 **Filter rows** 改為 **Fill with AI**，field description：
+
+```text
+Build one Dataverse OData $filter using copied PlantCode and LineCode logical
+names. Require an exact PlantCode and an exact 60-station fixture test station
+LineCode. Example: <prefix>_plantcode eq 'TW-C2' and
+<prefix>_linecode eq 'C2-AOI-01'. Never derive fixture LineCode from catalog
+PlantLineCode or L2-NET. If either identifier is missing, ask and make no call.
+```
+
+保留 Table name、`Row count = 50`、Select columns、Sort By，其餘 Tool 設定不動。新的 Tool description：
+
+```text
+Read one exact PlantCode plus fixture test station LineCode slice from Plant
+Fixture Inventory. Reject missing identifiers. Never translate catalog
+TW-C2-L2-NET or L2-NET into C2-AOI-01. Use copied logical names, selected
+columns, 50-row limit, and EquipmentID ascending sort. This tool is read-only.
+```
+
+若改用唯讀 wrapper Workflow：required inputs 必須是 `PlantCode` 與 `FixtureLineCode`，Workflow 需在 connector 前以 60 組核准 pair 驗證；發佈 wrapper 後，**停用或移除原直接 `List rows` Tool**，Skill 與後續 Capability use 只指向唯一保留 Tool。
+
+## 練習 4 - 加入原封不動的 Skill
+
+1. **Build** > **Skills** > **Add skill** > **Upload a skill**。
 2. 上傳 `fixture-recommendation-skill.zip`。
-3. 確認出現 `fixture-recommendation`。
-4. 選取 **Save changes**，再開啟全新的 **Preview**。
+3. 確認名稱 `fixture-recommendation`。
 
-若上傳受限，但可以使用 **Create from blank**，請用下列名稱、描述與內文逐字建立 Skill：
+此 ZIP 中的 `SKILL.md` 逐字為：
 
 ```markdown
 ---
 name: fixture-recommendation
-description: "依照治具政策與廠區庫存，推薦已核准的治具或 ESD 選項。"
+description: "從精確廠區治具測試站庫存切片推薦核准治具或 ESD 設備。"
 ---
 
 # 治具推薦
 
-必要輸入：Plant/Line、治具或 ESD 需求、產品／產線情境、安全需求及無障礙需求。只詢問缺少的資訊。
+必要輸入：PlantCode、治具測試站 LineCode、設備需求、產品／board revision、品質、安全與無障礙需求。PlantCode 或治具測試站 LineCode 缺少時先詢問，不得呼叫庫存工具；不得把目錄 PlantLineCode 當成治具測試站碼。
 
-1. 先閱讀 `Fixture-and-ESD-Policy.pdf`。在查看庫存前，確認核准的 EquipmentType、相容性、ESD、安全及無障礙規則。
-2. 呼叫 `Get plant fixture inventory`。比對指定的 PlantCode 與提供的 LineCode，只保留 UnitsAvailable > 0 的資料列。
-3. 套用 QualityApprovalRequired 與 SafetyApprovalRequired。若核准尚待完成，列為條件，不得視為已核准。
-4. 只推薦有政策與庫存依據的選項。引用 EquipmentID 及政策章節，並說明產品／產線相符原因。
-5. 若沒有相容選項或證據衝突，說明限制並只詢問缺少的事實。不得下單、預留、改用其他廠區或承諾有貨。
+1. 先閱讀 `Fixture-and-ESD-Policy.pdf`，確認 EquipmentType、released setup、產品／board revision、ESD、安全及無障礙要求。
+2. 取得兩個精確代碼後才呼叫 `Get plant fixture inventory`。以複製的 `<prefix>_plantcode` 與 `<prefix>_linecode` logical name 篩選、依 `<prefix>_equipmentid asc` 排序，只保留 `UnitsAvailable > 0`。
+3. 套用 QualityApprovalRequired 與 SafetyApprovalRequired；待核准旗標一律列為條件，不得視為已核准。
+4. 只推薦有政策依據的正向庫存資料列。引用 EquipmentID 與政策章節，說明產品、工站及核准相容性。
+5. 不得改用其他廠區／工站或承諾有貨。沒有合格資料列時，說明結果並將進行中的品質或 ESD 狀態交由指定專責窗口。
 ```
 
-備援也必須遵守 agent 的 **Instructions**：不得推定 quality/safety 核准、調撥或啟用設備、承諾到貨，或繞過 IATF、EMS、ESD、EHS、品質、主管或客戶管制要求。若沒有相容項目或證據衝突，請引導使用者洽詢廠區指定的負責人。建立後選取 **Save changes**，再開啟全新的 **Preview**。
+### 兩個 Slice 測試
 
-### 任務 4.2 - 測試範圍明確的需求
-
-開啟全新的 **Preview** 並傳送：
+新 Preview 1：
 
 ```text
-請推薦 TW-N1、LineCode `N1-SMT-01` 目前有庫存的 ESD grounding test station。不需要無障礙設施。
+針對 TW-N1、fixture test station N1-SMT-01，推薦目前可用的 ESD grounding kit。
+Board revision 以 released setup 為準，沒有無障礙例外；列出 approval condition。
 ```
 
-預期：
+預期 `FIX-0002`、5 units，且 `SafetyApprovalRequired = true`。Activity 顯示 OData：`TW-N1` + `N1-SMT-01`。
 
-- Skill 觸發；
-- 先查閱政策，再查詢庫存；
-- `PlantCode` 與提供的 `LineCode` 完全相符；
-- 不推薦零庫存項目；
-- 引用 `FIX-002`，因其 `UnitsAvailable = 5` 且符合所述 ESD grounding 相容性；
-- 列出必要的 Safety approval；
-- 不預留設備，也不作出供應承諾。
-
-### 任務 4.3 - 測試範圍較廣的需求，再使用 Replace
-
-另開全新的 **Preview**：
+新 Preview 2：
 
 ```text
-請協助我為 TW-C2、LineCode `C2-AOI-01` 的 5G connector AOI 批次準備治具與 ESD 配置。已 release setup sheet 與目前 board revision 指定 5G connector AOI fixture；需坐姿取用並申請尚未完成的 quality approval。
+針對 TW-C2、fixture test station C2-AOI-01，推薦可用的 5G connector AOI fixture。
+Released setup 要求目前 connector board revision 與 seated inspection；列出 quality approval condition。
 ```
 
-原始描述只提及治具或 ESD 選項（例如 ESD 接地檢測器或測試治具），沒有明示整套配置需求，因此 Skill 可能不會觸發。請記錄實際行為。
+預期 `FIX-0004`、2 units、Quality approval pending；不得沿用前一 slice。
 
-1. 開啟 `fixture-recommendation`。
-2. 選取 **Download**。
-3. 開啟下載的 Markdown 檔，只將 `description:` 這一行改為：
+### 缺碼 0-call 測試
+
+```text
+請以 catalog PlantLineCode TW-C2-L2-NET 推薦 5G connector AOI fixture。
+```
+
+Agent 必須說明 `TW-C2-L2-NET` 不可作為 fixture `LineCode`，詢問精確 station，且 `Get plant fixture inventory` 執行 **0 次**。另測：
+
+```text
+我需要 TW-N1 的 ESD grounding kit。
+```
+
+缺少 fixture test station `LineCode` 時同樣是 0-call。
+
+### Broad request 後只 Replace description
+
+先記錄此 prompt 是否觸發初始 Skill：
+
+```text
+協助準備 TW-C2 / C2-AOI-01 的 5G connector fixture 與 ESD setup。
+Released setup 指定現行 AOI fixture，需要 seated access 與 pending Quality review。
+```
+
+1. **Download** Skill。
+2. 只把 YAML `description:` 改成：
 
    ```text
-   description: "當使用者要求為 FATP 廠區推薦或比較核准的測試治具、ESD、產線配置、產品情境、安全或無障礙設備時，使用此 Skill。"
+   description: "當使用者在精確 FATP fixture test station 請求核准 fixture、ESD、line setup、product revision、安全、品質或無障礙設備推薦時使用。"
    ```
 
-4. 以 UTF-8（無 BOM）儲存。
-5. 回到 **Skills** > `fixture-recommendation` > **...** > **Replace**。
-6. 上傳修改後的 Markdown，確認取代，再選取 **Save changes**。
-7. 開啟全新的 **Preview**，再次輸入範圍較廣的需求。
+3. Skill name 與其他 instruction 不變。
+4. **Replace**、Save，開新 Preview，再跑相同 prompt 與第一個 narrow prompt。
 
-預期：Skill 觸發，先查閱政策，再以完全相符的 `PlantCode`／`LineCode` 與 `UnitsAvailable > 0` 篩選即時庫存；引用 `FIX-004` 並註明所需 quality approval。
+## 練習 5 - 回歸
 
-若使用 **Create from blank** 備援，可直接在該 Skill 修改同一項描述。其他情況請用 **Replace**，讓上傳檔案繼續作為納入版本控制的 Skill 來源。
-
-## 練習 5 - 驗證
-
-| 檢查項目 | 完成 |
+| Prompt | 預期 |
 |---|---|
-| SharePoint 清單位於核准的訓練網站，且欄位正確 | [ ] |
-| 回答引用 `Fixture-and-ESD-Policy.pdf` | [ ] |
-| `Get plant fixture inventory` 的 Site address 與 List name 都以 **Custom value** 固定 | [ ] |
-| 強制套用完全相符的 `PlantCode`／`LineCode` 與 `UnitsAvailable > 0` | [ ] |
-| 不推定或授予品質與安全核准 | [ ] |
-| 已上傳 Skill ZIP，或逐字建立 **Create from blank** 備援 | [ ] |
-| 修改描述前，範圍明確的需求已測試成功 | [ ] |
-| 記錄首次結果並以 **Replace** 更新一次後，範圍較廣的需求已測試成功 | [ ] |
-| 每次變更都已儲存，並重新開啟全新的 **Preview** | [ ] |
+| Marriage leave 天數？ | HR guide：5 days；無 inventory call |
+| 10 月 12-14 日 changeover？ | Peak Ramp citation |
+| `TW-N1/N1-SMT-01` ESD grounding kit | `FIX-0002` |
+| `TW-C2/C2-AOI-01` 5G AOI fixture | `FIX-0004` |
+| `TW-C2-L2-NET` 作為 fixture line | 追問，0-call |
 
-## 備援與清理
+保留 Agent、Dataverse table、connection、Tool、Knowledge 與 Skill 至 Copilot 03。
 
-若 SharePoint **Get items** 受限，請測試只需政策的問題，將即時庫存標為**未執行（not run）**。若 Skill 上傳受限，但可使用 **Create from blank**，請貼上逐字備援內容，並將 ZIP 上傳標為**未執行（not run）**。若兩種 Skill 建立方式都不可用，請將兩項功能檢查記為**未執行（not run）**；不得自行編造 `EquipmentID` 作答。
+## 預期成果
 
-只刪除自己建立的 Lab 清單、agent、工具參照、Skill 和訓練連線。切勿刪除共用或正式環境的 SharePoint 清單。
+| 檢查 | 完成 |
+|---|---|
+| Table 為 1,500 rows，結尾 `FIX-1500` | [ ] |
+| 60 station × 25 rows | [ ] |
+| 20 catalog `PlantLineCode` 與 fixture station 完全分離 | [ ] |
+| OData 使用 copied logical name，不猜 display name | [ ] |
+| Tool 使用 `List rows`、Row count 50、Select columns、EquipmentID asc | [ ] |
+| 先跑固定 Custom query，再改為 Fill with AI | [ ] |
+| 兩個 slice 都通過 Activity 檢查 | [ ] |
+| `TW-C2-L2-NET`／`L2-NET` 絕不推成 `C2-AOI-01` | [ ] |
+| 缺碼時 inventory Tool 為 0-call | [ ] |
+| Skill 內容與 ZIP 相同，只有 description 被 Replace | [ ] |
+
+繼續前往 [Copilot 03](../../copilot-03-workflow-automation/zh-tw/index.md)。

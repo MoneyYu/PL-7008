@@ -1,16 +1,16 @@
 ---
 layout: default
-title: Standard 04 - Mega Sale Issue & Operations Agent
+title: Standard 04 - Store Issues, Notifications, and Excel Tracking
 lang: en
 ---
 
-# Standard 04 - Mega Sale Issue & Operations Agent
+# Standard 04 - Store Issues, Notifications, and Excel Tracking
 
-**M04 · Standard harness · classic experience**
+**M04 · Standard harness · Classic Experience**
 
-Triage store issues, let generative orchestration select a notification flow, and explicitly call an Excel tracker flow from a topic.
+Continue the retained **Mega Sale Operations Agent** with an issue-report topic, direct Outlook comparison, a validated **Notify Mega Sale Operations** flow, and the 1,500-row `StoreIssuesTable` tracker.
 
-- Choose a language for the full lab, or return to the Retail hub in the same language.
+- Choose a language for the complete lab, or return to the Retail hub in the same language.
 - 請選擇完整 Lab 的語言，或返回相同語言的 Retail 首頁。
 - 请选择完整实验的语言，或返回相同语言的 Retail 首页。
 

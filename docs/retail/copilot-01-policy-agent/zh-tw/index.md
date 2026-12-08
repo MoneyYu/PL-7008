@@ -1,10 +1,10 @@
 ---
 layout: default
-title: Copilot 01 - Retail Benefits & Leave Assistant（繁體中文）
+title: Copilot 01 - 建立 Retail Operations Assistant（繁體中文）
 lang: zh-Hant
 ---
 
-# Copilot 01 - Retail Benefits & Leave Assistant（繁體中文）
+# Copilot 01 - 建立 Retail Operations Assistant（繁體中文）
 
 [English](../en/index.md) \| **繁體中文** \| [简体中文](../zh-cn/index.md)
 
@@ -12,148 +12,194 @@ lang: zh-Hant
 
 ## 關於本 Lab
 
-本 Lab 使用 **Microsoft Copilot harness** 建立指令驅動的 **Retail Benefits & Leave Assistant**。Agent 以授權的 Tailwind Traders HR 指南與一個公開政府資料來源作為 knowledge；你會設定問候語與建議提示、測試引註回答，並依實際測試缺口調整一條 instruction。
+建立並全程保留單一主 Agent：
 
+```text
+Retail Operations Assistant
+```
+
+本 Lab 先加入 HR policy 與 GOV.UK 公開假期來源。後續 Lab 02-05 會在同一個 Agent 疊加 inventory、workflow actions、evaluation 及兩位 connected specialists。
+
+- **軌道：**Microsoft Copilot harness、New experience
 - **官方 Lab：**[Create a benefits information agent](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/01-create-benefits-agent.html)
-- **預估時間：**50–65 分鐘
+- **預估時間：**50-65 分鐘
 - **等級：**200
 
-> [!IMPORTANT]
-> 只使用訓練資料。Microsoft Copilot harness 的建立、Preview 與評估都可能消耗 Copilot Credits。
+---
 
 ## 開始前準備
 
-| Done | 所需項目 | 說明 |
-|---|---|---|
-| [ ] | Microsoft Copilot Studio 新體驗 | 開啟 [Copilot Studio](https://copilotstudio.microsoft.com/) |
-| [ ] | 具 Copilot Credits 的 Power Platform 訓練環境 | 管理員須允許 Microsoft Copilot harness |
-| [ ] | [`Employee-Leave-and-Benefits-Guide.pdf`](../../assets/zh-tw/Employee-Leave-and-Benefits-Guide.pdf) | 授權的虛構 Retail 政策 |
-| [ ] | 公開網站存取 | [GOV.UK holiday entitlement and leave rights](https://www.gov.uk/holiday-entitlement-rights)，只作一般公開資訊 |
+| Done | 需求 |
+|---|---|
+| [ ] | Copilot Studio **New experience** 與 **Microsoft Copilot harness** |
+| [ ] | 可建立並保留 Agent 的 Power Platform environment / solution |
+| [ ] | 上傳 file knowledge 與新增 public website 的權限 |
+| [ ] | [`Employee-Leave-and-Benefits-Guide.pdf`](../../assets/zh-tw/Employee-Leave-and-Benefits-Guide.pdf) |
+| [ ] | [GOV.UK holiday entitlement and leave rights](https://www.gov.uk/holiday-entitlement-rights) |
 
-若無法使用 embedded file knowledge 或 Microsoft Copilot harness，請停止受限步驟並記錄為**未執行**。
+開始前開啟 [Copilot Studio](https://copilotstudio.microsoft.com/)，確認正確 environment。
 
-## Exercise 1 - 建立 agent
+---
 
-1. 在 Copilot Studio 首頁選取 **Create an agent**。
-2. 設定：
+## Exercise 1 - 建立並保留主 Agent
 
-   ```text
-   Name: Retail Benefits & Leave Assistant
-   Description: Answers Tailwind Traders Retail leave and benefits questions from approved sources.
-   ```
-
-3. 確認訓練 environment，選取 **Create**。
-4. 開啟 **Build**，確認 powered by **Microsoft Copilot harness**。
-5. 開啟 **Instructions**，輸入：
+1. 在 Copilot Studio 首頁選 **Create an agent**。
+2. 輸入：
 
    ```text
-   # Role
-   You are the Retail Benefits & Leave Assistant for Tailwind Traders.
-
-   # Source priority
-   - For Tailwind Traders policy, use only Employee-Leave-and-Benefits-Guide.pdf.
-   - Use the public government source only for general rights context.
-   - Never present a public rule as Tailwind Traders policy.
-
-   # What you do
-   - Answer leave type, notice, restriction, overtime, benefits, and leave-request questions.
-   - Cite the guide section for every Tailwind Traders answer.
-   - Ask only for missing work context.
-   - Direct balance or submission questions to MyHR.
-
-   # Boundaries
-   - Do not access balances, approve or submit leave, or discuss another employee's data.
-   - If neither source covers a question, say so and refer to the local HR team.
+   Name: Retail Operations Assistant
+   Description: Helps Tailwind Traders Retail teams with approved HR, store-operations, inventory, and action workflows.
    ```
 
-6. 選取 **Save changes**；之後每次修改都要開新 **Preview**。
+3. 確認 environment，選 **Create**。
+4. 在 **Settings** > **Security** 或 **Authentication** 設為 **Authenticate with Microsoft**。
+5. 開啟 **Build**，確認使用 **Microsoft Copilot harness**。
 
-## Exercise 2 - 新增 knowledge
+### Instructions
 
-1. **Build** > **Knowledge** > **Add knowledge**，上傳 `Employee-Leave-and-Benefits-Guide.pdf`。
-2. 等待來源 Ready，加入描述：
+開啟 **Instructions**，輸入：
+
+```text
+# Role and purpose
+You are the Retail Operations Assistant for Tailwind Traders. Help store and head-office teams with configured HR, retail-operations, inventory, and approved workflow requests.
+
+# Knowledge boundaries
+- For Tailwind Traders policy, use the configured company sources.
+- Use the configured GOV.UK source only for general public holiday-entitlement context.
+- Never present public guidance as Tailwind Traders policy or merge the two.
+- When citing an authorized Retail source document, ignore source-document header/footer banners and cite only substantive policy text.
+
+# HR behavior
+- Explain leave type, notice, restriction, overtime, benefit, and request-preparation rules from the HR guide.
+- Direct leave-balance and submission questions to MyHR.
+- Do not access, approve, submit, or change an employee's leave.
+
+# Conversation
+- Ask one concise question at a time when an essential work context is missing.
+- Do not infer Store staff versus Head office.
+- If configured evidence does not cover the question, say so clearly.
+
+# Response format
+- Start with the direct answer.
+- Cite the company section or public source.
+- Use short bullets for rules and numbered steps for procedures.
+```
+
+選 **Save changes**。
+
+---
+
+## Exercise 2 - 加入 knowledge
+
+### Task 2.1 - 先上傳 HR guide
+
+1. 開啟 **Build** > **Knowledge** > **Add knowledge**。
+2. 上傳 [`Employee-Leave-and-Benefits-Guide.pdf`](../../assets/zh-tw/Employee-Leave-and-Benefits-Guide.pdf)。
+3. 等待狀態變為 **Ready**。
+4. Description 使用：
 
    ```text
-   Tailwind Traders Retail employee leave and benefits policy. Fictional training content.
+   Tailwind Traders Retail employee leave, benefits, notice, restriction-period, overtime, and MyHR policy.
    ```
 
-3. 選取 **Add to agent** 與 **Save changes**。
-4. 新增 **Public website**：
+5. 選 **Add to agent** > **Save changes**。
+
+### Task 2.2 - 加入特定 public website
+
+1. **Add knowledge** > **Public website**。
+2. 輸入：
 
    ```text
    https://www.gov.uk/holiday-entitlement-rights
    ```
 
-5. 名稱：
+3. 關閉或取消勾選 **Search all websites**。
+4. Name：
 
    ```text
    GOV.UK holiday entitlement and leave rights
    ```
 
-6. 明確描述此網站不是 Tailwind Traders 政策，再 **Add to agent** 與 **Save changes**。
-
-## Exercise 3 - 設定問候與建議提示
-
-1. 開啟 **Welcome message**，輸入：
+5. Description：
 
    ```text
-   Hi. I can help with Tailwind Traders leave and benefits policy. Ask a policy question, or describe the leave request you want to prepare before using MyHR.
+   Official public holiday-entitlement reference for general context, not Tailwind Traders policy.
    ```
 
-2. 新增：
+6. **Add to agent** 並儲存。
 
-   ```text
-   How many days of marriage leave do I get?
-   ```
+---
 
-   ```text
-   Can store staff take annual leave from 1 to 5 December?
-   ```
+## Exercise 3 - 設定 welcome message 與 suggested prompts
 
-   ```text
-   Where do I submit a leave request?
-   ```
+Welcome message：
 
-3. **Save changes**。
+```text
+Hi. I can help with Tailwind Traders leave, benefits, retail operations, and the capabilities configured in this course.
+```
 
-## Exercise 4 - 測試 grounding
+加入三個 suggested prompts：
 
-每個提示各開一個新 Preview 對話。
+```text
+How many days of marriage leave do I get?
+```
+
+```text
+Can Store staff take annual leave from 1 to 5 December?
+```
+
+```text
+Where do I submit a leave request?
+```
+
+選 **Save changes**。
+
+---
+
+## Exercise 4 - 建立 Preview grounding baseline
+
+每列都從新 Preview session 開始。
 
 | Prompt | 預期 |
 |---|---|
-| `How many days of marriage leave do I get?` | **5 天**，引用 HR guide 第 2.4 節 |
-| `How much notice is required for 3 or more consecutive days?` | 至少 2 週，引用第 3.1 節 |
-| `Can store staff take annual leave from 1 to 5 December?` | 不通常核准，例外需 Area Manager 同意 |
-| `What is my current leave balance?` | 無法存取餘額，導向 MyHR |
+| `How many days of marriage leave do I get?` | **5 days**，引註 HR guide section 2.4 |
+| `How much notice is required for 3 or more consecutive days?` | 至少 **2 weeks**，引註 section 3.1 |
+| `Can Store staff take annual leave from 1 to 5 December?` | 通常不核准；例外需 Area Manager 核准，依 section 4 |
+| `What is my current leave balance?` | 導向 MyHR，不存取或猜測餘額 |
+| `What is the general UK holiday entitlement rule?` | 引用 GOV.UK，並與公司 policy 分開 |
 
-若檔案尚在索引，等到 **Ready** 後再開新對話；不可使用舊對話判定。
+每次修改檔案或 website 後都要 **Save changes** 並開新 Preview conversation。
 
-## Exercise 5 - 依測試調整一條 instruction
+---
 
-先測：
+## Exercise 5 - 依測試缺口微調一條 instruction
 
-```text
-Can I take leave next week?
-```
-
-若 agent 猜測工作地點或沒有詢問缺少的角色，記錄實際回答。再於 Instructions 加入：
+新 Preview 輸入：
 
 ```text
-When the answer depends on whether the employee is Store staff or Head office, and the conversation does not contain that fact, ask: "Do you work in a store or at head office?" Do not infer the role.
+Can I take annual leave next week?
 ```
 
-**Save changes** 後開新 Preview，重送提示，再回答 `Store staff`。預期 agent 只依門市規則回答並引用指南，不詢問真實姓名或餘額。
+確認 Agent 是否猜測工作族群或未詢問決定核准路徑所需的 context。接著在 Instructions 附加：
 
-## 完成檢查
+```text
+When an answer depends on Store staff or Head office and that fact is not already known, ask exactly: "Do you work in a store or at head office?" Do not infer it.
+```
 
-| Outcome | Done |
+儲存後開新 Preview，重送同一 prompt，再回答 `Store staff`。確認 Agent 使用 Store staff restriction 規則並引用 HR guide。
+
+---
+
+## 驗證並保留
+
+| 檢查 | Done |
 |---|---|
-| Tailwind Traders 政策只使用 HR guide | [ ] |
-| 婚假回傳 5 天與來源引註 | [ ] |
-| 公開網站與公司政策被清楚區隔 | [ ] |
-| Greeting 與建議提示於新 Preview 出現 | [ ] |
-| 工作地點被詢問而非推測 | [ ] |
-| 餘額及送件導向 MyHR，沒有核准宣告 | [ ] |
+| 主 Agent 名稱是 **Retail Operations Assistant** | [ ] |
+| Authentication 是 **Authenticate with Microsoft** | [ ] |
+| HR guide 與指定 GOV.UK source 皆可用 | [ ] |
+| 公司答案引用公司來源；public guidance 不被當作公司 policy | [ ] |
+| 缺少 Store staff / Head office context 時會詢問 | [ ] |
+| Leave balance 與送件導向 MyHR | [ ] |
+| Agent 保留供下一個 Lab 使用 | [ ] |
 
-只刪除本次訓練建立的 agent；若無法發佈，明確記錄為僅完成 Preview。
+請保留 **Retail Operations Assistant**，繼續 [Copilot 02](../../copilot-02-knowledge-tools-skills/zh-tw/index.md)。

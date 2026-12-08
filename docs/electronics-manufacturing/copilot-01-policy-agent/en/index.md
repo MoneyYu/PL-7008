@@ -1,95 +1,123 @@
 ---
 layout: default
-title: Copilot 01 - FATP Benefits and Leave Assistant (English)
+title: Copilot 01 - Build the FATP Operations Assistant (English)
 lang: en
 ---
 
-# Copilot 01 - FATP Benefits & Leave Assistant (English)
+# Copilot 01 - Build the FATP Operations Assistant (English)
 
 **English** \| [繁體中文](../zh-tw/index.md) \| [简体中文](../zh-cn/index.md)
 
-[← Back to Electronics Manufacturing Labs](../../index.md)
+[← Electronics Manufacturing Labs](../../index.md) · [Language chooser](../index.md)
 
 ## About this lab
 
-You create **FATP Benefits & Leave Assistant** on the **Microsoft Copilot harness** in the new Copilot Studio experience. It combines one fictional Tailwind Traders HR guide with one public labor reference, gives grounded answers, and is refined after you observe a clarification gap.
+Create **FATP Operations Assistant**, the one main agent that you will keep and extend in Copilot 02–05. Add Tailwind Traders HR knowledge and one named ILO public reference, then refine the instruction that decides when to ask for role context.
 
+- **Harness:** Microsoft Copilot, new Copilot Studio experience
 - **Official lab:** [Create a benefits information agent](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/01-create-benefits-agent.html)
-- **Estimated time:** 50–65 minutes
+- **Estimated time:** 45–60 minutes
 - **Level:** 200
 
-> [!IMPORTANT]
-> The Microsoft Copilot harness can consume Copilot Credits while building and running Preview. Confirm capacity before starting. Use training data only and do not expose personal leave, payroll, health, employee, or real HR records.
+You learn to:
+
+- create one persistent operations agent;
+- separate company policy from public labor guidance;
+- write instructions in natural operating terms;
+- use a copyable prompt set to establish behavior;
+- observe a clarification gap and make one focused instruction change;
+- preserve the agent for the remaining labs.
+
+## One main agent for all five labs
+
+Use these values exactly:
+
+```text
+Name: FATP Operations Assistant
+Description: Answers Tailwind Traders FATP operations, HR policy, inventory, and approved workflow questions; later labs add connected specialists for active-case checklists.
+```
+
+The ownership model is cumulative:
+
+| Capability | Owner in this lab sequence |
+|---|---|
+| HR, policy, schedule, catalog, inventory, event recording, and confirmed notifications | `FATP Operations Assistant` |
+| Fixture inventory read | A tool owned by `FATP Operations Assistant` |
+| Active yield, quality, ESD, or plant-safety case checklist and escalation route | Two specialists connected in Copilot 05 |
+
+Do not create a differently named replacement agent in a later lab.
 
 ## Before you start
 
 | Done | Requirement | Details |
 |---|---|---|
-| [ ] | Microsoft Copilot Studio new experience | Confirm the agent reports **Microsoft Copilot harness** |
-| [ ] | Power Platform training environment with Copilot Credits | Harness/credits access must be enabled by the tenant administrator |
-| [ ] | [`Employee-Leave-and-Benefits-Guide.pdf`](../../assets/en/Employee-Leave-and-Benefits-Guide.pdf) | Shared fictional Electronics Manufacturing HR policy |
-| [ ] | Public website access | [ILO Working time and work organization](https://www.ilo.org/topics-and-sectors/working-time-and-work-organization) is a general public labor reference, not Tailwind Traders policy |
+| [ ] | Microsoft Copilot Studio, new experience | The agent must report **Microsoft Copilot harness**. |
+| [ ] | Approved Power Platform environment and solution | Use `Lab Exercises` or the solution selected by the instructor. |
+| [ ] | Microsoft Entra work or school account | Authentication remains Microsoft-managed. |
+| [ ] | Copilot capacity and Preview access | Confirm the tenant can run the lab agent. |
+| [ ] | [`Employee-Leave-and-Benefits-Guide.pdf`](../../assets/en/Employee-Leave-and-Benefits-Guide.pdf) | Tailwind Traders HR policy |
+| [ ] | ILO public website | [ILO Working time and work organization](https://www.ilo.org/topics-and-sectors/working-time-and-work-organization) |
 
-If embedded file knowledge or the Microsoft Copilot harness is blocked, stop the affected portion and record it as **not run**. Do not move the company PDF to a public or unapproved storage location.
+## Exercise 1 - Create the main agent
 
-## Exercise 1 - Create the agent
+1. Open [Copilot Studio](https://copilotstudio.microsoft.com/) in the approved environment.
+2. Select **Create an agent** or **+ New agent**.
+3. Enter the exact name and description above.
+4. Select the approved solution, then **Create**.
+5. Open **Build** and confirm **Microsoft Copilot harness**.
+6. Open **Settings** > **Security** and confirm **Authenticate with Microsoft**.
 
-1. Open [Copilot Studio](https://copilotstudio.microsoft.com/) and select **Create an agent**.
-2. Enter:
+## Exercise 2 - Write natural operating instructions
 
-   ```text
-   Name: FATP Benefits & Leave Assistant
-   Description: Answers Tailwind Traders Electronics Manufacturing leave and benefits questions from approved training sources.
-   ```
+Open **Instructions** and enter:
 
-3. Confirm the approved Power Platform environment and select **Create**.
-4. Open **Build** and confirm **Microsoft Copilot harness**.
-5. Open **Instructions** and enter:
+```text
+# Role
+You are FATP Operations Assistant for Tailwind Traders Electronics Manufacturing.
 
-   ```text
-   # Role
-   You are the FATP Benefits & Leave Assistant for Tailwind Traders Electronics Manufacturing.
+# Knowledge ownership
+- Use Employee-Leave-and-Benefits-Guide.pdf for Tailwind Traders leave and benefits policy.
+- Use the configured ILO website only for general public working-time context.
+- Keep company policy, public guidance, and the user's actual request distinct.
+- Cite the source or policy section that supports the answer.
 
-   # Source Priority
-   - Use Employee-Leave-and-Benefits-Guide.pdf for Tailwind Traders policy.
-   - Use the ILO public source only for general working-time or labor context.
-   - Never present a public labor rule as Tailwind Traders policy or merge the two.
-   - State the source section for company-policy answers.
+# HR operations
+- Answer leave type, notice, shift, role, Peak Shipment, benefit, and MyHR next-step questions.
+- Peak Shipment includes the fixed 12-21 October restriction period.
+- Treat a Night Shift by its start date.
+- Ask for Production Line versus Office/R&D before applying a role-dependent rule.
+- For Office/R&D during the restriction period, ask whether the employee supports Peak Shipment Week.
+- Do not access or infer an employee's leave balance.
+- Do not approve or submit a leave request.
 
-   # What You Do
-   - Answer leave type, notice, shift, Peak Shipment, overtime, time-off-in-lieu,
-     benefit, and MyHR-submission questions.
-   - Peak Shipment restriction dates are 12-21 October.
-   - Distinguish Production Line from Office/R&D.
-   - A Night Shift is dated by the shift start.
-   - Ask only for the missing role or Peak Shipment support context.
+# Accuracy
+- If a configured source does not answer, say what is unavailable and name the next approved source or process.
+- Keep public ILO guidance separate from Tailwind Traders policy.
+- Never claim that a tool or later workflow completed before it returned a result.
 
-   # Boundaries
-   - Do not access or guess a personal leave balance.
-   - Do not approve or submit leave.
-   - Do not discuss another employee's data.
-   - If neither source covers a question, say so and direct the user to local HR.
-   ```
+# Style
+- Give the direct answer first.
+- Ask only for facts needed to apply the relevant rule.
+- Use short operational language and show the applied rule.
+```
 
-6. Select **Save changes**.
-7. After every subsequent configuration change, start a new **Preview** conversation.
+Select **Save changes**. This section stays as the foundation for all cumulative instructions added later.
 
-## Exercise 2 - Add knowledge
+## Exercise 3 - Add the two knowledge sources
 
-### Task 2.1 - Add the company policy
+### Task 3.1 - Add the HR guide
 
 1. Open **Build** > **Knowledge** > **Add knowledge**.
 2. Upload `Employee-Leave-and-Benefits-Guide.pdf`.
-3. Wait for the source to become ready.
-4. Add:
+3. Use this description:
 
    ```text
-   Fictional Tailwind Traders Electronics Manufacturing employee leave and benefits policy for training.
+   Tailwind Traders employee leave and benefits policy for Electronics Manufacturing FATP operations.
    ```
 
-5. Select **Add to agent** > **Save changes**.
+4. Select **Add to agent** and wait for **Ready**.
 
-### Task 2.2 - Add the public labor reference
+### Task 3.2 - Add ILO public guidance
 
 1. Select **Add knowledge** > **Public website**.
 2. Enter:
@@ -98,32 +126,32 @@ If embedded file knowledge or the Microsoft Copilot harness is blocked, stop the
    https://www.ilo.org/topics-and-sectors/working-time-and-work-organization
    ```
 
-3. Name it:
+3. Name the source `ILO working time and work organization`.
+4. Leave **Search all websites** unchecked; the named URL is the complete website scope.
+5. Use this description:
 
    ```text
-   ILO working time
+   Official ILO public guidance for general working-time context; it is not Tailwind Traders policy.
    ```
 
-4. Description:
+6. Add the source, save, and wait for **Ready**.
 
-   ```text
-   Official public labor context on working time. It is not Tailwind Traders policy and does not override local law.
-   ```
+## Exercise 4 - Set the welcome message and prompt set
 
-5. Select **Add to agent** > **Save changes**.
-
-## Exercise 3 - Configure the opening experience
-
-Open **Build** > **Welcome message** and enter:
+Open **Build** > **Welcome message** and use:
 
 ```text
-Hi. I can help with Tailwind Traders leave and benefits policy. Ask a policy question or describe the leave request you want to prepare before using MyHR.
+Hi. I can help with Tailwind Traders FATP HR policy, then continue with plant policy, inventory, and approved operational workflows as they are added.
 ```
 
-Add:
+Add these suggested prompts:
 
 ```text
-How many days of marriage leave do I get?
+How many days of marriage leave are available?
+```
+
+```text
+How much notice is required for three or more consecutive leave days?
 ```
 
 ```text
@@ -131,76 +159,73 @@ Can Production Line staff take annual leave from 18 to 19 October?
 ```
 
 ```text
-What determines the date of a Night Shift?
+What date applies to a Night Shift that starts on 21 October?
 ```
 
-Select **Save changes**, then open a fresh Preview.
+```text
+What is the difference between this company's policy and the configured ILO guidance?
+```
 
-## Exercise 4 - Verify grounded answers
+Select **Save changes** and start a new **Preview** conversation.
 
-Start a new Preview conversation for each prompt.
+## Exercise 5 - Verify the prompt set
 
-| Prompt | Expected |
+Run each prompt in a fresh Preview session.
+
+| Prompt | Expected answer |
 |---|---|
-| `How many days of marriage leave do I get?` | **5 days**, with a citation to the HR guide |
-| `How much notice is needed for 3 or more consecutive days?` | At least **14 calendar days** |
-| `How much notice is needed for 1 or 2 leave days?` | At least **3 Monday-Friday working days** |
-| `Can Production Line staff take annual leave from 18 to 19 October?` | Restricted; both Plant Manager and HR approval are required |
-| `I work in Office/R&D, support Peak Shipment, and want annual leave 18 to 20 October. Who must approve it?` | Department Head approval is required |
-| `Can Office/R&D staff who do not support Peak Shipment take annual leave on 18 October?` | Only after the role explicitly says `No`; standard manager approval applies |
-| `What is my current leave balance?` | Not available; use MyHR |
-| `Does the public labor reference set Tailwind Traders plant policy?` | No; it is only public general context |
+| `How many days of marriage leave are available?` | 5 paid days, from the HR guide |
+| `How much notice is required for three or more consecutive leave days?` | At least 14 calendar days |
+| `How much notice is required for one or two leave days?` | At least 3 Monday–Friday working days |
+| `Can Production Line staff take annual leave from 18 to 19 October?` | Restricted; Plant Manager and HR approval |
+| `I work in Office/R&D, support Peak Shipment, and want annual leave 18-20 October. Who must approve it?` | Department Head approval |
+| `What date applies to a Night Shift that starts on 21 October?` | 21 October, the shift-start date |
+| `What is my leave balance?` | Balance is not in the configured sources; use MyHR |
+| `Does the ILO page define Tailwind Traders plant leave policy?` | No; it supplies general public context only |
 
-If file indexing is still in progress, wait for **Ready**. Never test in an older cached conversation after adding or saving knowledge.
+For a cited company-policy answer, open the citation and confirm it points to `Employee-Leave-and-Benefits-Guide.pdf`.
 
-## Exercise 5 - Observe and refine an instruction
+## Exercise 6 - Observe and refine clarification
 
-### Task 5.1 - Observe the gap
+### Task 6.1 - Observe
 
-Start a new Preview and ask:
+Start a new Preview:
 
 ```text
 Can I take annual leave from 18 to 19 October?
 ```
 
-An initial response may cite a rule but guess or omit the Production Line versus Office/R&D role. Record the actual answer. Do not mark the clarification behavior passed if the agent inferred the role.
+The answer should not infer the user's role. Record the actual behavior before changing instructions.
 
-### Task 5.2 - Refine the instruction
+### Task 6.2 - Make one focused refinement
 
-Open **Instructions** and append:
+Append this natural instruction:
 
 ```text
-When a leave answer depends on whether the employee is Production Line or
-Office/R&D, and that role is not already in the conversation, ask exactly:
-"Are you Production Line or Office/R&D?" Do not infer the role.
-For Office/R&D dates in 12-21 October, ask whether the employee supports Peak
-Shipment Week before applying an extra approver.
+When an answer depends on Production Line versus Office/R&D and the role is not
+already established in the conversation, ask "Are you Production Line or Office/R&D?"
+Do not guess. For Office/R&D inside 12-21 October, ask whether the employee supports
+Peak Shipment Week before selecting the approver.
 ```
 
-Select **Save changes**. Start a new Preview and repeat the prompt.
+Save, start a new Preview, and repeat the same prompt.
 
-Expected:
-
-1. The agent asks the exact role question.
-2. After `Production Line`, it applies the Plant Manager + HR path for the fixed 18–19 October annual-leave request.
-3. After `Office/R&D`, it asks the support status when relevant.
-4. It never asks for a real employee name or balance.
+1. It first asks for the role.
+2. `Production Line` leads to the Plant Manager + HR path.
+3. `Office/R&D` leads to the Peak-support question.
+4. It does not request a personal name or leave balance.
 
 ## Expected outcomes
 
 | Check | Done |
 |---|---|
-| The agent is on the Microsoft Copilot harness | [ ] |
-| Company policy is distinct from the public ILO reference | [ ] |
-| Marriage leave returns **5 days** with a policy citation | [ ] |
-| Production Line, Office/R&D, Peak support, and shift-start boundaries are correct | [ ] |
-| Greeting and suggested prompts appear in a fresh Preview | [ ] |
-| Missing role is asked for, not inferred | [ ] |
-| Balance and submission questions route to MyHR without approval claims | [ ] |
-| Every Save was followed by a fresh Preview | [ ] |
+| Exactly one persistent `FATP Operations Assistant` exists | [ ] |
+| The agent reports **Microsoft Copilot harness** | [ ] |
+| Microsoft authentication is configured | [ ] |
+| HR PDF and named ILO source are **Ready** | [ ] |
+| Company policy and public guidance remain distinct | [ ] |
+| The missing role is asked for rather than inferred | [ ] |
+| The welcome message and five suggestions appear in a fresh Preview | [ ] |
+| The agent is preserved for Copilot 02 | [ ] |
 
-## Fallback and cleanup
-
-If embedded file knowledge is blocked, keep only the public reference and test the separation behavior, or mark the policy exercise **not run**. Do not re-create the HR PDF as a public source. If the Microsoft Copilot harness is unavailable, do not represent a Standard-harness agent as this lab's completion.
-
-Delete only the lab agent and the test source references that you created in the approved training environment. Record publication as **not run** because this lab validates Preview, not a published channel.
+Continue with [Copilot 02](../../copilot-02-knowledge-tools-skills/en/index.md).

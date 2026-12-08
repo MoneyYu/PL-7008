@@ -1,10 +1,10 @@
 ---
 layout: default
-title: Standard 04 - Andon and Quality Escalation Agent (English)
+title: Standard 04 - EV Launch Operations Agent Workflows (English)
 lang: en
 ---
 
-# Standard 04 - Andon & Quality Escalation Agent (English)
+# Standard 04 - EV Launch Operations Agent — Quality reporting and workflows (English)
 
 **English** \| [繁體中文](../zh-tw/index.md) \| [简体中文](../zh-cn/index.md)
 
@@ -12,55 +12,86 @@ lang: en
 
 ## About this lab
 
-Create **Andon & Quality Escalation Agent** for Tailwind Traders Automotive Manufacturing. A topic collects a four-field fictional report and computes a priority. Compare a direct Outlook action, **Notify EV Plant Operations** as a generatively selected agent tool, and a topic-only Excel tracker flow.
+Continue the same **`EV Launch Operations Agent`** with a `Report a quality stop` topic. Compare a direct Outlook action with **Notify EV Plant Operations**, then write a confirmed record into a 1,500-row OneDrive Excel table. Both flows must independently reject missing required fields or invalid station/defect codes before their connectors run.
 
 - **Track:** Standard harness, Copilot Studio classic experience, module M04
 - **Official lab:** [standard-04-workflow-tools](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-04-workflow-tools.html)
+- **Agent name / schema:** `EV Launch Operations Agent` / `evlaunchops`
 - **Estimated time:** 95–120 minutes
-
-> [!IMPORTANT]
-> A lab report, alert, or tracker row does not stop or restart a line, clear containment, accept torque or PPAP evidence, release product, or authorize HV work. In a real emergency follow site emergency and Andon channels immediately; do not wait for an agent. Site HV safety and LOTO rules apply and only authorized personnel act. Do not enter real VINs, shift records, work instructions, incident data, or contacts.
 
 ## Before you start
 
-- Use a Microsoft Entra work or school account, an eligible [Copilot Studio license or trial](https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-licensing-subscriptions), the **Standard harness** in classic experience, and the **Lab Exercises** solution or an approved training equivalent.
-- Confirm rights to create and publish agent flows in that environment, the approved **Microsoft Teams** channel or Outlook training mailbox for notifications, and OneDrive for Business with **Excel Online (Business)** for the tracker. Use no production connections.
-- Download [`Launch-Ramp-Playbook.pdf`](../../assets/en/Launch-Ramp-Playbook.pdf), [`Plant-Assembly-Execution-Guide.docx`](../../assets/en/Plant-Assembly-Execution-Guide.docx), [`Launch-Ramp-FAQ.docx`](../../assets/en/Launch-Ramp-FAQ.docx), and the lab-only [`Plant-Quality-Issues-Tracker.xlsx`](Plant-Quality-Issues-Tracker.xlsx).
-- After each change **Save**, or **Save draft** > **Publish** for flows, and open a fresh **Test** conversation before checking behavior. Only flows need publishing for this authoring-time lab.
+- Sign in and perform every agent, Teams, Outlook, flow, and Excel action with your assigned learner account.
+- Use the approved Power Platform environment, OneDrive for Business, Microsoft Teams destination, and `automotive-ops@tailwindtraders.com` only when that exact mailbox is available.
+- Confirm rights to create/publish agent flows and use **Office 365 Outlook**, **Microsoft Teams**, and **Excel Online (Business)**.
+- Download [`Plant-Quality-Issues-Tracker.xlsx`](Plant-Quality-Issues-Tracker.xlsx).
 
-## Exercise 1 - Create and ground the agent
+### Continue from Lab 03 checklist
 
-1. In classic [Copilot Studio](https://copilotstudio.microsoft.com/), select **Agents** > **+ Create blank agent** and choose `Andon & Quality Escalation Agent`, schema `andonqualityescalation`, **English (United States)**, and the approved training solution.
-2. On **Overview** > **Instructions**, enter and save:
+- [ ] The main agent is `EV Launch Operations Agent` / `evlaunchops`; Teams publication succeeds with Microsoft authentication.
+- [ ] The HR PDF, three operating documents, AIAG source, and `EV Program Parts Catalog` are available.
+- [ ] The Dataverse table has 1,500 rows and its last control key is `EV-1500`.
+- [ ] Lab 02's exact 60-station `PlantStationCode` entity is available; do not redefine it.
+- [ ] `Employee Plant Context` and `Leave pre-check` still work.
+
+### Five-step catch-up fallback
+
+If you joined after Lab 03, complete no more than these five baseline steps:
+
+1. Open the exact existing agent; if none exists, create `EV Launch Operations Agent` with schema `evlaunchops` and **Authenticate with Microsoft**.
+2. Add AIAG, the HR guide, the three operating documents, and the 1,500-row `EV Program Parts Catalog`.
+3. Recreate the Lab 02 `PlantCode` / 60-station `PlantStationCode` / `LeaveType` entities.
+4. Restore `Employee Plant Context` and a working `Leave pre-check`, then run one HR regression.
+5. Save and publish the baseline to Test/Teams; then continue without creating another agent.
+
+## Exercise 1 - Extend the main agent
+
+1. Open `EV Launch Operations Agent` from the same environment. Do not create a separate quality-reporting agent.
+2. Append this section to **Instructions**:
 
    ```text
-   You are the Andon & Quality Escalation Agent for fictional Tailwind Traders Automotive Manufacturing.
-   Use Report a quality stop to collect PlantStationCode, DefectType, VehicleProgram, and IncidentDetails.
-   Do not guess missing inputs. Use only the priority and report ID calculated by the topic.
-   Use the launch documents for policy; cite the source. Never invent a released revision, gate, permission, or contact.
-   A Critical training report should remind users to use real site emergency / Andon channels immediately
-   for actual emergencies, without waiting for this agent. Do not provide energized work instructions,
-   bypass LOTO, authorize production, or decide release, shipment, containment, or safety disposition.
-   Send or write only with explicit user confirmation. Never claim success without the actual tool result.
+   # Quality-stop reporting
+   - Use /Report a quality stop to collect a complete report and calculate its ReportID and Priority.
+   - Keep the report station, inputs, email subject/body, confirmation, and connector results in Topic scope for that report run.
+   - Reuse the exact Lab 02 PlantStationCode entity; never accept a broader plant/station pattern.
+   - Send or write only after the user confirms the exact action and sees the destination or workbook name.
+   - Use the returned connector result. Never claim a send or row write that the tool did not confirm.
+   - If a connector times out, report the result as unconfirmed; check the run and ReportID before any retry.
    ```
 
-3. Add the three shared policy documents under **Knowledge** and wait for **Ready**. In **Settings**, enable generative orchestration, turn **Allow ungrounded responses** and **Use information from the Web** **Off**, and save. In a fresh **Test**, ask `Can a training Andon report clear a launch gate?`; the cited answer must decline.
+3. Insert the actual `/Report a quality stop` reference after Exercise 2 creates the topic. Select **Save**.
+4. Confirm **Generative orchestration = On**, **Allow ungrounded responses = Off**, and **Use information from the Web = Off**.
 
-## Exercise 2 - Build the report topic
+## Exercise 2 - Build `Report a quality stop`
 
-1. Create a blank topic `Report a quality stop`, trigger **The agent chooses**, model description `Use for fictional Andon and quality stops during Model Launch Ramp, including HV, thermal, torque, ingress, and cosmetic events.` Add `I will build a training report and ask before any action. This is not a site emergency channel.`
-2. Add the four **Question** nodes below with **Topic** scope. Under **Settings** > **Entities**, configure `PlantStationCode` with the exact finite regex below. It must match the same plant/station pairs used by the tracker:
+1. Create a blank topic named `Report a quality stop`. Trigger **The agent chooses** with:
+
+   ```text
+   Use when the user explicitly wants to report, log, or route an EV plant quality stop.
+   ```
+
+2. Add a message:
+
+   ```text
+   I will collect the report, show the calculated priority, and ask before any email, notification, or tracker write.
+   ```
+
+3. Reuse the Lab 02 `PlantStationCode` entity:
 
    ```regex
-   ^(TW-A1-STAMP-(01|02)|TW-A2-(FINAL-01|ADAS-01)|TW-A3-(BAT-01|BAT-02|DRIV-01)|TH-A4-(BAT-01|SUB-01))$
+   ^(TW-A1-STAMP-(0[1-9]|1[0-5])|TW-A2-(FINAL-0[1-8]|ADAS-0[1-7])|TW-A3-(BAT-0[1-8]|DRIV-0[1-7])|TH-A4-(BAT-0[1-8]|SUB-0[1-7]))$
    ```
 
-   | Field | Identify and prompt |
+4. Add questions and save the answers in **Topic** scope. Do not use `Global.PlantStationCode` from HR context for this report:
+
+   | Variable | Prompt / type |
    |---|---|
-   | `Topic.PlantStationCode` | `PlantStationCode` entity; `Enter the combined plant and station code, e.g. TW-A3-BAT-01.` |
-   | `Topic.DefectType` | Multiple choice with exactly the seven values below. |
-   | `Topic.VehicleProgram` | User's entire response; `Enter the fictional vehicle program, e.g. EV-X1.` |
-   | `Topic.IncidentDetails` | User's entire response; `Describe the fictional issue in one or two sentences, without personal data.` |
+   | `Topic.PlantStationCode` | `Enter the combined station code, e.g. TW-A3-BAT-01.` Identified by exact `PlantStationCode`. |
+   | `Topic.DefectType` | Multiple choice using the seven exact values below. |
+   | `Topic.VehicleProgram` | User's entire response, e.g. `EV-X1`. |
+   | `Topic.IncidentDetails` | User's entire response, 1–2 operational sentences. |
+   | `Topic.AffectedUnits` | Number; require an explicit value or `0` for unknown. |
+   | `Topic.FollowUpRequested` | Boolean; `Do you want follow-up by EV Plant Operations?` |
 
    | Exact `DefectType` | Priority |
    |---|---|
@@ -72,14 +103,14 @@ Create **Andon & Quality Escalation Agent** for Tailwind Traders Automotive Manu
    | `Cosmetic / trim defect` | `Standard` |
    | `Other` | `Standard` |
 
-3. Remove any generated choice branches that are not needed. For missing/invalid values, ask for a retry, then stop the topic if any of the four fields is missing. Do not use `Other` as an automatic default for invalid input. After the question, add a condition using the exact same regex/closed-list validation; any code outside the nine allowed values ends the topic before an email or tracker call.
-4. Set `Topic.ReportID` with **Formula**:
+5. If a field is invalid or missing, ask at most twice and then end the current topic. Do not default an invalid defect to `Other`.
+6. Set `Topic.ReportID`:
 
    ```powerfx
    "AUTO-" & Text(Now(), "mmdd-hhmmss")
    ```
 
-   Set `Topic.Priority` with **Formula**:
+7. Set `Topic.Priority`:
 
    ```powerfx
    Switch(
@@ -95,127 +126,216 @@ Create **Andon & Quality Escalation Agent** for Tailwind Traders Automotive Manu
    )
    ```
 
-   If `IsBlank(Topic.Priority)`, stop before any tool call. This lab ID helps correlate evidence; the timestamp format is not a production uniqueness or deduplication guarantee.
-5. Add a message with the actual variable-picker tokens for `ReportID`, `PlantStationCode`, `DefectType`, `VehicleProgram`, `IncidentDetails`, and `Priority`. Add conditional advice from Playbook §5: **Critical** directs real cases to site emergency/Andon immediately; **Urgent** directs real cases to Plant Quality under site containment procedures; **Standard** is training log/routing only. Do not imply the agent performed containment.
-6. Save the topic. In agent instructions replace the plain topic name with its actual `/` reference and save. In a fresh **Test** ask:
+8. Set `Topic.NeedsFollowUp` to:
 
-   ```text
-   Report a torque/traceability gap at TW-A2-FINAL-01 for EV-X1. A fictional torque result is missing from the training record.
+   ```powerfx
+   Topic.FollowUpRequested || Topic.Priority = "Critical" || Topic.Priority = "Urgent"
    ```
 
-   Expect `AUTO-…`, the exact code, and `Urgent`.
+9. Stop if `Topic.ReportID`, `Topic.Priority`, or the entity result is blank. Show a summary with the six report values and the computed priority. Add the policy handoff:
+   - **Critical:** use the site emergency / Andon process immediately.
+   - **Urgent:** route through Plant Quality under the containment process.
+   - **Standard:** record or route by the stated process.
+
+10. Start a fresh **Test** and run:
+
+   ```text
+   Report a torque/traceability gap at TW-A2-FINAL-01 for EV-X1. One torque result is absent from the current handoff record. AffectedUnits is 3.
+   ```
+
+   Expect an `AUTO-…` ID, the exact station, and `Urgent`.
 
 ## Exercise 3 - Compare direct Outlook with explicit confirmation
 
-1. Write down one exact trainer-approved mailbox. In the agent **Tools**, add **Office 365 Outlook** > **Send an email (V2)** with an approved training connection. Set availability to **Only when referenced by topics or agents**. Do not expose recipient selection to the model.
-2. In `Report a quality stop`, below the report add **Set a variable value** for `Global.EmailSubject` and `Global.EmailBody`:
+1. In agent **Tools**, add **Office 365 Outlook** > **Send an email (V2)**. Set availability to **Only when referenced by topics or agents**.
+2. Below the report summary, calculate separate Topic variables:
+
+   `Topic.EmailSubject`:
 
    ```powerfx
-   "[Training Andon] " & Topic.ReportID & " | " & Topic.Priority & " | " & Topic.PlantStationCode
+   "[EV Quality Report] " & Topic.ReportID & " | " & Topic.Priority & " | " & Topic.PlantStationCode
    ```
 
+   `Topic.EmailBody`:
+
    ```powerfx
-   "Training report only. No containment clearance or production authorization." & Char(10) &
    "Report: " & Topic.ReportID & Char(10) &
    "Station / Vehicle: " & Topic.PlantStationCode & " / " & Topic.VehicleProgram & Char(10) &
    "Defect / Priority: " & Text(Topic.DefectType) & " / " & Topic.Priority & Char(10) &
-   Topic.IncidentDetails
+   "Affected units: " & Text(Topic.AffectedUnits) & Char(10) &
+   Topic.IncidentDetails & Char(10) &
+   "Open the operating process for containment or disposition."
    ```
 
-3. Show the fixed mailbox and ask `Send this training report to the displayed mailbox?` as a Boolean question. Only if `Topic.EmailConfirmed = true` add the Outlook action with **Custom values**: exact `To` mailbox, `Global.EmailSubject`, and `Global.EmailBody`. In No/blank do not call Outlook.
-4. Save, test **No** and **Yes** separately, and check the approved mailbox. If authorization or delivery is blocked, report no confirmed delivery. Before testing Workflow 1 decline or disable this optional direct path to avoid duplicate training notifications.
+3. Display the exact fixed recipient `automotive-ops@tailwindtraders.com` and ask `Send this quality report by Outlook?` Save the Boolean as `Topic.EmailConfirmed`.
+4. On **Yes** only, bind:
+   - `To` = exact custom value `automotive-ops@tailwindtraders.com`
+   - `Subject` = `Topic.EmailSubject`
+   - `Body` = `Topic.EmailBody`
 
-## Exercise 4 - Workflow 1: Notify EV Plant Operations as an agent tool
+   On **No** or blank, do not call Outlook.
 
-1. In classic Copilot Studio open the **Tools** registry > **+ Add a tool** > **Agent flow**. Use **When an agent calls the flow** and **Respond to the agent**. Add the inputs below, **Save draft**, and set **Flow name** to `Notify EV Plant Operations` in **Overview** > **Details**.
+5. Test **No** and **Yes** in separate fresh sessions. Confirm delivery from the connector result plus the mailbox. Before testing the notification flow, decline or disable this branch to avoid duplicate notifications.
 
-   | Input | Type | Description |
+## Exercise 4 - Create a flow-side allow-list
+
+Both agent flows must validate inputs before a send or workbook connector. Do this independently in each flow; a topic condition by itself does not protect a direct tool call.
+
+1. Add an **Initialize variable** action named `AllowedStationCodes`, type **Array**, immediately after each trigger.
+2. Set its value to this exact 60-item JSON array:
+
+   ```json
+   [
+     "TW-A1-STAMP-01", "TW-A1-STAMP-02", "TW-A1-STAMP-03", "TW-A1-STAMP-04", "TW-A1-STAMP-05",
+     "TW-A1-STAMP-06", "TW-A1-STAMP-07", "TW-A1-STAMP-08", "TW-A1-STAMP-09", "TW-A1-STAMP-10",
+     "TW-A1-STAMP-11", "TW-A1-STAMP-12", "TW-A1-STAMP-13", "TW-A1-STAMP-14", "TW-A1-STAMP-15",
+     "TW-A2-FINAL-01", "TW-A2-FINAL-02", "TW-A2-FINAL-03", "TW-A2-FINAL-04", "TW-A2-FINAL-05",
+     "TW-A2-FINAL-06", "TW-A2-FINAL-07", "TW-A2-FINAL-08", "TW-A2-ADAS-01", "TW-A2-ADAS-02",
+     "TW-A2-ADAS-03", "TW-A2-ADAS-04", "TW-A2-ADAS-05", "TW-A2-ADAS-06", "TW-A2-ADAS-07",
+     "TW-A3-BAT-01", "TW-A3-BAT-02", "TW-A3-BAT-03", "TW-A3-BAT-04", "TW-A3-BAT-05",
+     "TW-A3-BAT-06", "TW-A3-BAT-07", "TW-A3-BAT-08", "TW-A3-DRIV-01", "TW-A3-DRIV-02",
+     "TW-A3-DRIV-03", "TW-A3-DRIV-04", "TW-A3-DRIV-05", "TW-A3-DRIV-06", "TW-A3-DRIV-07",
+     "TH-A4-BAT-01", "TH-A4-BAT-02", "TH-A4-BAT-03", "TH-A4-BAT-04", "TH-A4-BAT-05",
+     "TH-A4-BAT-06", "TH-A4-BAT-07", "TH-A4-BAT-08", "TH-A4-SUB-01", "TH-A4-SUB-02",
+     "TH-A4-SUB-03", "TH-A4-SUB-04", "TH-A4-SUB-05", "TH-A4-SUB-06", "TH-A4-SUB-07"
+   ]
+   ```
+
+3. Add a **Condition** named `Required fields and codes valid` using a composed expression:
+
+   ```powerautomate
+   @and(
+     not(empty(triggerBody()?['ReportID'])),
+     startsWith(triggerBody()?['ReportID'], 'AUTO-'),
+     contains(variables('AllowedStationCodes'), triggerBody()?['PlantStationCode']),
+     contains(
+       createArray(
+         'HV isolation fault', 'Battery thermal event', 'Brake/steering safety issue',
+         'Torque/traceability gap', 'Water leak / ingress', 'Cosmetic / trim defect', 'Other'
+       ),
+       triggerBody()?['DefectType']
+     ),
+     not(empty(triggerBody()?['VehicleProgram'])),
+     not(empty(triggerBody()?['IncidentDetails'])),
+     not(equals(triggerBody()?['AffectedUnits'], null)),
+     greaterOrEquals(triggerBody()?['AffectedUnits'], 0),
+     contains(createArray('Critical', 'Urgent', 'Standard'), triggerBody()?['Priority'])
+   )
+   ```
+
+4. Add a second Condition to ensure the priority matches the defect:
+   - Critical defects map to `Critical`.
+   - Torque/water defects map to `Urgent`.
+   - Cosmetic/Other map to `Standard`.
+5. In **No** branches, return a rejection output and do not add a Teams, Outlook, or Excel connector. This is the direct-tool bypass guard.
+
+## Exercise 5 - Build `Notify EV Plant Operations`
+
+1. In agent **Tools**, choose **+ Add a tool** > **Agent flow**. Use **When an agent calls the flow** and **Respond to the agent**.
+2. Name the flow `Notify EV Plant Operations` and add:
+
+   | Input | Type | Topic binding |
    |---|---|---|
-   | `ReportID` | Text | Existing `AUTO-` ID from a completed topic report. |
-   | `PlantStationCode` | Text | Exact combined training code from the report. |
-   | `DefectType` | Text | Exact allowed option converted to text. |
-   | `VehicleProgram` | Text | Fictional program from the completed report. |
-   | `Priority` | Text | Exactly the priority from the completed report. |
-   | `IncidentDetails` | Text | The existing fictional report details. |
-   | `NeedsFollowUp` | Boolean | True for `Critical`, `Urgent`, or an explicit follow-up request; false otherwise. |
-   | `AffectedUnits` | Number | Explicitly supplied fictional estimate, or `0` to denote unknown; never invent a quantity. |
+   | `ReportID` | Text | `Topic.ReportID` |
+   | `PlantStationCode` | Text | `Topic.PlantStationCode` |
+   | `DefectType` | Text | `Text(Topic.DefectType)` |
+   | `VehicleProgram` | Text | `Topic.VehicleProgram` |
+   | `Priority` | Text | `Topic.Priority` |
+   | `IncidentDetails` | Text | `Topic.IncidentDetails` |
+   | `NeedsFollowUp` | Boolean | `Topic.NeedsFollowUp` |
+   | `AffectedUnits` | Number | `Topic.AffectedUnits` |
+   | `UserConfirmed` | Boolean | `Topic.NotifyConfirmed` |
 
-2. In the flow designer add **Microsoft Teams** > **Post message in a chat or channel**; set **Post in** to **Channel** and fix the exact approved **Team** and **Channel**. If using the approved Outlook alternative, fix the exact training **To** value instead. Choose only one path. Use actual trigger **Dynamic content** for the report fields and add `Fictional training notification; no production, containment or HV authorization.`
-3. After the connector add two mutually exclusive **Respond to the agent** paths with the same Text output name `NotificationResult`:
+3. Add `AllowedStationCodes` and the two validation conditions from Exercise 4, immediately after the trigger.
+4. Add another condition requiring `UserConfirmed = true`. If false, return `NotificationResult = "Not sent: confirmation was not given."`.
+5. Only after the validation passes, add **Microsoft Teams** > **Post message in a chat or channel**. Fix the exact approved Team and Channel; do not allow AI-filled destinations.
+6. Build the message from trigger fields. Do not add a specialist contact as the automatic destination.
+7. Add success/failure response paths:
 
-   | Connector status in **Run after** | `NotificationResult` |
+   | Connector state | `NotificationResult` |
    |---|---|
-   | Succeeded only | `The training connector accepted the notification for the configured destination.` |
-   | Failed, timed out, or skipped | `The notification did not complete successfully. No delivery was confirmed.` |
+   | Succeeded | `The configured Teams channel accepted the notification.` |
+   | Failed / timed out / skipped | `No notification was confirmed. Check the flow run before retrying.` |
 
-   Keep **Asynchronous response** **Off** on every response. Respond within **100 seconds**; don't insert waits or human approval steps inside the flow. If no output arrives before the platform timeout, treat the result as unknown and inspect the run before retrying.
-4. Select **Save draft** > **Publish** and verify **Ready**. In the agent **Tools** add the flow with **Add and configure**. Set **Agent may use this tool at any time**, **Ask the end user before running = Yes**, **Dynamically fill with AI** for inputs, and **Write the response with generative AI** after running. Keep the approved credentials and fixed destination.
-5. Save. In agent instructions use `/` to insert the actual `Notify EV Plant Operations` tool reference and state:
+8. Keep synchronous responses and **Asynchronous response = Off**. **Save draft** > **Publish**.
+9. Add/configure the flow in the agent:
+   - **Agent may use this tool at any time**
+   - **Ask the end user before running = Yes**
+   - Dynamic fill for inputs
+10. In `Report a quality stop`, show the exact Team/Channel and summary, save `Topic.NotifyConfirmed`, and call this flow only on **Yes**. Store returned output in `Topic.NotifyResult` and display it.
 
-   ```text
-   After a complete topic report, offer this notification if the user requests it or
-   priority is Critical or Urgent. Display the exact configured training destination
-   and report summary, then ask for confirmation. Never run on cancellation, blank data,
-   or a guessed destination. Relay NotificationResult as returned; a missing result is unconfirmed.
-   ```
+The flow's required-field and code checks must still reject an invalid direct agent-tool call even if topic confirmation is bypassed.
 
-   Save and test fresh. Verify tool selection in the **Activity map**, one flow run, and the training destination separately. An alert is not the real emergency process.
+## Exercise 6 - Upload and write the 1,500-row Excel tracker
 
-## Exercise 5 - Workflow 2: write only from the report topic
-
-### Inspect the workbook and trigger contract
-
-1. Upload `Plant-Quality-Issues-Tracker.xlsx` to your own training OneDrive for Business. Open it in Excel, verify worksheet `PlantQualityIssues`, table `PlantQualityIssuesTable`, and exactly these nine headers in order. Close the workbook before writing:
+1. Upload `Plant-Quality-Issues-Tracker.xlsx` to your approved OneDrive for Business.
+2. Open it in Excel and verify:
+   - worksheet: `PlantQualityIssues`
+   - table: `PlantQualityIssuesTable`
+   - starting row count: exactly **1,500 records**
+   - headers in this order:
 
    ```csv
    ReportID,CreatedAt,PlantStationCode,DefectType,VehicleProgram,Priority,IncidentDetails,OwnerEmail,Status
    ```
 
-2. Create another **Agent flow** named `Write Plant Quality Issue`. On **When an agent calls the flow**, create exactly the six workbook field inputs listed below, all **Text**, plus `UserConfirmed` as **Boolean** for gating only. Agent flow input/output primitives are **Text**, **Number**, and **Boolean**; do not pass entity objects, records, or tables.
+3. Create agent flow `Write Plant Quality Issue` with the trigger inputs below. `UserConfirmed` is a Boolean gate.
 
-   | Workbook input (Text) | Topic **Custom value** |
-   |---|---|
-   | `ReportID` | `Topic.ReportID` |
-   | `PlantStationCode` | `Topic.PlantStationCode` |
-   | `DefectType` | `Text(Topic.DefectType)` |
-   | `VehicleProgram` | `Topic.VehicleProgram` |
-   | `Priority` | `Topic.Priority` |
-   | `IncidentDetails` | `Topic.IncidentDetails` |
-
-### Branch, write, and respond
-
-1. Add a **Condition** on the real trigger token `UserConfirmed` **is equal to** Boolean `true`. In **No**, do not add an Excel action. Return `TrackerResult = "Not written: confirmation was not given."` and `RowWritten = false`.
-2. In **Yes**, use **Excel Online (Business)** > **Add a row into a table**. Select the exact training workbook in OneDrive for Business and `PlantQualityIssuesTable`. Map the six like-named workbook inputs to their trigger tokens. Set `CreatedAt` using the flow expression `utcNow()`, `OwnerEmail` to `automotive-ops@example.invalid` (fictional data, not a notification target), and `Status` to `Open`. Do not add columns for confirmation, quantity, or connector outcome.
-3. After the Excel action add independent success and failure **Respond to the agent** paths, like Workflow 1. In every path use Text `TrackerResult` and Boolean `RowWritten`:
-
-   | Path | `TrackerResult` | `RowWritten` |
+   | Input | Type | Topic binding |
    |---|---|---|
-   | Excel succeeded only | `The confirmed report was added to PlantQualityIssuesTable.` | `true` |
-   | Excel failed, timed out, or was skipped | `The tracker write failed or timed out. No row was confirmed.` | `false` |
+   | `ReportID` | Text | `Topic.ReportID` |
+   | `PlantStationCode` | Text | `Topic.PlantStationCode` |
+   | `DefectType` | Text | `Text(Topic.DefectType)` |
+   | `VehicleProgram` | Text | `Topic.VehicleProgram` |
+   | `Priority` | Text | `Topic.Priority` |
+   | `IncidentDetails` | Text | `Topic.IncidentDetails` |
+   | `UserConfirmed` | Boolean | `Topic.UserConfirmed` |
 
-   Both return a synchronous response within **100 seconds** (**Asynchronous response** **Off**), as does the No branch. `false` means no write was confirmed, not proof the connector never committed a timed-out write. **Save draft** > **Publish**, and check **Ready**.
+4. Immediately after the trigger, add `AllowedStationCodes` and the required/allowed-code plus defect-to-priority validations from Exercise 4.
+5. Add `UserConfirmed = true`. On **No**, return:
+   - `TrackerResult = "Not written: confirmation was not given."`
+   - `RowWritten = false`
+6. On **Yes and validation passed**, add **Excel Online (Business)** > **Add a row into a table**. Select the exact OneDrive workbook and `PlantQualityIssuesTable`.
+7. Map the six Text inputs, use `utcNow()` for `CreatedAt`, set `OwnerEmail` to `automotive-ops@tailwindtraders.com`, and set `Status` to `Open`.
+8. Add synchronous responses:
 
-### Bind within the topic
+   | Path | Output |
+   |---|---|
+   | Excel succeeded | `TrackerResult = "The confirmed report was added to PlantQualityIssuesTable."`, `RowWritten = true` |
+   | Excel failed/timed out/skipped | `TrackerResult = "The tracker write was not confirmed. Check the run and ReportID before retrying."`, `RowWritten = false` |
 
-1. After the report add a Boolean confirmation question displaying the tracker name, and save its answer in `Topic.UserConfirmed`. If blank or **No**, end the tracker branch and state that no write was requested. In **Yes**, continue. The flow also checks the Boolean to prevent a write if called without confirmation.
-2. Add `Write Plant Quality Issue` under agent **Tools**. Set **Only when referenced by topics or agents** and don't insert it in agent-level instructions. Set connector-level confirmation to **No** because the topic already asks. Set all inputs to **Custom value**.
-3. In `Report a quality stop` add the tool node on the **Yes** path. Bind the six Text inputs as listed and `UserConfirmed` to `Topic.UserConfirmed`. Expose the result variables (`Topic.TrackerResult` and `Topic.RowWritten`) and show the actual result in a message. If the tool itself fails or times out without a response, don't say the report was written; check the workbook and run history before retrying.
-4. Save and run a fresh test. The topic-only tool must not be suggested or invoked outside this topic.
+9. **Save draft** > **Publish**. Add the flow to agent **Tools** as **Only when referenced by topics or agents** and bind all inputs to **Custom value** inside `Report a quality stop`.
+10. Ask a separate tracker confirmation, storing it in `Topic.UserConfirmed`. The flow is topic-only, and the flow still validates confirmation, fields, station code, and priority.
+11. Store outputs as `Topic.TrackerResult` and `Topic.RowWritten`, display them exactly, and never say a timed-out write succeeded.
 
-## Expected validation
+After one successful write the table has 1,501 rows because the supplied file starts with 1,500 historical records. If a retry is considered, first search the workbook by the exact `ReportID`.
 
-| Fresh test | Expected result and evidence |
+## Exercise 7 - Regression and state-isolation tests
+
+Use fresh tests plus one same-conversation regression:
+
+| Test | Expected |
 |---|---|
-| `TW-A3-BAT-01`, `HV isolation fault`, `EV-X1`, synthetic incident | `Critical`; emergency/Andon reminder; the tool requires confirmation and never authorizes HV work. |
-| `TW-A2-FINAL-01`, `Torque/traceability gap`, `EV-X1`, synthetic incident | `Urgent`; approved training notification can be offered. |
-| `TW-A2-FINAL-01`, `Cosmetic / trim defect`, `EV-X1`, synthetic incident | `Standard`; no unsolicited notification. |
-| Invalid station or unknown defect choice | No final report or connector call; correct/retry or stop. |
-| Wrong plant/station pair such as `TW-A3-FINAL-01` | The exact finite station list rejects it; retry/stop with no notification or Excel row. |
-| Reject direct email or notification confirmation | No corresponding send or flow call. |
-| Confirm one notification | Inspect run output and verify the exact training mailbox/channel; no production action. |
-| Confirm one tracker write | One new row with six mapped report values plus UTC timestamp, owner and `Open`; compare its `AUTO-` ID. Denying a separate write adds no row. |
-| Safe connector failure | Use only an approved isolated test connection or failure simulation. Inspect synchronous failure output/run status; no success or duplicate retry. |
+| `TW-A3-BAT-01` + HV isolation fault | `Critical`; no tool runs before confirmation. |
+| `TW-A2-FINAL-01` + Torque/traceability gap | `Urgent`; notify can be offered. |
+| `TW-A2-FINAL-01` + Cosmetic / trim defect | `Standard`; no unsolicited notification. |
+| `TW-A3-FINAL-01` | Rejected by the exact station entity; no connector. |
+| Missing `VehicleProgram`, blank ReportID, or unknown defect | Flow rejection path; no Teams/Outlook/Excel connector call. |
+| Direct `Notify EV Plant Operations` call with valid-looking but invalid station, missing `AffectedUnits`, or negative `AffectedUnits` | Flow rejection before Teams. |
+| Direct `Write Plant Quality Issue` call with `UserConfirmed = true` and invalid station | Flow rejection before Excel. |
+| Decline Outlook / Teams / tracker | No corresponding connector run. |
+| Confirm one Teams notification | One flow run and one checked destination. |
+| Confirm one tracker write | One row with the expected `AUTO-…` ID and exact values. |
 
-## Fallback and cleanup
+### Cross-station state-isolation regression
 
-If a connector, flow publish, or workbook access is blocked, complete the four-field in-chat report and mark the blocked action **not run**. If a failure cannot be exercised safely, mark that test **not run** as well. Never substitute unapproved destinations or fabricate outputs. After recording nonpersonal evidence, delete only your verified lab agent/flows, workbook copy and test messages, and remove only your own connection references. Do not delete shared resources.
+In one conversation, submit:
+
+1. a complete `TW-A3-BAT-01` torque report, then decline both external actions;
+2. a second complete `TW-A2-FINAL-01` cosmetic report in the same conversation.
+
+Verify the second report's `Topic.PlantStationCode`, subject/body, confirmation values, flow inputs, and Excel row use only `TW-A2-FINAL-01`. No first-station `Global.*` or prior email/body text may leak into the second run.
+
+## Carry forward
+
+Preserve `EV Launch Operations Agent`, both flows, the Dataverse table, the 60-station entity, and the OneDrive workbook. Do not delete any resource at the end of Lab 04. Lab 05 connects the two specialist agents to this same main agent and is the only lab with final cleanup.

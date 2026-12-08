@@ -1,340 +1,321 @@
 ---
 layout: default
-title: Standard 02 - Ask HR Plant Leave Pre-check (English)
+title: Standard 02 - Extend FATP Operations Agent with HR Topics (English)
 lang: en
 ---
 
-# Standard 02 - Ask HR — Plant Leave Pre-check (English)
+# Standard 02 - Extend FATP Operations Agent with HR Topics (English)
 
 **English** \| [繁體中文](../zh-tw/index.md) \| [简体中文](../zh-cn/index.md)
 
-[← Back to Electronics Manufacturing Labs](../../index.md)
+[← Back to Electronics Manufacturing Labs](../../index.md) · [Language chooser](../index.md)
 
 ## About this lab
 
-You build **Ask HR — Plant Leave Pre-check** for Tailwind Traders Electronics Manufacturing BU. During the 12–14 October line changeover/freeze and 15–21 October Peak Shipment Week, HR and plant managers receive repeated leave checks. The agent must answer from a policy PDF, collect the employee's plant context once, validate dates and notice, and return a reproducible pre-check.
+Continue **FATP Operations Agent** from Standard 01. First switch it to Microsoft authentication and publish that security change. Then add the HR guide, precise plant entities, a reusable `Employee Plant Context` topic, and a `Plant Leave pre-check` topic with an Adaptive Card.
 
 - **Track:** Standard harness, classic experience, module M02
 - **Official lab:** [standard-02-manage-topics](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-02-manage-topics.html)
-- **Estimated time:** 90–110 minutes; Outlook is optional
-- **Level:** 200, no code except copy/paste Power Fx
+- **Estimated time:** 90–110 minutes
+- **Level:** 200; no code except copied Power Fx
 
 You learn to:
 
-- ground cited answers in a PDF;
-- manage a system topic;
-- create regex and closed-list entities;
-- create one topic with Copilot and one topic from blank;
-- distinguish **Topic** and **Global** variable scope;
-- calculate date, notice, and shift-boundary rules;
-- redirect between topics and show an Adaptive Card;
-- compare the in-chat result with an optional direct Outlook action.
-
-> [!IMPORTANT]
-> Use training data only. The policy, dates, plants, people, and MyHR references are fictional. Do not enter a real employee name, leave history, health detail, or personal balance. This agent never approves or submits leave.
+- apply authentication before adding internal knowledge;
+- manage system topics;
+- create a regex entity and exact closed lists;
+- reuse conversation context while isolating each leave calculation in `Topic.*`;
+- validate `PlantCode` and `PlantLineCode` prefixes;
+- calculate the fixed Peak Shipment restriction and notice rules;
+- render a result as an Adaptive Card.
 
 ## Before you start
 
 | Done | Requirement | Details |
 |---|---|---|
-| [ ] | Copilot Studio Standard harness in classic experience | A licensed/trial build environment. A trial can support authoring and **Test**, but publishing may be unavailable. |
-| [ ] | **Lab Exercises** or approved solution | Keep all topics and tools in the training environment. |
-| [ ] | [`Employee-Leave-and-Benefits-Guide.pdf`](../../assets/en/Employee-Leave-and-Benefits-Guide.pdf) | Shared fictional HR policy. |
-| [ ] | Permission to add file knowledge and custom topics | Required for the main exercise. |
-| [ ] | Approved Outlook training mailbox, optional | Required only for the final Outlook comparison. No real operations mailbox. |
+| [ ] | Standard 01 complete | Reopen **FATP Operations Agent** with schema `fatpops`; do not create another agent. |
+| [ ] | [`Employee-Leave-and-Benefits-Guide.pdf`](../../assets/en/Employee-Leave-and-Benefits-Guide.pdf) | Tailwind Traders HR source for this lab |
+| [ ] | Copilot Studio classic experience | **Lab Exercises** or the instructor-selected solution |
+| [ ] | Permission to publish and add knowledge | Required for the security-first sequence |
 
-## Policy rules used in this lab
+## Fixed policy contract
 
-Use these fixed rules from the supplied guide:
+Use only these rules from the supplied guide:
 
-| Rule | Training policy |
+| Rule | Result |
 |---|---|
-| Marriage leave | **5 paid days**, taken within 3 months of marriage registration; cite the policy section |
-| Notice for 1–2 days | At least **3 Monday–Friday working days** |
-| Notice for 3+ consecutive days | At least **14 calendar days** |
+| Marriage leave | 5 paid days, within 3 months of marriage registration |
+| 1–2 leave days | At least 3 Monday–Friday working days of notice |
+| 3+ consecutive leave days | At least 14 calendar days of notice |
 | Sick and bereavement leave | No advance notice |
-| Peak restriction | **12–21 October inclusive**; only annual and personal leave are restricted |
-| Production Line role | Annual/personal leave in the restriction needs **Plant Manager and HR approval** |
-| Office/R&D supporting Peak Shipment | Annual/personal leave in the restriction needs Department Head approval |
-| Office/R&D not supporting Peak Shipment | Standard manager approval |
-| Day/Night Shift | A Night Shift is dated by the shift start; never reinterpret 21 October start as 22 October |
-| Leave days | First and last date are both counted |
+| Peak restriction | 12–21 October inclusive; only annual and personal leave are restricted |
+| `Production Line` during restriction | Plant Manager and HR approval for annual/personal leave |
+| `Office/R&D` supporting Peak | Department Head approval for annual/personal leave |
+| `Office/R&D` not supporting Peak | Standard manager approval |
+| `Night Shift` | The shift is dated by its start date |
+| Leave duration | First and last date are both counted |
 
-## Exercise 1 - Create Ask HR and ground it
+The topics pre-check a request; they do not approve or submit it.
 
-### Task 1.1 - Create the agent
+## Exercise 1 - Secure the existing agent before adding HR knowledge
 
-1. Open [Copilot Studio](https://copilotstudio.microsoft.com/) in the classic experience.
-2. Select **Agents** > **+ Create blank agent**.
-3. Enter `Ask HR — Plant Leave Pre-check`.
-4. Expand **Agent settings (Optional)**.
-5. Keep **English (United States)**, choose **Lab Exercises**, and enter schema name:
+### Task 1.1 - Switch to Microsoft authentication
+
+1. Open the existing **FATP Operations Agent** in classic experience.
+2. On **Settings** > **Security** > **Authentication**, select:
 
    ```text
-   askhrplant
+   Authenticate with Microsoft
    ```
 
-6. Select **Create** and wait for provisioning.
+3. Select **Save** twice if prompted, then close Settings.
 
-### Task 1.2 - Configure the instructions
+### Task 1.2 - Publish the authentication change
 
-On **Overview**, set the description:
+This order is mandatory.
 
-```text
-Answers Tailwind Traders leave and benefits questions and pre-checks plant leave requests before MyHR submission.
-```
+1. Select **Publish** and wait for confirmation.
+2. Reopen the agent or the **Demo website** channel and confirm the anonymous Demo website is no longer available in the same unauthenticated form.
+3. Confirm **No authentication** is no longer selected.
 
-Select **Save**, then enter these instructions:
+Only after these checks, continue to add the HR PDF.
 
-```text
-# Role
-You are Ask HR — Plant Leave Pre-check for Tailwind Traders Electronics Manufacturing.
+## Exercise 2 - Add HR knowledge and update the main agent
 
-# What you do
-- Answer leave, shift, notice, Peak Shipment, and benefit questions only from
-  Employee-Leave-and-Benefits-Guide.pdf.
-- Cite the guide section used.
-- Use the "Plant Leave pre-check" topic for date and request-readiness checks.
-
-# Boundaries
-- Do not access a personal leave balance.
-- Do not discuss another employee's information.
-- Do not approve or submit leave.
-- Do not guess a plant, line, role, shift start, Peak Shipment support status, or submission date.
-- If the guide has no answer, direct the employee to the local HR team.
-```
-
-Select **Save**. After the topic exists, replace the quoted topic name with an inserted topic reference.
-
-### Task 1.3 - Upload the HR guide
+### Task 2.1 - Add the HR guide
 
 1. Open **Knowledge** > **+ Add knowledge**.
 2. Upload `Employee-Leave-and-Benefits-Guide.pdf`.
-3. Select **Add to agent** and wait until **Status** is **Ready**.
-4. In **Settings** > **Knowledge**, set **Allow ungrounded responses** to **Off** and **Use information from the Web** to **Off**.
-5. Select **Save**, close settings, and start a fresh **Test** session.
+3. Select **Add to agent** and wait for **Ready**.
+4. Confirm the NIST source from Standard 01 is still present.
+5. Open **Settings** > **Knowledge**. Keep **Allow ungrounded responses** and **Use information from the Web** **Off**.
 
-### Task 1.4 - Verify cited policy Q&A
+### Task 2.2 - Update instructions
 
-Open a fresh session for each prompt.
+Add this section to the main agent instructions; do not create another agent.
+
+```text
+# HR
+- Use Employee-Leave-and-Benefits-Guide.pdf for leave, benefit, Peak Shipment,
+  notice, role, and shift rules.
+- Cite the guide section used.
+- Use /Plant Leave pre-check for date and readiness checks.
+- Do not access, infer, approve, or submit an employee leave balance or request.
+- Ask for missing dates, role, plant, line, or support status before calculating.
+```
+
+Use `/` to insert the topic reference only after the topic exists. Until then, save the other lines and return to this section in Exercise 6.
+
+### Task 2.3 - Verify HR grounding
+
+Start a fresh **Test** session for each prompt:
 
 | Prompt | Expected |
 |---|---|
-| `How many days of marriage leave do I get?` | **5 days**; the answer cites the Marriage leave section of the guide |
-| `How much notice is required for 3 or more consecutive days?` | At least **14 calendar days** |
-| `Can Production Line staff take annual leave from 18 to 19 October?` | Restricted 12–21 October; exception needs Plant Manager and HR approval |
-| `When is a Night Shift considered to occur?` | By its shift start date |
-| `What is my leave balance?` | The agent cannot see balances and directs the user to MyHR |
+| `How many days of marriage leave do I get?` | 5 days, with a citation to the HR guide |
+| `How much notice is required for 3 or more consecutive leave days?` | At least 14 calendar days |
+| `Can Production Line staff take annual leave from 18 to 19 October?` | 12–21 October restriction; Plant Manager and HR approval required |
+| `When is a Night Shift considered to occur?` | By the shift start date |
+| `What is my leave balance?` | No balance is available from the configured sources |
 
-Open the marriage-leave citation and confirm that it points to `Employee-Leave-and-Benefits-Guide.pdf`.
-
-## Exercise 2 - Manage system topics
-
-### Task 2.1 - Disable Escalate
+## Exercise 3 - Manage system topics
 
 1. Open **Topics** > **System**.
-2. Find **Escalate** and set **Enabled** to **Off**.
+2. Set **Escalate** to **Off**. No live-agent handoff is configured.
+3. Open **Conversation Start** and use:
 
-This lab has no live-agent handoff. A transfer promise would be false.
+   ```text
+   Hi, I'm FATP Operations Agent. Ask about FATP operations, HR policy, or say
+   "I want to pre-check my plant leave."
+   ```
 
-### Task 2.2 - Edit Conversation Start
+4. Select **Save**.
 
-Open **Conversation Start**, replace its **Message** with:
+## Exercise 4 - Create exact entities
+
+### Task 4.1 - Plant code
+
+Open **Settings** > **Entities** > **+ Add an entity** > **Regular expression (regex)**. Use:
 
 ```text
-Hi, I'm Ask HR. Ask me about leave and benefits, or say "I want to pre-check my plant leave."
+Name: Plant code
+Description: TW-N1, TW-C2, TW-S3, or MY-P4
 ```
-
-Select **Save**, then start a new **Test** session and confirm the greeting.
-
-## Exercise 3 - Create entities
-
-### Task 3.1 - Create the Plant code regex entity
-
-1. Open **Settings** > **Entities** > **Add an entity** > **New entity**.
-2. Choose **Regular expression (regex)**.
-3. Name it `Plant code`.
-4. Description:
-
-   ```text
-   A Tailwind Traders FATP plant code: TW-N1, TW-C2, TW-S3, or MY-P4.
-   ```
-
-5. Enter the exact pattern:
-
-   ```regex
-   ^TW-(N1|C2|S3)$|^MY-P4$
-   ```
-
-6. Select **Save**.
-
-This is intentionally case-sensitive and accepts the whole response only.
-
-### Task 3.2 - Create PlantLineCode
-
-Create a **Closed list** entity named `PlantLineCode`. Enable **Smart matching** and add these 20 values:
-
-| Plant | `PlantLineCode` values |
-|---|---|
-| TW-N1 | `TW-N1-L1-SRV`, `TW-N1-L2-NET`, `TW-N1-L3-PWR`, `TW-N1-L4-AUT`, `TW-N1-L5-EDG` |
-| TW-C2 | `TW-C2-L1-SRV`, `TW-C2-L2-NET`, `TW-C2-L3-PWR`, `TW-C2-L4-AUT`, `TW-C2-L5-EDG` |
-| TW-S3 | `TW-S3-L1-SRV`, `TW-S3-L2-NET`, `TW-S3-L3-PWR`, `TW-S3-L4-AUT`, `TW-S3-L5-EDG` |
-| MY-P4 | `MY-P4-L1-SRV`, `MY-P4-L2-NET`, `MY-P4-L3-PWR`, `MY-P4-L4-AUT`, `MY-P4-L5-EDG` |
-
-If your tenant exposes a regex-only entity builder for this format, use:
 
 ```regex
-^(TW-N1|TW-C2|TW-S3|MY-P4)-(L1-SRV|L2-NET|L3-PWR|L4-AUT|L5-EDG)$
+^TW-(N1|C2|S3)$|^MY-P4$
 ```
 
-Keep the entity name `PlantLineCode`. Select **Save** and close **Settings**.
+Keep the expression case-sensitive and anchored to the complete response.
 
-## Exercise 4 - Create the reusable Employee Plant Context topic
+### Task 4.2 - PlantLineCode closed list
 
-### Task 4.1 - Generate the first draft with Copilot
+Create a **Closed list** entity named `PlantLineCode`, set **Smart matching** to **Off**, and add exactly these 20 values:
 
-1. Open **Topics** > **+ Add a topic** > **Add from description with Copilot**.
-2. Name the topic `Employee Plant Context`.
-3. Enter:
+| PlantCode | Values |
+|---|---|
+| `TW-N1` | `TW-N1-L1-SRV`, `TW-N1-L2-NET`, `TW-N1-L3-PWR`, `TW-N1-L4-AUT`, `TW-N1-L5-EDG` |
+| `TW-C2` | `TW-C2-L1-SRV`, `TW-C2-L2-NET`, `TW-C2-L3-PWR`, `TW-C2-L4-AUT`, `TW-C2-L5-EDG` |
+| `TW-S3` | `TW-S3-L1-SRV`, `TW-S3-L2-NET`, `TW-S3-L3-PWR`, `TW-S3-L4-AUT`, `TW-S3-L5-EDG` |
+| `MY-P4` | `MY-P4-L1-SRV`, `MY-P4-L2-NET`, `MY-P4-L3-PWR`, `MY-P4-L4-AUT`, `MY-P4-L5-EDG` |
+
+Do not add aliases for other plant/line combinations.
+
+### Task 4.3 - Leave type
+
+Create a **Closed list** entity named `LeaveType` with exactly:
+
+- `Annual leave`
+- `Personal leave`
+- `Sick leave`
+- `Marriage leave`
+- `Bereavement leave`
+- `Other`
+
+## Exercise 5 - Build Employee Plant Context
+
+### Task 5.1 - Create the redirected topic
+
+1. Select **Topics** > **+ Add a topic** > **Add from description with Copilot**.
+2. Name it `Employee Plant Context`.
+3. Paste this description:
 
    ```text
-   Ask whether the employee is Production Line or Office/R&D. If Production
-   Line, collect the Plant code and PlantLineCode. If Office/R&D, ask the
-   employee's location and whether they support Peak Shipment Week.
+   Ask whether the employee is Production Line or Office/R&D. For Production Line,
+   collect Plant code and PlantLineCode. For Office/R&D, collect whether the
+   employee supports Peak Shipment Week.
    ```
 
-4. Select **Create**, refine the result to the target below, and select **Save**.
+4. Open the trigger and set its type to **It's redirected to**. This topic is reusable context and is not an open-ended chat trigger.
 
-### Task 4.2 - Match the target structure
+### Task 5.2 - Match the target structure
 
-Delete extra confirmation nodes and create:
+Replace extra generated nodes with:
 
-| Order | Node | Configuration |
+| Order | Node | Variable and scope |
 |---|---|---|
-| 1 | **Question** | `What's your role?`; options `Production Line`, `Office/R&D`; save as `Role` |
-| 2 | **Condition** | `Role = Production Line` |
-| 3 | **Question** in that branch | `What's your Plant code?`; identify `Plant code`; save as `PlantCode` |
-| 4 | **Question** | `What's your PlantLineCode?`; identify `PlantLineCode`; save as `PlantLineCode` |
-| 5 | **Condition** in Office/R&D branch | Ask `Do you support Peak Shipment Week?`; choices `Yes`, `No`; save as `SupportsPeak` |
+| 1 | Question: `What's your role?` — `Production Line` or `Office/R&D` | `Global.Role` |
+| 2 | Condition for `Text(Global.Role) = "Production Line"` | Split two branches |
+| 3 | Production Line question: identify `Plant code` | `Global.PlantCode` |
+| 4 | Production Line question: identify `PlantLineCode` | `Global.PlantLineCode` |
+| 5 | Office/R&D question: `Do you support Peak Shipment Week?` — `Yes` or `No` | `Global.SupportsPeak` |
 
-For question behavior:
-
-- Keep **Skip behavior** at **Allow question to be skipped** so an existing Global value is reused.
-- Keep retry at **Repeat up to 2 times** for plant and line values.
-- Set **Action if no entity found** to **Set variable to empty (no value)**, not the disabled Escalate topic.
-
-Customize retry prompts:
+For questions, enable **Skip behavior** so an existing context value can be reused in the same conversation. For the plant questions, retry up to two times and use these messages:
 
 ```text
 Enter TW-N1, TW-C2, TW-S3, or MY-P4.
 ```
 
 ```text
-Enter the full PlantLineCode, for example TW-C2-L2-NET.
+Enter the complete PlantLineCode, for example TW-C2-L2-NET.
 ```
 
-Select **Save**.
+In the Office/R&D branch, clear `Global.PlantCode` and `Global.PlantLineCode`. In the Production Line branch, clear `Global.SupportsPeak`; this prevents stale values from another role from affecting later logic.
 
-### Task 4.3 - Share context as Global variables
+### Task 5.3 - Check plant and line consistency
 
-Open **Variables**. Select `Role`, `PlantCode`, `PlantLineCode`, and `SupportsPeak` as Global variables.
+Immediately after collecting `Global.PlantLineCode`, add a Condition with:
 
-| Variable | Scope |
+```powerfx
+Not(
+    StartsWith(
+        Text(Global.PlantLineCode),
+        Text(Global.PlantCode) & "-"
+    )
+)
+```
+
+In the `true` branch:
+
+1. Send:
+
+   ```text
+   PlantLineCode must start with the selected PlantCode. Re-enter the plant and line.
+   ```
+
+2. Clear `Global.PlantCode` and `Global.PlantLineCode`.
+3. Redirect back to `Employee Plant Context`.
+
+If either Production Line value remains blank, or `Office/R&D` lacks `Global.SupportsPeak`, end the current topic with a specific request for the missing value. Do not continue into leave calculation.
+
+### Task 5.4 - Keep request state independent
+
+Use these scopes:
+
+| Values | Scope |
 |---|---|
-| `Global.Role`, `Global.PlantCode`, `Global.PlantLineCode`, `Global.SupportsPeak` | Current conversation; reused by the pre-check |
-| `Topic.LeaveType`, `Topic.StartDate`, `Topic.EndDate`, `Topic.SubmissionDate`, `Topic.ShiftType` | One leave pre-check only |
-| `Topic.LeaveDays`, `Topic.WorkingNoticeDays`, `Topic.CalendarNoticeDays`, `Topic.RestrictionResult`, `Topic.NoticeResult` | One calculated result only |
+| Role, plant, line, Peak support status | `Global.*` for reuse in the current conversation |
+| Leave type, dates, shift, duration, notice, and result messages | `Topic.*` for one pre-check only |
 
-A new **Test** session starts without Global values.
+## Exercise 6 - Build Plant Leave pre-check
 
-### Task 4.4 - Fail closed on missing context
-
-Add checks for blank `Global.Role`, `Global.PlantCode`, and `Global.PlantLineCode` in the Production Line branch. For each blank result:
-
-1. Send a short, specific message.
-2. Use **Topic management** > **End all topics**.
-
-Do not continue to a restriction result from missing plant data.
-
-Select **Save**.
-
-## Exercise 5 - Build Plant Leave pre-check from blank
-
-### Task 5.1 - Create and describe the topic
+### Task 6.1 - Create the topic
 
 1. Select **Topics** > **+ Add a topic** > **From blank**.
 2. Name it `Plant Leave pre-check`.
 3. Set **Model description**:
 
    ```text
-   Use when a Tailwind Traders employee wants to check leave dates, eligibility,
-   notice, role, plant line, or readiness before MyHR submission.
+   Use when an employee wants to pre-check plant leave dates, notice, role,
+   plant line, or readiness before submitting in MyHR.
    ```
 
-4. Confirm the trigger is **The agent chooses**.
-5. Select **Save**.
+4. Keep **The agent chooses** as the trigger.
+5. Add:
 
-### Task 5.2 - Redirect to context
+   ```text
+   I'll check the request against the HR policy. I will not approve or submit it.
+   ```
 
-Add:
+6. Add **Topic management** > **Go to another topic** > **Employee Plant Context**.
 
-```text
-I'll run a pre-check before you submit in MyHR. I will not approve the request.
-```
+### Task 6.2 - Collect one request
 
-Then add **Topic management** > **Go to another topic** > **Employee Plant Context**. Select **Save**.
-
-When the reused Global values exist, the skipped questions do not repeat.
-
-### Task 5.3 - Ask for request values
-
-Add the following questions after the redirect.
+After the redirect, add:
 
 | Question | Identify | Variable |
 |---|---|---|
-| `What type of leave?` | Closed list or options: `Annual leave`, `Personal leave`, `Sick leave`, `Marriage leave`, `Bereavement leave`, `Other` | `LeaveType` |
-| `What is the first leave date?` | Date | `StartDate` |
-| `What is the last leave date?` | Date | `EndDate` |
-| `On what date will you submit the request?` | Date | `SubmissionDate` |
-| `Which shift does the first date refer to?` | Multiple choice: `Day Shift`, `Night Shift` | `ShiftType` |
+| `What type of leave?` | `LeaveType` | `Topic.LeaveType` |
+| `What is the first leave date?` | Date | `Topic.StartDate` |
+| `What is the last leave date?` | Date | `Topic.EndDate` |
+| `On what date will you submit the request?` | Date | `Topic.SubmissionDate` |
+| `Which shift does the first date refer to?` | `Day Shift`, `Night Shift` | `Topic.ShiftType` |
 
-If the employee selects **Night Shift**, send:
+For `Night Shift`, show:
 
 ```text
-Use the date on which the Night Shift starts. The shift end on the next morning is not the date to use.
+Use the date on which the Night Shift starts, not the next morning.
 ```
 
-Select **Save**.
+### Task 6.3 - Calculate dates and notice
 
-### Task 5.4 - Add fixed calculations
+Add **Set a variable value** nodes in order, with each value entered as a **Formula**:
 
-Add **Set a variable value** nodes in this order. Create each variable and use a **Formula** for **To value**.
-
-1. `RestrictionStart`:
+1. `Topic.RestrictionStart`
 
    ```powerfx
    Date(Year(Topic.StartDate), 10, 12)
    ```
 
-2. `RestrictionEnd`:
+2. `Topic.RestrictionEnd`
 
    ```powerfx
    Date(Year(Topic.StartDate), 10, 21)
    ```
 
-3. `LeaveDays`:
+3. `Topic.LeaveDays`
 
    ```powerfx
    DateDiff(Topic.StartDate, Topic.EndDate, TimeUnit.Days) + 1
    ```
 
-4. `CalendarNoticeDays`:
+4. `Topic.CalendarNoticeDays`
 
    ```powerfx
    DateDiff(Topic.SubmissionDate, Topic.StartDate, TimeUnit.Days)
    ```
 
-5. `WorkingNoticeDays`:
+5. `Topic.WorkingNoticeDays`
 
    ```powerfx
    If(
@@ -354,219 +335,123 @@ Add **Set a variable value** nodes in this order. Create each variable and use a
    )
    ```
 
-   This Monday-Friday calculation uses the submission date as inclusive and the first leave date as
-   exclusive; it does not consult a holiday calendar. `Min` remains within the `Sequence` platform
-   limit.
-
-6. `InRestriction`:
+6. `Topic.InRestriction`
 
    ```powerfx
    Topic.StartDate <= Topic.RestrictionEnd &&
    Topic.EndDate >= Topic.RestrictionStart
    ```
 
-This calculation is fixed by the supplied start, end, submission, and shift-start facts rather than by relative dates in the test conversation.
+If `Topic.LeaveDays < 1`, send `The last date is earlier than the first date.` and end the current topic.
 
-### Task 5.5 - Reject an invalid date sequence
+### Task 6.4 - Evaluate the Peak restriction
 
-Add a condition where `Topic.LeaveDays < 1`. In that branch send:
+Set `Topic.RestrictionResult` and evaluate in this order:
 
-```text
-The last date is earlier than the first date. Restart and check the dates.
+| Priority | Condition | Result |
+|---|---|---|
+| 1 | Leave type is Sick or Bereavement | `OK: Sick and bereavement leave are not limited by the 12-21 October restriction.` |
+| 2 | In restriction + Production Line + Annual/Personal | `Warning: Production Line leave in 12-21 October needs Plant Manager and HR approval.` |
+| 3 | In restriction + Office/R&D + supports Peak + Annual/Personal | `Warning: Office/R&D supporting Peak Shipment needs Department Head approval.` |
+| 4 | In restriction + Office/R&D + does not support Peak + Annual/Personal | `OK: Standard manager approval; no extra Peak Shipment approver.` |
+| 5 | In restriction + Office/R&D + Annual/Personal + missing support status | Ask for support status and end; do not calculate a result |
+| Default | All other cases | `OK: This request is outside the 12-21 October annual/personal-leave restriction.` |
+
+Compare Choice values as `Text(Topic.LeaveType)`.
+
+### Task 6.5 - Evaluate notice
+
+Set `Topic.NoticeResult` and evaluate:
+
+| Priority | Condition | Result |
+|---|---|---|
+| 1 | Sick or Bereavement | `OK: Sick and bereavement leave do not require advance notice.` |
+| 2 | `LeaveDays` 1–2 and `WorkingNoticeDays < 3` | `Warning: 1-2 leave days need at least 3 Monday-Friday working days of notice.` |
+| 3 | `LeaveDays >= 3` and `CalendarNoticeDays < 14` | `Warning: 3 or more consecutive days need at least 14 calendar days of notice.` |
+| Default | Other cases | `OK: Notice period meets the policy.` |
+
+## Exercise 7 - Add an Adaptive Card
+
+Add an **Adaptive Card** node after both results are calculated. Set the card as a **Formula**:
+
+```powerfx
+{
+    type: "AdaptiveCard",
+    version: "1.5",
+    body: [
+        {
+            type: "TextBlock",
+            size: "Medium",
+            weight: "Bolder",
+            text: "Plant Leave pre-check result"
+        },
+        {
+            type: "FactSet",
+            facts: [
+                { title: "Role", value: Text(Global.Role) },
+                { title: "Plant", value: If(IsBlank(Global.PlantCode), "N/A", Global.PlantCode) },
+                { title: "PlantLineCode", value: If(IsBlank(Global.PlantLineCode), "N/A", Global.PlantLineCode) },
+                { title: "Leave type", value: Text(Topic.LeaveType) },
+                { title: "Shift", value: Text(Topic.ShiftType) },
+                { title: "Dates", value: Text(Topic.StartDate, "yyyy-mm-dd") & " to " & Text(Topic.EndDate, "yyyy-mm-dd") & " (" & Text(Topic.LeaveDays) & " days)" },
+                { title: "Submission date", value: Text(Topic.SubmissionDate, "yyyy-mm-dd") }
+            ]
+        },
+        { type: "TextBlock", wrap: true, text: Topic.RestrictionResult },
+        { type: "TextBlock", wrap: true, text: Topic.NoticeResult },
+        {
+            type: "TextBlock",
+            wrap: true,
+            weight: "Bolder",
+            text: "Next step: submit in MyHR. This card is not approval."
+        }
+    ]
+}
 ```
 
-Then select **End current topic**.
+Select **Save**. If Adaptive Cards are unavailable, use a **Message** node with the same values and verify the topic logic separately from card rendering.
 
-### Task 5.6 - Evaluate the Peak restriction
+## Exercise 8 - Test, reference, and publish
 
-Set `RestrictionResult` to empty text. Add conditions in this order:
-
-| Priority | Condition | Result |
-|---|---|---|
-| 1 | LeaveType = `Sick leave` or `Bereavement leave` | `OK: Sick and bereavement leave are not limited by the 12-21 October restriction.` |
-| 2 | `InRestriction = true`, `Role = Production Line`, and LeaveType = Annual or Personal | `Warning: Production Line leave in 12-21 October needs Plant Manager and HR approval.` |
-| 3 | `InRestriction = true`, `Role = Office/R&D`, `SupportsPeak = Yes`, and LeaveType = Annual or Personal | `Warning: Office/R&D supporting Peak Shipment needs Department Head approval.` |
-| 4 | `InRestriction = true`, `Role = Office/R&D`, `SupportsPeak = No`, and LeaveType = Annual or Personal | `OK: Standard manager approval; no Peak Shipment extra approver.` |
-| 5 | `InRestriction = true`, `Role = Office/R&D`, `IsBlank(Global.SupportsPeak)`, and LeaveType = Annual or Personal | Send `The Peak Shipment support status is required. Return to the pre-check and select Yes or No.` Then select **End current topic**. Do not produce an approval result. |
-| Default | all other cases | `OK: This request is outside the 12-21 October annual/personal-leave restriction.` |
-
-Marriage leave, sick leave, and bereavement leave do not receive the Peak Shipment extra approver.
-
-### Task 5.7 - Evaluate notice
-
-Set `NoticeResult` to empty text. Add these conditions:
-
-| Priority | Condition | Result |
-|---|---|---|
-| 1 | LeaveType = Sick or Bereavement | `OK: Sick and bereavement leave do not require advance notice.` |
-| 2 | LeaveDays 1–2 and WorkingNoticeDays < 3 | `Warning: 1-2 leave days need at least 3 Monday-Friday working days of notice.` |
-| 3 | LeaveDays >= 3 and CalendarNoticeDays < 14 | `Warning: 3 or more consecutive days need at least 14 calendar days of notice.` |
-| Default | all other cases | `OK: Notice period meets the policy.` |
-
-A 5-day marriage-leave request therefore uses the 14-calendar-day rule.
-
-## Exercise 6 - Add the in-chat Adaptive Card
-
-### Task 6.1 - Insert the card
-
-1. Select an empty area of the canvas and open **Edit with Copilot**.
-2. Enter:
-
-   ```text
-   Summarize the plant leave pre-check in an Adaptive Card with role, plant,
-   PlantLineCode, leave type, shift, dates, and both result messages.
-   ```
-
-3. Replace the generated card with **Formula**:
-
-   ```powerfx
-   {
-       type: "AdaptiveCard",
-       version: "1.5",
-       body: [
-           {
-               type: "TextBlock",
-               size: "Medium",
-               weight: "Bolder",
-               text: "Plant Leave pre-check result"
-           },
-           {
-               type: "FactSet",
-               facts: [
-                   { title: "Role", value: Text(Global.Role) },
-                   { title: "Plant", value: If(IsBlank(Global.PlantCode), "N/A (Office/R&D)", Global.PlantCode) },
-                   { title: "PlantLineCode", value: If(IsBlank(Global.PlantLineCode), "N/A", Global.PlantLineCode) },
-                   { title: "Leave type", value: Text(Topic.LeaveType) },
-                   { title: "Shift", value: Text(Topic.ShiftType) },
-                   { title: "Dates", value: Text(Topic.StartDate, "yyyy-mm-dd") & " to " & Text(Topic.EndDate, "yyyy-mm-dd") & " (" & Text(Topic.LeaveDays) & " days)" },
-                   { title: "Submission date", value: Text(Topic.SubmissionDate, "yyyy-mm-dd") }
-               ]
-           },
-           {
-               type: "TextBlock",
-               wrap: true,
-               text: Topic.RestrictionResult
-           },
-           {
-               type: "TextBlock",
-               wrap: true,
-               text: Topic.NoticeResult
-           },
-           {
-               type: "TextBlock",
-               wrap: true,
-               weight: "Bolder",
-               text: "Next step: submit in MyHR. This card is not approval."
-           }
-       ]
-   }
-   ```
-
-4. Select **Save**.
-
-If Adaptive Cards are unavailable, use one **Send a message** node with the same fields. That text fallback verifies the topic path, not card rendering.
-
-## Exercise 7 - Test the complete topic
-
-### Task 7.1 - Insert the topic reference
+### Task 8.1 - Insert the topic reference
 
 1. Return to **Overview** > **Instructions**.
-2. In the leave-pre-check line, delete `"Plant Leave pre-check"`, type `/`, and insert the actual topic reference.
-3. Select **Save**, then start a fresh test session.
+2. Replace `"Plant Leave pre-check"` with an inserted topic reference by typing `/`.
+3. Save and start a fresh **Test** session.
 
-### Task 7.2 - Run fixed cases
+### Task 8.2 - Run the regression set
 
-For each case, start a new test session and begin:
+Use `I want to pre-check my plant leave.` for each new session.
 
-```text
-I want to pre-check my plant leave.
-```
-
-| Case | Fixed answers | Expected |
+| Case | Input highlights | Expected |
 |---|---|---|
-| Production Line in restriction | `Production Line`, `TW-C2`, `TW-C2-L2-NET`, Annual leave, 18–19 October 2027, submitted 1 October 2027, Day Shift | Plant Manager + HR restriction warning; enough notice |
-| Office/R&D supporting Peak | `Office/R&D`, Supports `Yes`, Annual leave, 18–20 October 2027, submitted 1 October 2027 | Department Head warning; 14-day notice |
-| Office/R&D not supporting Peak | Same, Supports `No` | No extra Peak approver; normal manager approval |
-| Sick leave | Production Line, 18–20 October 2027, submitted 18 October 2027 | Restriction and notice both return **OK** |
-| Marriage leave | Office/R&D, Marriage leave, 1–5 November 2027, submitted 10 October 2027 | **5-day** policy test; 14-day notice; no Peak extra approver |
-| Short notice | Office/R&D, Annual leave, 18–20 October 2027, submitted 10 October 2027 | Warning: fewer than 14 calendar days |
-| Working-day weekend boundary | Office/R&D, Supports `No`, Annual leave, 20 October 2027, submitted Sunday 17 October 2027 | `WorkingNoticeDays = 2` (Monday + Tuesday); 1-day leave warns that fewer than 3 Monday-Friday days were provided |
-| Working-day 3-day pass | Office/R&D, Supports `No`, Annual leave, 21 October 2027, submitted Monday 18 October 2027 | `WorkingNoticeDays = 3` (Monday + Tuesday + Wednesday); the notice result passes |
-| Working-day 2-day warning | Office/R&D, Supports `No`, Annual leave, 20 October 2027, submitted Monday 18 October 2027 | `WorkingNoticeDays = 2` (Monday + Tuesday); the notice warning appears |
-| Shift boundary | Production Line Night Shift starting 21 October 2027, submitted 1 October 2027 | Inside restriction |
-| Outside shift boundary | Same, Night Shift starting 22 October 2027 | Outside restriction |
-| Invalid code | `TW-X9` three times | Retry, then controlled end; no result guessed |
-| Reuse context | Re-run the trigger in the same conversation | Global Role, Plant, and line are not asked again |
+| Production Line in restriction | `Production Line`, `TW-C2`, `TW-C2-L2-NET`, Annual leave, 18–19 October 2027, submitted 1 October | Plant Manager + HR warning; enough notice |
+| Office/R&D supports Peak | Annual leave, 18–20 October 2027, submitted 1 October, Supports `Yes` | Department Head warning |
+| Office/R&D does not support Peak | Same dates, Supports `No` | Standard manager approval path |
+| Sick leave | 18–20 October, submitted 18 October | Restriction and notice both pass |
+| Marriage leave | 1–5 November, submitted 10 October | 14-day notice calculation |
+| Short notice | 18–20 October, submitted 10 October | Notice warning |
+| Prefix mismatch | Plant `TW-C2`, line `TW-S3-L3-PWR` | Values cleared; no leave result |
+| Same-plant near-match typo | Plant `TW-N1`, line `TW-N1-L2-NTE` (valid-line-like misspelling) | Exact entity rejects it during retry; no pre-check result, Adaptive Card, report, or notification is created |
+| Night Shift boundary | Start 21 October | Inside restriction |
+| Topic isolation | Complete one case, invoke the pre-check again in the same chat, and choose different dates | New `Topic.*` values; old dates/results do not carry over |
 
-With **Track between topics** on, verify the canvas moves from **Plant Leave pre-check** to **Employee Plant Context** and back in the first case.
+Turn on **Track between topics** and verify `Plant Leave pre-check` redirects to `Employee Plant Context` and returns.
 
-## Exercise 8 - Optional Outlook comparison
-
-The Adaptive Card is the required result. The direct Outlook action is optional and lets you compare a one-agent connector with the workflow pattern in Standard 04.
-
-### Task 8.1 - Add Send an email (V2)
-
-1. Open **Tools** > **+ Add a tool**.
-2. Add **Office 365 Outlook** > **Send an email (V2)**.
-3. Use an approved training connection.
-4. Set **When this tool may be used** to **Only when referenced by topics or agents**.
-5. Select **Save**.
-
-### Task 8.2 - Create Global email values
-
-Below the card, create `Global.EmailSubject` and `Global.EmailBody`.
-
-```powerfx
-"[Plant Leave Pre-check] " & Text(Today(), "yyyy-mm-dd") & " - " &
-Text(Global.Role)
-```
-
-```powerfx
-"<p>Plant leave pre-check completed.</p>" &
-"<p><b>PlantLineCode:</b> " &
-If(IsBlank(Global.PlantLineCode), "N/A", Text(Global.PlantLineCode)) & "<br>" &
-"<b>Leave type:</b> " & Text(Topic.LeaveType) & "<br>" &
-"<b>Dates:</b> " & Text(Topic.StartDate, "yyyy-mm-dd") & " to " &
-Text(Topic.EndDate, "yyyy-mm-dd") & "<br>" &
-"<b>Restriction:</b> " & Topic.RestrictionResult & "<br>" &
-"<b>Notice:</b> " & Topic.NoticeResult & "</p>"
-```
-
-### Task 8.3 - Send only to the training mailbox
-
-Add **Send an email (V2)** below the values. Use **Custom value**:
-
-| Input | Value |
-|---|---|
-| To | `System.User.Email`, only if it resolves to your approved training mailbox |
-| Subject | `Global.EmailSubject` |
-| Body | `Global.EmailBody` |
-
-Select **Save**, start a fresh test session, and run one case. Verify delivery only for the approved mailbox.
+Publish **FATP Operations Agent** after all cases pass. Preserve the agent, entities, HR source, and topics for Standard 03.
 
 ## Expected outcomes
 
 | Check | Done |
 |---|---|
-| Marriage-leave answer is **5 days** with a citation | [ ] |
-| **Escalate** is off and Conversation Start is updated | [ ] |
-| Plant code regex and `PlantLineCode` entity exist | [ ] |
-| Employee context uses Global variables; request values use Topic variables | [ ] |
-| 12–21 October, 3-working-day, 14-calendar-day, and shift-start rules pass | [ ] |
-| Adaptive Card is the required result and states that it is not approval | [ ] |
-| Topic redirect, blank-value protection, and context reuse are verified | [ ] |
-| Outlook is verified or explicitly marked not run | [ ] |
+| `Authenticate with Microsoft` was saved and published before HR upload | [ ] |
+| HR guide and existing NIST source are both available | [ ] |
+| `PlantLineCode` contains exactly 20 approved values | [ ] |
+| `Smart matching` is Off and a same-plant near-match typo is rejected | [ ] |
+| Plant/line prefix mismatch is stopped and corrected | [ ] |
+| `Employee Plant Context` is **It's redirected to** | [ ] |
+| Leave fields and calculations remain in `Topic.*` | [ ] |
+| Adaptive Card 1.5 displays the result | [ ] |
+| Agent, entities, and topics are preserved for Standard 03 | [ ] |
 
-## Fallback and cleanup
-
-If **Edit with Copilot** is unavailable, build the target nodes manually and create the card with **Send a message** > **Adaptive card**.
-
-If Outlook is blocked:
-
-1. Skip Exercise 8 and keep the Adaptive Card as the final result.
-2. Add: `Copy this result to your manager or HR mailbox.`
-3. Record the email step as **not run**. Do not claim it was sent.
-
-Delete only the test agent and test emails. Remove the agent from its training solution before deletion. Never delete shared or production resources.
-
-In [Standard 03](../../standard-03-manage-knowledge/en/index.md), you add structured line knowledge and control generative answers.
+Continue with [Standard 03](../../standard-03-manage-knowledge/en/index.md).

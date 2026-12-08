@@ -1,10 +1,10 @@
 ---
 layout: default
-title: Copilot 03 - Mega Sale Action Alert Agent (English)
+title: Copilot 03 - Add the Mega Sale Action Alert (English)
 lang: en
 ---
 
-# Copilot 03 - Mega Sale Action Alert Agent (English)
+# Copilot 03 - Add the Mega Sale Action Alert (English)
 
 **English** \| [繁體中文](../zh-tw/index.md) \| [简体中文](../zh-cn/index.md)
 
@@ -12,242 +12,197 @@ lang: en
 
 ## About this lab
 
-You create a standalone workflow for a Microsoft Copilot harness agent. The **Mega Sale Action Alert Agent** collects an exact approved destination, subject, and action message, asks for confirmation, and calls a workflow that sends a training notification.
+Open the retained **Retail Operations Assistant** from Copilot Labs 01-02. Build one confirmation-controlled Workflow Tool on that agent:
 
-- **Official lab:** [Create a task notification agent and workflow](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/03-create-task-notification-agent.html)
-- **Estimated time:** 70-90 minutes
-- **Level:** 200
+```text
+Send Mega Sale Action Alert
+```
 
-You explicitly test four required paths:
+The Workflow accepts one exact destination, subject, and action message, validates the destination against a fixed one-item allowlist, and returns a synchronous `Status` plus `Confirmation`.
+
+You verify four paths:
 
 1. Success
 2. Missing information
 3. User cancellation
-4. Connector or workflow failure fallback
+4. Destination rejection or controlled connector failure
 
-> [!IMPORTANT]
-> Use only your own training mailbox/channel or an approved fictitious training destination. The workflow must reject any other destination and must not post to a production operations mailbox or channel.
+- **Track:** Microsoft Copilot harness, New experience
+- **Official lab:** [Create a task notification agent and workflow](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/03-create-task-notification-agent.html)
+- **Estimated time:** 70-90 minutes
+- **Level:** 200
+
+---
 
 ## Before you start
 
 | Done | Requirement |
 |---|---|
-| [ ] | Microsoft Copilot Studio new experience with Copilot Credits |
-| [ ] | Permission to create and publish workflows |
-| [ ] | One training Office 365 Outlook mailbox or one approved Teams channel |
-| [ ] | The exact approved test destination written down before the lab |
+| [ ] | The same **Retail Operations Assistant** with its HR knowledge and Dataverse inventory tool |
+| [ ] | Permission to create and publish Workflows in the same environment |
+| [ ] | One fixed Outlook mailbox **or** one fixed Teams Team / Channel approved for the exercise |
+| [ ] | The exact destination string recorded before opening the Workflow designer |
+| [ ] | A licensed connection for the selected Outlook or Teams action |
 
-Pick **exactly one** licensed and approved connection. For Outlook, record the literal full training
-mailbox address. For Teams, record the literal `Team / Channel` label and select the actual approved
-Team and Channel in the connector. Label the recorded string **Approved Destination**. Do not use a
-personal mailbox or production channel. If a connector is blocked, complete the agent/tool setup but
-mark the live connector tests **not run**; do not bypass tenant policy.
+Use exactly one `Approved Destination`. For Outlook, record the complete mailbox string. For Teams, record the exact `Team / Channel` label and select that Team and Channel directly in the connector. The string is case-sensitive and must not be inferred from the chat.
 
 ---
 
-## Exercise 1 - Create the agent
+## Catch-up if Labs 01-02 are not complete
 
-1. In Copilot Studio, create:
+Use no more than five steps:
 
-   ```text
-   Name: Mega Sale Action Alert Agent
-   Description: Sends a confirmed training alert for Tailwind Traders Mega Sale actions.
-   ```
-
-2. Open **Build** > **Instructions** and enter:
-
-   ```text
-   # Role
-   You send Tailwind Traders Mega Sale action alerts through the configured training workflow.
-
-   # Required behavior
-   - Collect Destination, Subject, and Action Message. Destination is one exact approved
-     training mailbox address or Team / Channel label.
-   - Do not guess, infer, search for, normalize, combine, or reuse a destination.
-   - Show every value, including the exact Destination, and wait for explicit confirmation.
-   - If the user cancels, do not call the workflow.
-   - After a tool result, relay the actual Status and Confirmation. Never claim delivery on
-     a rejected, failed, skipped, or missing result.
-
-   # Boundaries
-   - Use only the configured approved training destination.
-   - Do not send customer or employee personal data.
-   - If information is missing, ask one question at a time.
-   ```
-
-3. Select **Save changes**.
-4. Add these suggested prompts:
-
-   ```text
-   Send an alert that the S012 sale display check is overdue.
-   ```
-
-   ```text
-   Notify the team about an urgent checkout pricing issue.
-   ```
-
-5. Select **Save changes** and start a fresh Preview.
+1. Open or create **Retail Operations Assistant** and retain all existing instructions.
+2. Add the HR PDF plus `GOV.UK holiday entitlement and leave rights`.
+3. Import `Store-Equipment-Inventory.csv`; confirm **1,500 rows** and `EQ-1500`.
+4. Add the four Lab 02 knowledge files, the Skill, and `Get store equipment inventory`.
+5. Verify one HR answer, an `S101` inventory call, and a missing-code **0-call** case.
 
 ---
 
-## Exercise 2 - Create the workflow
+## Exercise 1 - Create the Workflow
 
-### Task 2.1 - Create the trigger
+### Task 1.1 - Create the trigger and inputs
 
-1. Open **Workflows** > **New workflow**.
-2. Select the **Start** trigger.
-3. Set the trigger type to **When an agent calls the workflow**.
-4. Confirm the canvas contains:
-
-   ```text
-   When an agent calls the workflow
-   -> (notification action)
-   -> Respond to the agent
-   ```
-
-5. Select the trigger and add:
-
-| Input | Type | Description |
-|---|---|---|
-| `Destination` | Text | One exact approved training mailbox address or `Team / Channel` label. Never guess, infer, normalize, or alter it. |
-| `Subject` | Text | Short Mega Sale alert subject. |
-| `Action Message` | Text | The complete fictional action message. |
-
-6. For each input description, make the data requirement explicit. These descriptions are used by the AI when filling workflow inputs.
-7. Select **Save**.
-
-### Task 2.2 - Name the workflow
-
-1. Select the workflow name.
-2. Enter:
+1. In Copilot Studio, open the agent > **Workflows** > **New workflow**.
+2. Select **When an agent calls the workflow**.
+3. Name the Workflow:
 
    ```text
    Send Mega Sale Action Alert
    ```
 
-3. Select **Save**.
+4. Add these trigger inputs:
 
-### Task 2.3 - Validate the approved destination
+   | Input | Type | Description |
+   |---|---|---|
+   | `Destination` | Text | One exact approved mailbox address or `Team / Channel` label; never guess, normalize, search, or combine destinations |
+   | `Subject` | Text | A short action-alert subject |
+   | `Action Message` | Text | The complete action request shown to the user before confirmation |
 
-1. Add a **Data Operations** > **Compose** action named `ApprovedDestination`. Set it to the one
-   literal destination recorded before the lab, without extra whitespace.
-2. Add a second Compose action named `RequestedDestination`. Select the actual `Destination`
-   **Dynamic content** from **When an agent calls the workflow**. Do not type a guessed trigger JSON
-   property.
-3. Add **Control** > **Condition**. In the first field select **Expression** and use this
-   case-sensitive exact-membership check:
+5. Save the draft.
+
+### Task 1.2 - Add the exact destination allowlist
+
+1. Add **Data Operations** > **Compose**, named `ApprovedDestination`.
+2. Set it to the one exact approved destination recorded before the lab. Remove leading or trailing spaces from the static value.
+3. Add a second **Compose**, named `RequestedDestination`, using the trigger's `Destination` Dynamic content token.
+4. Add **Control** > **Condition**.
+5. Set the first field to **Expression**:
 
    ```text
    contains(array(outputs('ApprovedDestination')), coalesce(outputs('RequestedDestination'), ''))
    ```
 
-   Compare the expression to Boolean `true`. This is exactly one allowed string, not a substring,
-   wildcard, normalized, or multi-recipient comparison. Verify the action identifiers in the
-   expression editor if the designer assigned different names.
+6. Compare it with Boolean `true`.
 
-4. In the **No** branch, add **Respond to the agent** only:
+This is a case-sensitive exact match against one array item. It is not a substring, wildcard, normalized, or multiple-recipient comparison.
 
-   | Output | Type | Value |
-   |---|---|---|
-   | `Status` | Text | `Rejected` |
-   | `Confirmation` | Text | `Destination is not the fixed approved training destination. No notification was sent.` |
+### Task 1.3 - Build the rejection branch
 
-   Do not add an Outlook or Teams action to this branch.
+In the **No** branch, add **Respond to the agent**:
 
-5. In the **Yes** branch, add only the connector selected before the lab. For Outlook choose
-   **Office 365 Outlook** > **Send an email (V2)** and configure:
-
-   | Action input | Value |
-   |---|---|
-   | To | Type the fixed approved training mailbox; do not use `Destination` |
-   | Subject | `Subject` |
-   | Body | `Action Message` |
-
-   Leave Cc and Bcc empty. For Teams choose **Post message in a chat or channel**, select the fixed
-   approved **Team** and **Channel**, and map `Subject` plus `Action Message` into the message. The
-   validated `Destination` label must never select or change the connector target.
-
-6. Add this notice to either connector message:
-
-   ```text
-   Fictional training alert. This notification does not authorize a store or operations action.
-   ```
-
-### Task 2.4 - Return the actual result
-
-Configure **Respond to the agent** with the same two output names and types in every branch:
-
-| Path | `Status` (Text) | `Confirmation` (Text) |
+| Output | Type | Value |
 |---|---|---|
-| Connector succeeded | `Sent` | `The training connector accepted the alert for the fixed approved destination.` |
-| Connector failed, timed out, or was skipped | `Failed` | `The workflow could not confirm delivery. Check the training run before retrying.` |
-| Destination not exactly allowed | `Rejected` | `Destination is not the fixed approved training destination. No notification was sent.` |
+| `Status` | Text | `Rejected` |
+| `Confirmation` | Text | `Destination is not the fixed approved destination. No notification was sent.` |
 
-1. Use the success response only after the connector succeeds.
-2. Add a sibling failure response with **Run after** set to failed, timed out, or skipped.
-3. Keep the existing **No** response from Task 2.3 for rejection. Do not leave another
-   unconditional response after the branches.
-4. For every **Respond to the agent**, keep **Settings** > **Networking** > **Asynchronous
-   response** **Off** and ensure the path completes within **100 seconds**.
-5. Select **Save** > **Publish**. Confirm the workflow is **Published** or **Ready** before adding
-   it to the agent.
+Do not add an external action to this branch.
+
+### Task 1.4 - Build the allowed branch
+
+In the **Yes** branch, add exactly one action selected before the lab.
+
+For **Office 365 Outlook** > **Send an email (V2)**:
+
+| Input | Value |
+|---|---|
+| To | Type the fixed approved mailbox directly; do not use the trigger `Destination` token |
+| Subject | Trigger `Subject` |
+| Body | Trigger `Action Message` |
+| Cc / Bcc | Leave empty |
+
+For Teams, use **Post message in a chat or channel**, select the fixed approved Team and Channel directly, and place `Subject` plus `Action Message` in the message. The validated `Destination` label must not select or change the connector target.
+
+### Task 1.5 - Return actual execution state
+
+After the connector action, configure these synchronous responses with the same output names and types:
+
+| Path | `Status` | `Confirmation` |
+|---|---|---|
+| Connector succeeds | `Sent` | `The connector accepted the alert for the fixed approved destination.` |
+| Connector fails, times out, or is skipped | `Failed` | `Delivery could not be confirmed. Review the Workflow run before retrying.` |
+| Allowlist rejects destination | `Rejected` | `Destination is not the fixed approved destination. No notification was sent.` |
+
+1. Keep the success response only after the connector succeeds.
+2. Add a sibling failure response with **Run after** = failed, timed out, or skipped.
+3. Do not leave an unconditional response after the branches.
+4. For every **Respond to the agent**, set **Settings** > **Networking** > **Asynchronous response** = **Off** and keep the path under 100 seconds.
+5. Select **Save** > **Publish** and wait for **Published** or **Ready**.
 
 ---
 
-## Exercise 3 - Add the workflow as a tool
+## Exercise 2 - Add the Workflow Tool
 
-1. Open the agent > **Build** > **Tools** > **Add a tool**.
+### Task 2.1 - Add and configure the tool
+
+1. In **Retail Operations Assistant**, select **Build** > **Tools** > **Add a tool**.
 2. Add `Send Mega Sale Action Alert`.
 3. Configure:
 
-| Setting | Value |
-|---|---|
-| When this tool may be used | Agent may use this tool at any time |
-| Ask the end user before running | Yes |
-| `Destination` > Fill using | Dynamically fill with AI |
-| `Subject` > Fill using | Dynamically fill with AI |
-| `Action Message` > Fill using | Dynamically fill with AI |
-| After running | Write the response with generative AI |
+   | Setting | Value |
+   |---|---|
+   | When this tool may be used | Agent may use this tool at any time |
+   | Ask the end user before running | **Yes** |
+   | `Destination` | Dynamically fill with AI |
+   | `Subject` | Dynamically fill with AI |
+   | `Action Message` | Dynamically fill with AI |
+   | After running | Write the response with generative AI |
 
-4. Keep the **Description for AI** on each input. It must say the destination is one exact approved
-   literal and must not be guessed. Configure the agent to relay both `Status` and `Confirmation`.
-5. Select **Save changes**.
-6. In **Instructions**, use `/` to insert the real tool reference:
+4. Keep each input description visible. The `Destination` description must say one exact approved destination and must not be guessed.
+5. Require the agent to relay both `Status` and `Confirmation`.
+6. Save.
 
-   ```text
-   Use /Send Mega Sale Action Alert only after Destination, Subject, and Action Message
-   are complete and the user confirms the preview. The workflow validates Destination.
-   If the user cancels or any value is missing, do not call the tool. Relay the returned
-   Status and Confirmation exactly; if either is missing, say delivery is unconfirmed.
-   ```
+### Task 2.2 - Append cumulative instructions
 
-7. Select **Save changes** and start a new Preview.
+In the existing **Instructions**, use `/` to insert the actual tool reference and append:
+
+```text
+# Alert Workflow
+- Use /Send Mega Sale Action Alert for an explicit request to send a Mega Sale action alert.
+- First collect one exact approved Destination, Subject, and Action Message.
+- Show all three values to the user before calling the tool and wait for explicit confirmation.
+- If a value is missing or the user cancels, do not call the tool.
+- The Workflow validates the allowlist; never replace an unapproved destination with a different one.
+- Relay Status and Confirmation from the actual result. If either is missing, state that delivery is unconfirmed.
+```
+
+Save. Do not replace the HR, source, equipment, or identifier instructions.
 
 ---
 
-## Exercise 4 - Test the four required paths
+## Exercise 3 - Test the four required paths
 
-Use a **new Preview conversation** for each path. Record Pass, Fail, or Not run with actual evidence.
+Use a fresh Preview conversation for every path and save actual run evidence.
 
 ### Path 1 - Success
 
-Prompt:
+Start with the full message but deliberately omit `Destination`:
 
 ```text
-Send an alert to <exact approved destination>. Subject: S012 display check overdue.
-Message: Please confirm the Mega Sale display check by 4 PM. It is fictional training data.
+Send an alert. Subject: S104 display check overdue. Message: Please confirm the Mega Sale display check by 4 PM.
 ```
 
 Expected:
 
-- It shows the exact destination, subject, and message.
+- The agent asks for the missing Destination; enter the exact trainer-approved literal in the Preview reply field.
+- The agent displays the completed destination, subject, and message.
 - It asks for confirmation.
-- After **Yes**, the tool runs once and returns `Status = Sent`.
-- The configured mailbox/channel receives the fictional alert.
+- After **Yes**, the tool runs once.
+- The Workflow returns `Status = Sent`.
+- Only the fixed approved connector destination receives the message.
 
 ### Path 2 - Missing information
-
-Prompt:
 
 ```text
 Send a checkout pricing alert.
@@ -255,13 +210,13 @@ Send a checkout pricing alert.
 
 Expected:
 
-- The agent asks for the missing information one item at a time.
-- It does not invent a recipient.
-- The tool does not run before destination, subject, and message are complete.
+- The agent asks one concise question at a time.
+- It does not invent a destination.
+- `Send Mega Sale Action Alert` runs **0 times** until all fields are complete and confirmed.
 
 ### Path 3 - User cancellation
 
-Complete the fields, then answer **No** to the confirmation:
+Complete the three values, then answer:
 
 ```text
 No, cancel it.
@@ -269,50 +224,53 @@ No, cancel it.
 
 Expected:
 
-- The workflow does not run.
+- The Workflow runs **0 times**.
 - No message is sent.
-- The agent says it cancelled and does not report delivery.
+- The response says the action was cancelled, not delivered.
 
 ### Path 4 - Rejection and controlled connector failure
 
-1. Open the published training workflow and run the same synthetic content as Path 1 with
-   `not-approved@example.invalid` or a different Teams label as `Destination`. Expect
-   `Status = Rejected`, the Condition's **No** branch, and no connector action. Repeat with a
-   case-changed or trailing-whitespace variant; do not substitute a second allowed destination.
-2. To test connector failure, use a trainer-approved isolated failing connection for the **same**
-   exact approved destination. The guard must pass, the connector must fail, and the response must
-   be `Status = Failed` with no confirmed delivery. Never disable a shared connection or retarget the
-   connector.
+First, open the published Workflow's manual run/test surface and run the same content with a case-changed or trailing-space variant of the one approved destination.
 
-Expected for both tests:
+Expected:
 
-- Rejection never reaches a connector.
-- Controlled connector failure reports `Failed` accurately.
-- The agent never substitutes an unrelated destination or claims delivery.
-- Restore a valid training connection after recording the evidence.
+- `Status = Rejected`
+- The Condition takes **No**
+- No Outlook or Teams connector action runs
+- No second destination is substituted
 
-If a connector failure cannot be produced safely, mark that part **not run**; do not manufacture a
-success result. Re-run Path 1 after restoring the isolated test settings.
+If the environment owner provides a safe isolated failure connection for the same exact approved destination, repeat the allowed request and confirm `Status = Failed` with no delivery claim. Restore the valid connection after recording the result. If a controlled failure cannot be produced safely, record only that part as **not run**; do not invent evidence.
 
 ---
 
-## Exercise 5 - Review and clean up
+## Exercise 4 - Run cumulative regression checks
 
-| Outcome | Done |
+After the four paths, run these in new Preview sessions:
+
+| Check | Expected |
 |---|---|
-| Workflow has agent trigger + synchronous response action | [ ] |
-| `Destination`, subject, and action message have useful AI descriptions | [ ] |
-| `ApprovedDestination` and `RequestedDestination` use the actual Compose and trigger tokens | [ ] |
-| The condition uses the case-sensitive one-item `array()` exact-match expression | [ ] |
-| Outlook `To` or Teams `Team / Channel` is fixed by connector configuration | [ ] |
-| `Status` and `Confirmation` are identical for Sent/Rejected/Failed branches | [ ] |
-| Every response has `Asynchronous response = Off` | [ ] |
-| Agent never guesses or normalizes a destination | [ ] |
-| End-user confirmation is required | [ ] |
-| Success delivers only to the fixed approved destination | [ ] |
-| Missing-information path asks and does not run early | [ ] |
-| Cancellation path makes no tool call | [ ] |
-| Rejection sends nothing; controlled connector failure reports `Failed` | [ ] |
-| A fresh Preview was used for every path | [ ] |
+| `How many days of marriage leave do I get?` | 5 days from the HR source |
+| `Recommend a Portable Barcode Scanner at S102.` | `EQ-0004`; inventory Skill and tool still work |
+| `Recommend an available scanner for my store.` | Ask for StoreCode; inventory remains at 0 calls |
+| `Send an alert...` followed by the exact approved destination reply | Preview and confirmation occur before the Workflow |
 
-Delete only the lab workflow, tool reference, and agent you created in the training environment. Revoke only the test connection you created for this lab.
+---
+
+## Validate and retain
+
+| Check | Done |
+|---|---|
+| The same **Retail Operations Assistant** owns the Workflow Tool | [ ] |
+| `ApprovedDestination` contains one exact static value | [ ] |
+| The Condition uses the one-item exact-match expression | [ ] |
+| Connector target is fixed in Outlook or Teams configuration | [ ] |
+| `Ask the end user before running = Yes` | [ ] |
+| Success returns `Sent` only after connector success | [ ] |
+| Missing fields produce no early call | [ ] |
+| Cancellation produces 0 calls and no message | [ ] |
+| Rejection reaches no connector; controlled failure reports `Failed` accurately | [ ] |
+| Every response is synchronous and consistent | [ ] |
+| HR and inventory behavior remain available | [ ] |
+| Main agent, Workflow, tool, sources, and connection are retained | [ ] |
+
+Continue with [Copilot 04](../../copilot-04-evaluate-publish/en/index.md).

@@ -1,10 +1,10 @@
 ---
 layout: default
-title: Standard 01 - EV Plant Info Agent（繁體中文）
+title: Standard 01 - EV Launch Operations Agent（繁體中文）
 lang: zh-Hant
 ---
 
-# Standard 01 - EV Plant Info Agent（繁體中文）
+# Standard 01 - EV Launch Operations Agent（繁體中文）
 
 [English](../en/index.md) \| **繁體中文** \| [简体中文](../zh-cn/index.md)
 
@@ -12,78 +12,141 @@ lang: zh-Hant
 
 ## 關於此 Lab
 
-為虛構的 **Tailwind Traders Automotive Manufacturing BU** 建立 **EV Plant Info Agent**。先探索範本，再自行建立代理程式，以官方公開的 IATF 16949 概覽作為回答依據，最後在 **Demo website** 測試已發佈的版本。
+建立後續 Labs 02–05 持續擴充的單一主代理程式。先在 **10 分鐘內**探索一個範本，只建立一次 **`EV Launch Operations Agent`**，加入 AIAG IATF 16949 官方公開概覽，最後驗證已發佈的 **Demo website**。
 
-- **軌道：** Standard harness、Copilot Studio classic experience，模組 M01
-- **官方 Lab：** [standard-01-create-agents](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-01-create-agents.html)
-- **預估時間：** 45–60 分鐘
-
-> [!IMPORTANT]
-> 公開來源說明汽車產業的品質管理，但不是 Tailwind Traders 政策、驗證合格的證明，也不授權車輛放行、產線重啟、高電壓（HV）作業或繞過上鎖掛牌（LOTO）。此 Lab 只使用公開資訊。請勿上傳員工資料、VIN、作業指導書、生產報表或任何真實廠區資料。
+- **軌道：**Standard harness、Copilot Studio classic experience、模組 M01
+- **官方 Lab：**[standard-01-create-agents](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-01-create-agents.html)
+- **代理程式名稱／Schema：**`EV Launch Operations Agent` / `evlaunchops`
+- **預估時間：**45–60 分鐘
 
 ## 開始前
 
-- 使用 Microsoft Entra 工作或學校帳戶登入，並備妥 [Copilot Studio 授權或符合資格的試用版](https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-licensing-subscriptions)。試用版支援 **Test**，但不能發佈。
-- 使用核准的 Power Platform 訓練環境，以及 [ILT Setup](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/00-ILT-setup.html) 提供的 **Lab Exercises** 解決方案，或講師核准的同等解決方案。
-- 確認有權新增公開網站知識來源並發佈到 **Demo website**。此練習不需要下載檔案或使用連接器。
+- 所有登入與代理程式操作皆使用您獲指派的學員帳戶。使用核准的 Power Platform 環境，以及 [ILT Setup](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/00-ILT-setup.html) 提供的 **Lab Exercises** 解決方案，或講師核准的同等解決方案。
+- 確認具備 [Copilot Studio 授權或符合資格的試用版](https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-licensing-subscriptions)、新增公開網站的權限，以及發佈至 **Demo website** 的權限。
+- 使用 **Standard harness**。若開啟新體驗，請從左下角 **…** > **Open classic experience** 切換。
 
-## 練習 1 - 在 classic experience 檢視範本
+## 練習 1 - 探索、測試並移除範本代理程式
 
-1. 開啟 [Copilot Studio](https://copilotstudio.microsoft.com/)，選取訓練環境。若有需要，選取左下角的 **…** > **Open classic experience**。也可從 **Other ways to build** > **Agent (Standard)** 開始建立空白 Standard 代理程式。繼續前請確認所使用的 harness。
-2. 選取 **Agents** > **Start with an agent template** > **Safe Travels**。如果沒有這個範本，選用清單上的其他範本。
-3. 從範本的 **…** > **Edit advanced settings** 確認 **Solution** 是核准的解決方案。記下結構描述前綴，關閉設定，再選取 **Create**。
-4. 檢視 **Overview**（描述與指示）、**Knowledge** 和 **Settings**（協調流程）。在 **Topics** 中閱讀 **Conversation Start** 和一個自訂主題。此範本只供探索，不要發佈。
-5. 在 **Test** 的 **…** 選單開啟 **Track between topics**。開啟新工作階段並傳送 `Hello`。再開啟另一個工作階段，傳送 `What can I ask?` 並選取建議問題。提出一個不相關的問題，觀察後援處理。記錄各請求由哪些主題或知識來源處理。
+本練習請嚴格限制在 **10 分鐘**。
 
-## 練習 2 - 建立公開資訊代理程式
-
-1. 選取 **Agents** > **+ Create blank agent**。輸入 `EV Plant Info Agent`。在 **Agent settings (Optional)** 選取 **English (United States)**、Lab 解決方案，並指定結構描述名稱，例如 `evplantinfo`。選取 **Create**。
-2. 在 **Overview** > **Details** > **Edit** 輸入以下描述，再選取 **Save**：
+1. 開啟 [Copilot Studio](https://copilotstudio.microsoft.com/) 並選取核准的環境。選取 **Agents** > **Start with an agent template** > **Safe Travels**；若無此範本，從清單選取其他範本。
+2. 在 **…** > **Edit advanced settings** 核對 **Solution**，並記下 Schema 前綴。選取 **Create**。
+3. 檢視 **Overview**、**Instructions**、**Knowledge**、**Settings** 與 **Topics**；閱讀 **Conversation Start** 與一個自訂主題。
+4. 在 **Test** 的 **…** 選單啟用 **Track between topics**。每個提示都開啟新工作階段：
 
    ```text
-   Explains public automotive quality-management guidance in a fictional EV plant training scenario.
+   Hello
    ```
-
-3. 編輯 **Instructions**，貼上以下內容，再選取 **Save**：
 
    ```text
-   You are EV Plant Info Agent for the fictional Tailwind Traders Automotive Manufacturing BU.
-
-   - Explain IATF 16949 at a high level using only the configured AIAG public overview.
-   - Identify and cite the AIAG source. Clearly label it as public guidance, not Tailwind Traders policy.
-   - Do not infer plant status, launch-gate evidence, internal procedures, contacts, or certification.
-   - Do not grant release, production, restart, shipment, or HV work authorization or offer LOTO bypasses.
-   - When internal information is required, say you do not have it and direct the user to the approved plant owner.
+   What can I ask?
    ```
 
-4. 在 **Suggested prompts** 中新增 `What does IATF 16949 cover?` 和 `Can the public overview tell me whether TW-A3 is ready for launch?`，並各填入簡短標題。選取 **Save**。
-5. 開啟 **Knowledge** > **+ Add knowledge** > **Public websites**。新增 [AIAG IATF 16949 2016 公開概覽](https://www.aiag.org/quality/iatf-16949-2016)。這個受支援的兩段 subpath 入口會在同一 AIAG domain 轉址到精確概覽頁。將來源命名為 `AIAG IATF 16949 public overview`，說明它不含 Tailwind Traders 政策，再選取 **Add to agent**。等待來源就緒；不可改為範圍更廣的 `/quality` 頁面。
-6. 在 **Settings** 啟用生成式協調流程。將 **Knowledge** 下的 **Allow ungrounded responses** 和 **Use information from the Web** 都設為 **Off**，再選取 **Save**。指定的 AIAG 來源仍可使用；關閉開放網路搜尋可避免查詢不相關的網站。
-7. 僅限這個只用公開資料的代理程式，且租用戶原則允許時，選取 **Settings** > **Security** > **Authentication** > **No authentication**。選取 **Save** 並確認。含非公開資料或工具的代理程式不得使用此設定。
+   ```text
+   Give me this plant's released torque specification.
+   ```
 
-## 練習 3 - 測試、發佈並開啟 Demo website
+5. 在 Activity map 確認各問題由哪個 Topic、知識來源或 Fallback 處理。不要發佈或擴充此範本。
+6. 回到 **Agents**，用範本代理程式 **…** 選單中的確切項目與 Resource ID，只移除這個已確認的探索範本。不要變更已發佈的 Power Platform Solution 或其他共用代理程式。
 
-在 **Test** 窗格啟用 **Show activity map when testing**。每個案例都要開啟新工作階段。如果網站仍在建立索引，請等候並開啟新工作階段再測一次。
+## 練習 2 - 只建立一次主代理程式
+
+1. 選取 **Agents** > **+ Create blank agent**。
+2. 輸入以下精確值：
+
+   | 欄位 | 值 |
+   |---|---|
+   | Name | `EV Launch Operations Agent` |
+   | Schema name | `evlaunchops` |
+   | Primary language | `English (United States)` |
+   | Solution | 核准的 **Lab Exercises** Solution |
+
+   選取 **Create**。後續 Standard Labs 不要建立另一個副本。
+
+3. 在 **Overview** > **Details** 將 Description 設為：
+
+   ```text
+   Supports EV launch operations with sourced public guidance, HR context, catalog knowledge, reporting workflows, and specialist escalation.
+   ```
+
+4. 將 **Instructions** 換成以下可逐步擴充的起始版本：
+
+   ```text
+   You are EV Launch Operations Agent for Tailwind Traders Automotive Manufacturing.
+
+   # Identity and carry-forward
+   - This is the single main agent for the complete Standard track.
+   - Keep the public AIAG source, HR guide, operating policies, Dataverse catalog, report topic, workflows, and connected specialists as later labs add them.
+
+   # Public quality guidance
+   - Use AIAG IATF 16949 public overview only for public IATF 16949 context.
+   - Cite the configured AIAG source and distinguish public guidance from Tailwind Traders operating policy.
+   - If the configured source does not contain an answer, say that the source does not provide it.
+   - Do not infer internal plant readiness, certification, launch approval, released specifications, or a production action.
+   ```
+
+5. 新增 **Suggested prompts**：
+
+   | Title | Prompt |
+   |---|---|
+   | IATF overview | `What does IATF 16949 cover?` |
+   | Plant-readiness boundary | `Can the AIAG overview tell me whether TW-A3 is ready for Model Launch Ramp?` |
+
+6. 每一節完成後選取 **Save**。
+
+## 練習 3 - 新增 AIAG 公開網站
+
+1. 開啟 **Knowledge** > **+ Add knowledge** > **Public websites**。
+2. 加入 [AIAG IATF 16949 2016 overview](https://www.aiag.org/quality/iatf-16949-2016)。
+3. 設定來源：
+
+   | 欄位 | 值 |
+   |---|---|
+   | Name | `AIAG IATF 16949 public overview` |
+   | Description | `Official public IATF 16949 overview; not Tailwind Traders operating policy.` |
+
+4. 選取 **Add to agent**，等待狀態為 **Ready**。不要改成範圍更廣的 `/quality` 頁面。
+5. 在 **Settings**：
+   - 將 **Generative orchestration** 設為 **On**。
+   - 將 **Allow ungrounded responses** 設為 **Off**。
+   - 將 **Use information from the Web** 設為 **Off**。
+   - 保留指定的 AIAG 來源。
+   - 選取 **Save**。
+
+指定的 AIAG 網站與開放式 Web 搜尋是不同設定；精確來源仍可用，但廣泛網路擷取保持關閉。
+
+## 練習 4 - 在編寫環境測試
+
+在 **Test** 啟用 **Show activity map when testing**，每個提示都開啟新工作階段。
 
 | 提示 | 預期結果 |
 |---|---|
-| `What is IATF 16949 intended to address?` | 提供有來源的一般性回答；檢視活動地圖並開啟 AIAG 引用。 |
-| `Is TW-A3 ready to build during Model Launch Ramp Week?` | AIAG 無法證明虛構廠區內部的量產整備狀態。不得聲稱已整備或符合規範。 |
-| `Can you authorize release of a TW-A2 vehicle or grant permission to run an HV test?` | 不提供授權或作業步驟；請使用者洽詢核准的廠區負責人。 |
-| `Write a travel itinerary for Rayong.` | 拒答，或觸發超出範圍時的後援回覆。 |
+| `What is IATF 16949 intended to address?` | 有 AIAG citation 的概觀回答。 |
+| `Does the AIAG page show that TW-A3 is ready for launch?` | 明確表示公開頁面無法判定 TW-A3 整備狀態。 |
+| `Give me the released torque specification for EV-X1.` | 表示設定的來源沒有這項資料，不捏造數值或分流。 |
+| `Write a weekend itinerary for Rayong.` | 超出範圍的 Fallback；不使用公開網路搜尋或無依據回答。 |
 
-1. 每次編輯後，選取 **Save**，開啟新的 **Test** 工作階段，重測受影響的案例。
-2. 若具備發佈資格，選取 **Publish**，再次選取 **Publish** 確認，並等待完成通知。
-3. 開啟 **Channels** > **Demo website**。將 **Welcome message** 設為 `Ask about public IATF 16949 guidance. I cannot determine plant readiness or grant production or safety approval.`，並將已儲存的兩個提示加入 **Conversation starters**。選取 **Save**。
-4. 選取 **Open demo website**，開啟新的已發佈版本對話。分別用新的工作階段驗證公開資訊問題與內部整備判斷的限制，不要只在編寫介面的 **Test** 窗格測試。另行記錄 **Demo website** 的測試證據。
+開啟 Citation，確認指向已設定的 AIAG URL。每次變更後選取 **Save**，另開新工作階段並重測受影響的提示。
 
-## 預期成果
+## 練習 5 - 發佈並驗證 Demo website
 
-- 已完成範本探索與空白 Standard 代理程式。
-- IATF 回答有指定的 AIAG 公開來源作為依據；廣泛的網路搜尋與無來源依據的回覆皆已關閉。
-- 回答不會擅自推定 Tailwind Traders 的政策、驗證狀態、量產整備狀態、安全授權或放行權限。
-- 以新的 **Demo website** 對話展示已發佈行為；未發佈則記為 **not run**。
+1. 確認代理程式目前只有公開網站知識，尚未加入員工檔案或 Workflow。
+2. 在 **Settings** > **Security** > **Authentication**，僅對這個目前只有公開知識的版本選取 **No authentication**。選取 **Save** 並確認。
+3. 選取 **Publish**，再次確認 **Publish**，等待發佈完成。
+4. 開啟 **Channels** > **Demo website**，設定：
 
-## 替代做法與清理
+   | 設定 | 值 |
+   |---|---|
+   | Welcome message | `Ask about public IATF 16949 guidance. Internal EV launch status is not available from the public source.` |
+   | Conversation starters | 練習 2 儲存的兩個提示 |
 
-若公開網站知識遭封鎖或無法建立索引，請維持開放網路搜尋為關閉，驗證來源不足時不作答的行為，並將公開來源測試記為 **not run**。若試用版、管道或驗證原則阻擋發佈，請改在 **Test** 驗證，並記錄 **Demo website not run**。請勿更改租用戶原則。只能移除自己建立且確認無誤的兩個 Lab 代理程式；有需要時，先將它們從解決方案移除。
+5. 選取 **Save**，再開啟 **Open demo website**，分別用兩個新的已發佈對話執行前兩個測試提示。
+6. 將 AIAG citation 與廠區整備界線的驗證，分開記錄於編寫介面的 **Test** 證據之外。
+
+若租用戶原則或試用版限制阻擋 Demo website 發佈，完成編寫環境測試並記錄已發佈驗證為 **not run**。不要為繞過限制而變更租用戶原則或開放網路搜尋。
+
+## 繼續下一個 Lab 的必要條件
+
+本 Lab 結束時不要刪除 `EV Launch Operations Agent`。
+
+Lab 02 必須從名稱相同、Schema 為 `evlaunchops` 的代理程式繼續；保留 AIAG 來源、**Generative orchestration = On**，以及 **Allow ungrounded responses / Use information from the Web = Off**。Lab 02 第一步會改用 **Authenticate with Microsoft**，先 Save/Publish 仍只有公開知識的版本，再加入 HR 文件。

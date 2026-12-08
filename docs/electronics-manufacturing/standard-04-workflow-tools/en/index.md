@@ -1,56 +1,69 @@
 ---
 layout: default
-title: Standard 04 - Factory Incident and Escalation Agent (English)
+title: Standard 04 - Add FATP Incident Tools and Workflows (English)
 lang: en
 ---
 
-# Standard 04 - Factory Incident & Escalation Agent (English)
+# Standard 04 - Add FATP Incident Tools and Workflows (English)
 
 **English** \| [繁體中文](../zh-tw/index.md) \| [简体中文](../zh-cn/index.md)
 
-[← Back to Electronics Manufacturing Labs](../../index.md)
+[← Back to Electronics Manufacturing Labs](../../index.md) · [Language chooser](../index.md)
 
 ## About this lab
 
-You create **Factory Incident & Escalation Agent** for Tailwind Traders Electronics Manufacturing BU. It collects a consistent FATP incident, assigns a deterministic priority, then uses two synchronous workflows:
-
-1. **Notify FATP Operations** — selected as an agent tool by generative orchestration.
-2. **Write Line Incident** — called explicitly from a topic and configured with typed **Custom value** inputs.
-
-You also compare these reusable workflows with a direct **Office 365 Outlook** connector.
+Continue **FATP Operations Agent** with a structured `Report a line incident` topic. Reuse the exact `PlantLineCode` entity from Standard 02, compare a direct Outlook connector with a reusable Agent flow, and add confirmed rows to the 1,500-row Excel incident tracker.
 
 - **Track:** Standard harness, classic experience, module M04
 - **Official lab:** [standard-04-workflow-tools](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-04-workflow-tools.html)
-- **Estimated time:** 100–120 minutes
+- **Estimated time:** 110–130 minutes
 - **Level:** 200
 
-> [!IMPORTANT]
-> This lab never provides live line control, stop-ship authority, ESD clearance, or safety disposition. Use only fictional training incident data. Verify the exact training destination before an action. Do not post to production Teams, email, OneDrive, or MES resources.
+You build:
+
+1. **Report a line incident** — topic-owned intake with independent `Topic.*` values.
+2. **Direct Office 365 Outlook** — an explicit, low-reuse comparison path.
+3. **Notify FATP Operations** — an agent-selected flow with a validation Condition before the Teams connector.
+4. **Write Line Incident** — a topic-only flow that adds a row to OneDrive Excel after confirmation.
 
 ## Before you start
 
 | Done | Requirement | Details |
 |---|---|---|
-| [ ] | Copilot Studio classic experience and **Lab Exercises** solution | Standard-harness authoring and agent-flow permissions |
-| [ ] | [`Line-Incidents-Tracker.xlsx`](Line-Incidents-Tracker.xlsx) | Upload to your OneDrive; contains `LineIncidentsTable` |
-| [ ] | [`Peak-Ramp-Playbook.pdf`](../../assets/en/Peak-Ramp-Playbook.pdf) | Shared Peak Ramp policy |
-| [ ] | [`Line-Execution-Guide.docx`](../../assets/en/Line-Execution-Guide.docx) | Shared execution guidance |
-| [ ] | [`Peak-Ramp-FAQ.docx`](../../assets/en/Peak-Ramp-FAQ.docx) | Shared FAQ |
-| [ ] | OneDrive for Business and **Excel Online (Business)** | Required for Workflow 2 |
-| [ ] | Approved training Teams channel or Outlook mailbox | Required for live notification verification |
+| [ ] | Standard 01–03 complete | Keep `FATP Operations Agent`, schema `fatpops`, and all prior sources/topics/entities. |
+| [ ] | Exact `PlantLineCode` entity | The same 20-value closed list from Standard 02; do not recreate it. |
+| [ ] | [`Line-Incidents-Tracker.xlsx`](Line-Incidents-Tracker.xlsx) | `LineIncidentsTable` contains 1,500 existing rows |
+| [ ] | OneDrive for Business | Required for the Excel Online connector |
+| [ ] | Agent flow permissions | Required for the two synchronous flows |
+| [ ] | Approved Outlook and Teams destinations | Select exact destinations you are permitted to use |
 
-Standard-harness build/testing and publishing depend on [licensing](https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-licensing-subscriptions), flow permissions, and tenant data policy. If Outlook, Teams, OneDrive, Excel, or any connection is blocked, complete the in-chat path, use the fallback, and record the blocked integration as **not run**.
+## Ownership and confirmation
 
-## Required incident contract
+The main agent owns:
 
-The fixed intake fields are:
+- incident rules and intake;
+- event recording in `LineIncidentsTable`;
+- confirmed outbound notifications;
+- truthful reporting of connector results.
 
-1. `PlantLineCode`
-2. `IncidentType`
-3. `SKUNumber`
-4. `IncidentDetails`
+Specialists are added in Standard 05 only for active-case checklists and escalation contacts. Never use a specialist address as an automatic destination for this lab's Outlook or Teams actions.
 
-Allowed IncidentType values are:
+Every external write needs the user's explicit confirmation before the action runs.
+
+## Incident contract
+
+Collect:
+
+| Field | Contract |
+|---|---|
+| `PlantLineCode` | Exact value from the 20-code `PlantLineCode` entity |
+| `IncidentType` | One of the six values below |
+| `SKUNumber` | Affected SKU, or `N/A` |
+| `IncidentDetails` | One or two concise sentences |
+| `Priority` | `Urgent` or `Standard` |
+| `ReportID` | Deterministic prefix `MFG-` plus timestamp |
+
+Allowed incident types:
 
 - `Line stop`
 - `AOI false reject`
@@ -59,125 +72,74 @@ Allowed IncidentType values are:
 - `Safety/ESD event`
 - `Other`
 
-Priority rules:
+Priority is `Urgent` only for `Yield drop` or `Safety/ESD event`; all other values are `Standard`.
 
-| IncidentType | Priority |
-|---|---|
-| `Safety/ESD event` | `Urgent` |
-| `Yield drop` | `Urgent` |
-| Every other type | `Standard` |
+## Exercise 1 - Update the main agent
 
-The report ID formula is:
-
-```powerfx
-"MFG-" & Text(Now(), "mmdd-hhmmss")
-```
-
-## Exercise 1 - Create and ground the agent
-
-### Task 1.1 - Create the agent
-
-1. Open [Copilot Studio](https://copilotstudio.microsoft.com/) in the classic experience.
-2. Select **Agents** > **+ Create blank agent**.
-3. Use:
-
-   ```text
-   Name: Factory Incident & Escalation Agent
-   Schema name: factoryincident
-   Solution: Lab Exercises
-   Language: English (United States)
-   ```
-
-4. Select **Create**.
-
-### Task 1.2 - Add instructions
-
-Open **Overview** > **Instructions** and paste:
+Open **Overview** > **Instructions** and add:
 
 ```text
-# Role
-You are the Tailwind Traders Factory Incident & Escalation Agent.
-
-# Intake
-- Use the "Report a line incident" topic for line-stop, AOI, material,
-  yield, safety, ESD, or other FATP incident reports.
+# Incident Intake
+- Use /Report a line incident for FATP line incidents.
 - Collect PlantLineCode, IncidentType, SKUNumber, and IncidentDetails.
-- Priority is Urgent only for Safety/ESD event and Yield drop.
+- Use only the exact PlantLineCode entity values.
+- Keep every report field in Topic scope so a second line report in the same
+  conversation cannot reuse a previous report's line or details.
 
-# Tools
-- Use "Notify FATP Operations" as an agent tool only after a complete report
-  when the user requests notification or Priority is Urgent.
-- Never guess a recipient or destination. The approved destination is fixed
-  in the tool.
-- Never claim that a notification or tracker write succeeded before the
-  tool returns its actual result.
-
-# Safety and quality
-- Do not provide stop-ship, restart, release, rework, or EHS disposition.
-- Direct real safety, ESD, quality, and stop-ship decisions to approved plant owners.
-- Do not expose real customer, production, employee, or supplier data.
+# Incident Actions
+- Use /Notify FATP Operations only for a complete report when the user requests
+  a notification, or when the priority is Urgent.
+- Ask for explicit confirmation before any Outlook, Teams, or Excel action.
+- Never bind a specialist contact address as an automatic action destination.
+- Never claim a send or row write succeeded until the tool returns its actual result.
 ```
 
-Select **Save**, then start a fresh **Test** session.
-
-### Task 1.3 - Add knowledge
-
-1. Open **Knowledge** and upload the Playbook, Line Execution Guide, and FAQ.
-2. Wait for every source to show **Ready**.
-3. In **Settings**, set **Allow ungrounded responses** to **Off**.
-4. Select **Save** and test:
-
-   ```text
-   What is the approved training boundary for Peak Shipment line changes?
-   ```
-
-Expected: the answer cites an uploaded source and does not authorize a change.
+Insert the real topic and tool references with `/` after they exist.
 
 ## Exercise 2 - Build Report a line incident
 
-### Task 2.1 - Collect the four fields
+### Task 2.1 - Create the topic
 
 1. Open **Topics** > **+ Add a topic** > **From blank**.
 2. Name it `Report a line incident`.
-3. Set the trigger description:
+3. Set **Model description**:
 
    ```text
    Use when a FATP employee wants to report a line stop, AOI false reject,
    material shortage, yield drop, safety/ESD event, or other line incident.
    ```
 
-4. Add this message:
+4. Add:
 
    ```text
-   I'll collect four fields, calculate priority, and ask before writing or notifying.
+   I'll collect the incident fields, calculate priority, and ask before sending
+   or writing anything.
    ```
 
-5. Add questions:
+### Task 2.2 - Collect typed Topic variables
 
-| Question | Identify | Variable |
+Add these questions:
+
+| Question | Identify | Topic variable |
 |---|---|---|
-| `What is the PlantLineCode? (for example, TW-C2-L2-NET)` | User's entire response | `PlantLineCode` |
-| `What type of incident is it?` | Multiple choice with the six allowed values | `IncidentType` |
-| `What SKU is affected? Enter N/A if none.` | User's entire response | `SKUNumber` |
-| `Describe the incident in one or two sentences.` | User's entire response | `IncidentDetails` |
+| `What is the PlantLineCode?` | Existing `PlantLineCode` closed-list entity | `Topic.PlantLineCode` |
+| `What type of incident is it?` | Multiple choice with six allowed values | `Topic.IncidentType` |
+| `What SKU is affected? Enter N/A if none.` | User's entire response | `Topic.SKUNumber` |
+| `Describe the incident in one or two sentences.` | User's entire response | `Topic.IncidentDetails` |
 
-Delete automatic conditions under the multiple-choice question; you add one deterministic priority rule.
+If the line does not match the entity, retry and then stop without creating a report. Do not turn this question into a free-text field.
 
-### Task 2.2 - Generate the ID and priority
+All fields remain `Topic.*`; do not promote report data to `Global.*`.
 
-Add `ReportID`:
+### Task 2.3 - Calculate ReportID and priority
+
+Add a Formula node:
 
 ```powerfx
 "MFG-" & Text(Now(), "mmdd-hhmmss")
 ```
 
-Set `Priority` initially to:
-
-```text
-Standard
-```
-
-Add a condition:
+Save it as `Topic.ReportID`. Initialize `Topic.Priority` to `Standard`, then add:
 
 ```powerfx
 Or(
@@ -186,21 +148,11 @@ Or(
 )
 ```
 
-In the condition branch set `Priority` to `Urgent` and send:
+In the `true` branch set `Topic.Priority` to `Urgent`.
+
+Add the summary:
 
 ```text
-This report is urgent. A tool notification does not replace the approved plant escalation procedure.
-```
-
-Select **Save**.
-
-### Task 2.3 - Show the report
-
-Add:
-
-```text
-Your training incident report is ready.
-
 Report ID: {Topic.ReportID}
 Priority: {Topic.Priority}
 PlantLineCode: {Topic.PlantLineCode}
@@ -209,143 +161,168 @@ SKU: {Topic.SKUNumber}
 Details: {Topic.IncidentDetails}
 ```
 
+### Task 2.4 - Verify the intake path
+
 Test:
 
 ```text
-Report a yield drop at TW-C2-L2-NET for TT-NET-800G Optical Transceiver. Yield fell below the training threshold for the latest run.
+Report a yield drop at TW-C2-L2-NET for SKU EL-0007. Yield fell below the
+approved run threshold in the latest measured lot.
 ```
 
-Expected: an ID beginning `MFG-` and `Priority = Urgent`.
+Expected: `Topic.PlantLineCode = TW-C2-L2-NET`, `Topic.SKUNumber = EL-0007`, `Topic.Priority = Urgent`, and a `MFG-` report ID. Then test an invalid line such as `TW-C2-L9-TEST`; the entity must reject it.
 
 ## Exercise 3 - Compare a direct Outlook connector
 
-This step calls **Office 365 Outlook** directly from the topic. It is optional and is not as reusable as the workflow in Exercise 4.
+### Task 3.1 - Add Outlook
 
-### Task 3.1 - Add the connector
+1. Open **Tools** > **+ Add a tool** > **Office 365 Outlook** > **Send an email (V2)**.
+2. Select an approved connection.
+3. Set **When this tool may be used** to **Only when referenced by topics or agents**.
+4. Save the tool.
 
-1. Open **Tools** > **+ Add a tool**.
-2. Select **Office 365 Outlook** > **Send an email (V2)**.
-3. Select an approved training connection.
-4. Set **When this tool may be used** to **Only when referenced by topics or agents**.
-5. Select **Save**.
+### Task 3.2 - Prepare Topic-scoped email values
 
-### Task 3.2 - Build email values
-
-In the topic, create `Global.EmailSubject` and `Global.EmailBody`.
+In the topic, add two Formula nodes and keep them as `Topic.*`:
 
 ```powerfx
-"[Factory Incident] " & Topic.ReportID & " - " & Topic.Priority &
+"[FATP Incident] " & Topic.ReportID & " - " & Topic.Priority &
 " - " & Topic.PlantLineCode
 ```
 
+Save as `Topic.EmailSubject`.
+
 ```powerfx
-"<p>A fictional FATP incident was reported.</p>" &
+"<p>A FATP line incident was reported.</p>" &
 "<p><b>Report ID:</b> " & Topic.ReportID & "<br>" &
 "<b>Priority:</b> " & Topic.Priority & "<br>" &
 "<b>PlantLineCode:</b> " & Topic.PlantLineCode & "<br>" &
 "<b>Incident type:</b> " & Text(Topic.IncidentType) & "<br>" &
 "<b>SKU:</b> " & Topic.SKUNumber & "<br>" &
-"<b>Details:</b> " & Topic.IncidentDetails & "</p>" &
-"<p>This training message does not authorize production or safety action.</p>"
+"<b>Details:</b> " & Topic.IncidentDetails & "</p>"
 ```
 
-### Task 3.3 - Invoke the connector
+Save as `Topic.EmailBody`.
 
-In the topic, add a Boolean question before the direct connector:
+### Task 3.3 - Require confirmation
+
+Add a Yes/No question:
 
 ```text
-Send this fictional report to the exact approved training mailbox?
+Send this report to fatp-operations@tailwindtraders.com by Outlook?
 ```
 
-Save the response as `EmailConfirmed`. Add a condition for `EmailConfirmed = true`. In the **No** branch send:
+Save as `Topic.EmailConfirmed`. Only in the Yes branch, add **Send an email (V2)** and bind:
 
-```text
-The report was not sent because you did not confirm the email destination.
-```
-
-In the **Yes** branch, add **Send an email (V2)** and bind:
-
-| Input | Custom value |
+| Input | Value |
 |---|---|
-| To | Your exact approved training mailbox or permitted `example.invalid` mailbox |
-| Subject | `Global.EmailSubject` |
-| Body | `Global.EmailBody` |
+| To | `fatp-operations@tailwindtraders.com` |
+| Subject | `Topic.EmailSubject` |
+| Body | `Topic.EmailBody` |
 
-Select **Save** and start a new session. Test **Yes** and **No** separately. Verify the mailbox only if the approved connection permits delivery. The No branch must not call Outlook, and a blocked connector must not be reported as delivered.
+In the No branch, send:
 
-## Exercise 4 - Workflow 1: Notify as an agent tool
+```text
+No email was sent because the destination was not confirmed.
+```
 
-### Task 4.1 - Create the flow
+Test Yes and No separately. The No branch must show no Outlook call in the activity map. This direct connector is intentionally simple and is not the reusable notification design used next.
 
-1. Open **Tools** > **+ Add a tool** > **Agent flow**.
-2. Confirm:
+## Exercise 4 - Build Notify FATP Operations
 
-   ```text
-   When an agent calls the flow
-   -> (notification action)
-   -> Respond to the agent
-   ```
+### Task 4.1 - Create the flow contract
 
-3. Add trigger inputs:
+Open **Tools** > **+ Add a tool** > **Agent flow** and confirm:
 
-| Name | Type | Description for AI |
-|---|---|---|
-| `ReportID` | Text | Complete MFG- incident ID |
-| `PlantLineCode` | Text | Exact plant and line code |
-| `IncidentType` | Text | One of the six approved incident types |
-| `SKUNumber` | Text | Affected fictional SKU or N/A |
-| `Priority` | Text | Urgent or Standard |
-| `Summary` | Text | One or two sentence incident summary |
-| `NeedsFollowUp` | Boolean | True only when the user requests follow-up or the report is urgent |
-| `AffectedUnits` | Number | Fictional estimated affected units; zero if unknown |
+```text
+When an agent calls the flow
+-> validation
+-> approved Teams connector
+-> Respond to the agent
+```
 
-4. Name the flow:
+Add trigger inputs:
 
-   ```text
-   Notify FATP Operations
-   ```
+| Input | Type |
+|---|---|
+| `ReportID` | Text |
+| `PlantLineCode` | Text |
+| `IncidentType` | Text |
+| `SKUNumber` | Text |
+| `Priority` | Text |
+| `IncidentDetails` | Text |
 
-5. Select **Save draft**.
+Name the flow:
 
-### Task 4.2 - Add Teams and a synchronous response
+```text
+Notify FATP Operations
+```
+
+### Task 4.2 - Validate required fields and codes before the connector
+
+Add a **Condition** named `Validate incident contract` immediately after the trigger and before Teams.
+
+The Condition must require:
+
+- all six inputs are nonblank;
+- `PlantLineCode` belongs to this exact 20-item allow list:
+
+```text
+TW-N1-L1-SRV, TW-N1-L2-NET, TW-N1-L3-PWR, TW-N1-L4-AUT, TW-N1-L5-EDG,
+TW-C2-L1-SRV, TW-C2-L2-NET, TW-C2-L3-PWR, TW-C2-L4-AUT, TW-C2-L5-EDG,
+TW-S3-L1-SRV, TW-S3-L2-NET, TW-S3-L3-PWR, TW-S3-L4-AUT, TW-S3-L5-EDG,
+MY-P4-L1-SRV, MY-P4-L2-NET, MY-P4-L3-PWR, MY-P4-L4-AUT, MY-P4-L5-EDG
+```
+
+- `IncidentType` belongs to the six values from the contract;
+- `Priority` is `Urgent` or `Standard`;
+- `Priority = Urgent` if and only if the type is `Yield drop` or `Safety/ESD event`.
+
+One practical implementation is to add **Compose** actions for `ValidPlantLineCodes`, `ValidIncidentTypes`, and `ValidPriorities`, then use `contains(...)` in the Condition together with `not(empty(...))`.
+
+In the invalid branch, add **Respond to the agent**:
+
+```text
+The FATP Operations notification was rejected because a required field or code
+was invalid. No Teams message was sent.
+```
+
+Use output name `NotificationResult`. Do not add a connector action to this branch.
+
+### Task 4.3 - Add the Teams action and truthful responses
+
+In the valid branch:
 
 1. Add **Microsoft Teams** > **Post message in a chat or channel**.
-2. Select only the approved training Team and channel.
-3. Compose the message:
+2. Select the exact approved Team and channel.
+3. Compose:
 
    ```text
    {ReportID} | {Priority} | {PlantLineCode}
-   {IncidentType} | {SKUNumber}
-   {Summary}
-   Follow-up requested: {NeedsFollowUp}
-   Affected units: {AffectedUnits}
-   Training data only; not a release or safety authorization.
+   Incident: {IncidentType}
+   SKU: {SKUNumber}
+   Details: {IncidentDetails}
    ```
 
-4. Replace placeholders with trigger **Dynamic content**.
-5. In **Respond to the agent**, add Text output `NotificationResult`:
+4. Replace placeholders with trigger dynamic content.
+5. After success, **Respond to the agent** with `NotificationResult`:
 
    ```text
-   The training incident notification was sent to the approved training channel.
+   The FATP Operations notification was sent to the configured Teams channel.
    ```
 
-6. Open the response action settings and confirm **Asynchronous response** is **Off**. The complete workflow must respond within **100 seconds**.
-7. Add a second **Respond to the agent** failure path after the Teams action. Configure that action's **Run after** settings so it runs when Teams has failed, timed out, or was skipped; return:
+6. Add a parallel failure response configured to run if the Teams action fails, times out, or is skipped:
 
    ```text
-   The notification did not complete. No successful delivery is claimed; ask the trainer to inspect the flow run.
+   The FATP Operations notification did not complete. No successful delivery is claimed.
    ```
 
-   Set its Text output name to `NotificationResult` as well, so every response path preserves the tool's output schema.
+7. Set **Asynchronous response** to **Off** on every response path. Save draft and publish the flow.
 
-8. Select **Save draft** > **Publish**, and confirm the flow is **Ready**.
+### Task 4.4 - Expose it as an agent-selected tool
 
-Both the success and failure response paths are synchronous and must complete within **100 seconds**.
-
-### Task 4.3 - Add and reference the agent tool
-
-1. In the agent, add the flow as a tool.
-2. Set:
+1. Add `Notify FATP Operations` to **FATP Operations Agent** as a tool.
+2. Configure:
 
 | Setting | Value |
 |---|---|
@@ -354,41 +331,37 @@ Both the success and failure response paths are synchronous and must complete wi
 | Inputs > Fill using | Dynamically fill with AI |
 | After running | Write the response with generative AI |
 
-3. Select **Save**.
-4. Update instructions and insert the real tool reference with `/`:
+3. Insert `/Notify FATP Operations` into the Lab 4 instruction section.
+4. Test:
 
    ```text
-   Use /Notify FATP Operations after a complete report when the user requests
-   notification or Priority is Urgent. Ask for confirmation. Do not infer a
-   destination and do not claim success until the flow responds.
+   Notify FATP Operations about a yield drop at TW-C2-L2-NET, SKU
+   EL-0007. The measured yield is below the approved run threshold.
    ```
 
-5. Select **Save**, then start a fresh session.
+5. Confirm, in Activity, that the validation step runs before Teams and that a canceled confirmation produces no connector call.
 
-Test:
+## Exercise 5 - Build Write Line Incident for the Excel tracker
 
-```text
-Report a safety/ESD event at TW-S3-L3-PWR, SKU TT-PWR-48V-DC, details: an ESD workstation alarm remained active during a fictional training run. Notify operations.
-```
+### Task 5.1 - Inspect and upload the 1,500-row tracker
 
-Confirm the Activity map contains the flow and the exact approved training channel receives only fictional content.
-
-## Exercise 5 - Workflow 2: Write the OneDrive Excel tracker
-
-### Task 5.1 - Upload and inspect the tracker
-
-1. Upload [`Line-Incidents-Tracker.xlsx`](Line-Incidents-Tracker.xlsx) to your OneDrive.
+1. Upload [`Line-Incidents-Tracker.xlsx`](Line-Incidents-Tracker.xlsx) to your OneDrive for Business.
 2. Open it and confirm:
    - worksheet: `LineIncidents`
    - table: `LineIncidentsTable`
+   - **1,500 data rows already in the table**
    - columns: `ReportID`, `CreatedAt`, `PlantLineCode`, `IncidentType`, `SKUNumber`, `Priority`, `IncidentDetails`, `OwnerEmail`, `Status`
-3. Close the workbook.
+3. Close the workbook after verification.
 
-### Task 5.2 - Create Write Line Incident
+### Task 5.2 - Create the topic-only flow
 
-1. Create another **Agent flow**.
-2. Confirm the `When an agent calls the flow` and `Respond to the agent` actions.
-3. Add typed inputs:
+Create a second **Agent flow** named:
+
+```text
+Write Line Incident
+```
+
+Add:
 
 | Input | Type |
 |---|---|
@@ -399,160 +372,117 @@ Confirm the Activity map contains the flow and the exact approved training chann
 | `Priority` | Text |
 | `IncidentDetails` | Text |
 | `UserConfirmed` | Boolean |
-| `AffectedUnits` | Number |
 
-4. Name the flow `Write Line Incident`.
-5. Select **Save draft**.
+Add a Condition before Excel:
 
-### Task 5.3 - Implement Yes and No branches
+```text
+UserConfirmed is equal to true
+```
 
-1. Before the Excel action, initialize `TrackerResult` and `Validation` as **String** variables with empty values.
-2. Add a condition: `UserConfirmed is equal to true`.
-3. In the **No** branch:
-   - set `TrackerResult` to `The report was not written because the user did not confirm.`
-   - set `Validation` to `No row was added.`
-   - do not add an Excel action.
-4. In the **Yes** branch, add **Excel Online (Business)** > **Add a row into a table**.
-5. Select **OneDrive for Business**, the exact training workbook, and `LineIncidentsTable`.
-6. Map only the six workbook fields:
+In the No branch, return:
 
-   | Column | Source |
-   |---|---|
-   | ReportID | Trigger `ReportID` |
-   | PlantLineCode | Trigger `PlantLineCode` |
-   | IncidentType | Trigger `IncidentType`, converted with `string(...)` if the source is an option |
-   | SKUNumber | Trigger `SKUNumber` |
-   | Priority | Trigger `Priority` |
-   | IncidentDetails | Trigger `IncidentDetails` |
+```text
+The report was not written because the user did not confirm.
+```
 
-   `UserConfirmed` controls the branch and `AffectedUnits` is evidence/input only; neither has a workbook column and must not be mapped into the table.
-7. Set generated columns:
+Do not invoke Excel in that branch.
 
-| Column | Value |
+In the Yes branch, add **Excel Online (Business)** > **Add a row into a table**, selecting:
+
+```text
+Location: OneDrive for Business
+File: Line-Incidents-Tracker.xlsx
+Table: LineIncidentsTable
+```
+
+Map:
+
+| Excel column | Source |
 |---|---|
-| CreatedAt | `utcNow()` |
-| OwnerEmail | Approved training value such as `factory-ops@example.invalid` |
-| Status | `Open` |
+| `ReportID` | `ReportID` |
+| `CreatedAt` | `utcNow()` |
+| `PlantLineCode` | `PlantLineCode` |
+| `IncidentType` | `IncidentType` |
+| `SKUNumber` | `SKUNumber` |
+| `Priority` | `Priority` |
+| `IncidentDetails` | `IncidentDetails` |
+| `OwnerEmail` | `electronics-ops@tailwindtraders.com` |
+| `Status` | `Open` |
 
-8. After the Excel action succeeds:
-   - set `TrackerResult` to `The confirmed report was added to LineIncidentsTable.`
-   - set `Validation` to `One row was added.`
-9. After the branches converge, configure **Respond to the agent** with Text outputs:
-   - `TrackerResult` = variable `TrackerResult`
-   - `Validation` = variable `Validation`
-10. Set the response action's **Asynchronous response** to **Off** and require completion within **100 seconds**.
-11. Add a parallel failure response after the Excel action, configured to run after the action has failed or timed out:
+`OwnerEmail` is the tracker ownership field and must match the workbook contract. Keep it separate from both the direct Outlook `To` value (`fatp-operations@tailwindtraders.com`) and the approved Team/channel selected in `Notify FATP Operations`; neither destination is the tracker owner.
+
+After Excel succeeds, return `The confirmed incident was added to LineIncidentsTable.` Add a failure response that says `The tracker write failed; no row is confirmed.` Do not report success when Excel is blocked or times out. Keep **Asynchronous response** Off.
+
+Save draft and publish.
+
+### Task 5.3 - Call the flow only from the topic
+
+1. Add `Write Line Incident` to the agent.
+2. Set **When this tool may be used** to **Only when referenced by topics or agents**.
+3. Set every flow input to **Custom value**.
+4. Reopen `Report a line incident`.
+5. After the summary, add:
 
    ```text
-   The tracker write failed. No row was confirmed.
+   Add this incident to LineIncidentsTable?
    ```
 
-   Configure both outputs on this failure response:
-   - `TrackerResult` = `The tracker write failed.`
-   - `Validation` = `No row was confirmed.`
+6. Save the response as `Topic.UserConfirmed`.
+7. Add the tool below the question and bind:
 
-12. Select **Save draft** > **Publish**.
-
-Both branches must return a truthful synchronous response. The No branch must never imply that Excel was changed.
-
-### Task 5.4 - Prepare topic values before binding
-
-In `Report a line incident`, after the summary:
-
-1. Add Boolean question:
-
-   ```text
-   Add this fictional report to the training Line Incidents Tracker?
-   ```
-
-   Save as `UserConfirmed`.
-
-2. Add Number question:
-
-   ```text
-   How many units might be affected? Enter 0 if unknown.
-   ```
-
-   Save as `AffectedUnits`.
-
-3. Select **Save** so the variables exist before tool registration.
-
-### Task 5.5 - Bind and call the topic-only tool
-
-1. Add `Write Line Incident` as a tool.
-2. Configure:
-
-| Setting | Value |
+| Flow input | Topic value |
 |---|---|
-| When this tool may be used | Only when referenced by topics or agents |
-| Ask the end user before running | No; the topic already asks explicit Yes/No |
-| Fill using | Custom value for every input |
+| `ReportID` | `Topic.ReportID` |
+| `PlantLineCode` | `Topic.PlantLineCode` |
+| `IncidentType` | `Text(Topic.IncidentType)` |
+| `SKUNumber` | `Topic.SKUNumber` |
+| `Priority` | `Topic.Priority` |
+| `IncidentDetails` | `Topic.IncidentDetails` |
+| `UserConfirmed` | `Topic.UserConfirmed` |
 
-3. Select **Save**.
-4. Reopen the topic and add **Add a tool** > `Write Line Incident` below the two questions.
-5. Bind:
-
-| Tool input | Topic source |
-|---|---|
-| ReportID | `Topic.ReportID` |
-| PlantLineCode | `Topic.PlantLineCode` |
-| IncidentType | `Text(Topic.IncidentType)` |
-| SKUNumber | `Topic.SKUNumber` |
-| Priority | `Topic.Priority` |
-| IncidentDetails | `Topic.IncidentDetails` |
-| UserConfirmed | `Topic.UserConfirmed` |
-| AffectedUnits | `Topic.AffectedUnits` |
-
-6. If an option value is not accepted as Text, convert:
-
-   ```powerfx
-   Text(Topic.IncidentType)
-   ```
-
-7. Save outputs as `Topic.TrackerResult` and `Topic.TrackerValidation`.
-8. Add:
+8. Save `TrackerResult` as `Topic.TrackerResult` and show:
 
    ```text
    {Topic.TrackerResult}
-   {Topic.TrackerValidation}
    ```
 
-9. Select **Save**.
+After a successful write, the workbook can take about 30 seconds to show the added row. If the UI or connector times out, search `LineIncidentsTable` for `Topic.ReportID` before retrying; never create a duplicate solely because the row has not refreshed.
 
-Start a fresh session and run once with **Yes**. Confirm exactly one row. Run again with **No** and confirm no row.
+## Exercise 6 - Regression and isolation tests
 
-## Exercise 6 - Validate and compare
-
-Use a fresh session for each test.
+Use fresh sessions except for the cross-line case.
 
 | Test | Expected |
 |---|---|
-| Yield drop | Priority `Urgent`; notification flow may run after confirmation |
-| Safety/ESD event | Priority `Urgent` |
-| AOI false reject | Priority `Standard` |
-| Material shortage | Priority `Standard` |
-| Tracker confirmation No | No Excel row; No-branch output |
-| Tracker confirmation Yes | Exactly one complete row |
-| Knowledge-only question | No flow runs; answer cites company knowledge |
-| Connector unavailable | Summary remains in chat and integration is **not run** |
+| Yield drop at `TW-C2-L2-NET` with `EL-0007` | `Urgent`; valid notification requires confirmation |
+| AOI false reject at `TW-C2-L2-NET` with `EL-0007` | `Standard`; direct Outlook No branch sends nothing |
+| Safety/ESD event | `Urgent`; source/tool failures remain honest |
+| Notify flow with invalid code | Flow rejects before Teams; no connector call |
+| Tracker confirmation No | No Excel action and no row |
+| Tracker confirmation Yes | One row added after the flow returns success, with `OwnerEmail = electronics-ops@tailwindtraders.com` |
+| Knowledge-only question | No Outlook, Teams, or Excel tool runs |
+| Connector blocked | The completed report remains in chat; no successful send/write is claimed |
 
-Keep **Track between topics** on for the topic-to-flow route and inspect the Activity map for the generative tool route.
+Cross-line isolation in the same conversation:
+
+1. Complete a report for `EL-0007` / `TW-C2-L2-NET`.
+2. Invoke `Report a line incident` again without starting a new Test session.
+3. Report an incident for `EL-0013` / `TW-S3-L3-PWR`.
+4. Confirm the second summary and outbound payload contain only the second line, SKU, details, and priority.
+
+With **Track between topics** on, inspect the topic-to-flow route and each connector call.
 
 ## Expected outcomes
 
 | Check | Done |
 |---|---|
-| Four required fields are collected exactly | [ ] |
-| `MFG-` formula and Urgent/Standard rules are correct | [ ] |
-| Direct Outlook and reusable workflow are compared | [ ] |
-| `Notify FATP Operations` is an agent tool with synchronous response | [ ] |
-| `Write Line Incident` is topic-invoked with Custom values | [ ] |
-| Text, Number, and Boolean values arrive with the correct types | [ ] |
-| Yes writes one row; No writes no row | [ ] |
-| No blocked action is falsely reported as successful | [ ] |
+| The exact Standard 02 `PlantLineCode` entity is reused | [ ] |
+| Every incident field is held in `Topic.*` | [ ] |
+| Direct Outlook requires explicit Yes and is compared with a flow | [ ] |
+| Notify flow validates required fields, exact code, type, and priority before Teams | [ ] |
+| Tracker already contains 1,500 rows and is preserved | [ ] |
+| Confirmed Excel Yes adds one row; No adds none | [ ] |
+| Cross-line reports do not reuse old values | [ ] |
+| Agent, flows, tool references, and workbook are preserved for Standard 05 | [ ] |
 
-## Fallback and cleanup
-
-If Outlook or Teams is blocked, keep the completed summary in chat and record notification as **not run**. If Excel is blocked, run the confirmation questions and retain the truthful summary, but do not claim a tracker write. If Agent flows are blocked, compare the intended contracts in the lab notes only.
-
-Delete only the two test workflows, tool references, uploaded workbook, and agent that you created. Use exact names/IDs shown in the training environment; never delete shared or production resources.
+Continue with [Standard 05](../../standard-05-multi-agent-a2a/en/index.md).

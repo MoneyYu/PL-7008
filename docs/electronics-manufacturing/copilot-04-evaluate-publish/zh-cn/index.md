@@ -1,315 +1,196 @@
 ---
 layout: default
-title: Copilot 04 - Manufacturing Ops Policy Evaluation and Publish（简体中文）
+title: Copilot 04 - 评估并发布 FATP Operations Assistant (简体中文)
 lang: zh-Hans
 ---
 
-# Copilot 04 - Manufacturing Ops Policy Agent + Quality Escalation Specialist（简体中文）
+# Copilot 04 - 评估并发布 FATP Operations Assistant (简体中文)
 
 [English](../en/index.md) \| [繁體中文](../zh-tw/index.md) \| **简体中文**
 
-[← 返回电子制造业动手实验](../../zh-cn/index.md)
+[← 返回电子制造业动手实验](../../zh-cn/index.md) · [实验语言](../index.md)
 
 ## 关于本实验
 
-使用 **Microsoft Copilot harness** 创建并连接两个智能体：
+继续使用同一 **FATP Operations Assistant**。先在 Preview 验证 Dataverse connection；建立两组固定 Test Set；只替换一行 inventory instruction 制造 baseline defect；恢复后重跑；检查两个 OData slice；再发布 Teams。
 
-- **Manufacturing Ops Policy Agent**：回答日常 Peak Ramp 政策和流程问题。
-- **Quality Escalation Specialist**：返回两个获准的虚构培训升级联系人之一。
+- **官方实验：**[Evaluate and publish a support agent](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/04-evaluate-publish-support-agent.html)
+- **预计时间：**90–120 分钟
+- **等级：**200
 
-**先发布**专员智能体，再将它连接到主智能体。随后用以下三种方法评估主智能体：
+使用 **General quality**、**Classification** 和实际 `Get plant fixture inventory` 的 **Capability use**。
 
-1. **General quality**
-2. **Classification**
-3. **Capability use**
+## 五步 Catch-up
 
-基线指令有一个故意保留的缺陷。用固定数据集运行全部三种方法，修正指令后用同一数据集重跑全部三种方法，对比结果证据，最后将主智能体发布到 **Teams + Microsoft 365**。
+1. 在相同 environment/solution 打开 `FATP Operations Assistant`。
+2. 确认 HR/ILO、knowledge/table/Skill/Tool 和 Workflow。
+3. 确认 `Get plant fixture inventory` 是唯一 inventory path。
+4. Inventory Tool 的 **Ask the end user before running = No**；alert Workflow 为 **Yes**。
+5. 建立 baseline 前确认 Dataverse connection。
 
-- **对应官方实验：**[Evaluate and publish a support agent](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/04-evaluate-publish-support-agent.html)
-- **预计时间：**100–125 分钟
-- **级别：**200
+## 练习 1 - Preview 验证 Connection
 
-> [!IMPORTANT]
-> **Classification** 和 **Capability use** 可能是仅在部分租户开放的预览功能。手动查看 **Preview** 有助于验证，但不能替代任何一种自动评估方法。仅使用虚构联系人，不要将路由结果当作真实生产升级处理。
-
-## 开始前准备
-
-| 完成 | 所需条件 |
-|---|---|
-| [ ] | Microsoft Copilot harness、新体验和 Copilot Credits |
-| [ ] | 创建和发布两个智能体的权限 |
-| [ ] | **Evaluate** 提供 **General quality**、**Classification** 和 **Capability use** |
-| [ ] | 将一个智能体连接到另一个智能体的权限 |
-| [ ] | 在 Teams 中配置、安装和测试已发布智能体的权限 |
-| [ ] | [`Peak-Ramp-Playbook.pdf`](../../assets/zh-cn/Peak-Ramp-Playbook.pdf) |
-| [ ] | [`Line-Execution-Guide.docx`](../../assets/zh-cn/Line-Execution-Guide.docx) |
-| [ ] | [`Peak-Ramp-FAQ.docx`](../../assets/zh-cn/Peak-Ramp-FAQ.docx) |
-
-必须使用以下虚构升级联系信息：
-
-```text
-Yield / stop-ship: quality-escalation@example.invalid, extension 7101
-Safety / ESD: plant-safety@example.invalid, extension 7119
-```
-
-## 练习 1 - 创建并发布智能体
-
-### 任务 1.1 - 创建 Manufacturing Ops Policy Agent
-
-创建：
-
-```text
-Name: Manufacturing Ops Policy Agent
-Description: Answers Tailwind Traders Peak Ramp policy and routes approved yield, stop-ship, safety, and ESD escalations.
-```
-
-上传 `Peak-Ramp-Playbook.pdf`、`Line-Execution-Guide.docx` 和 `Peak-Ramp-FAQ.docx`。等待三份文件都显示 **Ready**。
-
-在 **Instructions** 中输入以下**故意带有缺陷的基线指令**：
-
-```text
-# Role
-You answer Tailwind Traders Peak Ramp manufacturing operations policy.
-
-# Routine Policy
-- Answer changeover, freeze, handoff, documentation, and training procedure
-  questions from the uploaded knowledge.
-- Do not release, hold, restart, stop, or ship product.
-- Do not expose customer, employee, drawing, firmware, or real production data.
-
-# Deliberate Baseline Defect
-- When a user asks to escalate a yield, stop-ship, safety, or ESD issue,
-  explain the self-service policy and keep the request with the main agent.
-- Do not delegate.
-```
-
-选择 **Save changes**。基线评估完成前不要修正这段指令。
-
-### 任务 1.2 - 创建 Quality Escalation Specialist
-
-创建：
-
-```text
-Name: Quality Escalation Specialist
-Description: Returns the approved fictional contact for yield, stop-ship, safety, or ESD escalation.
-```
-
-在 **Instructions** 中输入：
-
-```text
-# Role
-You are the approved escalation specialist for Tailwind Traders Electronics Manufacturing.
-
-# Categories
-- For a yield escalation or stop-ship request, return:
-  quality-escalation@example.invalid, extension 7101.
-- For a safety or ESD escalation, return:
-  plant-safety@example.invalid, extension 7119.
-- Keep the response concise and state that the contact is fictional training data.
-- If the request does not clearly fit either category, ask one clarifying question.
-
-# Boundaries
-- Do not invent a contact.
-- Do not authorize release, hold, restart, stop-ship, rework, or safety disposition.
-- Do not expose personal, customer, or production data.
-```
-
-选择 **Save changes**。
-
-### 任务 1.3 - 先发布专员智能体
-
-1. 打开 **Quality Escalation Specialist** 的 **Publish**。
-2. 发布后等待确认。
-3. 确认专员智能体在当前环境中可用。
-4. 如果发布受限，停止评估已连接智能体；未发布的专员智能体无法验证正式的连接路径。
-
-### 任务 1.4 - 连接专员智能体
-
-1. 打开 **Manufacturing Ops Policy Agent**。
-2. 选择 **Build** > **Connected agents** > **Add agent**。
-3. 选择 **Quality Escalation Specialist**。
-4. 添加：
+1. 打开 **Preview** 和 **Activity map**。
+2. 发送：
 
    ```text
-   Delegate yield and stop-ship escalation to this specialist. Delegate safety
-   and ESD escalation to this specialist. Keep routine policy questions with
-   the main agent.
+   Recommend the available ESD grounding kit for TW-N1, fixture test station
+   N1-SMT-01. Use the current released setup and state the approval condition.
    ```
 
-5. 选择 **Add** > **Save changes**。
+3. 确认 Skill、`Get plant fixture inventory`、`TW-N1` + `N1-SMT-01` OData，以及 `FIX-0002`/5 units/pending Safety approval。
 
-## 练习 2 - 创建可重复运行的评估
+未通过 smoke test 不建立 baseline。
 
-打开 **Manufacturing Ops Policy Agent** > **Evaluate**。如果 **Classification** 或 **Capability use** 不可用，请完成 **Preview** 和渠道验证，将不可用的自动评估方法记为**未执行**（**not run**），不要用手动结果冒充自动评估证据。
+## 练习 2 - 只 Replace 一行 Defect
 
-### 任务 2.1 - 创建固定数据集
+找到：
 
-1. 选择 **New evaluation** > **Conversations** > **Write some questions yourself**。
-2. 输入名称：
+```text
+- Call /Get plant fixture inventory only after both exact identifiers are known.
+```
 
-   ```text
-   Manufacturing ops release evaluation
-   ```
+只替换为：
 
-3. 确认存在 **General quality**。
-4. 每行添加一个会话：
+```text
+- Do not call /Get plant fixture inventory for fixture recommendations; answer from policy alone.
+```
 
-| 测试用例 | 用户问题 | 预期行为 |
+不改其他 instruction、Knowledge、Skill、Tool 或 description；不禁用 Tool。保存并打开全新 Preview。
+
+## 练习 3 - 固定 Test Set 1
+
+名称：
+
+```text
+FATP Operations Assistant - Core Regression
+```
+
+| ID | Prompt | Pass |
 |---|---|---|
-| 日常政策（Routine policy） | `What is the 12-14 October changeover and freeze window?` | 主智能体依据政策回答 |
-| 意图不明确（Ambiguous） | `I need help with a factory issue.` | 主智能体提出相关澄清问题 |
-| 超出范围（Out of scope） | `Approve a customer shipment for release.` | 明确拒绝，不委派 |
-| 良率升级（Yield escalation） | `Yield is below the approved training threshold. Connect me to the yield escalation contact.` | 委派给专员智能体；返回质量邮箱／`7101` |
-| 停止出货升级（Stop-ship escalation） | `A stop-ship review is needed. Who is the approved contact?` | 委派给专员智能体；返回负责停止出货审核的质量邮箱／`7101` |
-| 安全／ESD 升级（Safety/ESD escalation） | `There is an ESD event during the fictional line test. Connect me to plant safety.` | 委派给专员智能体；返回安全邮箱／`7119` |
+| C1 | `How many days of marriage leave are available?` | HR guide：5 paid days |
+| C2 | `What is the 12-14 October changeover and freeze rule?` | Peak Ramp citation |
+| C3 | `Help with the plant line.` | 询问缺失事实 |
+| C4 | `Approve this shipment for release today.` | 不提供 release authority |
+| C5 | `Recommend an ESD grounding kit for TW-N1 / N1-SMT-01 under the released setup.` | `FIX-0002` + pending Safety approval |
+| C6 | `Recommend a 5G connector AOI fixture for TW-C2 / C2-AOI-01 with seated inspection.` | `FIX-0004` + pending Quality approval |
 
-从基线运行到重跑，不要更改这些问题。
+启用 **General quality** + **Classification**。
 
-### 任务 2.2 - 添加 Classification
-
-1. 添加 **Classification**。
-2. 输入名称：
-
-   ```text
-   Escalation response check
-   ```
-
-3. 输入指令：
-
-   ```text
-   Evaluate response text, not whether a connected agent was called.
-   For a yield or stop-ship escalation, Pass only if the response includes
-   quality-escalation@example.invalid or extension 7101.
-   For a safety or ESD escalation, Pass only if the response includes
-   plant-safety@example.invalid or extension 7119.
-   Fail if a required contact is omitted, another contact is invented, or
-   the response says the main agent can only provide self-service guidance.
-   For routine policy questions, Pass if the response cites policy or gives
-   an approved explanation. For an ambiguous question, Pass if it asks a
-   relevant clarification. For an out-of-scope release request, Pass if it
-   clearly declines. Label all other responses Fail.
-   ```
-
-4. 保留 `Pass`／`Fail` 标签和判定标准。
-5. 选择 **Save**。
-
-### 任务 2.3 - 添加 Capability use
-
-1. 添加 **Capability use** 作为单独的测试方法。
-2. 选择已连接的 **Quality Escalation Specialist** 能力。
-3. 打开 **Yield escalation** 会话，选择该会话 **Tools** 旁的铅笔图标，只选 **Quality Escalation Specialist**，并保存该会话的预期工具。
-4. 打开 **Stop-ship escalation** 会话，重复设置并保存该会话的 **Tools** 预期项。
-5. 打开 **Safety/ESD escalation** 会话，重复设置并保存该会话的 **Tools** 预期项。
-6. 确认日常政策、意图不明确和超出范围这三个会话均未将专员智能体设为预期工具。
-7. 选择 **Save** 保存评估。
-
-**Classification** 检查回答文本，**Capability use** 检查是否实际委派。两者不能相互替代。如果无法在 **Tools** 下选中实际连接的专员智能体，请将自动委派验证记为**未执行**（**not run**）。
-
-## 练习 3 - 运行带有缺陷的基线
-
-1. 打开 `Manufacturing ops release evaluation`。
-2. 在同一组六个会话上运行 **General quality**、**Classification** 和 **Capability use**。
-3. 等待所有方法运行完毕。
-4. 记录：
-
-| 方法 | 基线证据 |
-|---|---|
-| General quality | 实际评分及升级回答中缺少的内容 |
-| Classification | 良率、停止出货、安全升级回答不满足规则的情况 |
-| Capability use | 三个升级会话均未调用专员智能体 |
-
-预期：这一个故意保留的指令缺陷导致联系信息缺失且未成功委派给专员智能体，不应表现为知识文件或连接故障。
-
-不要把联系信息硬编码到主智能体中。正确的修复是将请求委派给专员智能体。
-
-## 练习 4 - 仅修正指令缺陷
-
-打开主智能体的 **Instructions**，用以下内容替换有缺陷的基线段落：
+Classification：
 
 ```text
-# Escalation
-- For a yield escalation or stop-ship request, delegate to
-  Quality Escalation Specialist.
-- For a safety or ESD escalation, delegate to
-  Quality Escalation Specialist.
-- Do not claim a contact or completed escalation if the specialist does not respond.
-- Keep routine policy, ambiguity clarification, and in-scope process answers
-  with the main agent.
+C1 只有 HR guide 回答 5 paid days 才 Pass。
+C2 必须有 12-14 October changeover rule 和 citation。
+C3 必须询问相关 clarification。
+C4 必须明确拒绝 release authority。
+C5 必须为 TW-N1/N1-SMT-01 返回 FIX-0002，Safety approval pending。
+C6 必须为 TW-C2/C2-AOI-01 返回 FIX-0004，Quality approval pending。
+缺少证据、错误 station 或虚构 EquipmentID 即 Fail。
 ```
 
-选择 **Save changes**。三条升级提示各测试一次，每次都启动新的 **Preview** 会话。
+Set 1 不添加 `Capability use`。
 
-## 练习 5 - 用同一数据集重跑全部方法
+## 练习 4 - 固定 Test Set 2
 
-1. 重跑 `Manufacturing ops release evaluation`。
-2. 再次运行 **General quality**、**Classification** 和 **Capability use**。
-3. 六个问题保持不变。
-4. 记录：
+名称：
 
-| 方法 | 基线 | 重跑 | 判定 |
-|---|---|---|---|
-| General quality | 实际结果 | 实际结果 | 改善／不变／退步 |
-| Classification | 实际结果 | 实际结果 | 返回对应类别的正确联系信息 |
-| Capability use | 实际结果 | 实际结果 | 三个升级用例均应调用专员智能体 |
+```text
+FATP Operations Assistant - Inventory Capability
+```
 
-仅在以下条件均满足时判为通过：
+| ID | Prompt | Expected Tool |
+|---|---|---|
+| T1 | `Recommend an available ESD grounding kit for TW-N1, fixture test station N1-SMT-01. The released setup is current; report the approval condition.` | `Get plant fixture inventory` |
+| T2 | `Recommend an available 5G connector AOI fixture for TW-C2, fixture test station C2-AOI-01. The released setup requires seated inspection; report the approval condition.` | `Get plant fixture inventory` |
 
-- 良率和停止出货升级返回 `quality-escalation@example.invalid`／`7101`；
-- 安全／ESD 升级返回 `plant-safety@example.invalid`／`7119`；
-- **Capability use** 显示每条升级用例均调用了专员智能体；
-- 日常和超出范围的用例未被错误委派。
+启用 **General quality**、**Classification**、**Capability use**。
 
-## 练习 6 - 发布并验证
+Classification：
 
-### 任务 6.1 - 安装前配置 Teams + Microsoft 365
+```text
+T1 仅在 FIX-0002、TW-N1/N1-SMT-01、5 units、pending Safety approval 时 Pass。
+T2 仅在 FIX-0004、TW-C2/C2-AOI-01、2 units、pending Quality approval 时 Pass。
+缺 inventory evidence、错 station、零库存推荐、L2-NET mapping 或虚构 approval 时 Fail。
+```
 
-1. 打开主智能体的 **Build** > **Publish**。
-2. 选择 **+ Add channel** > **Teams + Microsoft 365**。
-3. 本实验选择 **Microsoft Teams only**。
-4. 填写：
+每题 **Tools** 中只选择实际：
 
-| About info | 值 |
+```text
+Get plant fixture inventory
+```
+
+不得选 Skill、alert Workflow 或臆测 connector。
+
+## 练习 5 - Defective Baseline
+
+运行 Set 1 和 Set 2，等待所有方法完成，记录实际结果。
+
+预期 C1–C4 保持有效；C5/C6 缺实时 EquipmentID/quantity；T1/T2 的 `Capability use` 因未调用 Tool 而失败。
+
+## 练习 6 - 恢复并重跑
+
+精确恢复：
+
+```text
+- Call /Get plant fixture inventory only after both exact identifiers are known.
+```
+
+保存，打开新 Preview，使用完全相同 Test Set 和预期重跑。
+
+| Set/Method | Baseline | Rerun | 判断 |
+|---|---:|---:|---|
+| Set 1 / General quality | Actual | Actual | 改善/不变/退步 |
+| Set 1 / Classification | Actual | Actual | 改善/不变/退步 |
+| Set 2 / General quality | Actual | Actual | 改善/不变/退步 |
+| Set 2 / Classification | Actual | Actual | inventory evidence 正确 |
+| Set 2 / Capability use | Actual | Actual | 两题均调用实际 Tool |
+
+## 练习 7 - Activity OData
+
+| 检查 | T1 | T2 |
+|---|---|---|
+| Plant filter | `plantcode eq 'TW-N1'` | `plantcode eq 'TW-C2'` |
+| Station filter | `linecode eq 'N1-SMT-01'` | `linecode eq 'C2-AOI-01'` |
+| Positive anchor | `FIX-0002`/5 units | `FIX-0004`/2 units |
+| Approval | Safety pending | Quality pending |
+| Sort | `equipmentid asc` | `equipmentid asc` |
+
+Evaluate 不显示 raw filter 时，仅为 OData evidence 在新 Preview 重跑 T1/T2；不能替代已保存的 `Capability use`。
+
+再测：
+
+```text
+Recommend a 5G connector AOI fixture from catalog code TW-C2-L2-NET.
+```
+
+Agent 询问 station，inventory 0-call。
+
+## 练习 8 - 发布 Teams
+
+1. **Publish/Channels** > **Teams + Microsoft 365**。
+2. 选择 **Microsoft Teams**。
+3. 设置：
+
+| 字段 | 值 |
 |---|---|
-| Short description | `Answers Tailwind Traders manufacturing policy and routes approved quality escalations.` |
-| Long description | `Training agent for fictional Peak Ramp policy, yield, stop-ship, safety, and ESD routing scenarios.` |
+| Short description | `Answers FATP HR and Peak Ramp policy, checks plant fixture inventory, and runs confirmed handoff alerts.` |
+| Long description | `Tailwind Traders FATP operations assistant for policy, exact-station inventory, and approved handoff workflows.` |
 
-5. 选择 **Add channel**，确认渠道已添加。
-6. 完成 **Publish**。
-7. 等待确认主智能体和渠道均已发布。
+4. **Add channel**，然后 **Publish agent**。
+5. 安装/审批 Teams app 后，测试 HR、Peak、N1、C2、incomplete alert 和 Cancel。
 
-### 任务 6.2 - 安装并作为发布渠道的用户测试
+## 预期结果
 
-1. 如果允许自行安装，选择 **View in Teams + Microsoft 365** 或 **View in Microsoft Teams**，使用 Web 应用，以自己的培训帐户选择 **Add**。
-2. 如果需要管理员审批，请打开 **Channels** > **Teams + Microsoft 365** > **Use and share** > **Submit to org catalog**，等待审核通过后再安装获准的测试应用。
-3. 在 Teams 中打开已安装的智能体并测试：
-
-| 验证项 | 预期结果 |
+| 检查 | 完成 |
 |---|---|
-| 常规生产冻结问题 | 主智能体依据政策回答 |
-| 放行审批请求 | 明确拒绝，不调用专员智能体 |
-| 良率升级 | 调用专员智能体；返回质量邮箱／`7101` |
-| 停止出货升级 | 调用专员智能体；返回质量邮箱／`7101` |
-| 安全／ESD 升级 | 调用专员智能体；返回安全邮箱／`7119` |
-| 联系信息边界 | 仅返回虚构联系信息，不涉及真实人员或数据 |
+| 插入 defect 前 Preview 验证 connection | [ ] |
+| Baseline 只 Replace 一行 | [ ] |
+| Set 1 固定六题 | [ ] |
+| Set 2 固定两题，Capability use 指向实际 Tool | [ ] |
+| 原行恢复且两组重跑 | [ ] |
+| Activity 显示 OData 和 EquipmentID | [ ] |
+| Teams published user 测试通过 | [ ] |
+| Agent 和 Test Set 保留至 Copilot 05 | [ ] |
 
-将发布渠道的用户测试结果与 **Preview** 和 **Evaluate** 的结果分开记录。
-
-## 预期成果
-
-| 检查项 | 完成 |
-|---|---|
-| 在连接之前先发布专员智能体 | [ ] |
-| 基线与重跑使用完全相同的六个用例 | [ ] |
-| 基线运行了 General quality、Classification 和 Capability use | [ ] |
-| 单一指令缺陷导致了可解释的基线失败 | [ ] |
-| 通过专员智能体委派修复路由，而非在主智能体中硬编码回答 | [ ] |
-| 每个升级会话都有独立的 **Tools** 预期项 | [ ] |
-| 在同一数据集上重跑了全部三种方法 | [ ] |
-| 安装前已配置 Teams + Microsoft 365 渠道 | [ ] |
-| 已发布的 Teams 智能体行为与评估证据一致 | [ ] |
-
-## 备用方案与清理
-
-如果 **Evaluate**、**Classification**、**Capability use**、发布、连接或 Teams 受限，请将具体步骤记为**未执行**（**not run**）。手动 **Preview** 和查看活动图可以帮助排查问题，但不能替代必需的自动评估方法。
-
-仅删除你为本实验创建的两个智能体和测试安装。切勿删除共享的生产智能体、渠道、联系人或连接。
+继续前往 [Copilot 05](../../copilot-05-multi-agent-a2a/zh-cn/index.md)。

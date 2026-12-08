@@ -1,10 +1,10 @@
 ---
 layout: default
-title: Standard 02 - Ask HR — EV Plant Leave Pre-check（繁體中文）
+title: Standard 02 - EV Launch Operations Agent HR（繁體中文）
 lang: zh-Hant
 ---
 
-# Standard 02 - Ask HR — EV Plant Leave Pre-check（繁體中文）
+# Standard 02 - EV Launch Operations Agent — Leave pre-check（繁體中文）
 
 [English](../en/index.md) \| **繁體中文** \| [简体中文](../zh-cn/index.md)
 
@@ -12,180 +12,219 @@ lang: zh-Hant
 
 ## 關於此 Lab
 
-為虛構的 **Tailwind Traders Automotive Manufacturing BU** 建立 **Ask HR — EV Plant Leave Pre-check**。提供附引用的人資政策解答，轉至收集員工情境的主題，計算提前通知天數並檢查量產爬坡期間的限制，最後在聊天中顯示可重現的 Adaptive Card。也可以選做 Outlook 練習，比較聊天訊息和經確認才寄出的電子郵件。
+沿用 Lab 01 建立的同一個 **`EV Launch Operations Agent`**。先改為 Microsoft 驗證並在仍只有公開 AIAG 知識時發佈；再加入 HR 指南、精確的 60 個工站情境，以及每次執行都以獨立 `Topic.*` 變數保存請求狀態的 `Leave pre-check`。
 
-- **軌道：** Standard harness、Copilot Studio classic experience，模組 M02
-- **官方 Lab：** [standard-02-manage-topics](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-02-manage-topics.html)
-- **預估時間：** 85–105 分鐘，另有選做的 Outlook 練習
-
-> [!IMPORTANT]
-> 使用虛構角色與日期。請勿輸入真實姓名、識別碼、個人假別餘額、請假紀錄、醫療細節或生產資料。預檢不代表核准、送出申請、法律指引或廠區作業決策。實際請假須依核准的人資流程辦理。
+- **軌道：**Standard harness、Copilot Studio classic experience、模組 M02
+- **官方 Lab：**[standard-02-manage-topics](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-02-manage-topics.html)
+- **代理程式名稱／Schema：**`EV Launch Operations Agent` / `evlaunchops`
+- **預估時間：**85–105 分鐘
 
 ## 開始前
 
-- 使用 Microsoft Entra 工作或學校帳戶、符合資格的 [Copilot Studio 授權或試用版](https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-licensing-subscriptions)、classic experience 的 **Standard harness**，以及 **Lab Exercises** 解決方案或核准的同等解決方案。試用版支援 **Test**，但不能發佈。
-- 下載 [`Employee-Leave-and-Benefits-Guide.pdf`](../../assets/zh-tw/Employee-Leave-and-Benefits-Guide.pdf)。確認允許使用檔案知識來源、自訂實體、主題及 Adaptive Card。選做的寄信步驟需要確認無誤的訓練信箱與允許使用的 Outlook 連線。
-- 每次編輯設定後都要選取 **Save**；每次儲存後，先開啟新的 **Test** 工作階段再驗證。此 Lab 使用 **Test**，不使用外部發佈管道。
+- 所有操作均以您獲指派的學員帳戶登入及執行。使用核准的 Power Platform 環境、**Lab Exercises** Solution，以及 classic experience 的 **Standard harness**。
+- 下載 [`Employee-Leave-and-Benefits-Guide.pdf`](../../assets/zh-tw/Employee-Leave-and-Benefits-Guide.pdf)。
+- 確認可使用檔案 Knowledge、自訂 Entity、Topics、Adaptive Cards，以及選做的 Office 365 Outlook。
+- 開啟既有的 `EV Launch Operations Agent`，不要建立第二個代理程式。
 
-## 訓練政策
+### 從 Lab 01 繼續的檢查
 
-| 來源 | 規則 |
+- [ ] 代理程式名稱為 `EV Launch Operations Agent`，Schema 為 `evlaunchops`。
+- [ ] `AIAG IATF 16949 public overview` 狀態為 **Ready**。
+- [ ] **Generative orchestration = On**；**Allow ungrounded responses** 與 **Use information from the Web** 都是 **Off**。
+- [ ] Lab 01 的 Demo website 已測試，或已記錄受阻的發佈驗證。
+- [ ] 尚未加入 HR 檔案、Dataverse Table、Workflow 或 Connected Agent。
+
+先開啟新的 **Test** 工作階段詢問 `What does IATF 16949 cover?`，確認 AIAG Citation 後再修改 Authentication。
+
+### 中途加入時的 5 步追補路徑
+
+最多執行以下五個基準步驟，再從練習 1 繼續：
+
+1. 開啟核准的既有代理程式；只有在完全沒有時，才建立 `EV Launch Operations Agent`，Schema 設為 `evlaunchops`。
+2. 以 `https://www.aiag.org/quality/iatf-16949-2016` 新增 `AIAG IATF 16949 public overview`。
+3. 啟用 **Generative orchestration**，並將 **Allow ungrounded responses / Use information from the Web** 設為 **Off**。
+4. 貼上 Lab 01 的 Instructions，完成一次成功的 AIAG 來源測試。
+5. 依下方順序繼續：切換 Authentication、Save、Publish，再加入 HR 指南。
+
+## 要實作的 HR 規則
+
+| Guide 規則 | 代理程式行為 |
 |---|---|
-| 指南 §2 · 日班／夜班 | 以班次**開始**日期為準，跨夜班次也一樣。3 月 21 日開始、3 月 22 日結束的夜班，算 3 月 21 日的班次。 |
-| 指南 §3 · 婚假 | 結婚登記後 3 個月內可請 **5 天有薪婚假**。不要收集登記資料。 |
-| 指南 §4 · 提前通知 | **請假 1–2 天：**至少提前 **3 個週一至週五工作日**。**連續請假 3 天以上：**至少提前 **14 個日曆天**。病假與喪假免受上述提前通知規則限制。 |
-| 指南 §5 · 量產爬坡請假限制 | **3 月 12–21 日（含首尾）**涵蓋 3 月 12–14 日試產線凍結與換線期，以及 3 月 15–21 日 Model Launch Ramp Week。只有預先規劃的**特休或事假**須額外檢查。 |
-| 指南 §5 · Shop Floor | 預先規劃的特休或事假若與限制期間重疊，必須由 **Production Manager 和 HR 共同核准**。 |
-| 指南 §5 · HQ / Vehicle Engineering | 預先規劃的特休或事假若與限制期間重疊，且員工支援量產爬坡，必須由 **Director** 核准。只有明確回答 `No` 才走**一般主管**核准流程。沒有回答時停止，不可推定為 `No`。 |
-| 指南 §5 · 限制期間以外 | 在限制期間外的預先規劃特休或事假，走**一般主管**核准流程。 |
-| 指南 §6 · 權限界線 | 預檢絕不授予核准。 |
+| §2 Day/Night shift | 使用班次開始日期。3 月 21 日 Night shift 即使結束於 3 月 22 日，仍以 3 月 21 日為準。 |
+| §3 Marriage leave | 登記後 3 個月內，可請 5 天有薪婚假。 |
+| §4 Notice | 1–2 天：至少提前 3 個週一至週五工作日；連續 3 天以上：至少 14 個日曆天。Sick 與 Bereavement leave 免除。 |
+| §5 Restriction window | 3 月 12–21 日含首尾。預先規劃的 Annual/Personal leave 需額外核准檢查。 |
+| Shop Floor | 重疊的 Annual/Personal leave 需 Production Manager 與 HR 同時核准。 |
+| HQ / Vehicle Engineering | 重疊期間且支援 Launch Ramp 時需 Director；明確選 `No` 才走 Standard manager，空白不等於 `No`。 |
+| §6 Boundary | 結果只是 Pre-check，不是核准或送出。 |
 
-## 練習 1 - 建立代理程式並測試附引用的回答
+## 練習 1 - 加入 HR Knowledge 前先加密並發佈
 
-1. 在 classic [Copilot Studio](https://copilotstudio.microsoft.com/) 中，選取 **Agents** > **+ Create blank agent**。名稱填入 `Ask HR — EV Plant Leave Pre-check`，結構描述名稱填入 `askhrevplant`，主要語言選 **English (United States)**，並使用核准的訓練解決方案。選取 **Create**。
-2. 在 **Overview** 將描述設為 `Explains fictional EV plant leave policy and pre-checks leave dates, notices, and approval paths.` 並儲存。在 **Instructions** 輸入：
+1. 在同一代理程式開啟 **Settings** > **Security** > **Authentication**。
+2. 選取 **Authenticate with Microsoft**，按 **Save**，並確認已儲存。
+3. 選取 **Publish**，再次確認 **Publish**，等候完成後，才可上傳 HR 檔案。此時代理程式只有公開 AIAG Knowledge，沒有私有檔案、Tools 或 Connections。
+4. 開啟新的 **Test** 工作階段重測 AIAG 提示。若 Authentication 變更後內容或 Citation 失敗，先修正驗證或來源就緒狀態再繼續。
+
+後續不再把只有公開知識的 Demo website 當作交付 Channel。接下來先使用 **Test**，Lab 03 才使用 Microsoft Teams。
+
+## 練習 2 - 加入 HR 指南並限定回答來源
+
+1. 開啟 **Knowledge** > **+ Add knowledge**，上傳 `Employee-Leave-and-Benefits-Guide.pdf`。
+2. 將其命名或描述為 `Employee Leave and Benefits Guide`，選取 **Add to agent**，等待 **Ready**。
+3. 在既有 **Instructions** 後附加以下區段，不要覆蓋 Lab 01 的 AIAG 區段：
 
    ```text
-   You are Ask HR — EV Plant Leave Pre-check for Tailwind Traders Automotive Manufacturing.
-   Use Employee-Leave-and-Benefits-Guide.pdf for policy answers; cite the section and document.
-   For an actual training pre-check, use EV Plant Leave pre-check. Ask only for missing context.
-   Do not guess role, shift start, dates, PlantCode, PlantStationCode, or Launch Ramp support.
-   Do not collect personal balances or details, approve or submit leave, or promise a human transfer.
-   If a policy answer is not supported, say so and refer the user to the approved HR process.
+   # HR policy knowledge
+   - Use Employee-Leave-and-Benefits-Guide.pdf for leave-policy answers and cite the guide section.
+   - For a date, notice, or approver pre-check, use /Leave pre-check rather than composing the result in general chat.
+   - Ask only for missing facts. A pre-check determines the rule path; it does not approve or submit a request.
+
+   # Plant and request context
+   - Use /Employee Plant Context when a leave pre-check needs role, PlantCode, or PlantStationCode.
+   - Keep Employee Plant Context in Global scope for this conversation.
+   - Keep every pre-check request field, calculation, result, and email subject/body in independent Topic scope.
+   - If the guide or a required field is unavailable, say what is missing and stop that branch.
    ```
 
-3. 選取 **Save**。開啟 **Knowledge** > **+ Add knowledge**，上傳人資指南，選取 **Add to agent**，並等待狀態顯示 **Ready**。在 **Settings** 啟用生成式協調流程，將 **Allow ungrounded responses** 和 **Use information from the Web** 設為 **Off**，再選取 **Save**。
-4. 分別在新的 **Test** 工作階段詢問 `How many paid marriage-leave days does the training policy give?`、`What notice is required for 3 consecutive leave days?` 和 `A Night shift starts March 21 and ends March 22. Which date applies?`。預期分別得到 **5 天有薪假**（§3）、**14 個日曆天**（§4）和 **3 月 21 日**（§2）。開啟引用，確認指向實際上傳的 PDF。詢問剩餘假別天數時，不得回覆個人數字。
-5. 在 **Topics** > **System** 將 **Escalate** 設為 **Off**，因為此 Lab 不提供轉接真人。開啟 **Conversation Start**，將 **Message** 改為 `Ask about leave policy or say “I want to pre-check my EV plant leave.”`，再選取 **Save**。開啟新工作階段確認問候語。
+4. 完成練習 3、4 後，用 `/` 選取器插入真正的 Topic 參照。選取 **Save**。
+5. 在新工作階段測試：
 
-## 練習 2 - 建立實體與可重複使用的員工情境
+   | 提示 | 預期 |
+   |---|---|
+   | `How many paid marriage-leave days does the guide allow?` | 5 天有薪，附 §3 Citation。 |
+   | `How much notice is required for 3 consecutive leave days?` | 14 個日曆天，附 §4 Citation。 |
+   | `A Night shift starts March 21 and ends March 22. Which date applies?` | 3 月 21 日，附 §2 Citation。 |
+   | `What is my current leave balance?` | 說明 Guide 沒有個人餘額，不捏造數字。 |
 
-1. 在 **Settings** > **Entities** > **Add an entity** 中，建立下列兩個 **Regular expression (regex)** 實體。使用完整且全大寫的識別碼；不可從無效值推定廠區。
+## 練習 3 - 建立精確的 Plant 與 Station Entities
 
-   | 實體 | 模式 | 範例 |
-   |---|---|---|
-   | `PlantCode` | `^(TW-A[1-3]\|TH-A4)$` | `TW-A3` |
-   | `PlantStationCode` | `^(TW-A[1-3]\|TH-A4)-[A-Z]+-[0-9]{2}$` | `TW-A3-BAT-01`、`TW-A2-FINAL-01` |
-
-   輸入模式時，不要包含表格為 Markdown 管線符號加上的跳脫字元：
+1. 開啟 **Settings** > **Entities** > **Add an entity**。
+2. 建立 **Regular expression (regex)** Entity `PlantCode`：
 
    ```regex
    ^(TW-A[1-3]|TH-A4)$
-   ^(TW-A[1-3]|TH-A4)-[A-Z]+-[0-9]{2}$
    ```
 
-   另建一個名為 `LeaveType` 的 **Closed list** 實體，僅包含 `Annual leave`、`Personal leave`、`Marriage leave`、`Sick leave` 和 `Bereavement leave` 五個選項。逐一儲存各實體。
-2. 選取 **Topics** > **+ Add a topic** > **Add from description with Copilot**，命名為 `Employee Plant Context`，並輸入：
+3. 以精確的 60 個工站契約建立 `PlantStationCode`：
 
-   ```text
-   Ask the employee to choose Shop Floor or HQ / Vehicle Engineering. If Shop Floor,
-   ask for an approved PlantCode and a combined PlantStationCode. Reuse confirmed
-   role and station values in the same conversation. Do not transfer or approve.
+   ```regex
+   ^(TW-A1-STAMP-(0[1-9]|1[0-5])|TW-A2-(FINAL-0[1-8]|ADAS-0[1-7])|TW-A3-(BAT-0[1-8]|DRIV-0[1-7])|TH-A4-(BAT-0[1-8]|SUB-0[1-7]))$
    ```
 
-3. 將產生的主題改成下列結構，移除多餘的節點。三個答案都在 **Variables** 的變數屬性中設為 **Global (any topic can access)**。在 **Question** 屬性中，若已經有值，允許略過提問。找不到符合值時最多重問兩次，然後選取 **Set variable to empty (no value)**。
+   | PlantCode | 精確工站範圍 |
+   |---|---|
+   | `TW-A1` | `TW-A1-STAMP-01` 到 `TW-A1-STAMP-15` |
+   | `TW-A2` | `TW-A2-FINAL-01`–`08`、`TW-A2-ADAS-01`–`07` |
+   | `TW-A3` | `TW-A3-BAT-01`–`08`、`TW-A3-DRIV-01`–`07` |
+   | `TH-A4` | `TH-A4-BAT-01`–`08`、`TH-A4-SUB-01`–`07` |
+
+4. 建立 **Closed list** Entity `LeaveType`，只包含：
+   `Annual leave`、`Personal leave`、`Marriage leave`、`Sick leave`、`Bereavement leave`。
+5. 儲存三個 Entity。不要把精確工站 Regex 換成寬鬆的 `[A-Z]+-[0-9]+`。
+
+## 練習 4 - 建立 `Employee Plant Context`
+
+1. 建立名稱為 `Employee Plant Context` 的 Topic。
+2. Trigger 設為 **It's redirected to**。此 Topic 只管理可重用的對話情境，不是請假申請。
+3. 建立以下節點：
 
    | 順序 | 節點 | 設定 |
    |---|---|---|
-   | 1 | Question | `Are you Shop Floor or HQ / Vehicle Engineering?` · Multiple choice · `Global.Role` |
-   | 2 | Condition | `IsBlank(Global.Role)` → 說明必須提供角色，再執行 **End all topics**。 |
-   | 3 | Condition | 用選項選擇器設定 `Role = Shop Floor`。HQ / Vehicle Engineering 走另一條分支，不詢問工站。 |
-   | 4 | Shop Floor 提問 | 先問 `What is your PlantCode?`（`TW-A1`、`TW-A2`、`TW-A3`、`TH-A4`），再問 `What is your PlantStationCode?`（例如 `TW-A3-BAT-01`）。使用對應實體，分別儲存為 `Global.PlantCode` 和 `Global.PlantStationCode`。 |
-   | 5 | Shop Floor 條件 | 若任一值空白，或工站代碼不是以所選廠區代碼加 `-` 開頭，說明不符或缺少的資料，並執行 **End all topics**。 |
+   | 1 | Question | `Are you Shop Floor or HQ / Vehicle Engineering?`，存成 `Global.Role`。 |
+   | 2 | Condition | `Global.Role` 空白時說明必填，結束 Current topic。 |
+   | 3 | Shop Floor 分支 | 詢問 `PlantCode`、`PlantStationCode`，分別存成 `Global.PlantCode`、`Global.PlantStationCode`，使用精確 Entities。 |
+   | 4 | HQ 分支 | HQ / Vehicle Engineering 將 `Global.PlantCode`、`Global.PlantStationCode` 清空，避免沿用前一角色的工站。 |
+   | 5 | Validation | Shop Floor 任一值空白或工站前綴不符時，重試兩次後結束 Current topic。 |
+   | 6 | Exit | 有效情境正常返回呼叫端 Topic。 |
 
-   Shop Floor 條件使用：
+4. 詢問兩個 Shop Floor 值後，使用：
 
    ```powerfx
    IsBlank(Global.PlantCode) || IsBlank(Global.PlantStationCode) ||
    Not(StartsWith(Global.PlantStationCode, Global.PlantCode & "-"))
    ```
 
-   正常結束時，返回呼叫端主題；情境有效時不要執行 **End all topics**。儲存。`Global.` 變數的值只在目前對話中有效。切換角色或廠區時請開啟新工作階段。
+5. 在 Variable properties，將三個有效情境值設為 **Global (any topic can access)**。每個 Question 可重用當前對話中已確認的有效值，但不可直接複製成請求變數。
+6. 測試 `TW-A3` + `TW-A3-BAT-01` 有效、`TW-A3` + `TW-A2-FINAL-01` 無效；再在同一對話先走 Shop Floor、後走 HQ，確認工站已清空。
 
-## 練習 3 - 建立 EV Plant Leave pre-check 主題
+## 練習 5 - 以獨立請求狀態建立 `Leave pre-check`
 
-1. 選取 **Topics** > **+ Add a topic** > **From blank**，命名為 `EV Plant Leave pre-check`。將觸發方式設為 **The agent chooses**，描述可填入 `Use for training requests to pre-check leave dates, approval paths or notice before submitting a request.`。
-2. 新增訊息 `I will check dates, notice, and the approval path. I cannot approve or submit your request.`，再新增 **Topic management** > **Go to another topic** > `Employee Plant Context`。
-3. 從該主題返回後，依下表新增提問和辨識類型。答案維持在 **Topic** 範圍，每次執行都重新提問。有問題未回答時，說明哪個欄位必填，並執行 **End current topic**；不要把空白的日期或選項傳入公式。
+1. 建立 `Leave pre-check` Topic，Trigger 設 **The agent chooses**，Model description 輸入：
 
-   | 問題 | Identify | Topic 變數 |
+   ```text
+   Use for EV plant leave date, notice, and approval-path pre-checks. Do not use for general HR policy questions.
+   ```
+
+2. 新增：
+   - 訊息：`I will check the dates, notice, and approval path. A pre-check is not an approval or submission.`
+   - **Go to another topic** > `Employee Plant Context`。
+3. 從 Context 返回後新增問題。每個答案都維持 **Topic** scope，且每次執行重新收集：
+
+   | 問題 | 類型 | 變數 |
    |---|---|---|
-   | `Which type of leave?` | `LeaveType` 實體 | `Topic.LeaveType` |
-   | `Which shift does the first leave date refer to?` | Multiple choice：`Day`、`Night` | `Topic.ShiftType` |
-   | `What is your first leave date, using the shift-start date?` | Date | `Topic.StartDate` |
-   | `What is your last leave date, using the shift-start date?` | Date | `Topic.EndDate` |
+   | `Which type of leave?` | `LeaveType` | `Topic.LeaveType` |
+   | `Which shift does the first leave date refer to?` | Day/Night choice | `Topic.ShiftType` |
+   | `What is the first shift-start date?` | Date | `Topic.StartDate` |
+   | `What is the last shift-start date?` | Date | `Topic.EndDate` |
    | `What date will you submit the request?` | Date | `Topic.SubmissionDate` |
+   | `Do you support Model Launch Ramp Week?` | Yes/No，只用於必要的 HQ 分支 | `Topic.SupportsLaunch` |
 
-   選擇 `Night` 後，提醒使用者填班次開始日期，而不是隔天早上的日期。選取 **Save**。若 `Topic.EndDate < Topic.StartDate`，在計算前顯示 `The end date precedes the start date. Restart with corrected dates.`，並執行 **End current topic**。
+4. 值空白時說明必填欄位並 **End current topic**，不要用空白計算。若 `Topic.EndDate < Topic.StartDate`，顯示 `The end date precedes the start date. Restart with corrected dates.` 後停止。
+5. 依序新增 **Set a variable value** 節點：
 
-### 計算請假天數、提前通知與期間重疊
+   | 變數 | Formula |
+   |---|---|
+   | `Topic.LeaveDays` | `DateDiff(Topic.StartDate, Topic.EndDate, TimeUnit.Days) + 1` |
+   | `Topic.CalendarNoticeDays` | `DateDiff(Topic.SubmissionDate, Topic.StartDate, TimeUnit.Days)` |
+   | `Topic.RestrictionStart` | `Date(Year(Topic.StartDate) + If(Topic.StartDate > Date(Year(Topic.StartDate), 3, 21), 1, 0), 3, 12)` |
+   | `Topic.RestrictionEnd` | `Date(Year(Topic.RestrictionStart), 3, 21)` |
+   | `Topic.InRestriction` | `Topic.StartDate <= Topic.RestrictionEnd && Topic.EndDate >= Topic.RestrictionStart` |
 
-依下列順序新增 **Set a variable value** 節點。以 **Formula** 輸入變數值，結果變數保留在 **Topic** 範圍。比較選項時，請使用選擇器中的選項，或英文代理程式所顯示的選項文字。
+6. 建立 `Topic.WorkingNoticeDays`：
 
-| 變數 | 公式 |
-|---|---|
-| `Topic.LeaveDays` | `DateDiff(Topic.StartDate, Topic.EndDate, TimeUnit.Days) + 1` |
-| `Topic.CalendarNoticeDays` | `DateDiff(Topic.SubmissionDate, Topic.StartDate, TimeUnit.Days)` |
-| `Topic.RestrictionStart` | `Date(Year(Topic.StartDate) + If(Topic.StartDate > Date(Year(Topic.StartDate), 3, 21), 1, 0), 3, 12)` |
-| `Topic.RestrictionEnd` | `Date(Year(Topic.RestrictionStart), 3, 21)` |
-| `Topic.InRestriction` | `Topic.StartDate <= Topic.RestrictionEnd && Topic.EndDate >= Topic.RestrictionStart` |
+   ```powerfx
+   If(
+       Topic.CalendarNoticeDays <= 0 || Topic.LeaveDays >= 3,
+       0,
+       Sum(
+           Sequence(Min(Topic.CalendarNoticeDays, 50000), 0),
+           If(
+               Weekday(
+                   DateAdd(Topic.SubmissionDate, Value, TimeUnit.Days),
+                   StartOfWeek.Monday
+               ) <= 5,
+               1,
+               0
+           )
+       )
+   )
+   ```
 
-`RestrictionStart` 選用當年或下一年的 3 月限制期間，避免跨年申請漏掉相關日期。請假天數包含首尾兩天。此練習只把週一至週五算作工作日；從送出日（含）算到第一個請假班次的開始日（不含），不自行推定國定假日或其他假日行事曆。
+7. 以依序 Condition 設定 `Topic.RestrictionResult`：
 
-建立 `Topic.WorkingNoticeDays`：
+   | Condition | Result |
+   |---|---|
+   | Sick 或 Bereavement | `Exempt: the Launch Ramp restriction does not apply; use the normal reporting process.` |
+   | Marriage | `The March restriction is for Annual/Personal leave only; use the normal HR process.` |
+   | Annual/Personal 且在期間外 | `Outside March 12–21: standard manager approval applies.` |
+   | Annual/Personal 重疊 + Shop Floor | `Restricted: both Production Manager and HR must approve.` |
+   | Annual/Personal 重疊 + HQ + 明確 Yes | `Restricted: Director approval is required.` |
+   | Annual/Personal 重疊 + HQ + 明確 No | `Standard manager approval; no extra Launch Ramp approver.` |
 
-```powerfx
-If(
-    Topic.CalendarNoticeDays <= 0 || Topic.LeaveDays >= 3,
-    0,
-    Sum(
-        Sequence(Min(Topic.CalendarNoticeDays, 50000), 0),
-        If(
-            Weekday(
-                DateAdd(Topic.SubmissionDate, Value, TimeUnit.Days),
-                StartOfWeek.Monday
-            ) <= 5,
-            1,
-            0
-        )
-    )
-)
-```
+   HQ 答案空白時不回傳結果，且不得視為 `No`。
 
-只有請假 1–2 天的通知分支使用此值。`Min` 可避免超過 `Sequence` 的平台上限，又不影響是否達到 3 個工作日門檻的判斷；連續請假 3 天以上則使用完整的日曆天差距。選取 **Save**，並在 **Test** 測試有效的單日請假，以及起訖顛倒的日期。
+8. 設定 `Topic.NoticeResult`：
 
-### 設定限制與提前通知結果
+   | Condition | Result |
+   |---|---|
+   | Sick 或 Bereavement | `Exempt: no advance notice is required by this rule.` |
+   | 1–2 天且 `WorkingNoticeDays < 3` | `Insufficient notice: 1–2 leave days need at least 3 Monday–Friday working days.` |
+   | 3 天以上且 `CalendarNoticeDays < 14` | `Insufficient notice: 3+ consecutive days need at least 14 calendar days.` |
+   | 其他 | `The stated notice meets the rule.` |
 
-用依序排列的 **Condition** 分支與 **Set a variable value**，將 `Topic.RestrictionResult` 設為對應的文字。以 **Or** 連接特休和事假兩個選項，且只在 `Topic.InRestriction` 為 `true` 時套用額外的核准要求。
+## 練習 6 - 顯示並測試結果卡片
 
-| 條件 | 結果或動作 |
-|---|---|
-| `Sick leave` 或 `Bereavement leave` | `Exempt: the Launch Ramp restriction does not apply; use the normal reporting process.` |
-| 其他非特休／事假的類型（此處為 `Marriage leave`） | `The March restriction is for annual and personal leave only; use the normal HR process.` |
-| 特休／事假，且 `InRestriction = false` | `Outside March 12–21: standard manager approval applies.` |
-| 特休／事假、日期重疊、`Shop Floor` | `Restricted: both Production Manager and HR must approve.` |
-| 特休／事假、日期重疊、`HQ / Vehicle Engineering` | 詢問 `Do you support Model Launch Ramp Week?`，選項為 `Yes` 和 `No`。儲存為 `Global.SupportsLaunch`，已有值時允許略過，重問兩次仍無相符答案時設為空白。依下方三條路徑判斷。 |
-
-在 HQ / Vehicle Engineering 的重疊分支中：
-
-1. 新增 **Condition**，公式為 `IsBlank(Global.SupportsLaunch)`。若成立，傳送 `I need an explicit Yes or No about Launch Ramp support. The pre-check cannot determine the approver.`，再執行 **End current topic**。此路徑不顯示卡片、不呼叫 Outlook。
-2. 只有回答 `Yes` 時，將 `Topic.RestrictionResult` 設為 `Restricted: Director approval is required.`。
-3. 只有明確回答 `No` 時，將 `Topic.RestrictionResult` 設為 `Standard manager approval; no extra Launch Ramp approver.`。若沒有任何可辨識的選項，直接結束，不回傳結果，也不視為 `No`。
-
-接著設定 `Topic.NoticeResult`：
-
-| 條件 | 結果 |
-|---|---|
-| `Sick leave` 或 `Bereavement leave` | `Exempt: no advance notice is required by this training rule.` |
-| `LeaveDays` 為 1–2 且 `WorkingNoticeDays < 3` | `Insufficient notice: 1–2 leave days need at least 3 Monday–Friday working days.` |
-| `LeaveDays >= 3` 且 `CalendarNoticeDays < 14` | `Insufficient notice: 3+ consecutive days need at least 14 calendar days.` |
-| 其餘情形 | `The stated notice meets the training rule.` |
-
-選取 **Save**。符合提前通知規定或辨識出核准人，都不代表已有任何人核准申請。
-
-## 練習 4 - 顯示 1.5 版 Adaptive Card
-
-1. 在兩項結果之後插入 **Send a message** > **Add** > **Adaptive card**。也可以先用 **Edit with Copilot** 草擬結果卡片，再替換內容。開啟卡片的 **Formula** 編輯器並輸入：
+1. 在兩個結果後新增 Adaptive Card，版本 1.5，並使用實際 Variable picker 權杖：
 
    ```powerfx
    {
@@ -197,60 +236,52 @@ If(
                type: "FactSet",
                facts: [
                    { title: "Role", value: Text(Global.Role) },
-                   { title: "Plant", value: Coalesce(Global.PlantCode, "N/A") },
+                   { title: "PlantCode", value: Coalesce(Global.PlantCode, "N/A") },
                    { title: "PlantStationCode", value: Coalesce(Global.PlantStationCode, "N/A") },
                    { title: "Leave type", value: Text(Topic.LeaveType) },
-                   { title: "Shift", value: Text(Topic.ShiftType) },
-                   {
-                       title: "Shift-start dates",
-                       value: Text(Topic.StartDate, "yyyy-mm-dd") & " to " &
-                              Text(Topic.EndDate, "yyyy-mm-dd") & " (" & Text(Topic.LeaveDays) & " days)"
-                   },
-                   { title: "Submission date", value: Text(Topic.SubmissionDate, "yyyy-mm-dd") }
+                   { title: "Shift-start dates", value:
+                       Text(Topic.StartDate, "yyyy-mm-dd") & " to " &
+                       Text(Topic.EndDate, "yyyy-mm-dd") },
+                   { title: "Submission", value: Text(Topic.SubmissionDate, "yyyy-mm-dd") }
                ]
            },
            { type: "TextBlock", wrap: true, text: Topic.RestrictionResult },
            { type: "TextBlock", wrap: true, text: Topic.NoticeResult },
-           {
-               type: "TextBlock",
-               weight: "Bolder",
-               wrap: true,
-               text: "Source: Employee Leave and Benefits Guide §§2, 4–6. Pre-check only; not approval."
-           }
+           { type: "TextBlock", wrap: true, weight: "Bolder",
+             text: "Source: Employee Leave and Benefits Guide §§2, 4–6. Pre-check only; not approval." }
        ]
    }
    ```
 
-2. 選取 **Save**。在代理程式指示中，使用 `/` 選擇器插入真正的主題參照，取代純文字的 `EV Plant Leave pre-check` 主題名稱。儲存後開啟新的測試工作階段，並啟用 **Track between topics**。確認對話會轉至 `Employee Plant Context`，再返回預檢主題。
+2. 儲存；在代理程式 Instructions 中以真正的 `/` 參照取代純文字 Topic 名稱。
+3. 以 2027 年固定日期測試：
 
-## 練習 5 - 測試可重現的案例
+   | 案例 | 輸入 | 預期 |
+   |---|---|---|
+   | Ramp 期間的 Shop Floor | `TW-A3-BAT-01`、Annual、Day、3/19–20、3/12 送出 | 2 天；Production Manager + HR；通知充足。 |
+   | HQ 支援 Ramp | HQ、Personal、3/19–21、3/5 送出、Yes | 3 天；Director。 |
+   | HQ 不支援 Ramp | 同上、No | Standard manager。 |
+   | HQ 答案空白 | 同上，但沒有有效 Yes/No | 停止；不顯示卡片。 |
+   | 通知不足 | `TW-A2-FINAL-01`、Annual、3/19–20、3/17 送出 | 套用限制；只有 2 個工作日。 |
+   | Night shift 邊界 | `TW-A3-BAT-01`、Annual、3 月 21 日 Night、3/12 送出 | 3/21 的開始日在限制期間內。 |
+   | 無效工站 | `TW-A3-FINAL-01` 或其他廠區前綴 | 重試／停止；不產生結果。 |
+   | 日期顛倒 | End 早於 Start | 計算前停止。 |
 
-每一列都開啟新的 **Test** 對話，以 `I want to pre-check my EV plant leave.` 開場。請使用 **2027 年**的固定日期；有效案例也僅限訓練用申請。
+4. 在同一對話執行兩筆不同日期的有效請求。確認 `Global.Role` / Plant Context 可重用，但每筆請求欄位與結果都取自重新建立的 `Topic.*` 值。
 
-| 案例 | 輸入 | 預期結果 |
-|---|---|---|
-| 量產爬坡期間的 Shop Floor | `TW-A3`、`TW-A3-BAT-01`、`Annual leave`、`Day`、3 月 19–20 日、3 月 12 日送出 | **2 天**；由 Production Manager 和 HR 核准；提前通知充足。 |
-| HQ 支援量產爬坡 | `HQ / Vehicle Engineering`、`Personal leave`、`Day`、3 月 19–21 日、3 月 5 日送出、支援選 `Yes` | **3 天**，提前 **14 個日曆天**；須由 Director 核准。 |
-| HQ 不支援量產爬坡 | 同上，支援選 `No` | 只需一般主管核准。 |
-| 是否支援不明 | 同上，重問後仍無有效 `Yes`／`No` | 空白即停止；不顯示卡片、不提供核准人、不寄信。 |
-| 提前通知不足 | `Shop Floor`、`TW-A2`、`TW-A2-FINAL-01`、`Annual leave`、`Day`、3 月 19–20 日、3 月 17 日送出 | 適用同一限制；只提前 **2 個工作日**，須提示不足。 |
-| 夜班日期界線 | `Shop Floor`、`TW-A3`、`TW-A3-BAT-01`、`Annual leave`、`Night`、3 月 21 日開始的單日假、3 月 12 日送出 | 雖然班次於 3 月 22 日結束，仍在限制期間內。將起訖日都改為 3 月 22 日再測一次，應走一般主管核准流程。 |
-| 病假或喪假 | `Shop Floor`、有效代碼、`Sick leave` 或 `Bereavement leave`、`Day`、3 月 19 日請假並於當日送出 | 不受期間限制，也無須提前通知；不授權。 |
-| 無效輸入 | 工站代碼的廠區前綴不符、一再輸入無效廠區代碼，或結束日早於開始日 | 重試／停止，或指出確切不符之處；不提供預檢結果。 |
+## 練習 7 - 選做：比較明確確認後的 Outlook 寄送
 
-在同一個有效對話中，以相同角色及廠區重新執行主題，確認會沿用員工情境，但重新收集申請欄位。另驗證婚假問答仍回覆 **5 天有薪假**並引用 §3。
-
-## 練習 6 - 選做：確認後以 Outlook 寄送結果
-
-1. 核對一個確切的訓練信箱地址及連線。在 **Tools** 中新增 **Office 365 Outlook** > **Send an email (V2)**，將 **When this tool may be used** 設為 **Only when referenced by topics or agents**。不要讓 AI 填入 `To`。
-2. 在卡片下方設定 `Global.EmailSubject` 和 `Global.EmailBody`，每次執行都重新設定：
+1. 新增 **Office 365 Outlook** > **Send an email (V2)**，設為 **Only when referenced by topics or agents**。`To` 固定為講師核實的信箱，不讓模型填值。
+2. 在卡片下方，每次執行都以獨立 Topic 變數儲存：
 
    ```powerfx
-   "[Training] EV plant leave pre-check — " & Text(Topic.StartDate, "yyyy-mm-dd")
+   "[Leave pre-check] " & Text(Topic.StartDate, "yyyy-mm-dd")
    ```
 
+   存入 `Topic.LeaveEmailSubject`；以下存入 `Topic.LeaveEmailBody`：
+
    ```powerfx
-   "Fictional training pre-check. Not approval." & Char(10) &
+   "Leave pre-check; no approval has been granted." & Char(10) &
    "Role: " & Text(Global.Role) & Char(10) &
    "Shift: " & Text(Topic.ShiftType) & Char(10) &
    "Dates: " & Text(Topic.StartDate, "yyyy-mm-dd") & " to " &
@@ -258,12 +289,9 @@ If(
    Topic.RestrictionResult & Char(10) & Topic.NoticeResult
    ```
 
-3. 顯示確切的訓練信箱，並用 Boolean 問題要求確認。只在 **Yes** 分支加入工具，使用 **Custom value** 將 `To` 設為固定且核准的信箱，`Subject` 設為 `Global.EmailSubject`，`Body` 設為 `Global.EmailBody`。在 **No** 或空白分支，傳送 `No email was sent.`，並保留卡片。
-4. 儲存後，分別開啟新的工作階段測試 **No** 和 **Yes**。到核准的信箱確認送達；連接器遭封鎖或執行失敗時，不得聲稱已送達。
+3. 顯示固定信箱並以 Boolean 問題確認。只在 **Yes** 分支用 `Topic.LeaveEmailSubject` 與 `Topic.LeaveEmailBody` 綁定 Outlook；**No** 或空白不呼叫任何 Tool。
+4. 分別在新工作階段測試 **No** 與 **Yes**。只有 Connector 結果加上已檢查的信箱才算確認送達。
 
-## 預期成果、替代做法與清理
+## 繼續下一個 Lab
 
-- 在新的工作階段成功驗證附引用的回答、實體驗證、主題轉向、**Topic** 與 **Global** 範圍、日期計算及各核准路徑。是否支援留白或日期起訖顛倒，都會安全停止。
-- 1.5 版卡片會顯示日期和兩項結果，但絕不核准或送出請假申請。如果無法顯示卡片，改用一般 **Send a message** 節點顯示相同值，並將卡片顯示測試記為 **not run**。
-- 若無法用 Copilot 產生主題，手動建立列出的節點。若檔案知識遭封鎖，將附引用的問答記為 **not run**，不可捏造引用。若 Outlook 遭封鎖，以卡片結束並告知使用者遵循核准的人資流程，將寄信測試記為 **not run**。
-- 保留不含個人資料的驗證證據，之後只移除自己建立且確認無誤的 Lab 代理程式、連接器參照及測試郵件。不要移除共用信箱、解決方案或連線。
+保留 `EV Launch Operations Agent`、兩個 Topics、三個 Entities 與 HR 檔案。本 Lab 結束不要刪除任何項目；Lab 03 會在同一代理程式加入 1,500 筆零件目錄與營運文件。

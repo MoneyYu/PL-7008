@@ -1,10 +1,10 @@
 ---
 layout: default
-title: Standard 04 - Andon and Quality Escalation Agent（简体中文）
+title: Standard 04 - EV Launch Operations Agent Workflows（简体中文）
 lang: zh-Hans
 ---
 
-# Standard 04 - Andon & Quality Escalation Agent（简体中文）
+# Standard 04 - EV Launch Operations Agent — Quality Reporting 与 Workflows（简体中文）
 
 [English](../en/index.md) \| [繁體中文](../zh-tw/index.md) \| **简体中文**
 
@@ -12,57 +12,88 @@ lang: zh-Hans
 
 ## 关于本实验
 
-为 Tailwind Traders Automotive Manufacturing 创建 **Andon & Quality Escalation Agent**。一个主题收集四个字段的虚构报告并计算优先级。比较三种方式：直接调用 Outlook 操作、让智能体通过生成式编排选用 **Notify EV Plant Operations** 工具，以及仅在主题内调用写入 Excel 跟踪表的流。
+在同一个 **`EV Launch Operations Agent`** 中添加 `Report a quality stop` Topic、直接 Outlook 比较、**Notify EV Plant Operations** Flow，以及 OneDrive 上的 1,500 行 Excel Issue tracker。两个 Flow 必须在 Connector 运行前各自拒绝必填字段、Station code 或 Defect code 无效的调用。
 
-- **轨道：**Standard harness，Copilot Studio 经典体验，模块 M04
+- **轨道：**Standard harness、Copilot Studio 经典体验、模块 M04
 - **官方实验：**[standard-04-workflow-tools](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-04-workflow-tools.html)
+- **智能体名称／Schema：**`EV Launch Operations Agent` / `evlaunchops`
 - **预计时间：**95–120 分钟
-
-> [!IMPORTANT]
-> 实验报告、告警或跟踪表数据行不会停止或重启产线、解除遏制、接受扭矩或 PPAP 证据、放行产品或授权高压（HV）作业。发生真实紧急情况时，立即使用工厂应急和 Andon 渠道，不要等待智能体响应。必须遵守工厂高压安全与上锁挂牌（LOTO）规则，只能由获授权人员采取行动。不要输入真实 VIN、班次记录、作业指导书、事件数据或联系人信息。
 
 ## 开始之前
 
-- 使用 Microsoft Entra 工作或学校帐户、符合条件的 [Copilot Studio 许可证或试用版](https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-licensing-subscriptions)、经典体验中的 **Standard harness**，以及 **Lab Exercises** 解决方案或获准的等效培训方案。
-- 确认在该环境中有权创建和发布智能体流。确认有获准接收通知的 **Microsoft Teams** 频道或 Outlook 培训邮箱，以及用于跟踪表的 OneDrive for Business 和 **Excel Online (Business)**。不要使用生产连接。
-- 下载 [`Launch-Ramp-Playbook.pdf`](../../assets/zh-cn/Launch-Ramp-Playbook.pdf)、[`Plant-Assembly-Execution-Guide.docx`](../../assets/zh-cn/Plant-Assembly-Execution-Guide.docx)、[`Launch-Ramp-FAQ.docx`](../../assets/zh-cn/Launch-Ramp-FAQ.docx)，以及仅供实验使用的 [`Plant-Quality-Issues-Tracker.xlsx`](Plant-Quality-Issues-Tracker.xlsx)。
-- 每次更改后选择 **Save**，如果更改的是流，则选择 **Save draft** > **Publish**。验证行为前先开启新的 **Test** 会话。本实验在创作界面进行，只需发布流。
+- 使用为您分配的学员帐户执行所有智能体、Teams、Outlook、Flow 与 Excel 操作。
+- 仅在准确邮箱可用时，使用获准的 Power Platform 环境、OneDrive for Business、Microsoft Teams 目标与 `automotive-ops@tailwindtraders.com`。
+- 确认有权创建／Publish Agent Flows，并使用 **Office 365 Outlook**、**Microsoft Teams** 和 **Excel Online (Business)**。
+- 下载 [`Plant-Quality-Issues-Tracker.xlsx`](Plant-Quality-Issues-Tracker.xlsx)。
 
-## 练习 1 - 创建智能体并配置知识依据
+### 从 Lab 03 继续的检查
 
-1. 在经典体验的 [Copilot Studio](https://copilotstudio.microsoft.com/) 中，选择 **Agents** > **+ Create blank agent**。名称设为 `Andon & Quality Escalation Agent`，架构设为 `andonqualityescalation`，语言选 **English (United States)**，并选择获准的培训解决方案。
-2. 在 **Overview** > **Instructions** 中输入并保存：
+- [ ] 主智能体是 `EV Launch Operations Agent` / `evlaunchops`，可通过 Microsoft Authentication 发布到 Teams。
+- [ ] HR PDF、三份运营文档、AIAG 来源和 `EV Program Parts Catalog` 均可用。
+- [ ] Dataverse Table 有 1,500 行，最后 Control key 是 `EV-1500`。
+- [ ] Lab 02 准确 60 个工位的 `PlantStationCode` Entity 可用；不要重新定义。
+- [ ] `Employee Plant Context` 与 `Leave pre-check` 仍正常。
+
+### 最多 5 步的补进路径
+
+如果中途加入，最多完成：
+
+1. 打开准确的现有智能体；不存在时才创建 `EV Launch Operations Agent`，Schema 为 `evlaunchops`，并选择 **Authenticate with Microsoft**。
+2. 添加 AIAG、HR Guide、三份运营文档和 1,500 行 `EV Program Parts Catalog`。
+3. 重建 Lab 02 的 `PlantCode`／60 工位 `PlantStationCode`／`LeaveType` Entities。
+4. 恢复 `Employee Plant Context` 和可用的 `Leave pre-check`，并运行一次 HR Regression。
+5. Save 并 Publish 基线版本到 Test/Teams；不要创建另一个智能体。
+
+## 练习 1 - 扩展主智能体
+
+1. 在同一环境打开 `EV Launch Operations Agent`。不要创建另一个独立的 Quality-reporting Agent。
+2. 在 **Instructions** 后追加：
 
    ```text
-   You are the Andon & Quality Escalation Agent for fictional Tailwind Traders Automotive Manufacturing.
-   Use Report a quality stop to collect PlantStationCode, DefectType, VehicleProgram, and IncidentDetails.
-   Do not guess missing inputs. Use only the priority and report ID calculated by the topic.
-   Use the launch documents for policy; cite the source. Never invent a released revision, gate, permission, or contact.
-   A Critical training report should remind users to use real site emergency / Andon channels immediately
-   for actual emergencies, without waiting for this agent. Do not provide energized work instructions,
-   bypass LOTO, authorize production, or decide release, shipment, containment, or safety disposition.
-   Send or write only with explicit user confirmation. Never claim success without the actual tool result.
+   # Quality-stop reporting
+   - Use /Report a quality stop to collect a complete report and calculate its ReportID and Priority.
+   - Keep the report station, inputs, email subject/body, confirmation, and connector results in Topic scope for that report run.
+   - Reuse the exact Lab 02 PlantStationCode entity; never accept a broader plant/station pattern.
+   - Send or write only after the user confirms the exact action and sees the destination or workbook name.
+   - Use the returned connector result. Never claim a send or row write that the tool did not confirm.
+   - If a connector times out, report the result as unconfirmed; check the run and ReportID before any retry.
    ```
 
-3. 在 **Knowledge** 中添加三个共享政策文档，等待状态变为 **Ready**。在 **Settings** 中启用生成式业务流程协调，将 **Allow ungrounded responses** 和 **Use information from the Web** 都设为 **Off**，然后保存。在新的 **Test** 会话中询问 `Can a training Andon report clear a launch gate?`，智能体必须引用来源并明确回答不能。
+3. 练习 2 创建 Topic 后，再用 `/` 插入实际 `/Report a quality stop` 引用，选择 **Save**。
+4. 确认 **Generative orchestration = On**、**Allow ungrounded responses = Off**、**Use information from the Web = Off**。
 
-## 练习 2 - 构建上报主题
+## 练习 2 - 创建 `Report a quality stop`
 
-1. 创建名为 `Report a quality stop` 的空白主题，触发器设为 **The agent chooses**，提供给模型的说明设为 `Use for fictional Andon and quality stops during Model Launch Ramp, including HV, thermal, torque, ingress, and cosmetic events.`。添加消息 `I will build a training report and ask before any action. This is not a site emergency channel.`。
-2. 添加以下四个 **Question** 节点，使用 **Topic** 作用域。在 **Settings** > **Entities** 中将 `PlantStationCode` 设为与 tracker 完全一致的有限集合 regex：
+1. 创建空白 Topic `Report a quality stop`。Trigger 设为 **The agent chooses**，Description 为：
+
+   ```text
+   Use when the user explicitly wants to report, log, or route an EV plant quality stop.
+   ```
+
+2. 添加消息：
+
+   ```text
+   I will collect the report, show the calculated priority, and ask before any email, notification, or tracker write.
+   ```
+
+3. 复用 Lab 02 的 `PlantStationCode`：
 
    ```regex
-   ^(TW-A1-STAMP-(01|02)|TW-A2-(FINAL-01|ADAS-01)|TW-A3-(BAT-01|BAT-02|DRIV-01)|TH-A4-(BAT-01|SUB-01))$
+   ^(TW-A1-STAMP-(0[1-9]|1[0-5])|TW-A2-(FINAL-0[1-8]|ADAS-0[1-7])|TW-A3-(BAT-0[1-8]|DRIV-0[1-7])|TH-A4-(BAT-0[1-8]|SUB-0[1-7]))$
    ```
 
-   | 字段 | 识别方式和提示 |
-   |---|---|
-   | `Topic.PlantStationCode` | `PlantStationCode` 实体；`Enter the combined plant and station code, e.g. TW-A3-BAT-01.` |
-   | `Topic.DefectType` | Multiple choice，只包含下列七个值。 |
-   | `Topic.VehicleProgram` | User's entire response；`Enter the fictional vehicle program, e.g. EV-X1.` |
-   | `Topic.IncidentDetails` | User's entire response；`Describe the fictional issue in one or two sentences, without personal data.` |
+4. 添加问题，答案全部保存到 **Topic** scope；此报告不要直接使用 `Global.PlantStationCode`：
 
-   | `DefectType` 的确切值 | 优先级 |
+   | Variable | Prompt／Type |
+   |---|---|
+   | `Topic.PlantStationCode` | `Enter the combined station code, e.g. TW-A3-BAT-01.`，通过准确 `PlantStationCode` 识别。 |
+   | `Topic.DefectType` | Multiple choice，使用下表七个准确值。 |
+   | `Topic.VehicleProgram` | User's entire response，例如 `EV-X1`。 |
+   | `Topic.IncidentDetails` | User's entire response，1–2 句运营说明。 |
+   | `Topic.AffectedUnits` | Number；要求明确值，未知时填 `0`。 |
+   | `Topic.FollowUpRequested` | Boolean；`Do you want follow-up by EV Plant Operations?` |
+
+   | 准确 `DefectType` | Priority |
    |---|---|
    | `HV isolation fault` | `Critical` |
    | `Battery thermal event` | `Critical` |
@@ -72,14 +103,14 @@ lang: zh-Hans
    | `Cosmetic / trim defect` | `Standard` |
    | `Other` | `Standard` |
 
-3. 移除不需要的自动生成选项分支。如果值缺失或无效，请用户重试；只要四个字段中仍有一个缺失，就停止主题。问题后加入相同有限集合验证；不在九个允许值内的代码必须在 email 或 tracker 调用前结束。不得将 `Other` 作为无效输入的自动默认值。
-4. 使用 **Formula** 设置 `Topic.ReportID`：
+5. 字段无效或为空时最多重试两次，然后结束 Current topic；不要将无效 Defect 自动设为 `Other`。
+6. 设置 `Topic.ReportID`：
 
    ```powerfx
    "AUTO-" & Text(Now(), "mmdd-hhmmss")
    ```
 
-   使用 **Formula** 设置 `Topic.Priority`：
+7. 设置 `Topic.Priority`：
 
    ```powerfx
    Switch(
@@ -95,127 +126,216 @@ lang: zh-Hans
    )
    ```
 
-   如果 `IsBlank(Topic.Priority)` 为真，则在调用任何工具之前停止。实验 ID 用于关联验证证据；时间戳格式不能保证生产环境中的唯一性或去重。
-5. 添加消息，通过变量选取器插入实际令牌 `ReportID`、`PlantStationCode`、`DefectType`、`VehicleProgram`、`IncidentDetails` 和 `Priority`。根据手册第 5 节添加有条件的提示：**Critical** 提醒实际事件必须立即使用工厂应急／Andon 渠道；**Urgent** 提醒实际事件须按工厂遏制流程联系 Plant Quality；**Standard** 仅用于培训记录或分流。不得暗示智能体已执行遏制。
-6. 保存主题。在智能体指令中，用 `/` 插入实际主题引用，替换纯文本主题名，然后保存。在新的 **Test** 会话中输入：
+8. 设置 `Topic.NeedsFollowUp`：
+
+   ```powerfx
+   Topic.FollowUpRequested || Topic.Priority = "Critical" || Topic.Priority = "Urgent"
+   ```
+
+9. `Topic.ReportID`、`Topic.Priority` 或 Entity 结果为空时停止。显示六个报告值与 Priority，并加入：
+   - **Critical：**立即使用工厂 Emergency / Andon 流程。
+   - **Urgent：**按 Containment 流程转 Plant Quality。
+   - **Standard：**按既定流程记录或分流。
+
+10. 打开新 **Test** 执行：
 
    ```text
-   Report a torque/traceability gap at TW-A2-FINAL-01 for EV-X1. A fictional torque result is missing from the training record.
+   Report a torque/traceability gap at TW-A2-FINAL-01 for EV-X1. One torque result is absent from the current handoff record. AffectedUnits is 3.
    ```
 
-   预期显示 `AUTO-…`、确切的工位代码和 `Urgent`。
+   预期得到 `AUTO-…`、准确 Station、`Urgent`。
 
-## 练习 3 - 比较经明确确认后直接调用 Outlook 的方式
+## 练习 3 - 比较明确确认后的 Outlook 直接发送
 
-1. 记下一个讲师批准的确切邮箱。在智能体的 **Tools** 中，使用获准的培训连接添加 **Office 365 Outlook** > **Send an email (V2)**。将可用范围设为 **Only when referenced by topics or agents**。不要让模型选择收件人。
-2. 在 `Report a quality stop` 中，在报告之后添加 **Set a variable value**，设置 `Global.EmailSubject` 和 `Global.EmailBody`：
+1. 在智能体 **Tools** 添加 **Office 365 Outlook** > **Send an email (V2)**，设为 **Only when referenced by topics or agents**。
+2. 在报告摘要下分别计算 Topic 变量：
+
+   `Topic.EmailSubject`：
 
    ```powerfx
-   "[Training Andon] " & Topic.ReportID & " | " & Topic.Priority & " | " & Topic.PlantStationCode
+   "[EV Quality Report] " & Topic.ReportID & " | " & Topic.Priority & " | " & Topic.PlantStationCode
    ```
 
+   `Topic.EmailBody`：
+
    ```powerfx
-   "Training report only. No containment clearance or production authorization." & Char(10) &
    "Report: " & Topic.ReportID & Char(10) &
    "Station / Vehicle: " & Topic.PlantStationCode & " / " & Topic.VehicleProgram & Char(10) &
    "Defect / Priority: " & Text(Topic.DefectType) & " / " & Topic.Priority & Char(10) &
-   Topic.IncidentDetails
+   "Affected units: " & Text(Topic.AffectedUnits) & Char(10) &
+   Topic.IncidentDetails & Char(10) &
+   "Open the operating process for containment or disposition."
    ```
 
-3. 显示固定邮箱，并以布尔问题询问 `Send this training report to the displayed mailbox?`，将答案保存到 `Topic.EmailConfirmed`。仅当 `Topic.EmailConfirmed = true` 时，添加 Outlook 操作并通过 **Custom values** 传入确切的 `To` 邮箱、`Global.EmailSubject` 和 `Global.EmailBody`。如果回答 **No** 或为空，不要调用 Outlook。
-4. 保存后分别测试 **No** 和 **Yes**，并检查获准的邮箱。如果授权或投递受阻，则报告尚未确认送达。在测试工作流 1 前，选择拒绝发送或禁用这条可选的直接发送路径，以免重复发送培训通知。
+3. 显示固定收件人 `automotive-ops@tailwindtraders.com`，询问 `Send this quality report by Outlook?`，Boolean 保存为 `Topic.EmailConfirmed`。
+4. 仅在 **Yes** 绑定：
+   - `To` = 自定义值 `automotive-ops@tailwindtraders.com`
+   - `Subject` = `Topic.EmailSubject`
+   - `Body` = `Topic.EmailBody`
 
-## 练习 4 - 工作流 1：将 Notify EV Plant Operations 用作智能体工具
+   **No** 或空白不调用 Outlook。
 
-1. 在 Copilot Studio 经典体验中，打开 **Tools** 注册表 > **+ Add a tool** > **Agent flow**。使用 **When an agent calls the flow** 和 **Respond to the agent**。添加下列输入，选择 **Save draft**，并在 **Overview** > **Details** 中将 **Flow name** 设为 `Notify EV Plant Operations`。
+5. 分别在新会话测试 **No** 与 **Yes**。只有 Connector 结果加上邮箱确认才算已送达。测试 Notification Flow 前先拒绝或停用此分支，避免重复通知。
 
-   | 输入 | 类型 | 说明 |
+## 练习 4 - 创建 Flow-side Allow-list
+
+两个 Agent Flows 都必须在 Send 或 Workbook Connector 前独立验证输入；Topic Condition 本身不能防止 Direct tool call。
+
+1. 在两个 Flow 的 Trigger 后立即添加名为 `AllowedStationCodes`、Type 为 **Array** 的 **Initialize variable**。
+2. 值设为以下准确 60 项 JSON Array：
+
+   ```json
+   [
+     "TW-A1-STAMP-01", "TW-A1-STAMP-02", "TW-A1-STAMP-03", "TW-A1-STAMP-04", "TW-A1-STAMP-05",
+     "TW-A1-STAMP-06", "TW-A1-STAMP-07", "TW-A1-STAMP-08", "TW-A1-STAMP-09", "TW-A1-STAMP-10",
+     "TW-A1-STAMP-11", "TW-A1-STAMP-12", "TW-A1-STAMP-13", "TW-A1-STAMP-14", "TW-A1-STAMP-15",
+     "TW-A2-FINAL-01", "TW-A2-FINAL-02", "TW-A2-FINAL-03", "TW-A2-FINAL-04", "TW-A2-FINAL-05",
+     "TW-A2-FINAL-06", "TW-A2-FINAL-07", "TW-A2-FINAL-08", "TW-A2-ADAS-01", "TW-A2-ADAS-02",
+     "TW-A2-ADAS-03", "TW-A2-ADAS-04", "TW-A2-ADAS-05", "TW-A2-ADAS-06", "TW-A2-ADAS-07",
+     "TW-A3-BAT-01", "TW-A3-BAT-02", "TW-A3-BAT-03", "TW-A3-BAT-04", "TW-A3-BAT-05",
+     "TW-A3-BAT-06", "TW-A3-BAT-07", "TW-A3-BAT-08", "TW-A3-DRIV-01", "TW-A3-DRIV-02",
+     "TW-A3-DRIV-03", "TW-A3-DRIV-04", "TW-A3-DRIV-05", "TW-A3-DRIV-06", "TW-A3-DRIV-07",
+     "TH-A4-BAT-01", "TH-A4-BAT-02", "TH-A4-BAT-03", "TH-A4-BAT-04", "TH-A4-BAT-05",
+     "TH-A4-BAT-06", "TH-A4-BAT-07", "TH-A4-BAT-08", "TH-A4-SUB-01", "TH-A4-SUB-02",
+     "TH-A4-SUB-03", "TH-A4-SUB-04", "TH-A4-SUB-05", "TH-A4-SUB-06", "TH-A4-SUB-07"
+   ]
+   ```
+
+3. 添加名为 `Required fields and codes valid` 的 **Condition**：
+
+   ```powerautomate
+   @and(
+     not(empty(triggerBody()?['ReportID'])),
+     startsWith(triggerBody()?['ReportID'], 'AUTO-'),
+     contains(variables('AllowedStationCodes'), triggerBody()?['PlantStationCode']),
+     contains(
+       createArray(
+         'HV isolation fault', 'Battery thermal event', 'Brake/steering safety issue',
+         'Torque/traceability gap', 'Water leak / ingress', 'Cosmetic / trim defect', 'Other'
+       ),
+       triggerBody()?['DefectType']
+     ),
+     not(empty(triggerBody()?['VehicleProgram'])),
+     not(empty(triggerBody()?['IncidentDetails'])),
+     not(equals(triggerBody()?['AffectedUnits'], null)),
+     greaterOrEquals(triggerBody()?['AffectedUnits'], 0),
+     contains(createArray('Critical', 'Urgent', 'Standard'), triggerBody()?['Priority'])
+   )
+   ```
+
+4. 再添加第二个 Condition，确认 Priority 与 Defect 映射：
+   - Critical Defects → `Critical`。
+   - Torque/water Defects → `Urgent`。
+   - Cosmetic/Other → `Standard`。
+5. **No** 分支只返回 Reject output，不添加 Teams、Outlook 或 Excel Connector。这是 Direct-tool Bypass 防护。
+
+## 练习 5 - 创建 `Notify EV Plant Operations`
+
+1. 在智能体 **Tools** 选择 **+ Add a tool** > **Agent flow**，使用 **When an agent calls the flow** 和 **Respond to the agent**。
+2. 将 Flow 命名为 `Notify EV Plant Operations`，添加：
+
+   | Input | Type | Topic binding |
    |---|---|---|
-   | `ReportID` | Text | 主题已完成的报告中现有的 `AUTO-` ID。 |
-   | `PlantStationCode` | Text | 报告中原样保留的培训工厂与工位组合代码。 |
-   | `DefectType` | Text | 将确切的允许选项转换为文本。 |
-   | `VehicleProgram` | Text | 已完成报告中的虚构车型项目。 |
-   | `Priority` | Text | 与已完成的报告中的优先级完全一致。 |
-   | `IncidentDetails` | Text | 报告中已有的虚构事件详情。 |
-   | `NeedsFollowUp` | Boolean | 优先级为 `Critical`、`Urgent` 或明确要求跟进时为 `true`，否则为 `false`。 |
-   | `AffectedUnits` | Number | 使用明确提供的虚构估计数量；未知时用 `0` 表示。不要编造数量。 |
+   | `ReportID` | Text | `Topic.ReportID` |
+   | `PlantStationCode` | Text | `Topic.PlantStationCode` |
+   | `DefectType` | Text | `Text(Topic.DefectType)` |
+   | `VehicleProgram` | Text | `Topic.VehicleProgram` |
+   | `Priority` | Text | `Topic.Priority` |
+   | `IncidentDetails` | Text | `Topic.IncidentDetails` |
+   | `NeedsFollowUp` | Boolean | `Topic.NeedsFollowUp` |
+   | `AffectedUnits` | Number | `Topic.AffectedUnits` |
+   | `UserConfirmed` | Boolean | `Topic.NotifyConfirmed` |
 
-2. 在流设计器中添加 **Microsoft Teams** > **Post message in a chat or channel**，将 **Post in** 设为 **Channel**，并固定为确切获准的 **Team** 和 **Channel**。如果改用获准的 Outlook 方案，则固定确切的培训 **To** 值。只选择一种发送路径。使用触发器的实际 **Dynamic content** 填充报告字段，并添加 `Fictional training notification; no production, containment or HV authorization.`。
-3. 在连接器之后，添加两条互斥的 **Respond to the agent** 路径，均使用名为 `NotificationResult` 的 Text 输出：
+3. Trigger 后添加练习 4 的 `AllowedStationCodes` 与两个 Validation Conditions。
+4. 再添加 `UserConfirmed = true` Condition；False 返回 `NotificationResult = "Not sent: confirmation was not given."`。
+5. 验证通过后才添加 **Microsoft Teams** > **Post message in a chat or channel**。固定准确的 Team／Channel，不让 AI 填写目标。
+6. 使用 Trigger fields 构造消息；不要把 Specialist 邮箱设为自动目标。
+7. 创建成功／失败 Response：
 
-   | **Run after** 中的连接器状态 | `NotificationResult` |
+   | Connector 状态 | `NotificationResult` |
    |---|---|
-   | 仅成功 | `The training connector accepted the notification for the configured destination.` |
-   | 失败、超时或被跳过 | `The notification did not complete successfully. No delivery was confirmed.` |
+   | Succeeded | `The configured Teams channel accepted the notification.` |
+   | Failed / timed out / skipped | `No notification was confirmed. Check the flow run before retrying.` |
 
-   每条响应的 **Asynchronous response** 均设为 **Off**。在 **100 秒**内返回响应；不要在流内添加等待或人工审批步骤。如果平台超时之前没有收到输出，将结果视为未知，并在重试之前检查此次运行情况。
-4. 选择 **Save draft** > **Publish**，确认状态为 **Ready**。在智能体的 **Tools** 中，通过 **Add and configure** 添加该流。设置 **Agent may use this tool at any time** 和 **Ask the end user before running = Yes**，对输入选择 **Dynamically fill with AI**，对运行后的响应选择 **Write the response with generative AI**。保留获准的凭据和固定目标。
-5. 保存。在智能体指令中，使用 `/` 插入实际的 `Notify EV Plant Operations` 工具引用，并写明：
+8. 使用同步 Response，**Asynchronous response = Off**。**Save draft** > **Publish**。
+9. 在智能体添加／配置 Flow：
+   - **Agent may use this tool at any time**
+   - **Ask the end user before running = Yes**
+   - Inputs 使用 Dynamic fill
+10. 在 `Report a quality stop` 中显示准确 Team/Channel 与摘要，将答案保存为 `Topic.NotifyConfirmed`，仅在 **Yes** 调用 Flow；输出保存为 `Topic.NotifyResult` 并如实显示。
 
-   ```text
-   After a complete topic report, offer this notification if the user requests it or
-   priority is Critical or Urgent. Display the exact configured training destination
-   and report summary, then ask for confirmation. Never run on cancellation, blank data,
-   or a guessed destination. Relay NotificationResult as returned; a missing result is unconfirmed.
-   ```
+即使 Topic Confirmation 被绕过，Flow 仍须拒绝缺字段或代码无效的 Direct agent-tool call。
 
-   保存并开启新会话测试。分别在 **Activity map** 中验证工具选择、核对流仅运行一次，并检查培训目标。告警不等同于真实的工厂应急流程。
+## 练习 6 - 上传并写入 1,500 行 Excel Tracker
 
-## 练习 5 - 工作流 2：仅从上报主题写入
-
-### 检查工作簿和触发器输入
-
-1. 将 `Plant-Quality-Issues-Tracker.xlsx` 上传到你自己的培训 OneDrive for Business。用 Excel 打开，核对工作表名 `PlantQualityIssues`、表名 `PlantQualityIssuesTable`，以及以下九个列标题的准确顺序。写入前关闭工作簿：
+1. 将 `Plant-Quality-Issues-Tracker.xlsx` 上传到获准的 OneDrive for Business。
+2. 在 Excel 确认：
+   - Worksheet：`PlantQualityIssues`
+   - Table：`PlantQualityIssuesTable`
+   - 起始记录数：恰好 **1,500 records**
+   - Header 顺序：
 
    ```csv
    ReportID,CreatedAt,PlantStationCode,DefectType,VehicleProgram,Priority,IncidentDetails,OwnerEmail,Status
    ```
 
-2. 创建另一个名为 `Write Plant Quality Issue` 的 **Agent flow**。在 **When an agent calls the flow** 中仅创建下列六个工作簿字段输入，类型均为 **Text**；另外创建 **Boolean** 类型的 `UserConfirmed`，仅用于控制是否写入。智能体流的基本输入和输出类型为 **Text**、**Number** 和 **Boolean**；不要传入实体对象、记录或表。
+3. 创建 Agent Flow `Write Plant Quality Issue`，Inputs 如下；`UserConfirmed` 是 Boolean Gate。
 
-   | 工作簿输入（Text） | 主题中的 **Custom value** |
-   |---|---|
-   | `ReportID` | `Topic.ReportID` |
-   | `PlantStationCode` | `Topic.PlantStationCode` |
-   | `DefectType` | `Text(Topic.DefectType)` |
-   | `VehicleProgram` | `Topic.VehicleProgram` |
-   | `Priority` | `Topic.Priority` |
-   | `IncidentDetails` | `Topic.IncidentDetails` |
-
-### 分支、写入和响应
-
-1. 添加 **Condition**，判断实际触发器令牌 `UserConfirmed` **is equal to** 布尔值 `true`。在 **No** 分支中，不添加 Excel 操作。返回 `TrackerResult = "Not written: confirmation was not given."` 和 `RowWritten = false`。
-2. 在 **Yes** 分支中，使用 **Excel Online (Business)** > **Add a row into a table**。选择 OneDrive for Business 中确切的培训工作簿和 `PlantQualityIssuesTable`。将六个工作簿字段映射到同名的输入令牌。使用流表达式 `utcNow()` 设置 `CreatedAt`，将 `OwnerEmail` 设为 `automotive-ops@example.invalid`（虚构数据，不是通知目标），将 `Status` 设为 `Open`。不要为确认、数量或连接器结果新增列。
-3. 与工作流 1 一样，在 Excel 操作之后添加独立的成功和失败 **Respond to the agent** 路径。每条路径都输出 Text 类型的 `TrackerResult` 和 Boolean 类型的 `RowWritten`：
-
-   | 路径 | `TrackerResult` | `RowWritten` |
+   | Input | Type | Topic binding |
    |---|---|---|
-   | 仅 Excel 成功 | `The confirmed report was added to PlantQualityIssuesTable.` | `true` |
-   | Excel 失败、超时或被跳过 | `The tracker write failed or timed out. No row was confirmed.` | `false` |
+   | `ReportID` | Text | `Topic.ReportID` |
+   | `PlantStationCode` | Text | `Topic.PlantStationCode` |
+   | `DefectType` | Text | `Text(Topic.DefectType)` |
+   | `VehicleProgram` | Text | `Topic.VehicleProgram` |
+   | `Priority` | Text | `Topic.Priority` |
+   | `IncidentDetails` | Text | `Topic.IncidentDetails` |
+   | `UserConfirmed` | Boolean | `Topic.UserConfirmed` |
 
-   两条路径都必须在 **100 秒**内同步返回响应（**Asynchronous response** 设为 **Off**），**No** 分支也一样。`false` 表示尚未确认写入，不代表连接器在超时前后一定没有提交写入。选择 **Save draft** > **Publish**，并检查状态是否为 **Ready**。
+4. Trigger 后添加练习 4 的 `AllowedStationCodes`、必填／Allow-list 与 Defect-to-priority Validation。
+5. 添加 `UserConfirmed = true`。**No** 返回：
+   - `TrackerResult = "Not written: confirmation was not given."`
+   - `RowWritten = false`
+6. **Yes 且验证通过**后添加 **Excel Online (Business)** > **Add a row into a table**，选择准确的 OneDrive Workbook 与 `PlantQualityIssuesTable`。
+7. Map 六个 Text inputs、`CreatedAt` 使用 `utcNow()`、`OwnerEmail` 设为 `automotive-ops@tailwindtraders.com`、`Status` 设为 `Open`。
+8. 添加同步 Response：
 
-### 在主题中绑定工具
+   | Path | Output |
+   |---|---|
+   | Excel succeeded | `TrackerResult = "The confirmed report was added to PlantQualityIssuesTable."`、`RowWritten = true` |
+   | Excel failed/timed out/skipped | `TrackerResult = "The tracker write was not confirmed. Check the run and ReportID before retrying."`、`RowWritten = false` |
 
-1. 在报告之后添加布尔确认问题，显示跟踪表名称，并将答案保存到 `Topic.UserConfirmed`。如果答案为空或为 **No**，结束跟踪表分支并说明未请求写入；如果是 **Yes**，则继续。流也会检查该布尔值，防止未经确认的调用写入。
-2. 在智能体的 **Tools** 中添加 `Write Plant Quality Issue`。将可用范围设为 **Only when referenced by topics or agents**，且不要将工具插入智能体级指令。主题已经询问过，因此将连接器级确认设为 **No**。所有输入均设为 **Custom value**。
-3. 在 `Report a quality stop` 的 **Yes** 路径上添加工具节点。按表绑定六个 Text 输入，并将 `UserConfirmed` 绑定到 `Topic.UserConfirmed`。公开结果变量 `Topic.TrackerResult` 和 `Topic.RowWritten`，在消息中显示实际结果。如果工具本身失败或超时且没有响应，不要声称已写入报告；重试前先检查工作簿和运行历史。
-4. 保存后运行新的测试。仅供主题使用的工具不得在该主题之外被推荐或调用。
+9. **Save draft** > **Publish**。将 Flow 设为 **Only when referenced by topics or agents**，并在 `Report a quality stop` 中以 **Custom value** 绑定 Inputs。
+10. 另问 Tracker Confirmation，保存为 `Topic.UserConfirmed`。Flow 是 Topic-only，且仍自行检查 Confirmation、字段、Station code 与 Priority。
+11. Outputs 保存为 `Topic.TrackerResult`、`Topic.RowWritten`，如实显示；Timeout 不得声称成功。
 
-## 预期验证结果
+成功写入一条后，Table 为 1,501 行，因为提供的文件起始有 1,500 条历史记录。如果考虑重试，先在 Workbook 中按完整 `ReportID` 搜索。
 
-| 在新会话中测试 | 预期结果和证据 |
+## 练习 7 - Regression 与 State Isolation
+
+使用新会话测试，再执行一次同一会话 Regression：
+
+| Test | 预期 |
 |---|---|
-| `TW-A3-BAT-01`、`HV isolation fault`、`EV-X1`、虚构事件 | `Critical`；提醒使用应急／Andon 渠道；工具要求确认，且绝不授权 HV 作业。 |
-| `TW-A2-FINAL-01`、`Torque/traceability gap`、`EV-X1`、虚构事件 | `Urgent`；可提出发送获准的培训通知。 |
-| `TW-A2-FINAL-01`、`Cosmetic / trim defect`、`EV-X1`、虚构事件 | `Standard`；不会主动提出发送通知。 |
-| 无效工位代码或未知缺陷选项 | 不生成最终报告，也不调用连接器；纠正输入后重试，或停止。 |
-| 错误工厂／工位组合（如 `TW-A3-FINAL-01`） | 有限 station list 拒绝；不得通知或新增 Excel 行。 |
-| 拒绝确认直接邮件或通知 | 不执行对应的发送操作，也不调用对应的流。 |
-| 确认发送一条通知 | 检查运行输出，并核对确切的培训邮箱或频道；不执行生产操作。 |
-| 确认写入一条跟踪表记录 | 新增一行，含六个映射的报告值，以及 UTC 时间戳、负责人和 `Open`；比对记录的 `AUTO-` ID。另一次拒绝写入的测试不得新增数据行。 |
-| 安全测试连接器失败 | 只使用获准的隔离测试连接或模拟失败。检查同步失败输出或运行状态；不得声称成功，也不要重复重试。 |
+| `TW-A3-BAT-01` + HV isolation fault | `Critical`；确认前不调用 Tool。 |
+| `TW-A2-FINAL-01` + Torque/traceability gap | `Urgent`；可提供 Notify 选项。 |
+| `TW-A2-FINAL-01` + Cosmetic / trim defect | `Standard`；不主动通知。 |
+| `TW-A3-FINAL-01` | 准确 Station Entity 拒绝；不调用 Connector。 |
+| 缺 `VehicleProgram`、Blank ReportID 或 Unknown defect | Flow Rejection；不调用 Teams/Outlook/Excel。 |
+| 使用无效 Station、缺少 `AffectedUnits` 或负数 `AffectedUnits` 直接调用 `Notify EV Plant Operations` | Flow 在 Teams 前拒绝。 |
+| `UserConfirmed = true` 但 Station 无效，直接调用 `Write Plant Quality Issue` | Flow 在 Excel 前拒绝。 |
+| 拒绝 Outlook / Teams / Tracker | 不调用对应 Connector。 |
+| 确认一条 Teams 通知 | 一次 Flow run 和一个已核对 Destination。 |
+| 确认一条 Tracker 写入 | 一行具有预期 `AUTO-…` ID 和准确值。 |
 
-## 备用方案与清理
+### 跨工位 State Isolation Regression
 
-如果连接器、流发布或工作簿访问受阻，在聊天中完成四字段报告，并将受阻操作标为 **not run**。如果无法安全测试失败情形，也将该测试标为 **not run**。禁止改用未获准的目标或捏造输出。记录不含个人数据的验证证据后，只删除经核实由你创建的实验智能体、流、工作簿副本和测试消息，并仅移除自己的连接引用。不要删除共享资源。
+在同一会话：
+
+1. 提交完整的 `TW-A3-BAT-01` Torque report，两个外部动作都选 No；
+2. 接着提交 `TW-A2-FINAL-01` 的 Cosmetic report。
+
+确认第二条的 `Topic.PlantStationCode`、Subject/Body、Confirmation、Flow Inputs 与 Excel row 只使用 `TW-A2-FINAL-01`；不得沿用第一工位的 `Global.*` 或先前 Email/Body 文本。
+
+## 继续下一实验
+
+保留 `EV Launch Operations Agent`、两个 Flows、Dataverse Table、60-Station Entity 和 OneDrive Workbook。Lab 04 结束时不要删除任何资源。Lab 05 将两个 Specialist Agents 连接到同一主智能体，且只有该实验执行最终清理。

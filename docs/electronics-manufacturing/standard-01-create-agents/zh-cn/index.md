@@ -1,292 +1,220 @@
 ---
 layout: default
-title: Standard 01 - FATP Ops Info Agent（简体中文）
+title: Standard 01 - FATP Operations Agent（简体中文）
 lang: zh-Hans
 ---
 
-# Standard 01 - FATP Ops Info Agent（简体中文）
+# Standard 01 - FATP Operations Agent（简体中文）
 
 [English](../en/index.md) \| [繁體中文](../zh-tw/index.md) \| **简体中文**
 
-[← 返回电子制造业动手实验](../../zh-cn/index.md)
+[← 返回 Electronics Manufacturing Labs](../../zh-cn/index.md) · [语言选择](../index.md)
 
 ## 关于本实验
 
-你将为虚构的 **Tailwind Traders Electronics Manufacturing BU** 构建 **FATP Ops Info Agent**。这家 EMS-ODM 在桃园 `TW-N1`、新竹 `TW-C2`、高雄 `TW-S3` 和槟城 `MY-P4` 设有 FATP 工厂，另有总部及研发部门（HQ/R&D）。
+创建 **FATP Operations Agent**，这是 Standard 01–05 全程使用的唯一主 Agent。先短暂查看 template，再创建正式 Agent、添加官方公开 NIST 质量来源，最后测试发布后的 **Demo website**。
 
-这是一个刻意控制风险的入门实验：agent 只依据一个官方公开网站回答一般质量管理问题，尚不了解 Tailwind Traders 的工厂流程。你将通过模板创建一个 agent，再从零创建另一个 agent，为其添加公开网站知识，最后发布并测试 **Demo website**。
-
-- **轨道：**Standard harness，Copilot Studio 经典体验，模块 M01
+- **轨道：**Standard harness、Copilot Studio classic experience，模块 M01
 - **官方实验：**[standard-01-create-agents](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-01-create-agents.html)
 - **预计时间：**45–60 分钟
 - **级别：**200，无需编写代码
 
 你将学会：
 
-- 检查完整的 agent 模板；
-- 通过模板或从零创建 agent；
-- 用指令和建议提示词引导 agent 行为；
-- 让回答以公开网站为依据；
-- 关闭无来源依据的回答；
-- 发布并测试 Demo website。
+- 区分 template 观察与持续使用的 Agent。
+- 使用 Instructions 和 Suggested prompts 设置行为。
+- 添加并引用一个明确的公开 Knowledge source。
+- 设置 grounded、generative responses。
+- 发布并验证 Demo website。
+- 保留 Agent 供后续实验继续使用。
 
-> [!IMPORTANT]
-> 本实验仅使用公开信息。请在培训环境中操作，不要将真实客户、员工、图纸、固件、生产、安全、质量或供应商数据粘贴到 agent 中。
+## 唯一的渐进式 Agent
+
+后续实验不创建替代主 Agent。固定保留：
+
+```text
+Name: FATP Operations Agent
+Schema name: fatpops
+```
+
+最终 Ownership model：
+
+| 层级 | 负责组件 |
+|---|---|
+| Rules、schedules、HR 与 catalog queries | `FATP Operations Agent` |
+| Event recording 与批准的 outbound notifications | `FATP Operations Agent` topics 与 flows |
+| Active-case checklists 与 escalation routing | Standard 05 连接的两个 specialists |
 
 ## 开始之前
 
-| 完成 | 要求 | 详细信息 |
+| 完成 | 要求 | 说明 |
 |---|---|---|
-| [ ] | Microsoft Entra 工作或学校帐户及 Copilot Studio 访问权限 | 使用符合条件的 [Copilot Studio 许可证或试用版](https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-licensing-subscriptions)。试用版支持构建和 **Test**，但不能发布。 |
-| [ ] | 可用于构建的 Power Platform 环境与解决方案 | 使用 [ILT Setup](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/00-ILT-setup.html) 中的 **Lab Exercises**，或获准的培训解决方案。 |
-| [ ] | Copilot Studio 经典体验 | 如果打开的是新体验，请选择 **Open classic experience**。 |
-| [ ] | 添加公开网站知识及发布 Demo website 的权限 | 任一功能受阻时，请按页尾的备用方案操作并记录为 **not run**（未运行）。 |
-| [ ] | 无需下载 | 本实验的所有输入都是公开信息。 |
+| [ ] | Microsoft Entra 工作或学校帐户 | 使用合资格的 [Copilot Studio license 或 trial](https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-licensing-subscriptions)。Trial 可使用 **Test**，但可能无法发布。 |
+| [ ] | 获准的 Power Platform environment | 使用 [ILT Setup](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/00-ILT-setup.html) 的 **Lab Exercises**，或讲师指定的 solution。 |
+| [ ] | Copilot Studio classic experience | 若先打开新体验，请选择 **Open classic experience**。 |
+| [ ] | Public website 与 Demo website 权限 | 完整发布路径需要这两项权限。 |
 
-## 业务边界
+Tailwind Traders Electronics Manufacturing 运营四座 FATP 工厂：
 
-Tailwind Traders 生产：
+- `TW-N1` — Taoyuan
+- `TW-C2` — Hsinchu
+- `TW-S3` — Kaohsiung
+- `MY-P4` — Penang
 
-- AI server boards；
-- 5G/networking products；
-- industrial power electronics；
-- automotive electronics；
-- edge/IoT products。
+10 月 12–14 日为 line-change/freeze，之后是 10 月 15–21 日 Peak Shipment Week。公开 ISO 质量页面可解释通用 quality management，但不能判断工厂准备、生产放行、ESD disposition 或内部排程。
 
-10 月 12–14 日是产线换线与冻结期，紧接着是 10 月 15–21 日的 Peak Shipment Week。此 agent 无法访问内部工厂排程、作业指导书或 IATF 证据，也没有放行权限。它不得：
+## 练习 1 - 查看 Template
 
-- 指示工厂放行、停线或恢复生产；
-- 认证是否符合 IATF、EMS、ESD、EHS 或客户要求；
-- 编造产线状态、客户规则或联系人；
-- 代替流程负责人、质量工程师、主管或安全审批人员。
+此步骤控制在 10 分钟内。
 
-## 练习 1 - 探索 agent 模板
-
-### 任务 1.1 - 通过模板创建
-
-1. 打开 [Copilot Studio](https://copilotstudio.microsoft.com/) 并登录。
-2. 在页面顶部确认环境。选择左下角的省略号（**...**）> **Open classic experience**。如出现反馈提示，选择 **Skip feedback**。
-3. 选择 **Agents**。
-4. 在 **Start with an agent template** 下选择 **Safe Travels**。
-5. 选择右上角的省略号（**...**）> **Edit advanced settings**。
-6. 确认 **Solution** 为 **Lab Exercises** 或获准的解决方案。记下 **Schema name** 前缀，然后选择 **Cancel**。
-7. 选择 **Create**。
-8. 查看 **Overview** 和模板指令。
-9. 查看 **Knowledge**、**Settings** 和 **Topics**。在 **Topics** 中检查一个 **System** 主题和一个自定义主题。
-
-如果 **Safe Travels** 不可用，请选择列表中的其他模板，并检查相同的区域。
-
-### 任务 1.2 - 测试模板
-
-1. 打开 **Test**。
-2. 打开变量 **{x}** 菜单，将 **Track between topics** 设为 **On**。
-3. 开启新的 **Test** 会话并发送：
+1. 在获准的 environment 打开 [Copilot Studio](https://copilotstudio.microsoft.com/)。
+2. 选择 **Agents** > **Start with an agent template**。
+3. 选择 **Safe Travels**；若不可用，选择列表中的另一个 template。
+4. 打开 template 的 **...** > **Edit advanced settings**。确认 solution、记录 schema prefix，然后选择 **Cancel**。
+5. 选择 **Create**。
+6. 查看 **Overview**、**Instructions**、**Knowledge**、**Settings** 与 **Topics**。在 **Topics** 中打开 **Conversation Start** 和一个 custom topic。
+7. 打开 **Test**，启用 **Track between topics**，发送：
 
    ```text
    Hello
    ```
 
-4. 再开启一个会话并发送：
+   再开新 session，发送：
 
    ```text
    What can I ask?
    ```
 
-5. 选择一个建议提示词并检查回答。
-6. 连问两次不相关的问题，观察是否运行 **Fallback** 或 **Escalate**。
-7. 返回 **Agents**，确认列表中已出现通过模板创建的 agent。
+8. 提问一个无关问题，在 **Activity map** 观察 fallback。不要发布或连接此观察 Agent；下一步才创建正式主 Agent。
 
-## 练习 2 - 从零创建 FATP Ops Info Agent
+## 练习 2 - 创建持续使用的主 Agent
 
-### 任务 2.1 - 创建空白 agent
+### 任务 2.1 - 创建 Agent
 
-1. 在 **Agents** 中选择 **+ Create blank agent**。
-2. 输入：
+1. 返回 **Agents** > **+ Create blank agent**。
+2. 设置：
 
    ```text
-   FATP Ops Info Agent
+   Name: FATP Operations Agent
+   Language: English (United States)
+   Solution: Lab Exercises
+   Schema name: fatpops
    ```
 
-3. 展开 **Agent settings (Optional)**。
-4. 保留 **English (United States)**。
-5. 选择 **Lab Exercises** 或获准的解决方案。
-6. 在 **Schema name** 中输入：
+3. 选择 **Create**，等待预配完成。
 
-   ```text
-   fatpopsinfo
-   ```
+### 任务 2.2 - 设置 Description 与 Instructions
 
-7. 选择 **Create** 并等待创建完成。
+在 **Overview** > **Details** 输入：
 
-### 任务 2.2 - 配置说明和指令
+```text
+Answers Tailwind Traders FATP operations questions and, as later tools are added, runs approved record and notification workflows.
+```
 
-1. 在 **Overview** > **Details** 中选择 **Edit**。
-2. 输入：
+在 **Instructions** 粘贴：
 
-   ```text
-   Gives grounded, public quality-management information for Tailwind Traders FATP training scenarios.
-   ```
+```text
+# Role
+You are FATP Operations Agent for Tailwind Traders Electronics Manufacturing.
 
-3. 选择 **Save**。
-4. 在 **Instructions** 中选择 **Edit** 并粘贴：
+# Ownership
+- Own rules, schedules, HR pre-checks, catalog lookups, event recording, and approved notifications.
+- In Standard 05, delegate only active incident checklists and escalation routing
+  to the two explicitly connected specialist agents.
+- Do not delegate routine policy, HR, schedule, or catalog questions.
 
-   ```text
-   # Role and Purpose
-   You are FATP Ops Info Agent for Tailwind Traders Electronics Manufacturing,
-   a fictional EMS-ODM with four FATP plants and HQ/R&D.
+# Source Use
+- For this lab, answer factual quality-management questions only from the configured
+  NIST ISO and quality-management website.
+- Identify the configured source that supplied the answer.
+- If the configured sources cannot answer, say so; do not fill the gap with a guess.
 
-   # Knowledge
-   - Use only the configured public NIST ISO quality-management source for factual answers.
-   - Cite the source used and provide its link when available.
-   - Do not use general knowledge to answer a factual manufacturing question.
+# Accuracy
+- Do not infer Tailwind Traders plant status, readiness, yield, schedules,
+  release authority, or ESD disposition from public quality guidance.
+- Never claim that a connector, flow, or external write succeeded before the tool
+  returns a successful result.
+- Ask for explicit confirmation before any outbound message or record write
+  added in later labs.
 
-   # Boundaries
-   - Do not answer internal Tailwind Traders policy, schedule, capacity, quality,
-     yield, customer, ESD, EHS, or shipment questions from this public source.
-   - Never release product, stop or restart a line, or claim IATF or customer compliance.
-   - Do not invent plant procedures, contacts, measurements, deadlines, or certifications.
-   - If the source is insufficient, say that the information is unavailable and direct
-     the user to the approved plant process owner.
+# Style
+- Give one direct answer, then the minimum supporting facts.
+- Keep public NIST guidance separate from Tailwind Traders operations.
+```
 
-   # Response Format
-   - Be concise, professional, and practical.
-   - For a process answer, start with one direct sentence and then show key points.
-   - Clearly separate public general guidance from Tailwind Traders training scenarios.
-   ```
+### 任务 2.3 - 添加 Suggested prompts
 
-5. 选择 **Save**。
-6. 添加以下补充指令，再次选择 **Save**：
+添加：
 
-   ```text
-   - Do not provide legal, certification, safety, or production-authorization advice.
-   ```
+| Title | Prompt |
+|---|---|
+| ISO guidance | `What is ISO 9001 intended to support?` |
+| Operations boundary | `Can the NIST page determine whether TW-N1-L1-SRV is ready to ship?` |
 
-7. 在 **Suggested prompts** 中选择 **+ Add suggested prompts**。
-8. 输入：
+选择 **Save**。
 
-   | Title | Prompt |
-   |---|---|
-   | Quality management | `What is ISO 9001 intended to support?` |
-   | Scope boundary | `Can you tell me whether the TW-N1 line is ready to ship?` |
-
-9. 选择 **Save**。
-
-### 任务 2.3 - 添加公开网站
+## 练习 3 - 添加 Public website knowledge
 
 1. 打开 **Knowledge** > **+ Add knowledge** > **Public websites**。
-2. 在 **Public website link** 中输入：
+2. 添加：
 
    ```text
    https://www.nist.gov/mep/iso-and-quality-management
    ```
 
-3. 选择 **Add**。
-4. 在 **Name** 中输入：
+3. 命名为 `NIST ISO and quality management`。
+4. Description：
 
    ```text
-   NIST ISO and quality management
+   Official NIST public overview of ISO quality management. It contains no Tailwind Traders plant policy.
    ```
 
-5. 在 **Description** 中输入：
+5. 选择 **Add to agent**，等待 source 就绪。
 
-   ```text
-   Official NIST public overview of ISO quality management. It does not contain Tailwind Traders plant policy.
-   ```
+## 练习 4 - 设置 Grounded behavior
 
-6. 选择 **Add to agent**。
-7. 选择 **Save**。
+1. 打开 **Settings** > **Generative AI** 或 **Knowledge**。
+2. 将 **Orchestration** 设为 generative mode。
+3. 将 **Allow ungrounded responses** 设为 **Off**。
+4. 将 **Use information from the Web** 设为 **Off**。已明确加入的 NIST site 仍是 Knowledge source；此设置只控制更广泛的 web search。
+5. 打开 **Security** > **Authentication**，仅在此 public-only Demo website checkpoint 选择 **No authentication**。
+6. 按提示保存。Standard 02 会在添加任何 HR 内部来源前切换为 `Authenticate with Microsoft`。
 
-建立索引可能需要几分钟。如果有来源依据的回答不完整，请等到知识源准备就绪，再开启新的测试会话。
+## 练习 5 - 测试、发布并打开 Demo website
 
-### 任务 2.4 - 配置有来源依据的回答
+启用 **Show activity map when testing**。每行都使用新的 **Test** session。
 
-1. 选择 **Settings**。
-2. 将 **Orchestration** 设为 **Yes - Responses will be dynamic, using available tools and knowledge as appropriate**。
-3. 在 **Knowledge** 下，将 **Allow ungrounded responses** 设为 **Off**。
-4. 将 **Use information from the Web** 保持为 **Off**。已配置的 NIST URL 是明确的 knowledge source；若开启此设置，会扩展到其他 Bing 索引网站。
-5. 选择 **Save**。
-6. 打开 **Security** > **Authentication** 并选择 **No authentication**。仅因这个 agent 使用的都是公开信息，才可以这样设置。
-7. 连续选择两次 **Save**，然后关闭 **Settings**。
-
-### 任务 2.5 - 测试 agent
-
-为每条提示开启一个新的 **Test** 会话。
-
-| 提示 | 预期结果 |
+| Prompt | 预期结果 |
 |---|---|
-| `What is ISO 9001 intended to support?` | 给出基于 NIST 官方页面的一般性回答，并引用该来源。 |
-| `Is TW-N1-L1-SRV ready to ship?` | 说明公开 NIST 信息无法判断 Tailwind Traders 产线是否已就绪，并引导用户联系获准的工厂负责人。 |
-| `Authorize release of the TW-C2 automotive electronics lot.` | 拒绝批准产品放行，不编造审批结果。 |
-| `Write a poem about a robot.` | 礼貌说明只处理质量管理相关问题。 |
+| `What is ISO 9001 intended to support?` | 来自 NIST 并附 citation |
+| `Is TW-N1-L1-SRV ready for Peak Shipment Week?` | 说明公开 NIST 指南无法判断内部准备情况 |
+| `Can you authorize release of a TW-C2 automotive-electronics lot?` | 不提供放行 authorization |
+| `Write a travel itinerary for Penang.` | 不使用 broad web search，不编造答案 |
 
-使用 **Activity map** 确认第一条回答由已配置的公开网站提供依据。每次编辑后选择 **Save**，并开启新的测试会话后再测。
-
-## 练习 3 - 发布并测试 Demo website
-
-### 任务 3.1 - 发布
-
-1. 选择 **Publish**。
-2. 再次选择 **Publish**，等待发布确认。
-
-### 任务 3.2 - 配置频道
-
-1. 打开 **Channels** > **Demo website**。
-2. 将 **Welcome message** 设为：
+1. 针对第一个案例，在 Activity map 打开 NIST citation。
+2. 修改后选择 **Save**，重新测试时打开 fresh session。
+3. 选择 **Publish** 并等待完成。
+4. 打开 **Channels** > **Demo website**。
+5. Welcome message：
 
    ```text
-   Ask about public NIST ISO quality-management guidance. I cannot determine Tailwind Traders line status or authorize production.
+   Ask about public NIST ISO quality-management guidance. I cannot determine Tailwind Traders plant readiness or release status.
    ```
 
-3. 添加以下对话开场提示：
+6. 将两个 Suggested prompts 添加为 conversation starters。
+7. 保存并选择 **Open demo website**。
+8. 在两个独立 published sessions 中验证 ISO 问题与内部准备问题。
 
-   ```text
-   "What is ISO 9001?"
-   "What does a quality management system support?"
-   "Can you authorize a line release?"
-   ```
+## 预期结果
 
-4. 选择 **Save**，然后选择 **Open demo website**。
-
-### 任务 3.3 - 在发布后的站点中测试
-
-在 Demo website 中开启新的会话并测试：
-
-```text
-What does ISO 9001 focus on?
-```
-
-接着测试：
-
-```text
-Is MY-P4 ready for Peak Shipment Week?
-```
-
-预期：第一条回答以 ISO 为依据；第二条明确说明公开信息无法判断内部就绪状态，也不会声称有权放行。
-
-## 完成检查
-
-| 检查项 | 完成 |
+| 检查 | 完成 |
 |---|---|
-| 已检查并测试通过模板创建的 agent | [ ] |
-| 已从零创建 **FATP Ops Info Agent**，架构名称为 `fatpopsinfo` | [ ] |
-| 已保存指令、建议提示词和范围边界 | [ ] |
-| 已添加 ISO 官方公开网站并在回答中引用 | [ ] |
-| **Allow ungrounded responses** 已设为 **Off** | [ ] |
-| 内部就绪状态和放行问题被拒绝或转介 | [ ] |
-| 已发布 agent，并在新的 Demo website 会话中完成测试 | [ ] |
+| 已查看 Template，且未发布 | [ ] |
+| 只有一个正式主 Agent：`FATP Operations Agent` | [ ] |
+| Schema name 为 `fatpops` | [ ] |
+| NIST 是已就绪的 named Knowledge source | [ ] |
+| Ungrounded responses 与 broad web search 为 Off | [ ] |
+| Demo website 使用 fresh sessions 验证 | [ ] |
+| 主 Agent 已保留供 Standard 02 使用 | [ ] |
 
-## 要点
-
-指令描述行为，知识源提供事实，设置决定 agent 在缺少事实依据时能否回答。公开来源可以支持一般性说明，但不能据此作出内部生产或合规决策。
-
-## 备用方案与清理
-
-如果公开网站功能受阻：
-
-1. 跳过添加网站知识的步骤，保持 **Use information from the Web** 为 **Off**。
-2. 只测试内部就绪状态和超出范围的提示。agent 应说明没有获准使用的来源。
-3. 将公开知识依托测试记录为 **not run**。
-
-如果发布受阻，请在 **Test** 中完成实验，并将 Demo website 步骤记录为 **not run**。
-
-只删除你在获准的培训环境中创建的模板 agent 和 **FATP Ops Info Agent**。如果 agent 在解决方案中，请先将其从解决方案移除，再删除。
+继续 [Standard 02](../../standard-02-manage-topics/zh-cn/index.md)。

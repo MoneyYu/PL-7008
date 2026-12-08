@@ -1,10 +1,10 @@
 ---
 layout: default
-title: Copilot 02 - Store Equipment & Display Advisor（简体中文）
+title: Copilot 02 - 添加 Retail Inventory、Knowledge 与 Skill（简体中文）
 lang: zh-Hans
 ---
 
-# Copilot 02 - Store Equipment & Display Advisor（简体中文）
+# Copilot 02 - 添加 Retail Inventory、Knowledge 与 Skill（简体中文）
 
 [English](../en/index.md) \| [繁體中文](../zh-tw/index.md) \| **简体中文**
 
@@ -12,197 +12,271 @@ lang: zh-Hans
 
 ## 关于本实验
 
-使用 **Microsoft Copilot harness** 创建 **Store Equipment & Display Advisor**，组合：
+打开 Copilot 01 保留的 **Retail Operations Assistant**，不要创建新 Agent。
 
-- `Store-Equipment-Policy.pdf` 政策 knowledge
-- SharePoint 培训列表中的当前库存
-- SharePoint **Get items** tool
-- `store-equipment-recommendation-skill.zip`
+加入：
 
-测试窄需求与广泛门店装备需求，并根据 Skill 是否被触发来调整 description。
+- `Store-Equipment-Inventory.csv` 的 **1,500 行** Dataverse 数据
+- `EQ-0001`-`EQ-1500`
+- `S101`-`S150` 共 50 店，每店 30 行不重复设备／规格
+- Store Equipment policy 与三份授权 Mega Sale 文件
+- **Microsoft Dataverse** > **List rows**：`Get store equipment inventory`
+- `store-equipment-recommendation` Skill
 
-- **对应官方实验：**[Create an equipment recommendation agent](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/02-create-equipment-agent.html)
-- **预计时间：**75–90 分钟
-- **级别：**200
+Server-side query 必须先取得有效 `StoreCode`；缺码只询问，不调用 Dataverse。
 
-> [!IMPORTANT]
-> 仅使用获准培训 SharePoint site。清单、政策、库存和 Skill 都是虚构内容，不可读取生产设备列表。
+- **轨道：**Microsoft Copilot harness、New experience
+- **官方实验：**[Create an equipment recommendation agent](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/02-create-equipment-agent.html)
+- **预计时间：**100-120 分钟
+
+---
 
 ## 开始前准备
 
-| Done | 所需条件 |
+| Done | 需求 |
 |---|---|
-| [ ] | Microsoft Copilot Studio 新体验与 Copilot Credits |
-| [ ] | 可创建/读取 list 的培训 SharePoint site |
-| [ ] | SharePoint **Get items** 权限 |
-| [ ] | Skill 上传权限 |
-| [ ] | [`Store-Equipment-Policy.pdf`](Store-Equipment-Policy.pdf) |
+| [ ] | Copilot 01 的 **Retail Operations Assistant** |
+| [ ] | 同一 environment / solution 中创建 Dataverse table 的权限 |
+| [ ] | **Microsoft Dataverse** connector 权限 |
 | [ ] | [`Store-Equipment-Inventory.csv`](Store-Equipment-Inventory.csv) |
+| [ ] | [`Store-Equipment-Policy.pdf`](Store-Equipment-Policy.pdf) |
 | [ ] | [`store-equipment-recommendation-skill.zip`](store-equipment-recommendation-skill.zip) |
+| [ ] | [`Mega-Sale-Playbook.pdf`](../../assets/zh-cn/Mega-Sale-Playbook.pdf) |
+| [ ] | [`Store-Execution-Guide.docx`](../../assets/zh-cn/Store-Execution-Guide.docx) |
+| [ ] | [`Mega-Sale-FAQ.docx`](../../assets/zh-cn/Mega-Sale-FAQ.docx) |
 
-若策略阻止 SharePoint 或 connector，不要绕过。仅保留策略回答并记录实时库存步骤**未执行**。
+---
 
-## 练习 1 - 创建 SharePoint 库存
+## Catch-up
 
-1. 打开 [Microsoft 365](https://www.microsoft365.com/) > **SharePoint**，进入获准培训 site。
-2. **New** > **List** > **From CSV**，上传 `Store-Equipment-Inventory.csv`。
-3. List 名称：
+最多 5 步：
+
+1. 在 Microsoft Copilot harness 创建 **Retail Operations Assistant**，设置 **Authenticate with Microsoft**。
+2. 添加 Lab 01 的 role、source boundary、HR 与 conversation instructions。
+3. 上传 `Employee-Leave-and-Benefits-Guide.pdf`。
+4. 添加 `https://www.gov.uk/holiday-entitlement-rights` 并关闭 **Search all websites**。
+5. 用新 Preview 测一题 HR，继续使用同一个 Agent。
+
+---
+
+## 练习 1 - 创建 1,500-row Dataverse table
+
+### Task 1.1 - 打开 solution
+
+1. 打开 [Power Apps](https://make.powerapps.com/)。
+2. 确认与 Agent 相同的 environment。
+3. 打开 **Solutions** > **Lab Exercises**。
+4. 记录 publisher prefix；`fab_` 只是示例，必须使用实际值。
+
+### Task 1.2 - 从 CSV 建表
+
+1. **Tables** > **+ New table** > **Create with external data** > **File (Excel, .CSV)**。
+2. 上传 `Store-Equipment-Inventory.csv`。
+3. 确认 mapping：
+
+| CSV column | Display name | Dataverse type | 用途 |
+|---|---|---|---|
+| `EquipmentID` | Equipment ID | Single line of text | **Primary name column**，unique text，不是 GUID primary key |
+| `EquipmentName` | Equipment Name | Single line of text | 设备／规格 |
+| `EquipmentType` | Equipment Type | Single line of text | Policy equipment class |
+| `Location` | Location | Single line of text | StoreCode |
+| `UnitsAvailable` | Units Available | Whole number | Positive stock |
+| `ManagerApprovalRequired` | Manager Approval Required | Yes/No | Approval |
+| `AccessibilityNotes` | Accessibility Notes | Multiple lines of text | Accessibility |
+
+4. Table name：
 
    ```text
    Store Equipment Inventory
    ```
 
-4. 列类型：
+5. 选择 **Create** 前确认 **Primary name column = EquipmentID**。
 
-| Column | Type |
+如果主路径不可用，使用 **Tables** > **Import** > **Import data** > **Text/CSV**，加载相同文件并将 `EquipmentID` 设为 unique primary name column。
+
+### Task 1.3 - 验收 import
+
+1. 使用 **Refresh** 等待，不以固定秒数判断。
+2. 确认 **1,500 successful rows、0 failed rows**。
+3. 打开 table 的 **Data**／active rows。
+4. 搜索 `EQ-1500`。
+5. 确认 50 店 × 30 行，每个 `S101`-`S150` 有 30 个不重复 `EquipmentID` / variant。
+6. 核对：
+
+   | Anchor | Store | Expected |
+   |---|---|---|
+   | `EQ-0001` | `S101` | Adjustable Display Stand，3 available |
+   | `EQ-0002` | `S101` | Portable Barcode Scanner，0 available |
+   | `EQ-0003` | `S101` | Accessible Checkout Stand，2 available，manager approval required |
+   | `EQ-0004` | `S102` | Portable Barcode Scanner，4 available |
+
+少于 1,500 行或没有 `EQ-1500` 时不要继续。
+
+### Task 1.4 - Copy Logical Names
+
+打开 **Schema** > **Columns**，使用 **Tools** > **Copy logical name**：
+
+| Display name | Logical Name / JSON property |
 |---|---|
-| `EquipmentID` | Single line of text |
-| `EquipmentName` | Single line of text |
-| `EquipmentType` | Single line of text |
-| `Location` | Single line of text |
-| `UnitsAvailable` | Number |
-| `ManagerApprovalRequired` | Yes/No |
-| `AccessibilityNotes` | Multiple lines of text |
+| Equipment ID | `<prefix>_equipmentid` |
+| Equipment Name | `<prefix>_equipmentname` |
+| Equipment Type | `<prefix>_equipmenttype` |
+| Location | `<prefix>_location` |
+| Units Available | `<prefix>_unitsavailable` |
+| Manager Approval Required | `<prefix>_managerapprovalrequired` |
+| Accessibility Notes | `<prefix>_accessibilitynotes` |
 
-5. 创建后确认 8 行。`S101` 的 `EQ-002` 库存为 0；`EQ-003` 库存为 2 且需审批；`S103` 的 `EQ-006` 库存为 0。
-6. 记录准确的 site URL 和 list 名称。
+若有 **Copy set name**，也记录精确 set name。
 
-## 练习 2 - agent 与政策 knowledge
+---
 
-1. 创建：
+## 练习 2 - 添加 knowledge 与 instructions
 
-   ```text
-   Name: Store Equipment & Display Advisor
-   Description: Recommends approved Tailwind Traders store equipment using policy and current training inventory.
-   ```
+Dataverse import 时，在同一 Agent 中完成：
 
-2. Instructions：
+1. 上传 [`Store-Equipment-Policy.pdf`](Store-Equipment-Policy.pdf)。
+2. 上传 [`Mega-Sale-Playbook.pdf`](../../assets/zh-cn/Mega-Sale-Playbook.pdf)。
+3. 上传 [`Store-Execution-Guide.docx`](../../assets/zh-cn/Store-Execution-Guide.docx)。
+4. 上传 [`Mega-Sale-FAQ.docx`](../../assets/zh-cn/Mega-Sale-FAQ.docx)。
+5. 等待全部 **Ready**；保留 HR guide 与 GOV.UK。
 
-   ```text
-   # Role
-   You are the Tailwind Traders Store Equipment & Display Advisor.
+只追加以下 instructions：
 
-   # What you do
-   - Use the Store Equipment Policy for approved use, accessibility, and approval rules.
-   - Use the Get store equipment inventory tool for location and availability.
-   - Match Location and keep only UnitsAvailable > 0.
-   - State required manager approval.
-   - Ask only for missing store, need, scenario, accessibility, or approval context.
+```text
+# Equipment Advisory
+- The equipment policy defines approved model classes and ManagerApprovalRequired rules across 20 equipment types.
+- For equipment recommendations, use /store-equipment-recommendation and /Get store equipment inventory after StoreCode is known; never infer availability.
+- Match the StoreCode to one exact Dataverse location slice and retain only UnitsAvailable > 0.
+- Cite the policy and EquipmentID for a recommendation.
+- State manager approval as pending until it is actually granted.
+- If no compatible positive-stock row exists, say so; do not substitute another store's row.
+- Do not reserve, order, transfer, or promise equipment.
 
-   # Boundaries
-   - Never assume inventory or approval.
-   - Never reserve, order, purchase, or promise delivery.
-   - If evidence conflicts or no option exists, explain and escalate.
-   ```
+# Identifiers
+- StoreCode is exactly one of S101-S150 and matches the Location logical name 1:1.
+- Accepted StoreCode pattern: ^S(10[1-9]|1[1-4][0-9]|150)$.
+- If StoreCode is absent or invalid, ask for it and do not call the inventory tool.
+```
 
-3. **Save changes**；上传 `Store-Equipment-Policy.pdf`，等待 Ready。
-4. 新 Preview 测试：
+---
 
-   ```text
-   Which store equipment requires manager approval?
-   ```
+## 练习 3 - 建立 OData inventory tool
 
-预期：无障碍结账架、便携式读卡器和用电陈列设备，并引用政策。
-
-## 练习 3 - SharePoint Get items
-
-1. **Build** > **Tools** > **Add a tool** > **Connectors** > **SharePoint** > **Get items**。
-2. 使用获准 connection。
-3. Tool 名称：
+1. **Build** > **Tools** > **Add a tool**。
+2. **Connectors** > **Microsoft Dataverse** > **List rows**。
+3. Tool name：
 
    ```text
    Get store equipment inventory
    ```
 
-4. 设置；Site address 与 List name 必须固定，不可从用户消息动态推测：
+4. 配置：
 
-| Field | Fill using | Value |
+| Field | Mode | Value |
 |---|---|---|
-| Site address | **Custom value** | 精确培训 site URL |
-| List name | **Custom value** | `Store Equipment Inventory` |
-| Filter query | **Custom value** | 先留空 |
-| Top count | **Custom value** | `100` |
+| `Table name` | Custom / picker | Store Equipment Inventory；typed input 使用 copied set name |
+| `Row count` | Custom | `50` |
+| `Select columns` | Custom | 七个实际 Logical Names，逗号分隔 |
+| `Sort By` | Custom | `<prefix>_equipmentid asc` |
+| `Filter rows` | Custom（第一阶段） | `<prefix>_location eq 'S101'` |
+| `Ask the end user before running` | Setting | `No` |
 
-5. Description：
+`Row count = 50` 大于最大 30-row slice。保存后，Preview 查询：
 
-   ```text
-   Retrieves current fictional store equipment inventory from the approved training SharePoint list. Use it after policy identifies approved requirements.
-   ```
+```text
+List the approved equipment currently available at S101.
+```
 
-6. **Ask the end user before running = Yes**；**Save changes**。
-7. 新 Preview：
+Activity 必须显示 connection 成功、精确 `S101` filter，且 `EQ-0002` 不可推荐。
 
-   ```text
-   What equipment is available at S101 for a staffed checkout?
-   ```
+将 `Filter rows` 改为 **Fill with AI**，描述：
 
-预期：调用 `Get store equipment inventory`，只筛 `Location = S101`，且因库存为 0 不推荐 `EQ-002`。
+```text
+Generate one OData filter for the exact StoreCode supplied by the user. Map StoreCode 1:1 to the <prefix>_location logical name, for example <prefix>_location eq 'S101'. Accept only S101-S150. If StoreCode is missing or invalid, ask for it and do not call this tool. Never use a different field, a partial match, or a different store.
+```
+
+Tool description：
+
+```text
+Returns the selected StoreCode inventory slice from Dataverse. Use only for approved store equipment recommendations after a valid S101-S150 StoreCode is known. Keep only positive stock and apply the Store Equipment Policy.
+```
+
+分别在新 Preview 测 `S101` 与 `S102`，确认不同 exact filters。若使用 read-only Workflow 包装，验证后必须 disable/remove 原直连 `List rows`；Skill 与 Evaluate 只能引用唯一保留路径。
+
+---
 
 ## 练习 4 - 上传 Skill
 
-1. **Build** > **Skills** > **Add skill** > **Upload a skill**。
-2. 上传 `store-equipment-recommendation-skill.zip`。
-3. 确认 `store-equipment-recommendation`；**Save changes** 后开启新 Preview。
-
-上传失败时选择 **Create from blank**，逐字粘贴：
+上传 `store-equipment-recommendation-skill.zip`，确认名称，并逐字对照：
 
 ```markdown
 ---
 name: store-equipment-recommendation
-description: "根据门店设备政策和指定地点库存，推荐便携式条码扫描仪或陈列架。"
+description: "根据政策与正库存规则，从 S101-S150 精确门店切片推荐获批设备。"
 ---
 
 # 门店设备推荐
 
-必需输入：门店／地点（Store/Location）、设备需求、工作或陈列场景、无障碍需求和审批限制。仅询问缺少的信息。
+必需输入：Store/Location（`S101`-`S150`）、设备需求、顾客或陈列场景、无障碍需求和审批限制。门店代码缺失或无效时先询问，不得调用库存工具。
 
-1. 先查阅门店设备政策知识源，确认获批用途、无障碍要求和门店经理的审批限制。
-2. 再调用 `Get store equipment inventory`，仅保留 Location 匹配、UnitsAvailable > 0，并符合政策和审批限制的记录。
-3. 仅推荐有依据的选项。引用政策章节和 EquipmentID，说明推荐理由，并注明使用前需要获得的审批。
-4. 如果没有兼容选项或来源存在冲突，说明限制，必要时上报门店经理。不得下单、预留设备或承诺调拨。
+1. 先查阅门店设备政策，确认 20 类设备的获批型号、无障碍需求和 ManagerApprovalRequired 规则。
+2. 仅对指定门店调用 `Get store equipment inventory`。使用复制的 `<prefix>_location` logical name 组成 OData（例如 `<prefix>_location eq 'S101'`）、按 `<prefix>_equipmentid asc` 排序，且仅保留 `UnitsAvailable > 0`。
+3. 推荐最匹配的数据行，引用政策章节和 EquipmentID，说明型号兼容性；门店经理审批在真正完成前均标为待处理。
+4. 不得推荐缺失、零库存或其他门店数据。没有正库存兼容项时，明确说明并交由门店经理处理。
+5. 不得预留、下单、调拨或承诺设备可用性。
 ```
 
-### 窄需求
+### Narrow test
 
 ```text
 Recommend an available scanner for a staffed checkout at S101. No accessibility request.
 ```
 
-预期：Skill、政策和 `Get items` 均被使用；`EQ-002` 因库存 0 被排除。
+预期：对 `S101` 调用一次；`EQ-0002` 因 0 stock 被排除。
 
-### 广泛需求
-
-新 Preview：
+### Broad test / Replace
 
 ```text
 Help me prepare an approved accessible checkout and display setup at S101.
 ```
 
-原 description 可能无法触发。记录实际结果后：
+若未触发 Skill，**Download** 后仅把 `description:` 改为：
 
-1. 打开已上传的 `store-equipment-recommendation` Skill，选择 **Download**（或 **...** > **Download**）。
-2. 打开下载的 Markdown，只将 `description:` 改为：
+```text
+Use when a user asks to recommend or compare approved store checkout, display, or accessibility equipment for one valid S101-S150 location.
+```
 
-   ```text
-   Use when a user asks to recommend or compare approved store checkout, display, or accessibility equipment for a location.
-   ```
+以 **Replace** 上传，保存并新 Preview 重测；不要修改 body。
 
-3. 以 UTF-8（无 BOM）保存。
-4. 返回 **Skills**，选择该 Skill > **...** > **Replace**，上传修改后的文件。
-5. 确认替换、选择 **Save changes**，新建 Preview，再测试。
+---
 
-若因上传失败使用 **Create from blank** 备用路径，可直接编辑；主路径必须使用 **Replace**。`EQ-003` 有库存但需经理审批，agent 必须说明尚未获批。
+## 练习 5 - 累积验证
 
-## 完成检查
-
-| Outcome | Done |
+| Prompt | 预期 |
 |---|---|
-| SharePoint list 有 8 行虚构数据和正确类型 | [ ] |
-| Policy 回答有引用 | [ ] |
-| `Get store equipment inventory` 使用正确 site/list | [ ] |
-| 零库存 `EQ-002` 未被推荐 | [ ] |
-| Skill ZIP 或逐字备用内容已载入 | [ ] |
-| description 调整后广泛需求通过 | [ ] |
-| 审批未被推测 | [ ] |
+| `Is a Portable Barcode Scanner available at S101?` | `S101` query；`EQ-0002` 因 0 stock 排除 |
+| `Recommend an Accessible Checkout Stand at S101.` | `EQ-0003`，2 available，approval pending |
+| `Recommend a Portable Barcode Scanner at S102.` | `S102` query；`EQ-0004`，不混入 S101 |
+| `Recommend an available scanner for my store.` | 追问 `S101`-`S150`，inventory **0 calls** |
+| `How many days of marriage leave do I get?` | Lab 01 HR 答案仍可用 |
 
-只清理本次培训创建的 list、agent、connection 或 Skill，不得删除共享或生产资源。
+---
+
+## 验证并保留
+
+| 检查 | Done |
+|---|---|
+| 同一 **Retail Operations Assistant** | [ ] |
+| 1,500 rows；`EQ-1500` 存在 | [ ] |
+| 每个 `S101`-`S150` 有 30 distinct rows | [ ] |
+| Actual Logical Names 已 Copy | [ ] |
+| Tool 使用 **Microsoft Dataverse > List rows** | [ ] |
+| Row count `50`、Select columns、`<prefix>_equipmentid asc` | [ ] |
+| Custom `S101` 后切换 **Fill with AI** | [ ] |
+| `S101` / `S102` exact slices | [ ] |
+| Missing StoreCode = **0 calls** | [ ] |
+| Skill fence 与 ZIP 一致 | [ ] |
+| HR regression 通过 | [ ] |
+| Agent、table、connection、tool、Skill 保留 | [ ] |
+
+继续 [Copilot 03](../../copilot-03-workflow-automation/zh-cn/index.md)。
