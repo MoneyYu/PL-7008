@@ -1279,8 +1279,12 @@ def validate_table_prompt_copy_contract(
     layout: str, script: str, stylesheet: str,
 ) -> None:
     require(
-        "site.js?v=20261208-1" in layout,
+        "site.js?v=20261208-2" in layout,
         "default layout must load the table prompt Copy enhancement script",
+    )
+    require(
+        "site.css?v=20261208-2" in layout,
+        "default layout must bust the table prompt Copy stylesheet cache",
     )
     script_markers = (
         "function addTablePromptCopyButtons(",
@@ -1910,7 +1914,12 @@ def validator_self_tests() -> None:
         "missing an exact single-line",
     )
 
-    table_copy_layout = "site.js?v=20261208-1"
+    table_copy_layout = "\n".join(
+        (
+            "site.js?v=20261208-2",
+            "site.css?v=20261208-2",
+        )
+    )
     table_copy_script = "\n".join(
         (
             "function addTablePromptCopyButtons(win, doc) {}",
