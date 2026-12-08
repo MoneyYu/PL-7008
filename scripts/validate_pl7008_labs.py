@@ -337,6 +337,13 @@ def localized_labs(bu: str) -> Iterator[tuple[str, dict[str, str]]]:
         }
 
 
+LANGUAGE_SELECTOR_PAGES = frozenset(
+    landing
+    for bu in IMPLEMENTED_BUS
+    for landing, _ in localized_labs(bu)
+)
+
+
 def pretty_route(source: str) -> str:
     page = PurePosixPath(source)
     parent = "" if page.parent == PurePosixPath(".") else f"{page.parent}/"
@@ -436,6 +443,55 @@ def decoded_path(value: str) -> str:
     path = unquote(value, errors="strict")
     require("\\" not in path and not any(ord(char) < 32 for char in path), f"invalid URL path: {value!r}")
     return path
+
+
+def normalize_browser_path(path: str) -> str:
+    require(path.startswith("/") or not path, f"expected an absolute URL path: {path!r}")
+    segments = path.split("/")
+    normalized: list[str] = []
+    for index, segment in enumerate(segments):
+        if segment == ".":
+            if index == len(segments) - 1:
+                normalized.append("")
+            continue
+        if segment == "..":
+            if len(normalized) > 1:
+                normalized.pop()
+            if index == len(segments) - 1:
+                normalized.append("")
+            continue
+        normalized.append(segment)
+    return "/".join(normalized) or "/"
+
+
+def page_links_to(
+    site: Site, page: Page, resolved_links: set[str], target: str,
+) -> bool:
+    if target in resolved_links:
+        return True
+    origin = urlsplit(site.config.origin)
+    target_path = site.url(target).rstrip("/")
+    expected_paths = {target_path, f"{target_path}/index.html"}
+    for link in page.links:
+        parts = urlsplit(link.destination)
+        hostname = (parts.hostname or "").casefold().rstrip(".")
+        if not parts.netloc or hostname != (origin.hostname or "").casefold().rstrip("."):
+            continue
+        if parts.scheme and parts.scheme.casefold() not in {"http", "https"}:
+            continue
+        if normalize_browser_path(decoded_path(parts.path)).rstrip("/") in expected_paths:
+            return True
+    return False
+
+
+def linked_language_selector_pages(
+    site: Site, page: Page, resolved_links: set[str],
+) -> tuple[str, ...]:
+    return tuple(
+        target
+        for target in sorted(LANGUAGE_SELECTOR_PAGES)
+        if page_links_to(site, page, resolved_links, target)
+    )
 
 
 class LayoutLinks(HTMLParser):
@@ -680,8 +736,19 @@ def validate_site(scopes: tuple[str, ...], errors: list[str]) -> tuple[dict[str,
                 hub = hubs_by_language[language]
                 if lab in pages and hub not in links[lab]:
                     errors.append(f"{lab}: missing link back to the localized BU hub: {hub}")
-                if hub in pages and (missing := sorted(({lab, landing} & pages.keys()) - links[hub])):
-                    errors.append(f"{hub}: missing lab/selector links: {', '.join(missing)}")
+                if hub in pages and lab not in links[hub]:
+                    errors.append(f"{hub}: missing localized lab link: {lab}")
+        navigable_sources = set(bu_hubs) | {
+            lab
+            for _, localized in localized_labs(bu)
+            for lab in localized
+        }
+        for source in sorted(navigable_sources & pages.keys()):
+            unexpected = linked_language_selector_pages(site, pages[source], links[source])
+            if unexpected:
+                errors.append(
+                    f"{source}: unexpected language-selector link(s): {', '.join(unexpected)}"
+                )
     layout_checks(site, pages, scopes, errors)
     return pages, links
 
@@ -1082,6 +1149,87 @@ def expect_site_error(check: Callable[[], object], expected: str) -> None:
 def validator_self_tests() -> None:
     expect_site_error(lambda: yaml_mapping('title: "unterminated'), "invalid YAML")
     expect_site_error(lambda: yaml_mapping("title: first\ntitle: second"), "duplicate YAML key")
+
+    selector = "electronics-manufacturing/standard-01-create-agents/index.md"
+    retail_selector = "retail/standard-01-create-agents/index.md"
+    selector_site = Site(
+        Config("/PL-7008", "https://moneyyu.github.io", set()),
+        {selector, retail_selector},
+    )
+    selector_page = Page("en", "default", "", (), ())
+    absolute_selector_page = Page(
+        "en",
+        "default",
+        "",
+        (
+            MarkdownLink(
+                "https://moneyyu.github.io/PL-7008/"
+                "electronics-manufacturing/standard-01-create-agents/"
+            ),
+            MarkdownLink(
+                "https://moneyyu.github.io/PL-7008/"
+                "electronics-manufacturing/standard-02-manage-topics/index.html"
+            ),
+        ),
+        (),
+    )
+    dot_segment_selector_page = Page(
+        "en",
+        "default",
+        "",
+        (
+            MarkdownLink(
+                "https://moneyyu.github.io/PL-7008/"
+                "electronics-manufacturing/standard-01-create-agents//../"
+            ),
+            MarkdownLink(
+                "https://moneyyu.github.io/PL-7008/"
+                "retail/standard-01-create-agents/"
+            ),
+        ),
+        (),
+    )
+    double_slash_localized_page = Page(
+        "en",
+        "default",
+        "",
+        (
+            MarkdownLink(
+                "https://moneyyu.github.io/PL-7008/"
+                "electronics-manufacturing/standard-01-create-agents/en//../"
+            ),
+        ),
+        (),
+    )
+    require(len(LANGUAGE_SELECTOR_PAGES) == 30, "selector inventory must contain all 30 pages")
+    require(
+        normalize_browser_path("/a//../") == "/a/",
+        "browser path normalization collapsed an empty segment before '..'",
+    )
+    require(
+        normalize_browser_path("/a/en//../") == "/a/en/",
+        "browser path normalization collapsed a localized empty segment",
+    )
+    require(
+        page_links_to(selector_site, selector_page, {selector}, selector),
+        "resolved relative selector link was not detected",
+    )
+    require(
+        page_links_to(selector_site, absolute_selector_page, set(), selector),
+        "same-origin absolute selector link was not detected",
+    )
+    require(
+        linked_language_selector_pages(
+            selector_site, dot_segment_selector_page, set(),
+        ) == (selector, retail_selector),
+        "cross-industry or dot-segment selector link was not detected",
+    )
+    require(
+        not linked_language_selector_pages(
+            selector_site, double_slash_localized_page, set(),
+        ),
+        "double slash before '..' incorrectly resolved to a selector page",
+    )
 
     hidden_nav = """{% if page.lang == 'en' %}
 <nav><a href="{{ '/' | relative_url }}">Home</a></nav>

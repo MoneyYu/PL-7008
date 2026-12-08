@@ -8,7 +8,7 @@ lang: zh-Hans
 
 [English](../en/index.md) \| [繁體中文](../zh-tw/index.md) \| **简体中文**
 
-[← 返回汽车制造业动手实验](../../zh-cn/index.md) · [实验语言](../index.md)
+[← 返回汽车制造业动手实验](../../zh-cn/index.md)
 
 ## 关于本实验
 

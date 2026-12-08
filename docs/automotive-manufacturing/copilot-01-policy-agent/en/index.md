@@ -8,7 +8,7 @@ lang: en
 
 **English** \| [繁體中文](../zh-tw/index.md) \| [简体中文](../zh-cn/index.md)
 
-[← Automotive Manufacturing Labs](../../index.md) · [Lab languages](../index.md)
+[← Automotive Manufacturing Labs](../../index.md)
 
 ## About this lab
 

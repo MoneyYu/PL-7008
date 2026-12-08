@@ -1,7 +1,7 @@
 {
   "phase": 1,
   "frozen_directory": "docs/retail",
-  "generated_utc": "2026-12-08T02:00:00Z",
+  "generated_utc": "2026-12-08T09:56:59Z",
   "file_count": 70,
   "files": [
     {
@@ -211,8 +211,8 @@
     },
     {
       "path": "docs/retail/index.md",
-      "bytes": 6067,
-      "sha256": "73d680196a04acd6b28a7467b672b8ca5e7e4e4da2e562cb9241315e989febbd"
+      "bytes": 5537,
+      "sha256": "59480a5ccf72a8017c8f277b3703918ab8f3aa03315c731285dee1bc0c1f41ae"
     },
     {
       "path": "docs/retail/standard-01-create-agents/en/index.md",
@@ -346,13 +346,13 @@
     },
     {
       "path": "docs/retail/zh-cn/index.md",
-      "bytes": 6063,
-      "sha256": "3b940ea45c748902e752411f999105e28e2075c4c97609da7e0d9682f81b4af0"
+      "bytes": 5533,
+      "sha256": "6d02a1ad8044fe70d87d1c61cbfc9249cca40f66abf45042af2030b40c2112c8"
     },
     {
       "path": "docs/retail/zh-tw/index.md",
-      "bytes": 6005,
-      "sha256": "8a0d44fb33fb25a4947ef96425b59eee24f08543a112ec8bf4286fbf2bc34ac5"
+      "bytes": 5475,
+      "sha256": "aca07d82c4ffa0f839d94f8ef3283e24d7bc25ac4bdee75d5a9e59fa163b1aed"
     }
   ]
 }
