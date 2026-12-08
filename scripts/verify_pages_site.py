@@ -1202,6 +1202,7 @@ class CopyablePreBlock:
     ordered_list_item: int | None
     ordered_list_item_text_before: str
     prose_before: str
+    ordering_prose_before: str
 
 
 @dataclass(frozen=True)
@@ -1314,6 +1315,7 @@ class PageParser(HTMLParser):
         self._copyable_pre_subsection = ""
         self._copyable_pre_ordered_list_item_text_before = ""
         self._copyable_pre_prose_before = ""
+        self._copyable_pre_ordering_prose_before = ""
         self._copyable_code: list[str] | None = None
         self._copyable_code_visible = False
         self._copyable_context: list[str] = []
@@ -1356,9 +1358,6 @@ class PageParser(HTMLParser):
             item_index = self._ordered_list_item_index(list_id)
             if item_index is not None:
                 self.ordered_list_item_all_prose[list_id][item_index] += ". "
-                item_key = (list_id, item_index)
-                if item_key in self.ordered_list_item_text:
-                    self.ordered_list_item_text[item_key].append(". ")
 
     def _close_implicit_li_before_sibling(self) -> None:
         try:
@@ -1540,6 +1539,7 @@ class PageParser(HTMLParser):
             self._copyable_pre_subsection = self.subsection
             self._copyable_pre_prose_before = "".join(self._copyable_context)
             self._copyable_context = []
+            self._copyable_pre_ordering_prose_before = ""
             if inside_ordered_list_item:
                 require(
                     self._copyable_pre_ordered_list_id is not None
@@ -1552,6 +1552,11 @@ class PageParser(HTMLParser):
                 )
                 self._copyable_pre_ordered_list_item_text_before = "".join(
                     self.ordered_list_item_text[item_key]
+                )
+                self._copyable_pre_ordering_prose_before = (
+                    self.ordered_list_item_all_prose[
+                        self._copyable_pre_ordered_list_id
+                    ][self._copyable_pre_ordered_list_item]
                 )
             else:
                 self._copyable_pre_ordered_list_item_text_before = ""
@@ -1712,6 +1717,7 @@ class PageParser(HTMLParser):
                     self._copyable_pre_ordered_list_item,
                     self._copyable_pre_ordered_list_item_text_before,
                     self._copyable_pre_prose_before,
+                    self._copyable_pre_ordering_prose_before,
                 )
             )
             self._copyable_pre_codes = None
@@ -1721,6 +1727,7 @@ class PageParser(HTMLParser):
             self._copyable_pre_subsection = ""
             self._copyable_pre_ordered_list_item_text_before = ""
             self._copyable_pre_prose_before = ""
+            self._copyable_pre_ordering_prose_before = ""
         if name in {"h1", "h2", "h3"} and self._heading_level is not None:
             heading = "".join(self._heading_parts).strip()
             if self._heading_level == 1:
@@ -2097,7 +2104,7 @@ def verify_copilot_public_website_order(
                 page.parser.ordered_list_item_all_prose[setup_list_id][
                     open_index:url_index
                 ]
-                + [url_block.ordered_list_item_text_before]
+                + [url_block.ordering_prose_before]
             )
         ),
         f"{relative}: Search all websites must not be enabled before the Public website URL",
@@ -2814,6 +2821,22 @@ def public_website_order_self_tests() -> None:
             ),
         ),
     )
+    refinement_separator_parser = PageParser()
+    refinement_separator_parser.feed(
+        "<ol><li>Refine.<ul><li>Lead</li></ul>"
+        '<div class="language-text"><pre><code>Instruction\n'
+        "</code></pre></div></li></ol>"
+    )
+    require(
+        len(refinement_separator_parser.copyable_pre_blocks) == 1,
+        "refinement separator fixture is missing its copy block",
+    )
+    require(
+        refinement_separator_parser.copyable_pre_blocks[
+            0
+        ].ordered_list_item_text_before == "Refine.Lead",
+        "public-order boundaries leaked into refinement item prose",
+    )
     optional_end_parser = PageParser()
     optional_end_parser.feed("<ol><li>Done</ol>")
     standard_expected = expected_public_website_copy_blocks(standard_relative)
@@ -3008,6 +3031,15 @@ def public_website_order_self_tests() -> None:
                 between=(
                     "<li>Review:<ul><li>Turn on Search all websites.</li></ul></li>"
                 )
+            ),
+            "must not be enabled",
+        ),
+        (
+            list_html(
+                url_lead=(
+                    "Review<ol><li>Turn on Search all websites."
+                    "</li></ol>Enter:"
+                ),
             ),
             "must not be enabled",
         ),
