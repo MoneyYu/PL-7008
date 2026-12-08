@@ -6,8 +6,8 @@
   "files": [
     {
       "path": "docs/electronics-manufacturing/assets/en/Employee-Leave-and-Benefits-Guide.pdf",
-      "bytes": 4762,
-      "sha256": "43d58c6bf6d7207bed6487503d56fc366c20b97bb6b651561ff2a703a1e96d73"
+      "bytes": 21985,
+      "sha256": "5a58f082169304b42fdc788de38380f5a2b122b225985b19d14fb0263873c186"
     },
     {
       "path": "docs/electronics-manufacturing/assets/en/Line-Execution-Guide.docx",
@@ -26,8 +26,8 @@
     },
     {
       "path": "docs/electronics-manufacturing/assets/zh-cn/Employee-Leave-and-Benefits-Guide.pdf",
-      "bytes": 206976,
-      "sha256": "1085ef5c4a57bef36d727729a48a729e499cd74f237c519e3f18ac7b7252ea75"
+      "bytes": 359919,
+      "sha256": "823a839c9db0ec400e297ba30fd50b4b6820abc388f8732bb6c6c22c8e97b0b4"
     },
     {
       "path": "docs/electronics-manufacturing/assets/zh-cn/Line-Execution-Guide.docx",
@@ -46,8 +46,8 @@
     },
     {
       "path": "docs/electronics-manufacturing/assets/zh-tw/Employee-Leave-and-Benefits-Guide.pdf",
-      "bytes": 219297,
-      "sha256": "12ab7ceeb3555421bf12480fd06d2c2d5ebb70e1d8642d9b171505e2cfce9b05"
+      "bytes": 371528,
+      "sha256": "be0ef9bbab6b5168bf8fd8d4ec5e4c8fd08635c228db0150bcf42883f874e470"
     },
     {
       "path": "docs/electronics-manufacturing/assets/zh-tw/Line-Execution-Guide.docx",

@@ -29,10 +29,23 @@ import zipfile
 from collections import Counter
 from collections.abc import Callable, Iterable, Sequence
 from contextlib import closing
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
+
+from handbook_automotive import handbook_document as automotive_handbook_document
+from handbook_electronics import handbook_document as electronics_handbook_document
+from handbook_retail import handbook_document as retail_handbook_document
+from leave_handbook_pdf import (
+    BODY_INK_COVERAGE_MINIMUM,
+    MAX_HANDBOOK_PAGES,
+    MIN_HANDBOOK_PAGES,
+    PAGE_MARGIN,
+    Paragraph,
+    build_handbook_pdf,
+    handbook_expected_pages,
+)
 
 # Pin serializers before either Office or ReportLab modules are imported. OpenPyXL's
 # optional lxml path and ReportLab's ASCIIHex encoding can emit different bytes for
@@ -3042,9 +3055,45 @@ def build_policy(locale: str) -> bytes:
     )
 
 
+def build_retail_handbook(locale: str) -> bytes:
+    document = retail_handbook_document(locale)
+    regular, bold = pdf_fonts(locale)
+    return build_handbook_pdf(
+        document,
+        regular,
+        bold,
+        fixed_time=FIXED_TIME.replace(tzinfo=UTC),
+        validate_text=require_clean_generated_text,
+        require=require,
+    )
+
+
+def retail_handbook_lines(locale: str) -> tuple[tuple[str, ...], ...]:
+    regular, bold = pdf_fonts(locale)
+    return handbook_expected_pages(
+        retail_handbook_document(locale),
+        regular,
+        bold,
+        validate_text=require_clean_generated_text,
+        require=require,
+    )
+
+
+def validate_retail_handbook(data: bytes, locale: str) -> None:
+    document = retail_handbook_document(locale)
+    validate_pdf(
+        data,
+        retail_handbook_lines(locale),
+        expected_title=document.title,
+        expected_author=document.author,
+        min_pages=MIN_HANDBOOK_PAGES,
+        max_pages=MAX_HANDBOOK_PAGES,
+        body_coverage_minimum=BODY_INK_COVERAGE_MINIMUM,
+    )
+
+
 def electronics_pdf_document(document: str, locale: str) -> tuple[str, str, Sequence[tuple[str, Sequence[str]]]]:
     documents = {
-        "leave": ELECTRONICS_LEAVE_GUIDES,
         "playbook": ELECTRONICS_PLAYBOOKS,
         "policy": ELECTRONICS_POLICIES,
     }
@@ -3056,6 +3105,15 @@ def electronics_pdf_document(document: str, locale: str) -> tuple[str, str, Sequ
 
 
 def electronics_pdf_lines(document: str, locale: str) -> tuple[tuple[str, ...], ...]:
+    if document == "leave":
+        regular, bold = pdf_fonts(locale)
+        return handbook_expected_pages(
+            electronics_handbook_document(locale),
+            regular,
+            bold,
+            validate_text=require_clean_generated_text,
+            require=require,
+        )
     return pdf_expected_pages(*electronics_pdf_document(document, locale), locale=locale)
 
 
@@ -3187,10 +3245,32 @@ def build_sectioned_pdf(
 
 
 def build_electronics_pdf(document: str, locale: str) -> bytes:
+    if document == "leave":
+        regular, bold = pdf_fonts(locale)
+        return build_handbook_pdf(
+            electronics_handbook_document(locale),
+            regular,
+            bold,
+            fixed_time=FIXED_TIME.replace(tzinfo=UTC),
+            validate_text=require_clean_generated_text,
+            require=require,
+        )
     return build_sectioned_pdf(locale, *electronics_pdf_document(document, locale), author=ELECTRONICS_BU_NAME)
 
 
 def validate_electronics_pdf(data: bytes, document: str, locale: str) -> None:
+    if document == "leave":
+        handbook = electronics_handbook_document(locale)
+        validate_pdf(
+            data,
+            electronics_pdf_lines(document, locale),
+            expected_title=handbook.title,
+            expected_author=handbook.author,
+            min_pages=MIN_HANDBOOK_PAGES,
+            max_pages=MAX_HANDBOOK_PAGES,
+            body_coverage_minimum=BODY_INK_COVERAGE_MINIMUM,
+        )
+        return
     title, _, _ = electronics_pdf_document(document, locale)
     validate_pdf(
         data,
@@ -3202,7 +3282,6 @@ def validate_electronics_pdf(data: bytes, document: str, locale: str) -> None:
 
 def automotive_pdf_document(document: str, locale: str) -> tuple[str, str, Sequence[tuple[str, Sequence[str]]]]:
     documents = {
-        "leave": AUTOMOTIVE_LEAVE_GUIDES,
         "playbook": AUTOMOTIVE_PLAYBOOKS,
         "policy": AUTOMOTIVE_POLICIES,
     }
@@ -3211,10 +3290,39 @@ def automotive_pdf_document(document: str, locale: str) -> tuple[str, str, Seque
 
 
 def build_automotive_pdf(document: str, locale: str) -> bytes:
+    if document == "leave":
+        regular, bold = pdf_fonts(locale)
+        return build_handbook_pdf(
+            automotive_handbook_document(locale),
+            regular,
+            bold,
+            fixed_time=FIXED_TIME.replace(tzinfo=UTC),
+            validate_text=require_clean_generated_text,
+            require=require,
+        )
     return build_sectioned_pdf(locale, *automotive_pdf_document(document, locale), author=AUTOMOTIVE_BU_NAME)
 
 
 def validate_automotive_pdf(data: bytes, document: str, locale: str) -> None:
+    if document == "leave":
+        regular, bold = pdf_fonts(locale)
+        handbook = automotive_handbook_document(locale)
+        validate_pdf(
+            data,
+            handbook_expected_pages(
+                handbook,
+                regular,
+                bold,
+                validate_text=require_clean_generated_text,
+                require=require,
+            ),
+            expected_title=handbook.title,
+            expected_author=handbook.author,
+            min_pages=MIN_HANDBOOK_PAGES,
+            max_pages=MAX_HANDBOOK_PAGES,
+            body_coverage_minimum=BODY_INK_COVERAGE_MINIMUM,
+        )
+        return
     title, _, _ = automotive_pdf_document(document, locale)
     validate_pdf(
         data, pdf_expected_pages(*automotive_pdf_document(document, locale), locale=locale),
@@ -3228,24 +3336,45 @@ def validate_pdf(
     *,
     expected_title: str | None = None,
     expected_author: str | None = None,
+    min_pages: int = 2,
+    max_pages: int = 4,
+    body_coverage_minimum: float = 0.0,
 ) -> None:
     import pypdfium2 as pdfium
     from pypdf import PdfReader
     from pypdf.errors import PdfReadError
     from reportlab.lib.pagesizes import A4
 
+    require(1 <= min_pages <= max_pages, "invalid PDF page bounds")
+    require(min_pages <= len(expected_pages) <= max_pages,
+            f"self-generated PDF expected {min_pages}-{max_pages} pages; found {len(expected_pages)}")
     try:
         with closing(pdfium.PdfDocument(data)) as doc:
-            require(1 <= len(doc) <= 6, "policy PDF must have between one and six pages")
+            require(
+                1 <= len(doc) <= max_pages + 2,
+                f"PDF must have between one and {max_pages + 2} pages for raster validation",
+            )
             for index in range(len(doc)):
                 with closing(doc[index]) as page, closing(page.render(scale=1.5, fill_color=(255, 255, 255, 255))) as bitmap:
                     with bitmap.to_pil() as image, image.convert("L") as gray:
                         coverage = sum(gray.histogram()[:245]) / (gray.width * gray.height)
+                        body_coverage = 0.0
+                        if body_coverage_minimum and index > 0:
+                            body_left = int(PAGE_MARGIN * 1.5)
+                            body_top = int(62 * 1.5)
+                            body_right = gray.width - body_left
+                            body_bottom = gray.height - int(54 * 1.5)
+                            body = gray.crop((body_left, body_top, body_right, body_bottom))
+                            body_coverage = sum(body.histogram()[:245]) / (body.width * body.height)
                 require(coverage >= 0.001, f"blank PDF page {index + 1} ({coverage:.3%} ink coverage)")
+                if body_coverage_minimum and index > 0:
+                    require(
+                        body_coverage >= body_coverage_minimum,
+                        f"PDF page {index + 1} has insufficient body ink coverage "
+                        f"({body_coverage:.3%})",
+                    )
         reader = PdfReader(io.BytesIO(data), strict=True)
         require(len(reader.pages) == len(expected_pages), "unexpected PDF page count")
-        require(2 <= len(expected_pages) <= 4,
-                f"self-generated PDF expected 2-4 pages; found {len(expected_pages)}")
         timestamp = FIXED_TIME.replace(tzinfo=UTC)
         require(
             reader.metadata is not None
@@ -3635,6 +3764,11 @@ def retail_assets() -> list[Asset]:
     assets = []
     for locale in LOCALES:
         assets.extend((
+            Asset(
+                Path("docs", "retail", "assets", locale, "Employee-Leave-and-Benefits-Guide.pdf"),
+                lambda locale=locale: build_retail_handbook(locale),
+                lambda data, locale=locale: validate_retail_handbook(data, locale),
+            ),
             Asset(Path("docs", "retail", CATALOG_SLUG, locale, CATALOG_FILE),
                   lambda locale=locale: build_catalog(locale),
                   lambda data, locale=locale: validate_catalog(data, locale)),
@@ -3792,7 +3926,7 @@ ASSET_FAILURES = (AssetError, OSError, UnicodeError, csv.Error, zipfile.BadZipFi
 
 
 def generated_files(root: Path, bu: str) -> set[str]:
-    """Enumerate lab data, never walking Retail's authorized shared-asset tree."""
+    """Enumerate generated assets while ignoring Retail's static shared files."""
     directory = root / "docs" / BU_DIRECTORIES[bu]
     if not directory.is_dir():
         return set()
@@ -3800,6 +3934,12 @@ def generated_files(root: Path, bu: str) -> set[str]:
     files = set()
     for entry in directory.iterdir():
         if bu == "retail" and entry.name.casefold() == "assets":
+            handbook = "Employee-Leave-and-Benefits-Guide.pdf"
+            for locale in LOCALES:
+                path = entry / locale / handbook
+                if path.is_file():
+                    require(path.resolve() == path, f"refusing redirected Retail handbook: {path}")
+                    files.add(path.relative_to(root).as_posix())
             continue
         require(entry.resolve() == entry, f"refusing redirected path: {entry}")
         for path in entry.rglob("*") if entry.is_dir() else (entry,):
@@ -3872,6 +4012,31 @@ def with_blank_pdf_page(data: bytes) -> bytes:
     return out.getvalue()
 
 
+def with_removed_pdf_page(data: bytes) -> bytes:
+    from pypdf import PdfReader, PdfWriter
+
+    reader = PdfReader(io.BytesIO(data))
+    writer = PdfWriter()
+    writer.append_pages_from_reader(PdfReader(io.BytesIO(data)))
+    writer.remove_page(len(reader.pages) - 1)
+    out = io.BytesIO()
+    writer.write(out)
+    return out.getvalue()
+
+
+def with_duplicated_pdf_pages(data: bytes, count: int) -> bytes:
+    from pypdf import PdfReader, PdfWriter
+
+    reader = PdfReader(io.BytesIO(data))
+    writer = PdfWriter()
+    writer.append_pages_from_reader(reader)
+    for _ in range(count):
+        writer.add_page(reader.pages[0])
+    out = io.BytesIO()
+    writer.write(out)
+    return out.getvalue()
+
+
 def with_mismatched_electronics_tracker_sku(data: bytes) -> bytes:
     from openpyxl import load_workbook
 
@@ -3915,7 +4080,7 @@ def with_docx_header(data: bytes, text: str) -> bytes:
 def self_test_automotive() -> None:
     assets = {asset.path.name: asset for asset in automotive_assets() if asset.path.parent.name == "en"}
     for asset in assets.values():
-        if asset.path.suffix == ".pdf":
+        if asset.path.suffix == ".pdf" and asset.path.name != AUTOMOTIVE_LEAVE_FILE:
             invalid = with_blank_pdf_page(asset.build())
             expected_page = pdf_page_count(asset.build()) + 1
             expect_asset_error(lambda: asset.validate(invalid), f"blank PDF page {expected_page}")
@@ -3969,7 +4134,58 @@ def self_test_automotive() -> None:
     )
 
 
+def self_test_handbooks(bu: str) -> None:
+    handbook = next(
+        asset
+        for asset in BUILDERS[bu]()
+        if asset.path.name == "Employee-Leave-and-Benefits-Guide.pdf"
+        and asset.path.parent.name == "en"
+    )
+    valid = handbook.build()
+    pages = pdf_page_count(valid)
+    require(MIN_HANDBOOK_PAGES <= pages <= MAX_HANDBOOK_PAGES, "handbook self-test fixture has invalid pages")
+    expect_asset_error(
+        lambda: handbook.validate(with_blank_pdf_page(valid)),
+        f"blank PDF page {pages + 1}",
+    )
+    expect_asset_error(
+        lambda: handbook.validate(with_removed_pdf_page(valid)),
+        "unexpected PDF page count",
+    )
+    expect_asset_error(
+        lambda: handbook.validate(
+            with_duplicated_pdf_pages(
+                valid,
+                MAX_HANDBOOK_PAGES + 1 - pages,
+            )
+        ),
+        "unexpected PDF page count",
+    )
+    if bu != "retail":
+        return
+
+    regular, bold = pdf_fonts("en")
+    document = retail_handbook_document("en")
+    tainted_page = replace(
+        document.pages[0],
+        blocks=(*document.pages[0].blocks, Paragraph("For training only.")),
+    )
+    tainted = replace(document, pages=(tainted_page, *document.pages[1:]))
+    expect_asset_error(
+        lambda: build_handbook_pdf(
+            tainted,
+            regular,
+            bold,
+            fixed_time=FIXED_TIME.replace(tzinfo=UTC),
+            validate_text=require_clean_generated_text,
+            require=require,
+        ),
+        "immersion-breaking boilerplate",
+    )
+
+
 def self_test(bu: str) -> None:
+    self_test_handbooks(bu)
     if bu == "automotive":
         self_test_automotive()
         return
@@ -3977,8 +4193,8 @@ def self_test(bu: str) -> None:
         (build_policy("en"), policy_lines("en"))
         if bu == "retail"
         else (
-            build_electronics_pdf("leave", "en"),
-            electronics_pdf_lines("leave", "en"),
+            build_electronics_pdf("playbook", "en"),
+            electronics_pdf_lines("playbook", "en"),
         )
     )
     original, expected_pages = pdf_cases

@@ -27,13 +27,26 @@ jobs:
       - name: Record Pages input fingerprint
         id: inputs
         run: |
+          set -euo pipefail
+          docs_oid="$(git rev-parse --verify HEAD:docs)"
+          pages_workflow_oid="$(git rev-parse --verify HEAD:.github/workflows/pages.yml)"
+          production_workflow_oid="$(git rev-parse --verify HEAD:.github/workflows/pages-production.yml)"
+          verifier_oid="$(git rev-parse --verify HEAD:scripts/verify_pages_site.py)"
+          download_test_oid="$(git rev-parse --verify HEAD:scripts/test_download_links.mjs)"
+          test -n "$docs_oid"
+          test -n "$pages_workflow_oid"
+          test -n "$production_workflow_oid"
+          test -n "$verifier_oid"
+          test -n "$download_test_oid"
           fingerprint="$(
-            {
-              git rev-parse HEAD:docs
-              git rev-parse HEAD:.github/workflows/pages.yml
-              git rev-parse HEAD:.github/workflows/pages-production.yml
-              git rev-parse HEAD:scripts/verify_pages_site.py
-            } | sha256sum | cut -d ' ' -f 1
+            printf '%s\n' \
+              "$docs_oid" \
+              "$pages_workflow_oid" \
+              "$production_workflow_oid" \
+              "$verifier_oid" \
+              "$download_test_oid" |
+              sha256sum |
+              cut -d ' ' -f 1
           )"
           test -n "$fingerprint"
           echo "fingerprint=$fingerprint" >> "$GITHUB_OUTPUT"
@@ -41,6 +54,7 @@ jobs:
       - name: Verify Pages source
         run: |
           python3 scripts/verify_pages_site.py --self-test
+          node --test scripts/test_site_js.mjs
           python3 scripts/verify_pages_site.py --stage-dir ./.pages-source --docs-dir ./docs
 
       - name: Build with Jekyll
@@ -50,7 +64,9 @@ jobs:
           destination: ./_site
 
       - name: Verify generated site
-        run: python3 scripts/verify_pages_site.py --docs-dir ./docs --site-dir ./_site
+        run: |
+          python3 scripts/verify_pages_site.py --docs-dir ./docs --site-dir ./_site
+          node scripts/test_download_links.mjs --site-dir ./_site
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
@@ -78,13 +94,26 @@ jobs:
         env:
           INPUT_FINGERPRINT: ${{ needs.build.outputs.input_fingerprint }}
         run: |
+          set -euo pipefail
+          docs_oid="$(git rev-parse --verify HEAD:docs)"
+          pages_workflow_oid="$(git rev-parse --verify HEAD:.github/workflows/pages.yml)"
+          production_workflow_oid="$(git rev-parse --verify HEAD:.github/workflows/pages-production.yml)"
+          verifier_oid="$(git rev-parse --verify HEAD:scripts/verify_pages_site.py)"
+          download_test_oid="$(git rev-parse --verify HEAD:scripts/test_download_links.mjs)"
+          test -n "$docs_oid"
+          test -n "$pages_workflow_oid"
+          test -n "$production_workflow_oid"
+          test -n "$verifier_oid"
+          test -n "$download_test_oid"
           current="$(
-            {
-              git rev-parse HEAD:docs
-              git rev-parse HEAD:.github/workflows/pages.yml
-              git rev-parse HEAD:.github/workflows/pages-production.yml
-              git rev-parse HEAD:scripts/verify_pages_site.py
-            } | sha256sum | cut -d ' ' -f 1
+            printf '%s\n' \
+              "$docs_oid" \
+              "$pages_workflow_oid" \
+              "$production_workflow_oid" \
+              "$verifier_oid" \
+              "$download_test_oid" |
+              sha256sum |
+              cut -d ' ' -f 1
           )"
           test -n "$current"
           if [[ "$current" = "$INPUT_FINGERPRINT" ]]; then

@@ -74,16 +74,27 @@ TRAINER_DOCS = {
     "teaching-guide.md", "teaching-guide.zh-TW.md",
     "demo-environment.md", "demo-environment.zh-TW.md",
 }
-AUTHORIZED_FILES = (
-    "Employee-Leave-and-Benefits-Guide.pdf", "Mega-Sale-FAQ.docx",
-    "Mega-Sale-Playbook.pdf", "Store-Execution-Guide.docx",
-)
-AUTHORIZED_MANIFEST = "retail-authorized-assets.json"
+RETAIL_SHARED_DOWNLOADS = {
+    "Employee-Leave-and-Benefits-Guide.pdf": (
+        "standard-02-manage-topics",
+        "copilot-01-policy-agent",
+    ),
+    "Mega-Sale-FAQ.docx": (
+        CATALOG_SLUG,
+        "copilot-02-knowledge-tools-skills",
+    ),
+    "Mega-Sale-Playbook.pdf": (
+        CATALOG_SLUG,
+        "copilot-02-knowledge-tools-skills",
+    ),
+    "Store-Execution-Guide.docx": (
+        CATALOG_SLUG,
+        "copilot-02-knowledge-tools-skills",
+    ),
+}
 FROZEN_RETAIL_MANIFEST = "phase1-retail-frozen-sha256.json"
 FROZEN_ELECTRONICS_MANIFEST = "phase2-electronics-frozen-sha256.json"
 FROZEN_AUTOMOTIVE_MANIFEST = "phase3-automotive-frozen-sha256.json"
-AUTHORIZED_SOURCE = "https://github.com/kristenchan/Agent-Retail"
-AUTHORIZED_COMMIT = "8ff3780634b7e776f39360eb6f8904806a47b842"
 OPPOSITE_TERMS = {
     "zh-Hans": {"稽核": "审核", "發布": "发布", "發佈": "发布", "範本": "模板"},
     "zh-Hant": {"审核": "稽核", "发布": "發布", "模板": "範本"},
@@ -1308,33 +1319,6 @@ def validate_site(scopes: tuple[str, ...], errors: list[str]) -> tuple[dict[str,
     return pages, links
 
 
-def validate_authorized_assets() -> int:
-    manifest = json.loads(read(ROOT / "scripts" / AUTHORIZED_MANIFEST))
-    require(isinstance(manifest, dict), "invalid authorized asset manifest")
-    require(manifest.get("repository") == AUTHORIZED_SOURCE and manifest.get("source_commit") == AUTHORIZED_COMMIT,
-            "authorized asset manifest source does not match the approved upstream commit")
-    expected = {f"{locale}/{name}" for locale in LOCALES for name in AUTHORIZED_FILES}
-    entries = manifest.get("assets")
-    require(isinstance(entries, list) and len(entries) == len(expected), "manifest must have exactly 12 authorized assets")
-    hashes = {}
-    for entry in entries:
-        require(isinstance(entry, dict), "authorized asset manifest entry is not an object")
-        path = f"{entry.get('language')}/{entry.get('name')}"
-        digest = entry.get("sha256")
-        require(path in expected and path not in hashes and isinstance(digest, str)
-                and re.fullmatch(r"[a-f0-9]{64}", digest) is not None, f"invalid/duplicate manifest entry: {path}")
-        hashes[path] = digest
-    directory = DOCS / "retail" / "assets"
-    actual = {
-        path.relative_to(directory).as_posix()
-        for path in directory.rglob("*") if path.is_file() and path != directory / AUTHORIZED_MANIFEST
-    }
-    require(actual == expected, f"authorized file list differs: missing={sorted(expected - actual)}; extra={sorted(actual - expected)}")
-    mismatches = [path for path in sorted(expected) if sha256((directory / path).read_bytes()) != hashes[path]]
-    require(not mismatches, f"authorized SHA-256 mismatch: {', '.join(mismatches)}")
-    return len(actual)
-
-
 def validate_frozen_assets(manifest_name: str, phase: int, directory: str, expected_count: int) -> int:
     manifest_path = ROOT / "scripts" / manifest_name
     require(manifest_path.is_file(), f"missing {manifest_name}")
@@ -1416,10 +1400,20 @@ def check_generated_structure(bu: str) -> str:
 
 def retail_download_checks(pages: dict[str, Page], links: dict[str, set[str]], errors: list[str]) -> None:
     for asset in retail_assets():
+        if asset.path.parent.parent.name == "assets":
+            continue
         relative = asset.path.relative_to("docs").as_posix()
         page = posixpath.join(posixpath.dirname(relative), "index.md")
         if page in pages and relative not in links[page]:
             errors.append(f"{page}: missing download link to {asset.path.name}")
+    for locale in LOCALES:
+        for filename, slugs in RETAIL_SHARED_DOWNLOADS.items():
+            relative = f"retail/assets/{locale}/{filename}"
+            require((ROOT / "docs" / relative).is_file(), f"missing Retail shared download: {relative}")
+            for slug in slugs:
+                page = f"retail/{slug}/{locale}/index.md"
+                if page in pages and relative not in links[page]:
+                    errors.append(f"{page}: missing download link to {filename}")
     for locale in LOCALES:
         skill = equipment_asset(locale, SKILL_FILE)
         page = skill.relative_to("docs").with_name("index.md").as_posix()
@@ -1543,6 +1537,61 @@ def lab05_prompt_sections(text: str) -> tuple[str, ...] | None:
         end = heading.end() + next_heading.start() if next_heading else len(text)
         sections.append(text[heading.start():end])
     return tuple(sections)
+
+
+TABLE_PROMPT_HEADERS = (
+    "prompt",
+    "提示",
+    "user prompt",
+    "user question",
+    "exact question",
+    "conversation",
+)
+
+
+def validate_table_prompt_copy_contract(
+    layout: str, script: str, stylesheet: str,
+) -> None:
+    require(
+        "site.js?v=20261208-3" in layout,
+        "default layout must load the table prompt Copy enhancement script",
+    )
+    require(
+        "site.css?v=20261208-2" in layout,
+        "default layout must bust the table prompt Copy stylesheet cache",
+    )
+    script_markers = (
+        "function addTablePromptCopyButtons(",
+        "function singlePromptCode(",
+        "colSpan !== 1",
+        "rowSpan !== 1",
+        "/retail/copilot-03-workflow-automation/en",
+        "exercise-4---run-cumulative-regression-checks",
+        "clipboard.writeText",
+        "execCommand(\"copy\")",
+        "aria-live",
+        "aria-atomic",
+    )
+    for marker in script_markers:
+        require(
+            marker in script,
+            f"site.js is missing table prompt Copy contract marker: {marker}",
+        )
+    for header in TABLE_PROMPT_HEADERS:
+        require(
+            re.search(rf"['\"]{re.escape(header)}['\"]", script) is not None,
+            f"site.js is missing table prompt header: {header}",
+        )
+    for selector in (
+        ".prompt-cell-wrap",
+        ".copy-btn.table-copy-btn",
+        ".sr-only",
+        "@media (max-width: 640px)",
+    ):
+        require(
+            selector in stylesheet,
+            f"site.css is missing table prompt Copy style: {selector}",
+        )
 
 
 @dataclass(frozen=True)
@@ -2033,6 +2082,14 @@ def validate_agent_copy_contract(
 def lab_contract_checks(
     scopes: tuple[str, ...], pages: dict[str, Page], errors: list[str],
 ) -> None:
+    try:
+        validate_table_prompt_copy_contract(
+            read(DOCS / "_layouts" / "default.html"),
+            read(DOCS / "assets" / "site.js"),
+            read(DOCS / "assets" / "site.css"),
+        )
+    except (OSError, SiteError) as error:
+        errors.append(f"table prompt Copy contract: {error}")
     for bu in scopes:
         directory = BU_DIRECTORIES[bu]
         for source in sorted(page for page in pages if page.startswith(f"{directory}/")):
@@ -2659,6 +2716,75 @@ After replying `Store staff`.
         "two standalone text blocks",
     )
 
+    table_copy_layout = "\n".join(
+        (
+            "site.js?v=20261208-3",
+            "site.css?v=20261208-2",
+        )
+    )
+    table_copy_script = "\n".join(
+        (
+            "function addTablePromptCopyButtons(win, doc) {}",
+            "function singlePromptCode(cell) {}",
+            "colSpan !== 1; rowSpan !== 1;",
+            "/retail/copilot-03-workflow-automation/en",
+            "exercise-4---run-cumulative-regression-checks",
+            "nav.clipboard.writeText",
+            "doc.execCommand(\"copy\")",
+            "aria-live aria-atomic",
+            *(repr(header) for header in TABLE_PROMPT_HEADERS),
+        )
+    )
+    table_copy_styles = "\n".join(
+        (
+            ".prompt-cell-wrap {}",
+            ".copy-btn.table-copy-btn {}",
+            ".sr-only {}",
+            "@media (max-width: 640px) {}",
+        )
+    )
+    validate_table_prompt_copy_contract(
+        table_copy_layout, table_copy_script, table_copy_styles,
+    )
+    expect_site_error(
+        lambda: validate_table_prompt_copy_contract(
+            table_copy_layout.replace(
+                "site.js?v=20261208-3",
+                "site.js?v=20261208-2",
+            ),
+            table_copy_script,
+            table_copy_styles,
+        ),
+        "table prompt Copy enhancement script",
+    )
+    expect_site_error(
+        lambda: validate_table_prompt_copy_contract(
+            table_copy_layout,
+            table_copy_script.replace(repr("提示"), repr("missing header")),
+            table_copy_styles,
+        ),
+        "missing table prompt header: 提示",
+    )
+    expect_site_error(
+        lambda: validate_table_prompt_copy_contract(
+            table_copy_layout,
+            table_copy_script.replace(
+                "exercise-4---run-cumulative-regression-checks",
+                "missing-heading",
+            ),
+            table_copy_styles,
+        ),
+        "table prompt Copy contract marker",
+    )
+    expect_site_error(
+        lambda: validate_table_prompt_copy_contract(
+            table_copy_layout,
+            table_copy_script,
+            table_copy_styles.replace(".copy-btn.table-copy-btn", ".missing"),
+        ),
+        "missing table prompt Copy style",
+    )
+
     selector = "electronics-manufacturing/standard-01-create-agents/index.md"
     retail_selector = "retail/standard-01-create-agents/index.md"
     selector_site = Site(
@@ -3082,16 +3208,10 @@ def main() -> int:
         except (OSError, ValueError) as error:
             errors.append(f"{bu} frozen files: {error}")
     for bu in scopes:
-        if bu == "retail":
-            try:
-                authorized = validate_authorized_assets()
-                print(f"PASS: {bu} - {authorized} authorized SHA-256 hashes", flush=True)
-            except (OSError, ValueError) as error:
-                errors.append(f"{bu} authorized assets: {error}")
         try:
             print(check_generated_structure(bu), flush=True)
             if bu in MANUFACTURING_DOWNLOADS:
-                print(f"PASS: {bu} - 0 authorized manifest assets; all 27 files are generated", flush=True)
+                print(f"PASS: {bu} - all 27 files are generated", flush=True)
         except (OSError, ValueError) as error:
             errors.append(f"{bu} generated assets: {error}")
         try:
