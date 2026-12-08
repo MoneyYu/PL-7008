@@ -12,7 +12,15 @@ lang: en
 
 ## About this lab
 
-Continue the same **`EV Launch Operations Agent`** and add a Dataverse table with exactly 1,500 catalog rows, three operating documents, and node-level source selection. Use `PartCode` and `PlantLineCode` anchors for precise retrieval, then publish the authenticated agent to Microsoft Teams.
+Extend **EV Launch Operations Agent** with a Dataverse-backed parts catalog and combine it with operating files for precise, grounded launch answers.
+
+You learn to:
+
+- import the structured parts catalog into Dataverse and configure it as a Knowledge source;
+- combine file and Dataverse Knowledge for exact keyed lookups and supporting policy guidance;
+- scope `Create generative answers` to selected internal sources while retaining the named AIAG public source at agent level;
+- verify citations, source readiness, and honest source-failure handling instead of whole-table or unsupported responses;
+- publish and validate the authenticated agent in Microsoft Teams.
 
 - **Track:** Standard harness, Copilot Studio classic experience, module M03
 - **Official lab:** [standard-03-knowledge](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-03-knowledge.html)

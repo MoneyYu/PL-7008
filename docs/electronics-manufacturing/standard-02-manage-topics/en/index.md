@@ -12,22 +12,20 @@ lang: en
 
 ## About this lab
 
-Continue **FATP Operations Agent** from Standard 01. First switch it to Microsoft authentication and publish that security change. Then add the HR guide, precise plant entities, a reusable `Employee Plant Context` topic, and a `Plant Leave pre-check` topic with an Adaptive Card.
+Extend **FATP Operations Agent** with security-first Topics that validate plant context and apply HR rules consistently.
+
+You learn to:
+
+- manage system topics and publish the Microsoft authentication change before adding internal Knowledge;
+- create Regex and closed-list entities to validate structured user input;
+- store reusable conversation context in `Global.*` variables and isolate each request in `Topic.*` state;
+- use Topic logic and Power Fx rules to validate inputs and calculate results;
+- render the result and supporting context in an Adaptive Card.
 
 - **Track:** Standard harness, classic experience, module M02
 - **Official lab:** [standard-02-manage-topics](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-02-manage-topics.html)
 - **Estimated time:** 90–110 minutes
 - **Level:** 200; no code except copied Power Fx
-
-You learn to:
-
-- apply authentication before adding internal knowledge;
-- manage system topics;
-- create a regex entity and exact closed lists;
-- reuse conversation context while isolating each leave calculation in `Topic.*`;
-- validate `PlantCode` and `PlantLineCode` prefixes;
-- calculate the fixed Peak Shipment restriction and notice rules;
-- render a result as an Adaptive Card.
 
 ## Before you start
 

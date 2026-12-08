@@ -12,22 +12,20 @@ lang: en
 
 ## About this lab
 
-Keep **FATP Operations Agent** as the main entry point. Add two published Standard-harness specialists for active FATP cases, connect them as Copilot Studio agents, and verify routing without moving routine policy, catalog, HR, or event-writing work out of the main agent.
+Keep **FATP Operations Agent** as the main entry point and extend it with two published specialists whose active-case scopes do not overlap.
+
+You learn to:
+
+- enable **Let other agents connect to and use this one**, test each specialist independently, and **Publish** it before creating a Connected Agent connection;
+- connect each published specialist through Copilot Studio Connected Agents while preserving main-agent ownership of routine policy, records, and notifications;
+- keep **Pass conversation history to this agent** Off and allow an optional redirect only after the user explicitly says Yes;
+- compare Copilot Studio Connected Agents with remote A2A connections and choose the connected-agent model used by this lab;
+- verify connected main-agent routing in a published Microsoft Teams session after the individual specialists have passed.
 
 - **Track:** Standard harness, classic experience
 - **Estimated time:** 75–105 minutes
 - **Official references:** [Add other agents overview](https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-add-other-agents) and [Connect to an existing Copilot Studio agent](https://learn.microsoft.com/en-us/microsoft-copilot-studio/add-agent-copilot-studio-agent)
 - **Level:** 200
-
-You learn to:
-
-- create specialists with narrow, non-overlapping descriptions;
-- configure each specialist for connection, publish it, and then connect it;
-- keep conversation history out of the connected-agent call;
-- delegate an active-case checklist without delegating record writes or notifications;
-- use optional redirection only after an explicit Yes;
-- compare Copilot Studio Connected Agents with remote A2A connections;
-- run five repeatable prompt cases.
 
 ## Before you start
 

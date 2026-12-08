@@ -12,21 +12,19 @@ lang: en
 
 ## About this lab
 
-Create **FATP Operations Assistant**, the one main agent that you will keep and extend in Copilot 02–05. Add Tailwind Traders HR knowledge and one named ILO public reference, then refine the instruction that decides when to ask for role context.
+Create **FATP Operations Assistant** in the Microsoft Copilot harness as an instruction-driven agent grounded in approved HR policy and a named public source.
+
+You learn to:
+
+- author natural Instructions that distinguish internal HR policy from public labor guidance and ask for required role context;
+- add and validate the internal HR policy and the named ILO public website as Knowledge;
+- configure a Greeting message and Suggested prompts that guide learners toward supported scenarios;
+- use Preview to establish a behavior baseline, identify one clarification gap, and make one focused instruction refinement.
 
 - **Harness:** Microsoft Copilot, new Copilot Studio experience
 - **Official lab:** [Create a benefits information agent](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/01-create-benefits-agent.html)
 - **Estimated time:** 45–60 minutes
 - **Level:** 200
-
-You learn to:
-
-- create one persistent operations agent;
-- separate company policy from public labor guidance;
-- write instructions in natural operating terms;
-- use a copyable prompt set to establish behavior;
-- observe a clarification gap and make one focused instruction change;
-- preserve the agent for the remaining labs.
 
 ## One main agent for all five labs
 

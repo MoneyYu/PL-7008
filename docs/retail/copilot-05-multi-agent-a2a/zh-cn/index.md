@@ -18,14 +18,14 @@ lang: zh-Hans
 Retail Operations Assistant
 ```
 
-在同一 environment 创建两位 **Microsoft Copilot harness** specialists：
+保留 **Retail Operations Assistant** 为主 Agent，使用 Connected Agents 添加范围不重叠的 **Mega Sale Pricing & Promo Specialist** 和 **VIP & Customer Care Specialist**。
 
-| Specialist | Active-case ownership |
-|---|---|
-| **Mega Sale Pricing & Promo Specialist** | checkout pricing、coupon、price label、lower price |
-| **VIP & Customer Care Specialist** | active VIP、missing points、service recovery |
+你将学会：
 
-Parent 拥有 rules / catalog、inventory、record、confirmed send；specialists 只负责 active-case intake 和 actionable escalation summary。
+- 为 active cases 编写 specialist Instructions，并保留主 Agent 对 policy、inventory、records 和 confirmed sends 的所有权；
+- 测试并 Publish 每位 specialist，再通过 Connected Agents 连接已 Publish 的版本；
+- 评估 delegation 与 no-delegation，让 active cases 正确路由，同时 policy 和主 Agent owned actions 不被错误委派；
+- Publish 已连接的主 Agent，并在 Microsoft Teams 验证 connected routing。
 
 ---
 

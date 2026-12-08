@@ -12,7 +12,15 @@ lang: zh-Hant
 
 ## 關於此 Lab
 
-延續 Lab 01 的 **`EV Launch Operations Assistant`**，建立 **1,500-row Dataverse** Inventory、唯一 **`Microsoft Dataverse > List rows`** Tool **`Get plant tooling inventory`**、四份 Operating Knowledge 與 `tooling-recommendation` Skill。驗證兩個 Plant／Station Slices，並證明 Code 不完整時 Dataverse 呼叫次數為 0。
+延續 Lab 01 的 **EV Launch Operations Assistant**，結合 operating Knowledge、唯讀 Dataverse Tool 與封裝的 `tooling-recommendation` Skill，針對精確 plant／station inventory 提供建議。
+
+你會學到：
+
+- 加入並驗證 tooling policy 與 operating Knowledge，再用 Instructions 限定 PlantCode／StationCode 邊界，缺少資訊時要求釐清而非猜測；
+- 將結構化 inventory 匯入 Dataverse，並使用複製的 column logical names 設定唯讀 **Microsoft Dataverse > List rows** Tool；從 table picker 選取 table；若 UI 需要手動輸入，則貼上複製的 table set name；
+- 先驗證固定 OData `Custom value` filter，再改成 `Fill with AI` 處理動態 exact plant／station query；
+- 上傳封裝 Skill，透過 **Preview > Debug mode > activity trace** 驗證 activation，包括必要 code 缺少時要求釐清且不得呼叫 inventory Tool；
+- 驗證 combined-code query 可啟動 Skill、兩個 plant／station slice 會產生不同 OData filters，以及 `TW-A3-BAT-01` 與 `TW-A3 / A3-BAT-01` 回傳一致結果。
 
 - **Official lab：**[Create an equipment recommendation agent](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/02-create-equipment-agent.html)
 - **Main agent：**`EV Launch Operations Assistant`

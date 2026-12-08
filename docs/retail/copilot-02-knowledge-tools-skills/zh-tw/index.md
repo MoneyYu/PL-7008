@@ -12,18 +12,15 @@ lang: zh-Hant
 
 ## 關於本 Lab
 
-開啟 Copilot 01 保留的 **Retail Operations Assistant**；不要建立新 Agent。
+延續 Copilot 01 的 **Retail Operations Assistant**，結合受控 Store Equipment Knowledge、唯讀 Dataverse Tool 與封裝的 `store-equipment-recommendation` Skill。
 
-本 Lab 加入：
+你會學到：
 
-- `Store-Equipment-Inventory.csv` 的 **1,500 筆** Dataverse 資料
-- `EQ-0001`-`EQ-1500`
-- 50 個 `S101`-`S150` 門市切片，每店 30 筆不重複品項／規格
-- Store Equipment policy、三份授權 Mega Sale 文件
-- **Microsoft Dataverse** > **List rows**，Tool 名稱 `Get store equipment inventory`
-- `store-equipment-recommendation` Skill
-
-Server-side query 必須先取得有效 `StoreCode`；缺少代碼時只詢問，不呼叫 Dataverse。
+- 加入並驗證 Store Equipment policy 與 operating Knowledge，再用 Instructions 限定 StoreCode 邊界，遇到缺少或不一致資訊時要求釐清而非猜測；
+- 將結構化 inventory 匯入 Dataverse，並使用複製的 column logical names 設定唯讀 **Microsoft Dataverse > List rows** Tool `Get store equipment inventory`；從 table picker 選取 table；若 UI 需要手動輸入，則貼上複製的 table set name；
+- 先驗證固定 OData `Custom value` filter，再改成 `Fill with AI` 處理動態 exact-store query；
+- 上傳封裝 Skill，設定缺少／無效 StoreCode guardrails，再透過 **Preview > Debug mode > activity trace** 驗證行為；本 Lab 明確驗證缺碼時不得呼叫 Tool；
+- 測試 narrow 與 broad prompts；只有 broad prompt 未觸發 Skill 時，才只 **Replace** 其 activation `description:`，並重跑測試。
 
 - **軌道：**Microsoft Copilot harness、New experience
 - **官方 Lab：**[Create an equipment recommendation agent](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/02-create-equipment-agent.html)

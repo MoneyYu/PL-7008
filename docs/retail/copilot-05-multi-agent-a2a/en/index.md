@@ -18,30 +18,18 @@ Keep the single parent agent:
 Retail Operations Assistant
 ```
 
-Create exactly two published **Microsoft Copilot harness** specialists in the same environment:
+Keep **Retail Operations Assistant** as the main agent and use Connected Agents to add the non-overlapping **Mega Sale Pricing & Promo Specialist** and **VIP & Customer Care Specialist**.
 
-| Specialist | Active-case ownership |
-|---|---|
-| **Mega Sale Pricing & Promo Specialist** | Current checkout-pricing, coupon, price-label, and lower-price cases; immediate checks plus an actionable escalation handoff |
-| **VIP & Customer Care Specialist** | Current VIP, customer-care, and missing-points cases; 48-hour intake plus an actionable service-recovery handoff |
+You learn to:
 
-The parent agent remains the owner of policy and rule answers, catalog/product knowledge, inventory queries, records, and confirmed sends. The two specialists own only active-case intake and escalation summaries. They do not send, post, write, change points, apply discounts, or reserve inventory.
+- author specialists for active cases while the main agent retains policy, inventory, records, and confirmed sends;
+- publish each tested specialist and connect the published versions through Connected Agents;
+- evaluate delegation versus no-delegation so active cases route correctly while policy and main-owned actions remain on the parent;
+- publish the connected main agent and validate connected routing in Microsoft Teams.
 
 - **Track:** Microsoft Copilot harness, New experience
 - **Estimated time:** 90-120 minutes
 - **Level:** 200
-
-You will:
-
-- Create two lightweight specialists
-- Publish each specialist before connecting it
-- Enable **Allow other agents to connect**
-- Route only active cases to the correct specialist
-- Use the parent for pure policy and same-keyword questions
-- Test five prompt classes and a combined two-specialist case
-- Rerun both unchanged Lab 04 test sets
-- Add two positive delegation `Capability use` tests and one no-delegation Classification plus **Preview > Debug mode > activity trace** test
-- Publish the connected parent and complete final cleanup
 
 ---
 

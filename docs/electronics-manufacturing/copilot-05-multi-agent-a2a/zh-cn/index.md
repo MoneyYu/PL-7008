@@ -12,7 +12,14 @@ lang: zh-Hans
 
 ## 关于本实验
 
-保留 **FATP Operations Assistant** 为唯一主入口。创建两位只处理活动个案 checklist/升级窗口的 Specialist，分别测试并**先 Publish**，再连接到主 Agent。完成五个 routing prompt、Lab 04 回归、delegation evaluation、Teams 验证和精确 ID cleanup。
+保留 **FATP Operations Assistant** 为主 Agent，通过 Connected Agents 添加 **Yield & Quality Escalation Specialist** 和 **ESD & Plant Safety Specialist**，分别处理狭义 active case。
+
+你将学会：
+
+- 创建不重叠的 specialist scopes 与 Instructions，同时让 policy、inventory、records 和确认后的 send 仍由主 Agent 负责；
+- 分别测试并 Publish specialist，再通过 Connected Agents 连接，但不转移 action Tools 或数据所有权；
+- 评估何时应委派给一位或两位 specialists，以及何时由主 Agent 直接处理 policy/inventory；
+- Publish 已连接的主 Agent，并在 Microsoft Teams 验证 routing 与保留的主 Agent 行为。
 
 - **预计时间：**90–120 分钟
 - **官方参考：**[Add and connect other agents](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/authoring-add-other-agents)、[Add a connected agent](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/add-agent-connected)

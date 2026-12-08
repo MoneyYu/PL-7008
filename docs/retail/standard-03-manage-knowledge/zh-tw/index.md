@@ -12,13 +12,7 @@ lang: zh-Hant
 
 ## 關於本 Lab
 
-繼續使用 Standard 01 建立的 **Mega Sale Operations Agent**。Standard 02 已加入 authentication、HR policy 與 leave pre-check；本 Lab 再加入：
-
-- 1,500 筆 `Mega-Sale-Product-Catalog.csv` Dataverse 資料表
-- 3 份授權 Retail 文件
-- 精準 SKU 與 product-name grounding
-- selected-source **Create generative answers** node
-- Microsoft Teams 發佈與驗證
+擴充保留的 **Mega Sale Operations Agent**（`megasaleops`），加入 Dataverse product catalog，並與 Retail documents 結合以提供 grounded answers。
 
 Agent 身分保持：
 
@@ -26,6 +20,14 @@ Agent 身分保持：
 Name: Mega Sale Operations Agent
 Schema name: megasaleops
 ```
+
+你會學到：
+
+- 將結構化 Retail catalog 匯入 Dataverse，並設定為 Knowledge source；
+- 結合 file 與 Dataverse Knowledge，執行精確 keyed product lookup 與 operating guidance；
+- 設定 `Create generative answers` 只搜尋 selected internal sources，同時保留 agent-level GOV.UK source 的適用路由；
+- 驗證 citations、source readiness 與精確 failure behavior，而不是過度廣泛或無依據的 catalog 回覆；
+- Publish 至 Microsoft Teams 並驗證 Agent。
 
 - **軌道：**Standard harness、Classic Experience，M03
 - **官方 Lab：**[standard-03-knowledge](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-03-knowledge.html)

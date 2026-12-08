@@ -12,21 +12,19 @@ lang: zh-Hans
 
 ## 关于本实验
 
-创建 **FATP Operations Assistant**。这是同一个将持续扩展到 Copilot 05 的主 Agent。加入 Tailwind Traders HR 知识和指定 ILO 公开参考，再调整缺少角色信息时的澄清行为。
+在 Microsoft Copilot harness 中创建 **FATP Operations Assistant**，用获准的 HR policy 和指定公开来源进行 grounding，并由 Instructions 驱动回答。
+
+你将学会：
+
+- 编写自然的 Instructions，区分内部 HR policy 与公开劳动信息，并在应用角色相关规则前获取必要上下文；
+- 添加并验证内部 HR policy 与指定 ILO public website Knowledge；
+- 配置 Greeting message 和 Suggested prompts，引导用户进入受支持的场景；
+- 使用 Preview 建立行为基线、发现一个澄清缺口，并完成一次聚焦的 instruction refinement。
 
 - **Harness：**Microsoft Copilot，Copilot Studio 新版体验
 - **官方实验：**[Create a benefits information agent](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/01-create-benefits-agent.html)
 - **预计时间：**45–60 分钟
 - **等级：**200
-
-你将学习：
-
-- 创建一个持续累积能力的 operations agent；
-- 区分公司政策与公开劳动信息；
-- 用自然运营语句编写 Instructions；
-- 使用可复制 prompt set 建立基准；
-- 观察澄清缺口并完成单点修正；
-- 保留 Agent 给后续实验使用。
 
 ## 五个实验共用一个主 Agent
 

@@ -12,22 +12,20 @@ lang: zh-Hans
 
 ## 关于本实验
 
-继续使用 **FATP Operations Agent**。将 `FATP-Line-Catalog.csv` 导入 Dataverse 1,500 行表，添加 Peak Ramp operations sources，限制一个 `Create generative answers` node 的来源，最后发布到 Microsoft Teams。
+扩展 **FATP Operations Agent**，添加 Dataverse 结构化 catalog，并与 file Knowledge 结合以提供准确且 grounded 的 operating answers。
+
+你将学会：
+
+- 将结构化 catalog 导入 Dataverse，并将其设为 Knowledge source；
+- 结合 file 与 Dataverse Knowledge，执行准确 keyed lookup 和支持性的 policy 回答；
+- 让 `Create generative answers` node 只使用预期 internal sources，同时保留指定 NIST source 供 agent-level 使用；
+- 验证 citations 和 source failure 的诚实回复，而不是 whole-table 或无依据答案；
+- Publish 到 Microsoft Teams 并验证完整 Agent 行为。
 
 - **轨道：**Standard harness、classic experience，模块 M03
 - **官方实验：**[standard-03-knowledge](https://microsoftlearning.github.io/mslearn-copilotstudio/Instructions/Labs/standard-03-knowledge.html)
 - **预计时间：**90–120 分钟
 - **级别：**200，无需编写代码
-
-你将学会：
-
-- 验证准确的 1,500 行 source contract。
-- 用 unique primary name 将 CSV 导入 Dataverse。
-- 区分 unique `CatalogSKU` 与重复的 `PlantLineCode`。
-- 使用 anchor lookups，而不是列出 whole table 或低置信度 top-k 结果。
-- 限制单个 generative node 的来源。
-- 让 internal node 排除公开 NIST source，同时保留 Agent-level 使用。
-- 发布到 Teams 并测试。
 
 ## 开始之前
 
