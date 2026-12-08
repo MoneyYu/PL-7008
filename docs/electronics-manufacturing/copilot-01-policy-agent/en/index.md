@@ -237,16 +237,18 @@ The answer should not infer the user's role. Record the actual behavior before c
 
 ### Task 6.2 - Make one focused refinement
 
-Append this natural instruction:
+Open **Instructions**, move to the end of the last item under `# HR operations`, press
+**Enter** to create a new bullet, and paste this single line without adding another `- `:
 
 ```text
-When an answer depends on Production Line versus Office/R&D and the role is not
-already established in the conversation, ask "Are you Production Line or Office/R&D?"
-Do not guess. For Office/R&D inside 12-21 October, ask whether the employee supports
-Peak Shipment Week before selecting the approver.
+When an answer depends on Production Line versus Office/R&D and the role is not already established in the conversation, ask "Are you Production Line or Office/R&D?" Do not guess. For Office/R&D inside 12-21 October, ask whether the employee supports Peak Shipment Week before selecting the approver.
 ```
 
-Save, start a new Preview, and repeat the same prompt.
+Select **Save**, start a new Preview, and repeat the same prompt:
+
+```text
+Can I take annual leave from 18 to 19 October?
+```
 
 1. It first asks for the role.
 2. `Production Line` leads to the Plant Manager + HR path.

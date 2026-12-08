@@ -237,16 +237,18 @@ Agent 不應自行假設角色。先記錄原始行為。
 
 ### 任務 6.2 - 追加一條聚焦指示
 
-追加：
+開啟 **Instructions**，移到 `# HR operations` 區段最後一個項目尾端，按 **Enter**
+建立新 bullet，貼上以下單行內容，不要再加 `- `：
 
 ```text
-When an answer depends on Production Line versus Office/R&D and the role is not
-already established in the conversation, ask "Are you Production Line or Office/R&D?"
-Do not guess. For Office/R&D inside 12-21 October, ask whether the employee supports
-Peak Shipment Week before selecting the approver.
+當回答取決於使用者是 Production Line 還是 Office/R&D，且對話中尚未確認時，詢問「你是 Production Line 還是 Office/R&D？」不要猜測。若使用者是 12-21 October 期間的 Office/R&D，請在決定核准者前先詢問是否支援 Peak Shipment Week。
 ```
 
-儲存、開新 Preview，再送同一題。
+選取 **Save**，開啟全新的 **Preview**，再送同一題：
+
+```text
+我可以在 10 月 18-19 日請 annual leave 嗎？
+```
 
 1. 先問角色。
 2. `Production Line` 套用 Plant Manager + HR。

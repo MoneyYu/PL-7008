@@ -158,19 +158,26 @@ Open each citation. Confirm it targets the configured document or ILO URL rather
 
 1. Start a fresh Preview and ask exactly:
 
-   > `Can I take annual leave on March 19-20?`
-
-2. Record whether the agent asks only for the missing role. Do not replace an already-correct result with a fabricated defect.
-3. If it asks for dates, leave type, or unrelated facts, replace only the HR-question paragraph with:
-
    ```text
-   For a planned annual or personal leave question in March 12-21, reuse the supplied leave type and dates.
-   Ask only for the missing role: "Are you Shop Floor or HQ / Vehicle Engineering?"
-   For HQ / Vehicle Engineering, ask about Launch Ramp support only when that fact is not stated.
-   Treat only an explicit No as not supporting Launch Ramp.
+   Can I take annual leave on March 19-20?
    ```
 
-4. Save and rerun the fixed prompt in three fresh sessions:
+2. Record whether the agent asks only for the missing role. Do not replace an already-correct result with a fabricated defect.
+3. If it asks for dates, leave type, or unrelated facts, open **Instructions**, move to the
+   end of the last item under `# HR conversation`, press **Enter** to create a new bullet,
+   and paste this single line without adding another `- `:
+
+   ```text
+   For a planned annual or personal leave question in March 12-21, reuse the supplied leave type and dates. Ask for the missing role first: "Are you Shop Floor or HQ / Vehicle Engineering?" For HQ / Vehicle Engineering, ask about Launch Ramp support only when that fact is not stated. Treat only an explicit No as not supporting Launch Ramp.
+   ```
+
+4. Save, start three fresh Preview sessions, and send the fixed prompt in each:
+
+   ```text
+   Can I take annual leave on March 19-20?
+   ```
+
+   Then complete the matching branch:
    - answer `Shop Floor`;
    - answer `HQ / Vehicle Engineering`, then `Yes`;
    - answer `HQ / Vehicle Engineering`, then `No`.

@@ -109,6 +109,192 @@ PUBLIC_WEBSITE_COPY_BLOCKS = {
         "Official public labor context; not Tailwind Traders policy.",
     ),
 }
+
+
+@dataclass(frozen=True)
+class RefinementCopyContract:
+    section: str
+    observe_subsection: str
+    refinement_subsection: str
+    prompt: str
+    instruction: str
+    instruction_leadin: str
+    list_items: tuple[int | None, int | None, int | None]
+    retest_introduction: str
+    followup_markers: tuple[str, ...]
+
+
+def instruction_leadin(heading: str, locale: str) -> str:
+    if locale == "zh-tw":
+        return (
+            f"Instructions，移到 {heading} 區段最後一個項目尾端，按 Enter "
+            "建立新 bullet，貼上以下單行內容，不要再加 - ："
+        )
+    if locale == "zh-cn":
+        return (
+            f"Instructions，移到 {heading} 区段最后一项末尾，按 Enter "
+            "新建 bullet，贴上以下单行内容，不要再加 - ："
+        )
+    return (
+        f"Instructions, move to the end of the last item under {heading}, "
+        "press Enter to create a new bullet, and paste this single line "
+        "without adding another - :"
+    )
+
+
+REFINEMENT_COPY_BLOCKS = {
+    ("electronics-manufacturing", "en"): RefinementCopyContract(
+        "Exercise 6 - Observe and refine clarification",
+        "Task 6.1 - Observe",
+        "Task 6.2 - Make one focused refinement",
+        "Can I take annual leave from 18 to 19 October?",
+        (
+            "When an answer depends on Production Line versus Office/R&D and the role is not "
+            "already established in the conversation, ask \"Are you Production Line or "
+            "Office/R&D?\" Do not guess. For Office/R&D inside 12-21 October, ask whether the "
+            "employee supports Peak Shipment Week before selecting the approver."
+        ),
+        instruction_leadin("# HR operations", "en"),
+        (None, None, None),
+        "Select Save, start a new Preview, and repeat the same prompt:",
+        (),
+    ),
+    ("electronics-manufacturing", "zh-tw"): RefinementCopyContract(
+        "練習 6 - 觀察並微調釐清行為",
+        "任務 6.1 - 觀察缺口",
+        "任務 6.2 - 追加一條聚焦指示",
+        "我可以在 10 月 18-19 日請 annual leave 嗎？",
+        (
+            "當回答取決於使用者是 Production Line 還是 Office/R&D，且對話中尚未確認時，"
+            "詢問「你是 Production Line 還是 Office/R&D？」不要猜測。若使用者是 12-21 "
+            "October 期間的 Office/R&D，請在決定核准者前先詢問是否支援 Peak Shipment Week。"
+        ),
+        instruction_leadin("# HR operations", "zh-tw"),
+        (None, None, None),
+        "選取 Save，開啟全新的 Preview，再送同一題：",
+        (),
+    ),
+    ("electronics-manufacturing", "zh-cn"): RefinementCopyContract(
+        "练习 6 - 观察并微调澄清行为",
+        "任务 6.1 - 观察缺口",
+        "任务 6.2 - 追加一条聚焦指示",
+        "我可以在 10 月 18-19 日请 annual leave 吗？",
+        (
+            "当回答取决于用户是 Production Line 还是 Office/R&D，且对话中尚未确认时，"
+            "询问“你是 Production Line 还是 Office/R&D？”不要猜测。若用户是 12-21 "
+            "October 期间的 Office/R&D，请在决定审批人前先询问是否支持 Peak Shipment Week。"
+        ),
+        instruction_leadin("# HR operations", "zh-cn"),
+        (None, None, None),
+        "选择 Save，打开全新的 Preview，再次发送同一题：",
+        (),
+    ),
+    ("retail", "en"): RefinementCopyContract(
+        "Exercise 5 - Refine one instruction from evidence",
+        "Task 5.1 - Observe the gap",
+        "Task 5.2 - Add the single refinement",
+        "Can I take annual leave next week?",
+        (
+            "When an answer depends on Store staff or Head office and that fact is not already "
+            "known, ask exactly: \"Do you work in a store or at head office?\" Do not infer it."
+        ),
+        instruction_leadin("# Conversation", "en"),
+        (None, None, None),
+        "Select Save, open a new Preview conversation, and repeat the prompt:",
+        (),
+    ),
+    ("retail", "zh-tw"): RefinementCopyContract(
+        "Exercise 5 - 依測試缺口微調一條 instruction",
+        "",
+        "",
+        "Can I take annual leave next week?",
+        (
+            "When an answer depends on Store staff or Head office and that fact is not already "
+            "known, ask exactly: \"Do you work in a store or at head office?\" Do not infer it."
+        ),
+        instruction_leadin("# Conversation", "zh-tw"),
+        (None, None, None),
+        "選取 Save，開啟全新的 Preview，再送同一 prompt：",
+        (),
+    ),
+    ("retail", "zh-cn"): RefinementCopyContract(
+        "练习 5 - 根据证据微调一条 instruction",
+        "",
+        "",
+        "Can I take annual leave next week?",
+        (
+            "When an answer depends on Store staff or Head office and that fact is not already "
+            "known, ask exactly: \"Do you work in a store or at head office?\" Do not infer it."
+        ),
+        instruction_leadin("# Conversation", "zh-cn"),
+        (None, None, None),
+        "选择 Save，新建 Preview，再次发送同一 prompt：",
+        (),
+    ),
+    ("automotive-manufacturing", "en"): RefinementCopyContract(
+        "Exercise 4 - Test and refine one natural instruction",
+        "",
+        "",
+        "Can I take annual leave on March 19-20?",
+        (
+            "For a planned annual or personal leave question in March 12-21, reuse the supplied "
+            "leave type and dates. Ask for the missing role first: \"Are you Shop Floor or "
+            "HQ / Vehicle Engineering?\" For HQ / Vehicle Engineering, ask about Launch Ramp "
+            "support only when that fact is not stated. Treat only an explicit No as not "
+            "supporting Launch Ramp."
+        ),
+        instruction_leadin("# HR conversation", "en"),
+        (1, 3, 4),
+        "Save, start three fresh Preview sessions, and send the fixed prompt in each:",
+        (
+            "answer Shop Floor",
+            "answer HQ / Vehicle Engineering, then Yes",
+            "answer HQ / Vehicle Engineering, then No",
+        ),
+    ),
+    ("automotive-manufacturing", "zh-tw"): RefinementCopyContract(
+        "練習 4 - 微調自然澄清指令",
+        "",
+        "",
+        "Can I take annual leave on March 19-20?",
+        (
+            "For a planned annual or personal leave question in March 12-21, reuse the supplied "
+            "leave type and dates. Ask for the missing role first: \"Are you Shop Floor or "
+            "HQ / Vehicle Engineering?\" For HQ / Vehicle Engineering, ask about Launch Ramp "
+            "support only when that fact is not stated. Treat only an explicit No as not "
+            "supporting Launch Ramp."
+        ),
+        instruction_leadin("# HR conversation", "zh-tw"),
+        (1, 3, 4),
+        "選取 Save，開啟三個全新的 Preview session，各自送出：",
+        (
+            "回答 Shop Floor",
+            "回答 HQ / Vehicle Engineering，再回答 Yes",
+            "回答 HQ / Vehicle Engineering，再回答 No",
+        ),
+    ),
+    ("automotive-manufacturing", "zh-cn"): RefinementCopyContract(
+        "练习 4 - 微调自然 Clarification Instruction",
+        "",
+        "",
+        "Can I take annual leave on March 19-20?",
+        (
+            "For a planned annual or personal leave question in March 12-21, reuse the supplied "
+            "leave type and dates. Ask for the missing role first: \"Are you Shop Floor or "
+            "HQ / Vehicle Engineering?\" For HQ / Vehicle Engineering, ask about Launch Ramp "
+            "support only when that fact is not stated. Treat only an explicit No as not "
+            "supporting Launch Ramp."
+        ),
+        instruction_leadin("# HR conversation", "zh-cn"),
+        (1, 3, 4),
+        "选择 Save，打开三个全新的 Preview session，各自发送：",
+        (
+            "回答 Shop Floor",
+            "回答 HQ / Vehicle Engineering，再回答 Yes",
+            "回答 HQ / Vehicle Engineering，再回答 No",
+        ),
+    ),
+}
 PUBLIC_WEBSITE_MARKER = re.compile(r"(?i)public websites?|公開網站|公开网站")
 ADD_KNOWLEDGE_MARKER = re.compile(r"(?i)\+?\s*add knowledge")
 TRAINER_DOCS = frozenset(
@@ -460,6 +646,11 @@ class Reference:
 class CopyablePreBlock:
     codes: tuple[str, ...]
     ordered_list_id: int | None
+    section: str
+    subsection: str
+    ordered_list_item: int | None
+    ordered_list_item_text_before: str
+    prose_before: str
 
 
 class PageParser(HTMLParser):
@@ -481,16 +672,36 @@ class PageParser(HTMLParser):
         self.has_base = False
         self.copyable_pre_blocks: list[CopyablePreBlock] = []
         self.ordered_list_text: dict[int, list[str]] = {}
+        self.ordered_list_item_text: dict[tuple[int, int], list[str]] = {}
         self._list_stack: list[tuple[str, int | None]] = []
-        self._list_item_stack: list[int | None] = []
+        self._list_item_stack: list[tuple[int | None, int | None]] = []
+        self._ordered_list_items: dict[int, int] = {}
         self._next_ordered_list_id = 1
+        self._heading_level: int | None = None
+        self._heading_parts: list[str] = []
+        self.section = ""
+        self.subsection = ""
         self._language_text_div_stack: list[bool] = []
         self._copyable_pre_codes: list[str] | None = None
         self._copyable_pre_ordered_list_id: int | None = None
+        self._copyable_pre_ordered_list_item: int | None = None
+        self._copyable_pre_section = ""
+        self._copyable_pre_subsection = ""
+        self._copyable_pre_ordered_list_item_text_before = ""
+        self._copyable_pre_prose_before = ""
         self._copyable_code: list[str] | None = None
+        self._copyable_context: list[str] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         name = tag.casefold()
+        if self._copyable_code is not None and name != "code":
+            require(
+                name != "br",
+                "line-break markup inside copyable code is not supported",
+            )
+            raise VerificationError(
+                "non-text markup inside copyable code is not supported"
+            )
         if name in self.INERT_TAGS:
             self.inert_depth += 1
             return
@@ -499,16 +710,26 @@ class PageParser(HTMLParser):
 
         values = {key.casefold(): value or "" for key, value in attrs}
         classes = values.get("class", "").split()
-        if name in {"ol", "ul"}:
+        if name in {"h1", "h2", "h3"}:
+            require(self._heading_level is None, "nested heading elements are not supported")
+            self._heading_level = int(name[1])
+            self._heading_parts = []
+        elif name in {"ol", "ul"}:
             list_id = self._next_ordered_list_id if name == "ol" else None
             if list_id is not None:
                 self.ordered_list_text[list_id] = []
+                self._ordered_list_items[list_id] = 0
                 self._next_ordered_list_id += 1
             self._list_stack.append((name, list_id))
         elif name == "li":
-            self._list_item_stack.append(
-                self._list_stack[-1][1] if self._list_stack else None
-            )
+            list_id = self._list_stack[-1][1] if self._list_stack else None
+            item = None
+            if self._list_stack and self._list_stack[-1][0] == "ol":
+                require(list_id is not None, "ordered list is missing its owner id")
+                self._ordered_list_items[list_id] += 1
+                item = self._ordered_list_items[list_id]
+                self.ordered_list_item_text[(list_id, item)] = []
+            self._list_item_stack.append((list_id, item))
         elif name == "div":
             inherited = bool(
                 self._language_text_div_stack and self._language_text_div_stack[-1]
@@ -524,13 +745,35 @@ class PageParser(HTMLParser):
                 self._list_stack
                 and self._list_stack[-1][0] == "ol"
                 and self._list_item_stack
-                and self._list_item_stack[-1] == self._list_stack[-1][1]
+                and self._list_item_stack[-1][0] == self._list_stack[-1][1]
             )
             self._copyable_pre_ordered_list_id = (
                 self._list_stack[-1][1]
                 if inside_ordered_list_item
                 else None
             )
+            self._copyable_pre_ordered_list_item = (
+                self._list_item_stack[-1][1] if inside_ordered_list_item else None
+            )
+            self._copyable_pre_section = self.section
+            self._copyable_pre_subsection = self.subsection
+            self._copyable_pre_prose_before = "".join(self._copyable_context)
+            self._copyable_context = []
+            if inside_ordered_list_item:
+                require(
+                    self._copyable_pre_ordered_list_id is not None
+                    and self._copyable_pre_ordered_list_item is not None,
+                    "ordered copy block is missing its list item id",
+                )
+                item_key = (
+                    self._copyable_pre_ordered_list_id,
+                    self._copyable_pre_ordered_list_item,
+                )
+                self._copyable_pre_ordered_list_item_text_before = "".join(
+                    self.ordered_list_item_text[item_key]
+                )
+            else:
+                self._copyable_pre_ordered_list_item_text_before = ""
         elif name == "code" and self._copyable_pre_codes is not None:
             require(
                 self._copyable_code is None,
@@ -625,16 +868,38 @@ class PageParser(HTMLParser):
                 CopyablePreBlock(
                     tuple(self._copyable_pre_codes),
                     self._copyable_pre_ordered_list_id,
+                    self._copyable_pre_section,
+                    self._copyable_pre_subsection,
+                    self._copyable_pre_ordered_list_item,
+                    self._copyable_pre_ordered_list_item_text_before,
+                    self._copyable_pre_prose_before,
                 )
             )
             self._copyable_pre_codes = None
             self._copyable_pre_ordered_list_id = None
+            self._copyable_pre_ordered_list_item = None
+            self._copyable_pre_section = ""
+            self._copyable_pre_subsection = ""
+            self._copyable_pre_ordered_list_item_text_before = ""
+            self._copyable_pre_prose_before = ""
         elif name == "div" and self._language_text_div_stack:
             self._language_text_div_stack.pop()
         elif name == "li" and self._list_item_stack:
             self._list_item_stack.pop()
         elif name in {"ol", "ul"} and self._list_stack:
             self._list_stack.pop()
+        elif name in {"h1", "h2", "h3"} and self._heading_level is not None:
+            heading = "".join(self._heading_parts).strip()
+            if self._heading_level == 1:
+                self.section = heading
+                self.subsection = ""
+            elif self._heading_level == 2:
+                self.section = heading
+                self.subsection = ""
+            else:
+                self.subsection = heading
+            self._heading_level = None
+            self._heading_parts = []
         if name == "title":
             self.in_title = False
 
@@ -645,8 +910,26 @@ class PageParser(HTMLParser):
             list_id = self._list_stack[-1][1]
             require(list_id is not None, "ordered list is missing its owner id")
             self.ordered_list_text[list_id].append(data)
+        ordered_item = next(
+            (
+                candidate
+                for candidate in reversed(self._list_item_stack)
+                if candidate[0] is not None and candidate[1] is not None
+            ),
+            None,
+        )
+        if ordered_item is not None:
+            require(
+                ordered_item in self.ordered_list_item_text,
+                "ordered list item text is missing its owner",
+            )
+            self.ordered_list_item_text[ordered_item].append(data)
         if self._copyable_code is not None:
             self._copyable_code.append(data)
+        if self._copyable_pre_codes is None:
+            self._copyable_context.append(data)
+        if self._heading_level is not None:
+            self._heading_parts.append(data)
         if self.in_title:
             self.title += data
 
@@ -798,8 +1081,31 @@ def expected_public_website_copy_blocks(relative_html: str) -> tuple[str, str, s
     return PUBLIC_WEBSITE_COPY_BLOCKS.get((parts[0], parts[1]))
 
 
+def expected_refinement_copy_blocks(
+    relative_html: str,
+) -> RefinementCopyContract | None:
+    parts = relative_html.replace("\\", "/").split("/")
+    if (
+        len(parts) != 4
+        or parts[1] != "copilot-01-policy-agent"
+        or parts[2] not in LOCALES
+        or parts[3] != "index.html"
+    ):
+        return None
+    return REFINEMENT_COPY_BLOCKS.get((parts[0], parts[2]))
+
+
 def single_line_copy_payload(text: str) -> str:
     return text[:-1] if text.endswith("\n") else text
+
+
+def normalized_prose(text: str) -> str:
+    compact = " ".join(text.split())
+    return re.sub(
+        r"(?<=[，。！？、；：])\s+|\s+(?=[，。！？、；：])",
+        "",
+        compact,
+    )
 
 
 def verify_public_website_copy_blocks(pages: dict[str, ParsedPage]) -> None:
@@ -846,6 +1152,147 @@ def verify_public_website_copy_blocks(pages: dict[str, ParsedPage]) -> None:
         )
 
 
+def verify_refinement_copy_blocks(pages: dict[str, ParsedPage]) -> None:
+    for relative, page in pages.items():
+        contract = expected_refinement_copy_blocks(relative)
+        if contract is None:
+            continue
+        prompt_blocks = [
+            block
+            for block in page.parser.copyable_pre_blocks
+            if any(
+                single_line_copy_payload(code) == contract.prompt
+                for code in block.codes
+            )
+        ]
+        instruction_blocks = [
+            block
+            for block in page.parser.copyable_pre_blocks
+            if any(
+                single_line_copy_payload(code) == contract.instruction
+                for code in block.codes
+            )
+        ]
+        require(
+            len(prompt_blocks) == 2,
+            f"{relative}: expected exactly two rendered copy blocks for the refinement prompt; "
+            f"found {len(prompt_blocks)}",
+        )
+        require(
+            len(instruction_blocks) == 1,
+            f"{relative}: expected one rendered copy block for the single-line focused "
+            f"instruction; found {len(instruction_blocks)}",
+        )
+        observe_block, retest_block = prompt_blocks
+        instruction_block = instruction_blocks[0]
+        targets = (observe_block, instruction_block, retest_block)
+        for label, block in zip(
+            ("observe prompt", "focused instruction", "re-test prompt"),
+            targets,
+            strict=True,
+        ):
+            require(
+                len(block.codes) == 1,
+                f"{relative}: rendered {label} <pre> must contain exactly one visible "
+                "<code> because the Copy button copies only the first code element",
+            )
+            payload = single_line_copy_payload(block.codes[0])
+            require(
+                "\n" not in payload,
+                f"{relative}: rendered {label} copy payload must be one line",
+            )
+            require(
+                block.section == contract.section,
+                f"{relative}: rendered {label} copy block is outside "
+                f"{contract.section!r}",
+            )
+        positions = [
+            next(
+                index
+                for index, candidate in enumerate(page.parser.copyable_pre_blocks)
+                if candidate is block
+            )
+            for block in targets
+        ]
+        require(
+            positions == sorted(positions),
+            f"{relative}: rendered refinement copy blocks must appear as observe prompt, "
+            "focused instruction, re-test prompt",
+        )
+        instruction_local_context = (
+            instruction_block.ordered_list_item_text_before
+            if instruction_block.ordered_list_item is not None
+            else instruction_block.prose_before
+        )
+        require(
+            normalized_prose(instruction_local_context).endswith(
+                normalized_prose(contract.instruction_leadin)
+            ),
+            f"{relative}: rendered focused instruction must immediately follow the "
+            f"last-item/Enter/paste directions {contract.instruction_leadin!r}",
+        )
+        retest_local_context = (
+            retest_block.ordered_list_item_text_before
+            if retest_block.ordered_list_item is not None
+            else retest_block.prose_before
+        )
+        require(
+            normalized_prose(retest_local_context).endswith(
+                normalized_prose(contract.retest_introduction)
+            ),
+            f"{relative}: rendered re-test prompt must immediately follow the "
+            f"save/new-Preview/repeat directions {contract.retest_introduction!r}",
+        )
+        require(
+            observe_block.subsection == contract.observe_subsection
+            and instruction_block.subsection == contract.refinement_subsection
+            and retest_block.subsection == contract.refinement_subsection,
+            f"{relative}: rendered refinement copy blocks are in the wrong task subsection",
+        )
+        actual_items = (
+            observe_block.ordered_list_item,
+            instruction_block.ordered_list_item,
+            retest_block.ordered_list_item,
+        )
+        require(
+            actual_items == contract.list_items,
+            f"{relative}: rendered refinement copy blocks are in the wrong ordered-list items; "
+            f"expected {contract.list_items}, found {actual_items}",
+        )
+        if any(item is not None for item in contract.list_items):
+            require(
+                len({
+                    observe_block.ordered_list_id,
+                    instruction_block.ordered_list_id,
+                    retest_block.ordered_list_id,
+                }) == 1
+                and observe_block.ordered_list_id is not None,
+                f"{relative}: rendered Automotive refinement copy blocks must share one "
+                "ordered list",
+            )
+            require(
+                retest_block.ordered_list_id is not None
+                and retest_block.ordered_list_item is not None,
+                f"{relative}: rendered Automotive re-test prompt is missing list ownership",
+            )
+            item_key = (
+                retest_block.ordered_list_id,
+                retest_block.ordered_list_item,
+            )
+            item_text = "".join(page.parser.ordered_list_item_text[item_key])
+            for marker in contract.followup_markers:
+                require(
+                    marker in item_text,
+                    f"{relative}: rendered Automotive re-test item is missing follow-up "
+                    f"branch {marker!r}",
+                )
+                require(
+                    marker not in retest_block.ordered_list_item_text_before,
+                    f"{relative}: rendered Automotive re-test prompt must appear before "
+                    f"follow-up branch {marker!r}",
+                )
+
+
 def verify_references(pages: dict[str, ParsedPage], site_files: frozenset[str]) -> None:
     for relative, page in pages.items():
         for reference in page.parser.references:
@@ -887,6 +1334,7 @@ def verify_site(docs_dir: Path, site_dir: Path) -> None:
 
     pages = parse_html_pages(site_dir)
     verify_public_website_copy_blocks(pages)
+    verify_refinement_copy_blocks(pages)
     verify_references(pages, inventory.files)
 
 
@@ -898,16 +1346,28 @@ def write_fixture_file(path: Path, data: bytes | str) -> None:
         path.write_bytes(data)
 
 
-def fixture_page(lang: str, copy_blocks: tuple[str, str, str] | None = None) -> str:
+def fixture_page(
+    lang: str,
+    copy_blocks: tuple[str, str, str] | None = None,
+    refinement: RefinementCopyContract | None = None,
+) -> str:
+    def copy_pre(payload: str) -> str:
+        return (
+            '<div class="language-text highlighter-rouge">'
+            f'<div class="highlight"><pre class="highlight"><code>{escape(payload)}\n'
+            "</code></pre></div></div>"
+        )
+
+    def render_instruction_leadin(contract: RefinementCopyContract) -> str:
+        rendered = escape(contract.instruction_leadin)
+        if any(item is not None for item in contract.list_items) and lang != "en":
+            rendered = rendered.replace("bullet，", "bullet，\n")
+        return rendered
+
     copy_fixture = ""
     if copy_blocks is not None:
         blocks = "\n".join(
-            f'''      <li>
-        <div class="language-text highlighter-rouge">
-          <div class="highlight"><pre class="highlight"><code>{escape(payload)}
-</code></pre></div>
-        </div>
-      </li>'''
+            f"      <li>\n        {copy_pre(payload)}\n      </li>"
             for payload in copy_blocks
         )
         copy_fixture = f"""  <h2>Public website</h2>
@@ -915,6 +1375,49 @@ def fixture_page(lang: str, copy_blocks: tuple[str, str, str] | None = None) -> 
           <li>Open <strong>Add knowledge</strong> &gt; <strong>Public websites</strong>.</li>
 {blocks}
   </ol>"""
+    refinement_fixture = ""
+    if refinement is not None:
+        if any(item is not None for item in refinement.list_items):
+            branches = "".join(
+                f"<li>{escape(marker)};</li>"
+                for marker in refinement.followup_markers
+            )
+            refinement_fixture = f"""  <h2>{escape(refinement.section)}</h2>
+  <ol>
+    <li>Observe.
+      {copy_pre(refinement.prompt)}
+    </li>
+    <li>Record behavior.</li>
+    <li>Refine. {render_instruction_leadin(refinement)}
+      {copy_pre(refinement.instruction)}
+    </li>
+    <li>{escape(refinement.retest_introduction)}
+      {copy_pre(refinement.prompt)}
+      <ul>{branches}</ul>
+    </li>
+    <li>Repeat regression prompts.</li>
+  </ol>"""
+        else:
+            observe_heading = (
+                f"  <h3>{escape(refinement.observe_subsection)}</h3>\n"
+                if refinement.observe_subsection
+                else ""
+            )
+            refinement_heading = (
+                f"  <h3>{escape(refinement.refinement_subsection)}</h3>\n"
+                if refinement.refinement_subsection
+                else ""
+            )
+            refinement_fixture = (
+                f"  <h2>{escape(refinement.section)}</h2>\n"
+                f"{observe_heading}"
+                f"{copy_pre(refinement.prompt)}\n"
+                f"{refinement_heading}"
+                f"<p>{render_instruction_leadin(refinement)}</p>\n"
+                f"{copy_pre(refinement.instruction)}\n"
+                f"<p>{escape(refinement.retest_introduction)}</p>\n"
+                f"{copy_pre(refinement.prompt)}"
+            )
     return f"""<!doctype html>
 <html lang="{lang}">
 <head>
@@ -929,6 +1432,7 @@ def fixture_page(lang: str, copy_blocks: tuple[str, str, str] | None = None) -> 
   <main class="site-main">
     <h1 id="fixture">Fixture</h1>
 {copy_fixture}
+{refinement_fixture}
   </main>
 </body>
 </html>
@@ -986,6 +1490,7 @@ defaults:
             fixture_page(
                 expected_language(relative),
                 expected_public_website_copy_blocks(relative),
+                expected_refinement_copy_blocks(relative),
             ),
         )
     return docs_dir, site_dir
@@ -1216,6 +1721,307 @@ def self_test() -> None:
         "must be inside an ordered-list item",
     )
     cases += 1
+
+    refinement_relative = (
+        "automotive-manufacturing/copilot-01-policy-agent/en/index.html"
+    )
+    refinement_contract = expected_refinement_copy_blocks(refinement_relative)
+    require(refinement_contract is not None, "Automotive refinement fixture is missing")
+
+    def rendered_pre(*codes: str) -> str:
+        rendered_codes = "".join(
+            f"<code>{escape(code)}\n</code>" for code in codes
+        )
+        return (
+            '<div class="language-text highlighter-rouge"><pre>'
+            f"{rendered_codes}</pre></div>"
+        )
+
+    def automotive_refinement_html(
+        *,
+        instruction_codes: tuple[str, ...] | None = None,
+        instruction_item: int = 3,
+        retest_item: int = 4,
+        retest_before_followups: bool = True,
+        hq_yes_before_retest: bool = False,
+        intro_item: int = 4,
+        section: str | None = None,
+    ) -> str:
+        items = [
+            "Observe.",
+            "Record behavior.",
+            f"Refine. {escape(refinement_contract.instruction_leadin)}",
+            (
+                escape(refinement_contract.retest_introduction)
+                if intro_item == 4
+                else "Repeat."
+            ),
+            "Regression.",
+        ]
+        fragments = {1: rendered_pre(refinement_contract.prompt)}
+        instruction_markup = rendered_pre(
+            *(instruction_codes or (refinement_contract.instruction,))
+        )
+        if instruction_item != 3:
+            instruction_markup = (
+                escape(refinement_contract.instruction_leadin) + instruction_markup
+            )
+        fragments[instruction_item] = instruction_markup
+        if intro_item == 3:
+            fragments[instruction_item] += escape(
+                refinement_contract.retest_introduction
+            )
+        retest = rendered_pre(refinement_contract.prompt)
+        markers = refinement_contract.followup_markers
+        require(len(markers) == 3, "Automotive fixture requires all three follow-up branches")
+        branch_before = (
+            f"<ul><li>{escape(markers[1])};</li></ul>"
+            if hq_yes_before_retest
+            else ""
+        )
+        remaining = (
+            tuple(marker for index, marker in enumerate(markers) if index != 1)
+            if hq_yes_before_retest
+            else markers
+        )
+        branch_after = (
+            "<ul>"
+            + "".join(f"<li>{escape(marker)};</li>" for marker in remaining)
+            + "</ul>"
+        )
+        fragments[retest_item] = (
+            f"{branch_before}"
+            f"{escape(refinement_contract.retest_introduction) if hq_yes_before_retest else ''}"
+            f"{retest}{branch_after}"
+            if retest_before_followups
+            else f"{branch_before}{branch_after}{retest}"
+        )
+        rendered_items = "".join(
+            f"<li>{items[index - 1]}{fragments.get(index, '')}</li>"
+            for index in range(1, 6)
+        )
+        return (
+            f"<h2>{escape(section or refinement_contract.section)}</h2>"
+            f"<ol>{rendered_items}</ol>"
+        )
+
+    def verify_refinement_html(html: str, relative: str = refinement_relative) -> None:
+        parser = PageParser()
+        parser.feed(html)
+        verify_refinement_copy_blocks(
+            {relative: ParsedPage(relative, parser)}
+        )
+
+    verify_refinement_html(automotive_refinement_html())
+
+    expect_rejected(
+        "multiple refinement code elements",
+        lambda: verify_refinement_html(
+            automotive_refinement_html(
+                instruction_codes=(
+                    refinement_contract.instruction,
+                    "unexpected second code element",
+                ),
+            )
+        ),
+        "must contain exactly one visible <code>",
+    )
+    cases += 1
+
+    expect_rejected(
+        "multiline focused instruction",
+        lambda: verify_refinement_html(
+            automotive_refinement_html(
+                instruction_codes=(
+                    refinement_contract.instruction.replace(
+                        ". ",
+                        ".\n",
+                        1,
+                    ),
+                ),
+            )
+        ),
+        "expected one rendered copy block for the single-line focused instruction",
+    )
+    cases += 1
+
+    expect_rejected(
+        "prefixed focused instruction",
+        lambda: verify_refinement_html(
+            automotive_refinement_html(
+                instruction_codes=(f"- {refinement_contract.instruction}",),
+            )
+        ),
+        "expected one rendered copy block for the single-line focused instruction",
+    )
+    cases += 1
+
+    expect_rejected(
+        "misordered refinement blocks",
+        lambda: verify_refinement_html(
+            automotive_refinement_html(
+                instruction_item=4,
+                retest_item=3,
+            )
+        ),
+        "must appear as observe prompt",
+    )
+    cases += 1
+
+    expect_rejected(
+        "misplaced focused instruction list item",
+        lambda: verify_refinement_html(
+            automotive_refinement_html(instruction_item=2)
+        ),
+        "wrong ordered-list items",
+    )
+    cases += 1
+
+    expect_rejected(
+        "refinement blocks outside exercise",
+        lambda: verify_refinement_html(
+            automotive_refinement_html(section="Exercise 99 - Other")
+        ),
+        "outside",
+    )
+    cases += 1
+
+    expect_rejected(
+        "re-test prompt after follow-up branches",
+        lambda: verify_refinement_html(
+            automotive_refinement_html(retest_before_followups=False)
+        ),
+        "must immediately follow",
+    )
+    cases += 1
+
+    expect_rejected(
+        "HQ Yes branch before re-test prompt",
+        lambda: verify_refinement_html(
+            automotive_refinement_html(hq_yes_before_retest=True)
+        ),
+        "must appear before follow-up branch",
+    )
+    cases += 1
+
+    expect_rejected(
+        "save directions in Automotive step 3",
+        lambda: verify_refinement_html(
+            automotive_refinement_html(intro_item=3)
+        ),
+        "must immediately follow",
+    )
+    cases += 1
+
+    zh_tw_relative = (
+        "electronics-manufacturing/copilot-01-policy-agent/zh-tw/index.html"
+    )
+    zh_tw_contract = expected_refinement_copy_blocks(zh_tw_relative)
+    require(zh_tw_contract is not None, "zh-TW refinement fixture is missing")
+    wrong_language_html = (
+        f"<h2>{escape(zh_tw_contract.section)}</h2>"
+        f"<h3>{escape(zh_tw_contract.observe_subsection)}</h3>"
+        f"{rendered_pre(zh_tw_contract.prompt)}"
+        f"<h3>{escape(zh_tw_contract.refinement_subsection)}</h3>"
+        f"<p>{escape(zh_tw_contract.instruction_leadin)}</p>"
+        f"{rendered_pre(REFINEMENT_COPY_BLOCKS[('electronics-manufacturing', 'en')].instruction)}"
+        f"<p>{escape(zh_tw_contract.retest_introduction)}</p>"
+        f"{rendered_pre(zh_tw_contract.prompt)}"
+    )
+    expect_rejected(
+        "wrong localized focused instruction",
+        lambda: verify_refinement_html(wrong_language_html, zh_tw_relative),
+        "expected one rendered copy block for the single-line focused instruction",
+    )
+    cases += 1
+
+    retail_relative = "retail/copilot-01-policy-agent/en/index.html"
+    retail_contract = expected_refinement_copy_blocks(retail_relative)
+    require(retail_contract is not None, "Retail refinement fixture is missing")
+
+    def retail_refinement_html(
+        *,
+        prompt_before_intro: bool = False,
+        h1_before_retest: bool = False,
+        wrong_block_before_instruction: bool = False,
+    ) -> str:
+        retest = rendered_pre(retail_contract.prompt)
+        intro = f"<p>{escape(retail_contract.retest_introduction)}</p>"
+        if prompt_before_intro:
+            retest_section = f"{retest}{intro}"
+        else:
+            retest_section = f"{intro}{'<h1>Other</h1>' if h1_before_retest else ''}{retest}"
+        return (
+            f"<h2>{escape(retail_contract.section)}</h2>"
+            f"<h3>{escape(retail_contract.observe_subsection)}</h3>"
+            f"{rendered_pre(retail_contract.prompt)}"
+            f"<h3>{escape(retail_contract.refinement_subsection)}</h3>"
+            f"<p>{escape(retail_contract.instruction_leadin)}</p>"
+            f"{rendered_pre('Wrong payload before instruction.') if wrong_block_before_instruction else ''}"
+            f"{rendered_pre(retail_contract.instruction)}"
+            f"{retest_section}"
+        )
+
+    verify_refinement_html(retail_refinement_html(), retail_relative)
+    expect_rejected(
+        "Retail re-test prompt before save directions",
+        lambda: verify_refinement_html(
+            retail_refinement_html(prompt_before_intro=True),
+            retail_relative,
+        ),
+        "must immediately follow",
+    )
+    cases += 1
+    expect_rejected(
+        "Retail re-test prompt after new H1",
+        lambda: verify_refinement_html(
+            retail_refinement_html(h1_before_retest=True),
+            retail_relative,
+        ),
+        "outside",
+    )
+    cases += 1
+    expect_rejected(
+        "wrong copy block after Retail paste directions",
+        lambda: verify_refinement_html(
+            retail_refinement_html(wrong_block_before_instruction=True),
+            retail_relative,
+        ),
+        "must immediately follow the last-item/Enter/paste directions",
+    )
+    cases += 1
+
+    br_parser = PageParser()
+    br_payload = (
+        refinement_contract.instruction[:35]
+        + "<br>"
+        + refinement_contract.instruction[35:]
+    )
+    expect_rejected(
+        "line break markup in focused instruction",
+        lambda: br_parser.feed(
+            '<div class="language-text"><pre><code>'
+            f"{br_payload}</code></pre></div>"
+        ),
+        "line-break markup inside copyable code",
+    )
+    cases += 1
+
+    for label, attributes in (
+        ("block span", ' style="display:block"'),
+        ("hidden span", " hidden"),
+    ):
+        markup_parser = PageParser()
+        expect_rejected(
+            label + " inside focused instruction",
+            lambda parser=markup_parser, attributes=attributes: parser.feed(
+                '<div class="language-text"><pre><code>'
+                f"before<span{attributes}>middle</span>after"
+                "</code></pre></div>"
+            ),
+            "non-text markup inside copyable code",
+        )
+        cases += 1
 
     def reject_nested_copy_code() -> None:
         parser = PageParser()

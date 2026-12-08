@@ -157,19 +157,26 @@ lang: zh-Hant
 
 1. 開新 Preview，固定詢問：
 
-   > `Can I take annual leave on March 19-20?`
-
-2. 記錄 Agent 是否只追問缺少的 Role。若結果已正確，不要刻意製造缺陷。
-3. 只有重問日期、Leave Type 或無關資訊時，才把 HR 對話段落改為：
-
    ```text
-   For a planned annual or personal leave question in March 12-21, reuse the supplied leave type and dates.
-   Ask only for the missing role: "Are you Shop Floor or HQ / Vehicle Engineering?"
-   For HQ / Vehicle Engineering, ask about Launch Ramp support only when that fact is not stated.
-   Treat only an explicit No as not supporting Launch Ramp.
+   Can I take annual leave on March 19-20?
    ```
 
-4. 儲存後在三個 Fresh Sessions 驗證：
+2. 記錄 Agent 是否只追問缺少的 Role。若結果已正確，不要刻意製造缺陷。
+3. 只有重問日期、Leave Type 或無關資訊時，開啟 **Instructions**，移到
+   `# HR conversation` 區段最後一個項目尾端，按 **Enter** 建立新 bullet，
+   貼上以下單行內容，不要再加 `- `：
+
+   ```text
+   For a planned annual or personal leave question in March 12-21, reuse the supplied leave type and dates. Ask for the missing role first: "Are you Shop Floor or HQ / Vehicle Engineering?" For HQ / Vehicle Engineering, ask about Launch Ramp support only when that fact is not stated. Treat only an explicit No as not supporting Launch Ramp.
+   ```
+
+4. 選取 **Save**，開啟三個全新的 Preview session，各自送出：
+
+   ```text
+   Can I take annual leave on March 19-20?
+   ```
+
+   再分別完成對應分支：
    - 回答 `Shop Floor`；
    - 回答 `HQ / Vehicle Engineering`，再回答 `Yes`；
    - 回答 `HQ / Vehicle Engineering`，再回答 `No`。

@@ -157,19 +157,29 @@ lang: zh-Hans
 
 1. 打开新 Preview，固定询问：
 
-   > `Can I take annual leave on March 19-20?`
-
-2. 记录 Agent 是否只追问缺失的 Role。结果已正确时不要制造缺陷。
-3. 仅当它重复询问日期、Leave Type 或无关信息时，改为：
-
    ```text
-   For a planned annual or personal leave question in March 12-21, reuse the supplied leave type and dates.
-   Ask only for the missing role: "Are you Shop Floor or HQ / Vehicle Engineering?"
-   For HQ / Vehicle Engineering, ask about Launch Ramp support only when that fact is not stated.
-   Treat only an explicit No as not supporting Launch Ramp.
+   Can I take annual leave on March 19-20?
    ```
 
-4. 保存后在三个 Fresh Sessions 验证 `Shop Floor`、`HQ / Vehicle Engineering + Yes`、`HQ / Vehicle Engineering + No`。
+2. 记录 Agent 是否只追问缺失的 Role。结果已正确时不要制造缺陷。
+3. 仅当它重复询问日期、Leave Type 或无关信息时，打开 **Instructions**，移到
+   `# HR conversation` 区段最后一项末尾，按 **Enter** 新建 bullet，
+   贴上以下单行内容，不要再加 `- `：
+
+   ```text
+   For a planned annual or personal leave question in March 12-21, reuse the supplied leave type and dates. Ask for the missing role first: "Are you Shop Floor or HQ / Vehicle Engineering?" For HQ / Vehicle Engineering, ask about Launch Ramp support only when that fact is not stated. Treat only an explicit No as not supporting Launch Ramp.
+   ```
+
+4. 选择 **Save**，打开三个全新的 Preview session，各自发送：
+
+   ```text
+   Can I take annual leave on March 19-20?
+   ```
+
+   再分别完成对应分支：
+   - 回答 `Shop Floor`；
+   - 回答 `HQ / Vehicle Engineering`，再回答 `Yes`；
+   - 回答 `HQ / Vehicle Engineering`，再回答 `No`。
 5. 重新测试 Marriage Leave 与 ILO。
 
 ## Carry-forward Check

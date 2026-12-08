@@ -196,13 +196,21 @@ Where do I submit a leave request?
 Can I take annual leave next week?
 ```
 
-记录 Agent 是否猜测工作组或未询问决定审批路径的 context，然后附加：
+记录 Agent 是否猜测工作组或未询问决定审批路径的 context。打开
+**Instructions**，移到 `# Conversation` 区段最后一项末尾，按 **Enter**
+新建 bullet，贴上以下单行内容，不要再加 `- `：
 
 ```text
 When an answer depends on Store staff or Head office and that fact is not already known, ask exactly: "Do you work in a store or at head office?" Do not infer it.
 ```
 
-保存后新建 Preview，重复 prompt，再回答 `Store staff`。确认 Agent 使用 Store staff restriction 规则并引用 HR guide。
+选择 **Save**，新建 Preview，再次发送同一 prompt：
+
+```text
+Can I take annual leave next week?
+```
+
+发送后再回答 `Store staff`。确认 Agent 使用 Store staff restriction 规则并引用 HR guide。
 
 ---
 

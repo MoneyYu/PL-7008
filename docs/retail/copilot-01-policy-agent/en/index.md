@@ -224,13 +224,20 @@ Record whether the agent guesses the employee's work group or fails to ask for t
 
 ### Task 5.2 - Add the single refinement
 
-Append:
+Open **Instructions**, move to the end of the last item under `# Conversation`, press
+**Enter** to create a new bullet, and paste this single line without adding another `- `:
 
 ```text
 When an answer depends on Store staff or Head office and that fact is not already known, ask exactly: "Do you work in a store or at head office?" Do not infer it.
 ```
 
-Save, open a new Preview conversation, and repeat the prompt. After replying `Store staff`, confirm that the answer uses the Store staff restriction rule and cites the HR guide.
+Select **Save**, open a new Preview conversation, and repeat the prompt:
+
+```text
+Can I take annual leave next week?
+```
+
+After replying `Store staff`, confirm that the answer uses the Store staff restriction rule and cites the HR guide.
 
 ---
 

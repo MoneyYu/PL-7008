@@ -14,7 +14,7 @@ import runpy
 import subprocess
 import sys
 from collections.abc import Callable, Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path, PurePosixPath
@@ -268,6 +268,264 @@ class FencedBlock:
     body: str
     section: str
     subsection: str
+    line: int = 0
+    list_item: int | None = None
+
+
+@dataclass(frozen=True)
+class RefinementCopyContract:
+    instructions_exercise: int
+    exercise: int
+    instructions_heading: str
+    prompt: str
+    instruction: str
+    observe_task: str | None
+    refinement_task: str | None
+    observe_item: int | None
+    refinement_item: int | None
+    retest_item: int | None
+    retest_precedes: tuple[str, ...]
+    instruction_directions: tuple[str, ...]
+    instruction_leadin: str
+    retest_introduction: str
+
+
+def instruction_directions(heading: str, locale: str) -> tuple[str, ...]:
+    if locale == "zh-tw":
+        return (
+            f"`{heading}` 區段最後一個項目尾端",
+            "按 **Enter** 建立新 bullet",
+            "貼上以下單行內容，不要再加 `- `",
+        )
+    if locale == "zh-cn":
+        return (
+            f"`{heading}` 区段最后一项末尾",
+            "按 **Enter** 新建 bullet",
+            "贴上以下单行内容，不要再加 `- `",
+        )
+    return (
+        f"move to the end of the last item under `{heading}`",
+        "press **Enter** to create a new bullet",
+        "paste this single line without adding another `- `",
+    )
+
+
+def instruction_leadin(heading: str, locale: str) -> str:
+    if locale == "zh-tw":
+        return (
+            f"**Instructions**，移到 `{heading}` 區段最後一個項目尾端，按 **Enter** "
+            "建立新 bullet，貼上以下單行內容，不要再加 `- `："
+        )
+    if locale == "zh-cn":
+        return (
+            f"**Instructions**，移到 `{heading}` 区段最后一项末尾，按 **Enter** "
+            "新建 bullet，贴上以下单行内容，不要再加 `- `："
+        )
+    return (
+        f"**Instructions**, move to the end of the last item under `{heading}`, "
+        "press **Enter** to create a new bullet, and paste this single line "
+        "without adding another `- `:"
+    )
+
+
+REFINEMENT_COPY_CONTRACTS = {
+    ("electronics", "en"): RefinementCopyContract(
+        2,
+        6,
+        "# HR operations",
+        "Can I take annual leave from 18 to 19 October?",
+        (
+            "When an answer depends on Production Line versus Office/R&D and the role is not "
+            "already established in the conversation, ask \"Are you Production Line or "
+            "Office/R&D?\" Do not guess. For Office/R&D inside 12-21 October, ask whether the "
+            "employee supports Peak Shipment Week before selecting the approver."
+        ),
+        "6.1",
+        "6.2",
+        None,
+        None,
+        None,
+        ("1. It first asks for the role.",),
+        instruction_directions("# HR operations", "en"),
+        instruction_leadin("# HR operations", "en"),
+        "Select **Save**, start a new Preview, and repeat the same prompt:",
+    ),
+    ("electronics", "zh-tw"): RefinementCopyContract(
+        2,
+        6,
+        "# HR operations",
+        "我可以在 10 月 18-19 日請 annual leave 嗎？",
+        (
+            "當回答取決於使用者是 Production Line 還是 Office/R&D，且對話中尚未確認時，"
+            "詢問「你是 Production Line 還是 Office/R&D？」不要猜測。若使用者是 12-21 "
+            "October 期間的 Office/R&D，請在決定核准者前先詢問是否支援 Peak Shipment Week。"
+        ),
+        "6.1",
+        "6.2",
+        None,
+        None,
+        None,
+        ("1. 先問角色。",),
+        instruction_directions("# HR operations", "zh-tw"),
+        instruction_leadin("# HR operations", "zh-tw"),
+        "選取 **Save**，開啟全新的 **Preview**，再送同一題：",
+    ),
+    ("electronics", "zh-cn"): RefinementCopyContract(
+        2,
+        6,
+        "# HR operations",
+        "我可以在 10 月 18-19 日请 annual leave 吗？",
+        (
+            "当回答取决于用户是 Production Line 还是 Office/R&D，且对话中尚未确认时，"
+            "询问“你是 Production Line 还是 Office/R&D？”不要猜测。若用户是 12-21 "
+            "October 期间的 Office/R&D，请在决定审批人前先询问是否支持 Peak Shipment Week。"
+        ),
+        "6.1",
+        "6.2",
+        None,
+        None,
+        None,
+        ("1. 先问角色。",),
+        instruction_directions("# HR operations", "zh-cn"),
+        instruction_leadin("# HR operations", "zh-cn"),
+        "选择 **Save**，打开全新的 **Preview**，再次发送同一题：",
+    ),
+    ("retail", "en"): RefinementCopyContract(
+        1,
+        5,
+        "# Conversation",
+        "Can I take annual leave next week?",
+        (
+            "When an answer depends on Store staff or Head office and that fact is not already "
+            "known, ask exactly: \"Do you work in a store or at head office?\" Do not infer it."
+        ),
+        "5.1",
+        "5.2",
+        None,
+        None,
+        None,
+        ("After replying `Store staff`",),
+        instruction_directions("# Conversation", "en"),
+        instruction_leadin("# Conversation", "en"),
+        "Select **Save**, open a new Preview conversation, and repeat the prompt:",
+    ),
+    ("retail", "zh-tw"): RefinementCopyContract(
+        1,
+        5,
+        "# Conversation",
+        "Can I take annual leave next week?",
+        (
+            "When an answer depends on Store staff or Head office and that fact is not already "
+            "known, ask exactly: \"Do you work in a store or at head office?\" Do not infer it."
+        ),
+        None,
+        None,
+        None,
+        None,
+        None,
+        ("送出後再回答 `Store staff`",),
+        instruction_directions("# Conversation", "zh-tw"),
+        instruction_leadin("# Conversation", "zh-tw"),
+        "選取 **Save**，開啟全新的 Preview，再送同一 prompt：",
+    ),
+    ("retail", "zh-cn"): RefinementCopyContract(
+        1,
+        5,
+        "# Conversation",
+        "Can I take annual leave next week?",
+        (
+            "When an answer depends on Store staff or Head office and that fact is not already "
+            "known, ask exactly: \"Do you work in a store or at head office?\" Do not infer it."
+        ),
+        None,
+        None,
+        None,
+        None,
+        None,
+        ("发送后再回答 `Store staff`",),
+        instruction_directions("# Conversation", "zh-cn"),
+        instruction_leadin("# Conversation", "zh-cn"),
+        "选择 **Save**，新建 Preview，再次发送同一 prompt：",
+    ),
+    ("automotive", "en"): RefinementCopyContract(
+        1,
+        4,
+        "# HR conversation",
+        "Can I take annual leave on March 19-20?",
+        (
+            "For a planned annual or personal leave question in March 12-21, reuse the supplied "
+            "leave type and dates. Ask for the missing role first: \"Are you Shop Floor or "
+            "HQ / Vehicle Engineering?\" For HQ / Vehicle Engineering, ask about Launch Ramp "
+            "support only when that fact is not stated. Treat only an explicit No as not "
+            "supporting Launch Ramp."
+        ),
+        None,
+        None,
+        1,
+        3,
+        4,
+        (
+            "- answer `Shop Floor`;",
+            "- answer `HQ / Vehicle Engineering`, then `Yes`;",
+            "- answer `HQ / Vehicle Engineering`, then `No`.",
+        ),
+        instruction_directions("# HR conversation", "en"),
+        instruction_leadin("# HR conversation", "en"),
+        "4. Save, start three fresh Preview sessions, and send the fixed prompt in each:",
+    ),
+    ("automotive", "zh-tw"): RefinementCopyContract(
+        1,
+        4,
+        "# HR conversation",
+        "Can I take annual leave on March 19-20?",
+        (
+            "For a planned annual or personal leave question in March 12-21, reuse the supplied "
+            "leave type and dates. Ask for the missing role first: \"Are you Shop Floor or "
+            "HQ / Vehicle Engineering?\" For HQ / Vehicle Engineering, ask about Launch Ramp "
+            "support only when that fact is not stated. Treat only an explicit No as not "
+            "supporting Launch Ramp."
+        ),
+        None,
+        None,
+        1,
+        3,
+        4,
+        (
+            "- 回答 `Shop Floor`；",
+            "- 回答 `HQ / Vehicle Engineering`，再回答 `Yes`；",
+            "- 回答 `HQ / Vehicle Engineering`，再回答 `No`。",
+        ),
+        instruction_directions("# HR conversation", "zh-tw"),
+        instruction_leadin("# HR conversation", "zh-tw"),
+        "4. 選取 **Save**，開啟三個全新的 Preview session，各自送出：",
+    ),
+    ("automotive", "zh-cn"): RefinementCopyContract(
+        1,
+        4,
+        "# HR conversation",
+        "Can I take annual leave on March 19-20?",
+        (
+            "For a planned annual or personal leave question in March 12-21, reuse the supplied "
+            "leave type and dates. Ask for the missing role first: \"Are you Shop Floor or "
+            "HQ / Vehicle Engineering?\" For HQ / Vehicle Engineering, ask about Launch Ramp "
+            "support only when that fact is not stated. Treat only an explicit No as not "
+            "supporting Launch Ramp."
+        ),
+        None,
+        None,
+        1,
+        3,
+        4,
+        (
+            "- 回答 `Shop Floor`；",
+            "- 回答 `HQ / Vehicle Engineering`，再回答 `Yes`；",
+            "- 回答 `HQ / Vehicle Engineering`，再回答 `No`。",
+        ),
+        instruction_directions("# HR conversation", "zh-cn"),
+        instruction_leadin("# HR conversation", "zh-cn"),
+        "4. 选择 **Save**，打开三个全新的 Preview session，各自发送：",
+    ),
+}
 
 
 @dataclass(frozen=True)
@@ -311,8 +569,10 @@ def split_fences(body: str) -> tuple[str, tuple[str, ...], tuple[FencedBlock, ..
     depth = 0
     opened = 0
     info = ""
+    block_list_item: int | None = None
     section = ""
     subsection = ""
+    list_item: int | None = None
     in_html_comment = False
     for number, line in enumerate(normalize_lf(body).splitlines(keepends=True), 1):
         content = line
@@ -334,13 +594,24 @@ def split_fences(body: str) -> tuple[str, tuple[str, ...], tuple[FencedBlock, ..
             if level == 0 and heading:
                 heading_level = len(heading[1])
                 heading_text = heading[2].strip()
-                if heading_level == 2:
+                if heading_level == 1:
+                    section, subsection, list_item = "", "", None
+                elif heading_level == 2:
                     section, subsection = heading_text, ""
+                    list_item = None
                 elif heading_level == 3:
                     subsection = heading_text
+                    list_item = None
+            ordered_item = re.fullmatch(
+                r"(\d+)[.)][ \t]+.*",
+                structural_content.rstrip("\n"),
+            )
+            if level == 0 and ordered_item:
+                list_item = int(ordered_item[1])
             if fence and not (fence["marker"].startswith("`") and "`" in fence["info"]):
                 marker, indent, depth, opened = fence["marker"], len(fence["indent"]), level, number
                 info = fence["info"].strip()
+                block_list_item = list_item if indent >= 3 else None
                 block = []
                 prose.append("\n")
             else:
@@ -351,8 +622,11 @@ def split_fences(body: str) -> tuple[str, tuple[str, ...], tuple[FencedBlock, ..
         ):
             text = "".join(block)
             blocks.append(text)
-            fenced_blocks.append(FencedBlock(info, text, section, subsection))
+            fenced_blocks.append(
+                FencedBlock(info, text, section, subsection, opened, block_list_item)
+            )
             block = None
+            block_list_item = None
         else:
             offset = min(indent, len(content) - len(content.lstrip(" ")))
             block.append(content[offset:])
@@ -1509,6 +1783,202 @@ def subsection_matches(heading: str, expected: str | None) -> bool:
     return match is not None and match["number"] == expected
 
 
+def markdown_body(text: str) -> str:
+    lines = normalize_lf(text).splitlines(keepends=True)
+    require(bool(lines) and lines[0].rstrip() == "---", "missing YAML front matter")
+    end = next((index for index in range(1, len(lines)) if lines[index].rstrip() == "---"), None)
+    require(end is not None, "unclosed YAML front matter")
+    return "".join(lines[end + 1:])
+
+
+def copy_block_payload(block: FencedBlock) -> str:
+    return normalize_lf(block.body).removesuffix("\n")
+
+
+def task_matches(heading: str, expected: str | None) -> bool:
+    if expected is None:
+        return not heading.strip()
+    match = TASK_HEADING.match(heading)
+    return match is not None and match["number"] == expected
+
+
+def normalize_visible_prose(text: str) -> str:
+    compact = " ".join(text.split())
+    return re.sub(
+        r"(?<=[，。！？、；：])\s+|\s+(?=[，。！？、；：])",
+        "",
+        compact,
+    )
+
+
+def paragraph_before_line(lines: list[str], line: int) -> str:
+    previous = list(lines[:line - 1])
+    while previous and not previous[-1].strip():
+        previous.pop()
+    paragraph: list[str] = []
+    while previous and previous[-1].strip():
+        paragraph.append(previous.pop())
+    return normalize_visible_prose(" ".join(reversed(paragraph)))
+
+
+def refinement_exercise_section(text: str, exercise: int) -> tuple[str, str]:
+    body = markdown_body(text)
+    visible = mask_fenced_content(mask_comments_outside_fences(body))
+    headings = list(ATX_HEADING.finditer(visible))
+    matches = []
+    for index, heading in enumerate(headings):
+        if len(heading["marks"]) != 2 or exercise_number(heading["title"]) != exercise:
+            continue
+        end = len(visible)
+        for later in headings[index + 1:]:
+            if len(later["marks"]) <= 2:
+                end = later.start()
+                break
+        matches.append((body[heading.start():end], visible[heading.start():end]))
+    require(
+        len(matches) == 1,
+        f"refinement exercise {exercise} must contain exactly one visible H2 section",
+    )
+    return matches[0]
+
+
+def validate_refinement_copy_contract(
+    source: str,
+    text: str,
+    page: Page,
+    contract: RefinementCopyContract,
+) -> None:
+    instructions_blocks = tuple(
+        block
+        for block in page.fenced_blocks
+        if (
+            block.info == "text"
+            and exercise_number(block.section) == contract.instructions_exercise
+            and contract.instructions_heading in normalize_lf(block.body).splitlines()
+        )
+    )
+    require(
+        len(instructions_blocks) == 1,
+        f"{source}: Exercise {contract.instructions_exercise} must contain exactly one "
+        f"Instructions text block with {contract.instructions_heading!r}; "
+        f"found {len(instructions_blocks)}",
+    )
+
+    _, visible_section = refinement_exercise_section(text, contract.exercise)
+    require(
+        f"`{contract.instructions_heading}`" in visible_section,
+        f"{source}: refinement exercise must visibly name {contract.instructions_heading!r}",
+    )
+
+    section_blocks = tuple(
+        block
+        for block in page.fenced_blocks
+        if exercise_number(block.section) == contract.exercise
+    )
+    prompt_blocks = tuple(
+        block
+        for block in section_blocks
+        if block.info == "text" and copy_block_payload(block) == contract.prompt
+    )
+    instruction_blocks = tuple(
+        block
+        for block in section_blocks
+        if block.info == "text" and copy_block_payload(block) == contract.instruction
+    )
+    require(
+        len(prompt_blocks) == 2,
+        f"{source}: Exercise {contract.exercise} must contain exactly two standalone text blocks "
+        f"for the repeated prompt; found {len(prompt_blocks)}",
+    )
+    require(
+        len(instruction_blocks) == 1,
+        f"{source}: Exercise {contract.exercise} must contain exactly one exact single-line "
+        f"focused-instruction text block; found {len(instruction_blocks)}",
+    )
+
+    instruction_block = instruction_blocks[0]
+    observe_block, retest_block = prompt_blocks
+    ordered_targets = tuple(
+        sorted((observe_block, instruction_block, retest_block), key=lambda block: block.line)
+    )
+    require(
+        ordered_targets == (observe_block, instruction_block, retest_block),
+        f"{source}: Exercise {contract.exercise} copy blocks must appear as "
+        "observe prompt, focused instruction, re-test prompt",
+    )
+    for label, block in (
+        ("focused instruction", instruction_block),
+        ("observe prompt", observe_block),
+        ("re-test prompt", retest_block),
+    ):
+        payload = copy_block_payload(block)
+        require(
+            "\n" not in payload,
+            f"{source}: {label} must be one line with no embedded newline",
+        )
+    require(
+        not copy_block_payload(instruction_block).startswith("- "),
+        f"{source}: focused instruction must not include a leading '- ' bullet marker",
+    )
+    adjacent_body = mask_comments_outside_fences(markdown_body(text))
+    adjacent_lines = adjacent_body.splitlines()
+    instruction_context = paragraph_before_line(
+        adjacent_lines, instruction_block.line,
+    )
+    missing_directions = [
+        direction
+        for direction in contract.instruction_directions
+        if direction not in instruction_context
+    ]
+    require(
+        not missing_directions
+        and instruction_context.endswith(
+            normalize_visible_prose(contract.instruction_leadin)
+        ),
+        f"{source}: focused instruction is missing exact last-item/Enter/paste guidance "
+        f"as the final paragraph before its text block: {missing_directions}",
+    )
+    require(
+        task_matches(observe_block.subsection, contract.observe_task)
+        and observe_block.list_item == contract.observe_item,
+        f"{source}: observe prompt is outside its required task/list item",
+    )
+    require(
+        task_matches(instruction_block.subsection, contract.refinement_task)
+        and instruction_block.list_item == contract.refinement_item,
+        f"{source}: focused instruction is outside its required task/list item",
+    )
+    require(
+        task_matches(retest_block.subsection, contract.refinement_task)
+        and retest_block.list_item == contract.retest_item,
+        f"{source}: re-test prompt is outside its required task/list item",
+    )
+
+    retest_context = paragraph_before_line(adjacent_lines, retest_block.line)
+    require(
+        retest_context.endswith(
+            normalize_visible_prose(contract.retest_introduction)
+        ),
+        f"{source}: re-test prompt must immediately follow the save/new-Preview/repeat "
+        f"directions {contract.retest_introduction!r}",
+    )
+    visible_lines = mask_fenced_content(adjacent_body).splitlines()
+    for marker in contract.retest_precedes:
+        marker_lines = [
+            number
+            for number, line in enumerate(visible_lines, 1)
+            if marker in line
+        ]
+        require(
+            len(marker_lines) == 1,
+            f"{source}: re-test boundary marker {marker!r} must appear exactly once",
+        )
+        require(
+            retest_block.line < marker_lines[0],
+            f"{source}: re-test prompt must appear before {marker!r}",
+        )
+
+
 def validate_agent_copy_contract(
     blocks: tuple[FencedBlock, ...], contract: AgentCopyContract,
 ) -> None:
@@ -1584,6 +2054,19 @@ def lab_contract_checks(
                     validate_public_website_copy_blocks(source, read(DOCS / source), expected)
                 except SiteError as error:
                     errors.append(str(error))
+        for locale in LOCALES:
+            source = f"{directory}/copilot-01-policy-agent/{locale}/index.md"
+            if source not in pages:
+                continue
+            try:
+                validate_refinement_copy_contract(
+                    source,
+                    read(DOCS / source),
+                    pages[source],
+                    REFINEMENT_COPY_CONTRACTS[(bu, locale)],
+                )
+            except SiteError as error:
+                errors.append(str(error))
         for slug in AGENT_CREATION_SLUGS:
             for locale in LOCALES:
                 source = f"{directory}/{slug}/{locale}/index.md"
@@ -1857,6 +2340,325 @@ def validator_self_tests() -> None:
         "missing an exact single-line",
     )
 
+    def refinement_fixture_page(text: str, language: str) -> Page:
+        _, blocks, fenced_blocks = split_fences(markdown_body(text))
+        return Page(language, "default", "", (), blocks, fenced_blocks)
+
+    electronics_contract = REFINEMENT_COPY_CONTRACTS[("electronics", "zh-tw")]
+    electronics_fixture = f"""---
+layout: default
+title: Fixture
+lang: zh-Hant
+---
+
+## 練習 2 - Instructions
+
+```text
+# HR operations
+- 使用者缺少角色時先詢問。
+```
+
+## 練習 6 - Observe and refine
+
+### 任務 6.1 - Observe
+
+```text
+{electronics_contract.prompt}
+```
+
+### 任務 6.2 - Refine
+
+開啟 {electronics_contract.instruction_leadin}
+
+```text
+{electronics_contract.instruction}
+```
+
+{electronics_contract.retest_introduction}
+
+```text
+{electronics_contract.prompt}
+```
+
+1. 先問角色。
+"""
+    electronics_page = refinement_fixture_page(electronics_fixture, "zh-Hant")
+    validate_refinement_copy_contract(
+        "electronics-fixture.md",
+        electronics_fixture,
+        electronics_page,
+        electronics_contract,
+    )
+    invalid_refinement_fixtures = (
+        electronics_fixture.replace(
+            f"`{electronics_contract.instructions_heading}`",
+            "HR operations",
+        ),
+        electronics_fixture.replace(
+            electronics_contract.instruction_directions[0],
+            f"Replace `{electronics_contract.instructions_heading}` with the following",
+        ),
+        electronics_fixture.replace(
+            f"開啟 {electronics_contract.instruction_leadin}",
+            f"開啟 {electronics_contract.instruction_leadin}\n\n"
+            f"Replace the whole `{electronics_contract.instructions_heading}` section.",
+        ),
+        electronics_fixture.replace(
+            f"```text\n{electronics_contract.instruction}\n```",
+            "```text\nWrong payload before the real instruction.\n```\n\n"
+            f"```text\n{electronics_contract.instruction}\n```",
+        ),
+        electronics_fixture.replace(
+            "# HR operations\n",
+            "# HR behavior\n",
+            1,
+        ),
+        electronics_fixture.replace(
+            electronics_contract.instruction,
+            f"{electronics_contract.instruction[:35]}\n"
+            f"{electronics_contract.instruction[35:]}",
+        ),
+        electronics_fixture.replace(
+            electronics_contract.instruction,
+            f"- {electronics_contract.instruction}",
+        ),
+        electronics_fixture.replace(
+            electronics_contract.instruction,
+            f"{electronics_contract.instruction}\n",
+        ),
+        electronics_fixture.replace(
+            electronics_contract.instruction,
+            REFINEMENT_COPY_CONTRACTS[("electronics", "en")].instruction,
+        ),
+        electronics_fixture.rsplit(
+            f"```text\n{electronics_contract.prompt}\n```",
+            1,
+        )[0] + "\n",
+        electronics_fixture.replace(
+            f"```text\n{electronics_contract.instruction}\n```"
+            f"\n\n{electronics_contract.retest_introduction}\n\n"
+            f"```text\n{electronics_contract.prompt}\n```",
+            f"```text\n{electronics_contract.prompt}\n```"
+            f"\n\n{electronics_contract.retest_introduction}\n\n"
+            f"```text\n{electronics_contract.instruction}\n```",
+        ),
+        electronics_fixture.replace(
+            f"```text\n{electronics_contract.prompt}\n```\n\n"
+            "1. 先問角色。",
+            "1. 先問角色。\n\n"
+            f"{electronics_contract.retest_introduction}\n\n"
+            f"```text\n{electronics_contract.prompt}\n```",
+        ),
+    )
+    invalid_refinement_errors = (
+        "must visibly name",
+        "last-item/Enter/paste guidance",
+        "last-item/Enter/paste guidance",
+        "last-item/Enter/paste guidance",
+        "Instructions text block",
+        "focused-instruction text block",
+        "focused-instruction text block",
+        "focused-instruction text block",
+        "focused-instruction text block",
+        "two standalone text blocks",
+        "copy blocks must appear as",
+        "re-test prompt must appear before",
+    )
+    for invalid_fixture, expected_error in zip(
+        invalid_refinement_fixtures, invalid_refinement_errors, strict=True,
+    ):
+        invalid_page = refinement_fixture_page(invalid_fixture, "zh-Hant")
+        expect_site_error(
+            lambda fixture=invalid_fixture, page=invalid_page: (
+                validate_refinement_copy_contract(
+                    "electronics-fixture.md",
+                    fixture,
+                    page,
+                    electronics_contract,
+                )
+            ),
+            expected_error,
+        )
+
+    automotive_contract = REFINEMENT_COPY_CONTRACTS[("automotive", "en")]
+    automotive_fixture = f"""---
+layout: default
+title: Fixture
+lang: en
+---
+
+## Exercise 1 - Instructions
+
+```text
+# HR conversation
+- Ask one missing fact at a time.
+```
+
+## Exercise 4 - Refine
+
+1. Ask:
+
+   ```text
+   {automotive_contract.prompt}
+   ```
+
+2. Record the behavior.
+3. If needed, open {automotive_contract.instruction_leadin}
+
+   ```text
+   {automotive_contract.instruction}
+   ```
+
+{automotive_contract.retest_introduction}
+
+   ```text
+   {automotive_contract.prompt}
+   ```
+
+   - answer `Shop Floor`;
+   - answer `HQ / Vehicle Engineering`, then `Yes`;
+   - answer `HQ / Vehicle Engineering`, then `No`.
+"""
+    automotive_page = refinement_fixture_page(automotive_fixture, "en")
+    validate_refinement_copy_contract(
+        "automotive-fixture.md",
+        automotive_fixture,
+        automotive_page,
+        automotive_contract,
+    )
+    misplaced_retest = automotive_fixture.replace(
+        automotive_contract.retest_introduction,
+        automotive_contract.retest_introduction.replace("4.", "3.", 1),
+        1,
+    )
+    misplaced_retest_contract = replace(
+        automotive_contract,
+        retest_introduction=automotive_contract.retest_introduction.replace(
+            "4.", "3.", 1,
+        ),
+    )
+    expect_site_error(
+        lambda: validate_refinement_copy_contract(
+            "automotive-fixture.md",
+            misplaced_retest,
+            refinement_fixture_page(misplaced_retest, "en"),
+            misplaced_retest_contract,
+        ),
+        "re-test prompt is outside its required task/list item",
+    )
+    full_auto_retest_block = (
+        f"   ```text\n   {automotive_contract.prompt}\n   ```"
+    )
+    prefix, separator, suffix = automotive_fixture.rpartition(full_auto_retest_block)
+    require(bool(separator), "Automotive re-test fixture block is missing")
+    auto_two_space_retest = (
+        prefix
+        + full_auto_retest_block.replace("   ", "  ")
+        + suffix
+    )
+    expect_site_error(
+        lambda: validate_refinement_copy_contract(
+            "automotive-fixture.md",
+            auto_two_space_retest,
+            refinement_fixture_page(auto_two_space_retest, "en"),
+            automotive_contract,
+        ),
+        "re-test prompt is outside its required task/list item",
+    )
+    auto_hq_before_retest = automotive_fixture.replace(
+        f"   ```text\n   {automotive_contract.prompt}\n   ```\n\n"
+        "   - answer `Shop Floor`;\n"
+        "   - answer `HQ / Vehicle Engineering`, then `Yes`;\n",
+        "   - answer `HQ / Vehicle Engineering`, then `Yes`;\n\n"
+        f"{automotive_contract.retest_introduction}\n\n"
+        f"   ```text\n   {automotive_contract.prompt}\n   ```\n\n"
+        "   - answer `Shop Floor`;\n",
+    )
+    expect_site_error(
+        lambda: validate_refinement_copy_contract(
+            "automotive-fixture.md",
+            auto_hq_before_retest,
+            refinement_fixture_page(auto_hq_before_retest, "en"),
+            automotive_contract,
+        ),
+        "re-test prompt must appear before '- answer `HQ / Vehicle Engineering`, then `Yes`;'",
+    )
+
+    retail_contract = REFINEMENT_COPY_CONTRACTS[("retail", "en")]
+    retail_fixture = f"""---
+layout: default
+title: Fixture
+lang: en
+---
+
+## Exercise 1 - Instructions
+
+```text
+# Conversation
+- Ask one missing fact at a time.
+```
+
+## Exercise 5 - Refine
+
+### Task 5.1 - Observe
+
+```text
+{retail_contract.prompt}
+```
+
+### Task 5.2 - Refine
+
+Open {retail_contract.instruction_leadin}
+
+```text
+{retail_contract.instruction}
+```
+
+{retail_contract.retest_introduction}
+
+```text
+{retail_contract.prompt}
+```
+
+After replying `Store staff`.
+"""
+    validate_refinement_copy_contract(
+        "retail-fixture.md",
+        retail_fixture,
+        refinement_fixture_page(retail_fixture, "en"),
+        retail_contract,
+    )
+    retail_prompt_before_intro = retail_fixture.replace(
+        f"{retail_contract.retest_introduction}\n\n"
+        f"```text\n{retail_contract.prompt}\n```",
+        f"```text\n{retail_contract.prompt}\n```\n\n"
+        f"{retail_contract.retest_introduction}",
+    )
+    expect_site_error(
+        lambda: validate_refinement_copy_contract(
+            "retail-fixture.md",
+            retail_prompt_before_intro,
+            refinement_fixture_page(retail_prompt_before_intro, "en"),
+            retail_contract,
+        ),
+        "must immediately follow the save/new-Preview/repeat directions",
+    )
+    retail_prompt_after_h1 = retail_fixture.replace(
+        f"```text\n{retail_contract.prompt}\n```\n\n"
+        "After replying `Store staff`.",
+        f"# Follow-up\n\n```text\n{retail_contract.prompt}\n```\n\n"
+        "After replying `Store staff`.",
+    )
+    expect_site_error(
+        lambda: validate_refinement_copy_contract(
+            "retail-fixture.md",
+            retail_prompt_after_h1,
+            refinement_fixture_page(retail_prompt_after_h1, "en"),
+            retail_contract,
+        ),
+        "two standalone text blocks",
+    )
+
     selector = "electronics-manufacturing/standard-01-create-agents/index.md"
     retail_selector = "retail/standard-01-create-agents/index.md"
     selector_site = Site(
@@ -2072,6 +2874,7 @@ def validator_self_tests() -> None:
             FencedBlock(
                 "text", "Fixture Agent\n",
                 "Exercise 1 - Create", "Task 1.1 - Create",
+                3, None,
             ),
         ),
         "fenced block metadata did not retain info language or headings",
