@@ -94,6 +94,7 @@
           btn.addEventListener('click', function () {
             var code = pre.querySelector('code');
             var text = code ? code.innerText : pre.innerText;
+            text = text.replace(/\r\n?/g, '\n').replace(/\n$/, '');
             copyText(text).then(function () {
               btn.textContent = 'Copied';
               setTimeout(function () {

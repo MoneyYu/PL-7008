@@ -54,12 +54,20 @@ lang: zh-Hant
 1. 在 classic [Copilot Studio](https://copilotstudio.microsoft.com/) 選取 **Agents** > **+ Create blank agent**。
 2. 輸入：
 
-   | 欄位 | 值 |
-   |---|---|
-   | Name | `IATF Quality & PPAP Specialist` |
-   | Schema name | `iatfspecialist` |
-   | Language | `English (United States)` |
-   | Solution | 核准的 **Lab Exercises** Solution |
+   **Name**
+
+   ```text
+   IATF Quality & PPAP Specialist
+   ```
+
+   **Schema name**
+
+   ```text
+   iatfspecialist
+   ```
+
+   - **Language:** `English (United States)`
+   - **Solution:** `Lab Exercises`
 
 3. Description 設為：
 
@@ -103,12 +111,20 @@ lang: zh-Hant
 
 1. 建立第二個空白代理程式：
 
-   | 欄位 | 值 |
-   |---|---|
-   | Name | `HV Safety & LOTO Specialist` |
-   | Schema name | `hvsafetyspecialist` |
-   | Language | `English (United States)` |
-   | Solution | 核准的 **Lab Exercises** Solution |
+   **Name**
+
+   ```text
+   HV Safety & LOTO Specialist
+   ```
+
+   **Schema name**
+
+   ```text
+   hvsafetyspecialist
+   ```
+
+   - **Language:** `English (United States)`
+   - **Solution:** `Lab Exercises`
 
 2. Description 設為：
 

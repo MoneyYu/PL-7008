@@ -54,12 +54,20 @@ lang: zh-Hans
 1. 选择 **Agents** > **+ Create blank agent**。
 2. 输入以下准确值：
 
-   | 字段 | 值 |
-   |---|---|
-   | Name | `EV Launch Operations Agent` |
-   | Schema name | `evlaunchops` |
-   | Primary language | `English (United States)` |
-   | Solution | 获准的 **Lab Exercises** Solution |
+   **Name**
+
+   ```text
+   EV Launch Operations Agent
+   ```
+
+   **Schema name**
+
+   ```text
+   evlaunchops
+   ```
+
+   - **Primary language:** `English (United States)`
+   - **Solution:** `Lab Exercises`
 
    选择 **Create**。后续 Standard 实验不要创建另一个副本。
 

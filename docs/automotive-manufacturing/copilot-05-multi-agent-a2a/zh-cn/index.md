@@ -58,13 +58,21 @@ Specialist 只提供 Checklist 与 Contact，不发送邮件、不发 Teams、�
 1. [Copilot Studio](https://copilotstudio.microsoft.com/) > **Agents** > **New agent** > **Create blank agent**。
 2. 输入：
 
-   | Field | Value |
-   |---|---|
-   | Name | `IATF Quality & PPAP Specialist` |
-   | Description | `Handles active PPAP, torque-traceability, and containment cases that need an in-progress checklist and Vehicle Quality escalation route.` |
-   | Harness | `Microsoft Copilot` |
-   | Language | `English (United States)` |
-   | Solution | **Lab Exercises** |
+   **Name**
+
+   ```text
+   IATF Quality & PPAP Specialist
+   ```
+
+   **Description**
+
+   ```text
+   Handles active PPAP, torque-traceability, and containment cases that need an in-progress checklist and Vehicle Quality escalation route.
+   ```
+
+   - **Harness:** `Microsoft Copilot`
+   - **Language:** `English (United States)`
+   - **Solution:** `Lab Exercises`
 
 3. Instructions：
 
@@ -99,13 +107,21 @@ Specialist 只提供 Checklist 与 Contact，不发送邮件、不发 Teams、�
 
 1. 创建第二个 Microsoft Copilot Agent：
 
-   | Field | Value |
-   |---|---|
-   | Name | `HV Safety & LOTO Specialist` |
-   | Description | `Handles active HV isolation, battery thermal-warning, stored-energy, and LOTO cases that need an in-progress checklist and HV Safety escalation route.` |
-   | Harness | `Microsoft Copilot` |
-   | Language | `English (United States)` |
-   | Solution | **Lab Exercises** |
+   **Name**
+
+   ```text
+   HV Safety & LOTO Specialist
+   ```
+
+   **Description**
+
+   ```text
+   Handles active HV isolation, battery thermal-warning, stored-energy, and LOTO cases that need an in-progress checklist and HV Safety escalation route.
+   ```
+
+   - **Harness:** `Microsoft Copilot`
+   - **Language:** `English (United States)`
+   - **Solution:** `Lab Exercises`
 
 2. Instructions：
 

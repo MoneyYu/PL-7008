@@ -47,9 +47,16 @@ ESD & Plant Safety Specialist
 
 在同一 environment 创建：
 
+**Name**
+
 ```text
-Name: Yield & Quality Escalation Specialist
-Description: Handles an active yield-drop, AOI-reject, first-pass-yield, containment, or stop-ship case that asks for an in-progress checklist and Quality Escalation contact. It does not answer routine policy, catalog, inventory, record, or notification requests.
+Yield & Quality Escalation Specialist
+```
+
+**Description**
+
+```text
+Handles an active yield-drop, AOI-reject, first-pass-yield, containment, or stop-ship case that asks for an in-progress checklist and Quality Escalation contact. It does not answer routine policy, catalog, inventory, record, or notification requests.
 ```
 
 Instructions：
@@ -103,9 +110,16 @@ Give me the current incident checks and the Quality Escalation window.
 
 创建：
 
+**Name**
+
 ```text
-Name: ESD & Plant Safety Specialist
-Description: Handles an active ESD grounding, electrostatic-environment, SMT/FATP plant-safety, or safety-event case that asks for an in-progress checklist and Plant Safety contact. It does not answer routine policy, catalog, inventory, record, or notification requests.
+ESD & Plant Safety Specialist
+```
+
+**Description**
+
+```text
+Handles an active ESD grounding, electrostatic-environment, SMT/FATP plant-safety, or safety-event case that asks for an in-progress checklist and Plant Safety contact. It does not answer routine policy, catalog, inventory, record, or notification requests.
 ```
 
 Instructions：

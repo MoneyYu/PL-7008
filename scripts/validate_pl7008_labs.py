@@ -227,32 +227,84 @@ class MarkdownLink:
 
 
 @dataclass(frozen=True)
+class FencedBlock:
+    info: str
+    body: str
+    section: str
+    subsection: str
+
+
+@dataclass(frozen=True)
 class Page:
     language: str
     layout: str
     redirect: str
     links: tuple[MarkdownLink, ...]
     blocks: tuple[str, ...]
+    fenced_blocks: tuple[FencedBlock, ...] = ()
 
 
-def split_fences(body: str) -> tuple[str, tuple[str, ...]]:
+def structural_markdown(line: str, in_html_comment: bool) -> tuple[str, bool]:
+    visible: list[str] = []
+    position = 0
+    while position < len(line):
+        if in_html_comment:
+            end = line.find("-->", position)
+            if end < 0:
+                return "".join(visible), True
+            position = end + 3
+            in_html_comment = False
+            continue
+        start = line.find("<!--", position)
+        if start < 0:
+            visible.append(line[position:])
+            break
+        visible.append(line[position:start])
+        position = start + 4
+        in_html_comment = True
+    return "".join(visible), in_html_comment
+
+
+def split_fences(body: str) -> tuple[str, tuple[str, ...], tuple[FencedBlock, ...]]:
     prose: list[str] = []
     blocks: list[str] = []
+    fenced_blocks: list[FencedBlock] = []
     block: list[str] | None = None
     marker = ""
     indent = 0
     depth = 0
     opened = 0
+    info = ""
+    section = ""
+    subsection = ""
+    in_html_comment = False
     for number, line in enumerate(normalize_lf(body).splitlines(keepends=True), 1):
         content = line
         level = 0
         while (block is None or level < depth) and (quote := QUOTE.match(content)):
             content = content[quote.end():]
             level += 1
-        fence = FENCE.fullmatch(content.rstrip("\n"))
+        structural_content = content
         if block is None:
+            structural_content, in_html_comment = structural_markdown(
+                content, in_html_comment,
+            )
+        fence = FENCE.fullmatch(structural_content.rstrip("\n"))
+        if block is None:
+            heading = re.fullmatch(
+                r"(#{1,6})[ \t]+(.+?)[ \t]*",
+                structural_content.rstrip("\n"),
+            )
+            if level == 0 and heading:
+                heading_level = len(heading[1])
+                heading_text = heading[2].strip()
+                if heading_level == 2:
+                    section, subsection = heading_text, ""
+                elif heading_level == 3:
+                    subsection = heading_text
             if fence and not (fence["marker"].startswith("`") and "`" in fence["info"]):
                 marker, indent, depth, opened = fence["marker"], len(fence["indent"]), level, number
+                info = fence["info"].strip()
                 block = []
                 prose.append("\n")
             else:
@@ -261,13 +313,15 @@ def split_fences(body: str) -> tuple[str, tuple[str, ...]]:
             level == depth and fence and fence["marker"].startswith(marker) and not fence["info"].strip()
             and len(fence["indent"]) <= indent + 3
         ):
-            blocks.append("".join(block))
+            text = "".join(block)
+            blocks.append(text)
+            fenced_blocks.append(FencedBlock(info, text, section, subsection))
             block = None
         else:
             offset = min(indent, len(content) - len(content.lstrip(" ")))
             block.append(content[offset:])
     require(block is None, f"unclosed {marker} code fence at body line {opened}")
-    return "".join(prose), tuple(blocks)
+    return "".join(prose), tuple(blocks), tuple(fenced_blocks)
 
 
 def markdown_url(match: re.Match[str]) -> str:
@@ -310,7 +364,7 @@ def parse_page(source: str) -> Page:
             "layout and title are required")
     require(language in LANGUAGES.values(), "lang must be en, zh-Hant, or zh-Hans")
     require(not field(fields, "permalink"), "page permalinks must use the site's pretty layout")
-    prose, blocks = split_fences("".join(lines[end + 1:]))
+    prose, blocks, fenced_blocks = split_fences("".join(lines[end + 1:]))
     prose = CODE_SPAN.sub(" ", HTML_COMMENT.sub("", prose))
     require(not RAW_ANCHOR.search(prose), "raw <a href> is not permitted in Markdown")
     visible = INLINE_LINK.sub(r"\g<label>", LINK_DEFINITION.sub("", prose))
@@ -319,7 +373,10 @@ def parse_page(source: str) -> Page:
         if term in title or term in visible
     }
     require(not wrong, f"{language} terminology: " + ", ".join(f"{term} -> {expected}" for term, expected in wrong.items()))
-    return Page(language, layout, field(fields, "redirect_to"), tuple(markdown_links(prose)), blocks)
+    return Page(
+        language, layout, field(fields, "redirect_to"),
+        tuple(markdown_links(prose)), blocks, fenced_blocks,
+    )
 
 
 def localized_hubs(prefix: str = "") -> dict[str, str]:
@@ -990,6 +1047,295 @@ def lab05_prompt_sections(text: str) -> tuple[str, ...] | None:
     return tuple(sections)
 
 
+@dataclass(frozen=True)
+class AgentDefinition:
+    name: str
+    schema: str | None
+    description: str
+
+
+@dataclass(frozen=True)
+class AgentCopyField:
+    label: str
+    value: str
+    subsection: str | None
+
+
+@dataclass(frozen=True)
+class AgentCopyContract:
+    section: int
+    name: str
+    fields: tuple[AgentCopyField, ...]
+
+
+AGENT_CREATION_SLUGS = (
+    "standard-01-create-agents",
+    "copilot-01-policy-agent",
+    "standard-05-multi-agent-a2a",
+    "copilot-05-multi-agent-a2a",
+)
+
+AGENT_DEFINITIONS = {
+    ("retail", "standard-01-create-agents"): (
+        AgentDefinition(
+            "Mega Sale Operations Agent",
+            "megasaleops",
+            "Helps Tailwind Traders store teams and head office teams with Mega Sale operations, "
+            "using configured knowledge, topics, and approved tools.",
+        ),
+    ),
+    ("retail", "copilot-01-policy-agent"): (
+        AgentDefinition(
+            "Retail Operations Assistant",
+            None,
+            "Helps Tailwind Traders Retail teams with approved HR, store-operations, inventory, "
+            "and action workflows.",
+        ),
+    ),
+    ("retail", "standard-05-multi-agent-a2a"): (
+        AgentDefinition(
+            "Mega Sale Pricing & Promo Specialist",
+            "pricingspecialist",
+            "Handles active Mega Sale pricing, checkout-discount, coupon, and price-label cases. "
+            "Produces immediate checks and an escalation handoff summary. Do not use for policy-only "
+            "questions or for sending or recording reports.",
+        ),
+        AgentDefinition(
+            "VIP & Customer Care Specialist",
+            "vipcarespecialist",
+            "Handles active VIP and customer-care cases, especially missing rewards points and "
+            "service-recovery escalation. Guides points reporting after 48 hours and produces a "
+            "customer-care handoff. Do not use for policy-only questions or outbound actions.",
+        ),
+    ),
+    ("retail", "copilot-05-multi-agent-a2a"): (
+        AgentDefinition(
+            "Mega Sale Pricing & Promo Specialist",
+            None,
+            "Handles active Mega Sale checkout-pricing, coupon, price-label, and lower-price cases; "
+            "returns immediate checks and an actionable escalation handoff.",
+        ),
+        AgentDefinition(
+            "VIP & Customer Care Specialist",
+            None,
+            "Handles active VIP, missing-points, and customer-care cases; guides the 48-hour process "
+            "and returns an actionable service-recovery handoff.",
+        ),
+    ),
+    ("electronics", "standard-01-create-agents"): (
+        AgentDefinition(
+            "FATP Operations Agent",
+            "fatpops",
+            "Answers Tailwind Traders FATP operations questions and, as later tools are added, runs "
+            "approved record and notification workflows.",
+        ),
+    ),
+    ("electronics", "copilot-01-policy-agent"): (
+        AgentDefinition(
+            "FATP Operations Assistant",
+            None,
+            "Answers Tailwind Traders FATP operations, HR policy, inventory, and approved workflow "
+            "questions; later labs add connected specialists for active-case checklists.",
+        ),
+    ),
+    ("electronics", "standard-05-multi-agent-a2a"): (
+        AgentDefinition(
+            "Yield & Quality Escalation Specialist",
+            "yieldspecialist",
+            "Handles active yield-drop, AOI-reject, first-pass-yield, containment, or stop-ship\n"
+            "assessment requests by producing a practical in-progress incident checklist and\n"
+            "the Quality Escalation contact. Do not answer routine policy, HR, catalog,\n"
+            "schedule, record-writing, or notification requests.",
+        ),
+        AgentDefinition(
+            "ESD & Plant Safety Specialist",
+            "esdsafetyspecialist",
+            "Handles active ESD grounding, electrostatic-environment, SMT/FATP safety, or\n"
+            "plant-safety incidents by producing an in-progress checklist and Plant Safety\n"
+            "contact. Do not answer routine policy, HR, catalog, schedule, record-writing,\n"
+            "or notification requests.",
+        ),
+    ),
+    ("electronics", "copilot-05-multi-agent-a2a"): (
+        AgentDefinition(
+            "Yield & Quality Escalation Specialist",
+            None,
+            "Handles an active yield-drop, AOI-reject, first-pass-yield, containment, or stop-ship case "
+            "that asks for an in-progress checklist and Quality Escalation contact. It does not answer "
+            "routine policy, catalog, inventory, record, or notification requests.",
+        ),
+        AgentDefinition(
+            "ESD & Plant Safety Specialist",
+            None,
+            "Handles an active ESD grounding, electrostatic-environment, SMT/FATP plant-safety, or "
+            "safety-event case that asks for an in-progress checklist and Plant Safety contact. It does "
+            "not answer routine policy, catalog, inventory, record, or notification requests.",
+        ),
+    ),
+    ("automotive", "standard-01-create-agents"): (
+        AgentDefinition(
+            "EV Launch Operations Agent",
+            "evlaunchops",
+            "Supports EV launch operations with sourced public guidance, HR context, catalog knowledge, "
+            "reporting workflows, and specialist escalation.",
+        ),
+    ),
+    ("automotive", "copilot-01-policy-agent"): (
+        AgentDefinition(
+            "EV Launch Operations Assistant",
+            None,
+            "Supports EV launch operations with HR policy, public context, sourced operating guidance, "
+            "exact inventory lookup, and confirmed workflow actions.",
+        ),
+    ),
+    ("automotive", "standard-05-multi-agent-a2a"): (
+        AgentDefinition(
+            "IATF Quality & PPAP Specialist",
+            "iatfspecialist",
+            "Handles only active PPAP, torque-traceability, or quality-containment cases that need an "
+            "in-progress checklist and Vehicle Quality escalation contact. Does not own policy-only "
+            "Q&A, HR, catalog lookup, reporting, notification, or writes.",
+        ),
+        AgentDefinition(
+            "HV Safety & LOTO Specialist",
+            "hvsafetyspecialist",
+            "Handles only active HV isolation, battery thermal-warning, or LOTO case triage that needs "
+            "an in-progress checklist and HV Safety escalation contact. Does not own policy-only Q&A, "
+            "HR, catalog lookup, reporting, notification, or writes.",
+        ),
+    ),
+    ("automotive", "copilot-05-multi-agent-a2a"): (
+        AgentDefinition(
+            "IATF Quality & PPAP Specialist",
+            None,
+            "Handles active PPAP, torque-traceability, and containment cases that need an in-progress "
+            "checklist and Vehicle Quality escalation route.",
+        ),
+        AgentDefinition(
+            "HV Safety & LOTO Specialist",
+            None,
+            "Handles active HV isolation, battery thermal-warning, stored-energy, and LOTO cases that "
+            "need an in-progress checklist and HV Safety escalation route.",
+        ),
+    ),
+}
+
+EXERCISE_HEADING = re.compile(r"(?i)^(?:Exercise|練習|练习)\s+(?P<number>\d+)(?=\s|[-:—–]|$)")
+TASK_HEADING = re.compile(r"(?i)^(?:Task|任務|任务)\s+(?P<number>\d+(?:\.\d+)+)(?=\s|[-:：—–]|$)")
+
+
+def agent_creation_subsections(
+    bu: str, slug: str, locale: str, agent_index: int,
+) -> tuple[str | None, str | None]:
+    if slug == "copilot-01-policy-agent":
+        return ("1.1", "1.1") if bu == "retail" and locale == "en" else (None, None)
+    if slug == "standard-01-create-agents":
+        return (None, None) if bu == "automotive" else ("2.1", "2.2")
+    if slug == "standard-05-multi-agent-a2a":
+        if bu == "automotive":
+            return None, None
+        task = agent_index + 1
+        description_task = f"{task}.2" if bu == "retail" and locale == "en" else f"{task}.1"
+        return f"{task}.1", description_task
+    if slug == "copilot-05-multi-agent-a2a":
+        if bu == "retail":
+            if locale == "en":
+                return f"{agent_index + 1}.1", f"{agent_index + 1}.1"
+            if locale == "zh-tw":
+                return ("1.1", "1.1") if agent_index == 0 else ("Agent", "Agent")
+            return None, None
+        if bu == "electronics":
+            if locale == "en":
+                return f"{agent_index + 1}.1", f"{agent_index + 1}.1"
+            if locale == "zh-tw" and agent_index == 0:
+                return "1.1", "1.1"
+            return None, None
+    return None, None
+
+
+def agent_copy_contracts(bu: str, slug: str, locale: str) -> tuple[AgentCopyContract, ...]:
+    definitions = AGENT_DEFINITIONS[(bu, slug)]
+    contracts = []
+    for index, definition in enumerate(definitions):
+        section = 2 if slug == "standard-01-create-agents" else (
+            1 if slug == "copilot-01-policy-agent" else index + 1
+        )
+        identity_subsection, description_subsection = agent_creation_subsections(
+            bu, slug, locale, index,
+        )
+        fields = [AgentCopyField("Name", definition.name, identity_subsection)]
+        if definition.schema is not None:
+            fields.append(AgentCopyField("Schema name", definition.schema, identity_subsection))
+        fields.append(AgentCopyField("Description", definition.description, description_subsection))
+        contracts.append(AgentCopyContract(section, definition.name, tuple(fields)))
+    return tuple(contracts)
+
+
+def exercise_number(heading: str) -> int | None:
+    match = EXERCISE_HEADING.match(heading)
+    return int(match["number"]) if match else None
+
+
+def subsection_matches(heading: str, expected: str | None) -> bool:
+    if expected is None:
+        return True
+    if expected == "Agent":
+        return heading.strip().casefold() == "agent"
+    match = TASK_HEADING.match(heading)
+    return match is not None and match["number"] == expected
+
+
+def validate_agent_copy_contract(
+    blocks: tuple[FencedBlock, ...], contract: AgentCopyContract,
+) -> None:
+    section_blocks = tuple(
+        block for block in blocks if exercise_number(block.section) == contract.section
+    )
+    for field in contract.fields:
+        scoped = tuple(
+            block for block in section_blocks
+            if subsection_matches(block.subsection, field.subsection)
+        )
+        matches = tuple(
+            block for block in scoped
+            if block.info == "text"
+            and normalize_lf(block.body).removesuffix("\n") == field.value
+        )
+        location = f"Exercise {contract.section}"
+        if field.subsection is not None:
+            location += f" / Task {field.subsection}" if field.subsection != "Agent" else " / Agent"
+        require(
+            len(matches) == 1,
+            f"{contract.name}: {location} must contain exactly one standalone text block for "
+            f"{field.label}; found {len(matches)}",
+        )
+    subsections = tuple({field.subsection for field in contract.fields})
+    creation_blocks = (
+        tuple(
+            block for block in section_blocks
+            if any(subsection_matches(block.subsection, subsection) for subsection in subsections)
+        )
+        if any(subsection is not None for subsection in subsections)
+        else section_blocks
+    )
+    for block in creation_blocks:
+        labels = {
+            match["label"]
+            for line in normalize_lf(block.body).splitlines()
+            if (
+                match := re.fullmatch(
+                    r"\s*(?P<label>Name|Description|Schema name)\s*[:：].*",
+                    line,
+                )
+            )
+        }
+        require(
+            not ("Name" in labels and ({"Description", "Schema name"} & labels)),
+            f"{contract.name}: agent creation contains a combined Name/Description or "
+            "Name/Schema name text block",
+        )
+
+
 def lab_contract_checks(
     scopes: tuple[str, ...], pages: dict[str, Page], errors: list[str],
 ) -> None:
@@ -1004,6 +1350,17 @@ def lab_contract_checks(
                 errors.append(f"{source}: fenced Lab instructions contain prohibited immersion-breaking text")
             if "example.invalid" in text.casefold():
                 errors.append(f"{source}: contains the placeholder email domain example.invalid")
+        for slug in AGENT_CREATION_SLUGS:
+            for locale in LOCALES:
+                source = f"{directory}/{slug}/{locale}/index.md"
+                if source not in pages:
+                    errors.append(f"{source}: missing page for agent creation contract")
+                    continue
+                for contract in agent_copy_contracts(bu, slug, locale):
+                    try:
+                        validate_agent_copy_contract(pages[source].fenced_blocks, contract)
+                    except SiteError as error:
+                        errors.append(f"{source}: {error}")
         tool = COPILOT_INVENTORY_TOOLS[bu]
         for locale in LOCALES:
             source = f"{directory}/{EQUIPMENT_SLUG}/{locale}/index.md"
@@ -1229,6 +1586,166 @@ def validator_self_tests() -> None:
             selector_site, double_slash_localized_page, set(),
         ),
         "double slash before '..' incorrectly resolved to a selector page",
+    )
+
+    contract = AgentCopyContract(
+        1,
+        "Fixture Agent",
+        (
+            AgentCopyField("Name", "Fixture Agent", "1.1"),
+            AgentCopyField("Description", "Fixture description.", "1.1"),
+        ),
+    )
+    valid_blocks = (
+        FencedBlock("text", "Fixture Agent\n", "Exercise 1 - Create the agent", "Task 1.1 - Create"),
+        FencedBlock(
+            "text", "Fixture description.\n",
+            "Exercise 1 - Create the agent", "Task 1.1 - Create",
+        ),
+    )
+    validate_agent_copy_contract(valid_blocks, contract)
+    expect_site_error(
+        lambda: validate_agent_copy_contract(
+            (
+                FencedBlock("", "Fixture Agent\n", "Exercise 1 - Create", "Task 1.1 - Create"),
+                valid_blocks[1],
+            ),
+            contract,
+        ),
+        "standalone text block for Name",
+    )
+    expect_site_error(
+        lambda: validate_agent_copy_contract(
+            (
+                FencedBlock(
+                    "text", "Fixture Agent\n\n",
+                    "Exercise 1 - Create", "Task 1.1 - Create",
+                ),
+                valid_blocks[1],
+            ),
+            contract,
+        ),
+        "standalone text block for Name",
+    )
+    expect_site_error(
+        lambda: validate_agent_copy_contract(
+            (
+                FencedBlock("text", "Fixture Agent\n", "Agent overview", ""),
+                valid_blocks[1],
+            ),
+            contract,
+        ),
+        "standalone text block for Name",
+    )
+    expect_site_error(
+        lambda: validate_agent_copy_contract(
+            (
+                FencedBlock("text", "Fixture Agent\n", "Exercise 1 - Create", "Task 1.4 - Notes"),
+                valid_blocks[1],
+            ),
+            contract,
+        ),
+        "standalone text block for Name",
+    )
+    expect_site_error(
+        lambda: validate_agent_copy_contract(
+            (
+                *valid_blocks,
+                FencedBlock(
+                    "text", "Name: Fixture Agent\nDescription: Fixture description.\n",
+                    "Exercise 1 - Create", "Task 1.1 - Create",
+                ),
+            ),
+            contract,
+        ),
+        "combined Name/Description",
+    )
+    expect_site_error(
+        lambda: validate_agent_copy_contract(
+            (
+                *valid_blocks,
+                FencedBlock(
+                    "text", "Name：Fixture Agent\nDescription：Fixture description.\n",
+                    "Exercise 1 - Create", "Task 1.1 - Create",
+                ),
+            ),
+            contract,
+        ),
+        "combined Name/Description",
+    )
+    expect_site_error(
+        lambda: validate_agent_copy_contract(
+            (
+                *valid_blocks,
+                FencedBlock(
+                    "text", "Name：Fixture Agent\nSchema name：fixtureagent\n",
+                    "Exercise 1 - Create", "Task 1.1 - Create",
+                ),
+            ),
+            contract,
+        ),
+        "combined Name/Description or Name/Schema name",
+    )
+    validate_agent_copy_contract(
+        (
+            FencedBlock(
+                "text", "Name: Fixture Agent\nDescription: Fixture description.\n",
+                "Agent overview", "",
+            ),
+            *valid_blocks,
+        ),
+        contract,
+    )
+    retail_copilot_contract = agent_copy_contracts(
+        "retail", "copilot-01-policy-agent", "en",
+    )[0]
+    wrong_retail_task = tuple(
+        FencedBlock(
+            "text", f"{field.value}\n",
+            "Exercise 1 - Create the retained main agent",
+            "Task 1.2 - Confirm authentication",
+        )
+        for field in retail_copilot_contract.fields
+    )
+    expect_site_error(
+        lambda: validate_agent_copy_contract(
+            wrong_retail_task, retail_copilot_contract,
+        ),
+        "/ Task 1.1 must contain exactly one standalone text block",
+    )
+    _, parsed_blocks, parsed_fenced = split_fences(
+        "## Exercise 1 - Create\n### Task 1.1 - Create\n```text\nFixture Agent\n```\n"
+    )
+    require(parsed_blocks == ("Fixture Agent\n",), "fenced block body parity changed")
+    require(
+        parsed_fenced == (
+            FencedBlock(
+                "text", "Fixture Agent\n",
+                "Exercise 1 - Create", "Task 1.1 - Create",
+            ),
+        ),
+        "fenced block metadata did not retain info language or headings",
+    )
+    comment_fixture = """<!--
+## Exercise 99 - Hidden
+### Task 99.1 - Hidden
+```text
+hidden field
+```
+-->
+"""
+    _, commented_blocks, commented_fenced = split_fences(comment_fixture)
+    require(
+        not commented_blocks and not commented_fenced,
+        "HTML comments exposed fenced copy blocks to validation",
+    )
+    _, literal_comment_blocks, literal_comment_fenced = split_fences(
+        "```text\n<!-- literal comment text -->\n```\n"
+    )
+    require(
+        literal_comment_blocks == ("<!-- literal comment text -->\n",)
+        and literal_comment_fenced[0].body == literal_comment_blocks[0],
+        "literal HTML-comment syntax inside a code block was stripped",
     )
 
     hidden_nav = """{% if page.lang == 'en' %}

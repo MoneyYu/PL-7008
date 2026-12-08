@@ -56,13 +56,21 @@ Specialists 不得擁有 Excel、Outlook、Teams 或 Dataverse tools。它們只
 
 在同一 environment 選取 **Agents** > **+ Create blank agent**：
 
+**Name**
+
 ```text
-Name: Yield & Quality Escalation Specialist
-Schema name: yieldspecialist
-Harness: Standard
-Language: English (United States)
-Solution: Lab Exercises
+Yield & Quality Escalation Specialist
 ```
+
+**Schema name**
+
+```text
+yieldspecialist
+```
+
+- **Harness:** `Standard`
+- **Language:** `English (United States)`
+- **Solution:** `Lab Exercises`
 
 Description：
 
@@ -132,13 +140,21 @@ rejects. Give me the current incident checklist and the escalation contact.
 
 ### 任務 2.1 - 建立並設定 Description
 
+**Name**
+
 ```text
-Name: ESD & Plant Safety Specialist
-Schema name: esdsafetyspecialist
-Harness: Standard
-Language: English (United States)
-Solution: Lab Exercises
+ESD & Plant Safety Specialist
 ```
+
+**Schema name**
+
+```text
+esdsafetyspecialist
+```
+
+- **Harness:** `Standard`
+- **Language:** `English (United States)`
+- **Solution:** `Lab Exercises`
 
 Description：
 

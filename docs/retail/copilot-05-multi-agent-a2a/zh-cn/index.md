@@ -59,9 +59,16 @@ Parent 保持 **Authenticate with Microsoft**、ungrounded Off、Web Off。
 
 创建：
 
+**Name**
+
 ```text
-Name: Mega Sale Pricing & Promo Specialist
-Description: Handles active Mega Sale checkout-pricing, coupon, price-label, and lower-price cases; returns immediate checks and an actionable escalation handoff.
+Mega Sale Pricing & Promo Specialist
+```
+
+**Description**
+
+```text
+Handles active Mega Sale checkout-pricing, coupon, price-label, and lower-price cases; returns immediate checks and an actionable escalation handoff.
 ```
 
 Instructions：
@@ -109,9 +116,16 @@ At S104, an eligible item scans at full price after one valid Tailwind Rewards e
 
 创建：
 
+**Name**
+
 ```text
-Name: VIP & Customer Care Specialist
-Description: Handles active VIP, missing-points, and customer-care cases; guides the 48-hour process and returns an actionable service-recovery handoff.
+VIP & Customer Care Specialist
+```
+
+**Description**
+
+```text
+Handles active VIP, missing-points, and customer-care cases; guides the 48-hour process and returns an actionable service-recovery handoff.
 ```
 
 Instructions：

@@ -84,9 +84,16 @@ Use no more than five steps:
 1. In the same environment, select **Create an agent**.
 2. Enter:
 
+   **Name**
+
    ```text
-   Name: Mega Sale Pricing & Promo Specialist
-   Description: Handles active Mega Sale checkout-pricing, coupon, price-label, and lower-price cases; returns immediate checks and an actionable escalation handoff.
+   Mega Sale Pricing & Promo Specialist
+   ```
+
+   **Description**
+
+   ```text
+   Handles active Mega Sale checkout-pricing, coupon, price-label, and lower-price cases; returns immediate checks and an actionable escalation handoff.
    ```
 
 3. Confirm the **Microsoft Copilot harness**.
@@ -148,9 +155,16 @@ Select **Publish** and wait for success. Do not connect it yet.
 
 ### Task 2.1 - Create the agent
 
+**Name**
+
 ```text
-Name: VIP & Customer Care Specialist
-Description: Handles active VIP, missing-points, and customer-care cases; guides the 48-hour process and returns an actionable service-recovery handoff.
+VIP & Customer Care Specialist
+```
+
+**Description**
+
+```text
+Handles active VIP, missing-points, and customer-care cases; guides the 48-hour process and returns an actionable service-recovery handoff.
 ```
 
 ### Task 2.2 - Add active-case instructions
