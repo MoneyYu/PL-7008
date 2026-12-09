@@ -80,6 +80,14 @@ class HandbookDocument:
     system_of_record: str
     pages: tuple[HandbookPage, ...]
     contract_phrases: tuple[str, ...] = ()
+    min_pages: int = MIN_HANDBOOK_PAGES
+    max_pages: int = MAX_HANDBOOK_PAGES
+    classification: str | None = None
+    banner_color: str = "#143A53"
+    accent_color: str = "#2D9CDB"
+    subheading_color: str = "#315B73"
+    table_header_color: str = "#143A53"
+    cover_header_gap: float = 0.0
 
 
 def _page_label(locale: str, page: int, total: int) -> str:
@@ -179,8 +187,16 @@ def _check_document(
     from reportlab.pdfbase.pdfmetrics import getFont
 
     require(
-        MIN_HANDBOOK_PAGES <= len(document.pages) <= MAX_HANDBOOK_PAGES,
-        f"handbook must contain 10-12 explicit pages; found {len(document.pages)}",
+        1 <= document.min_pages <= document.max_pages,
+        f"invalid handbook page bounds: {document.min_pages}-{document.max_pages}",
+    )
+    require(document.cover_header_gap >= 0, "handbook cover header gap must be non-negative")
+    require(
+        document.min_pages <= len(document.pages) <= document.max_pages,
+        (
+            f"handbook must contain {document.min_pages}-{document.max_pages} explicit pages; "
+            f"found {len(document.pages)}"
+        ),
     )
     require(document.locale in {"en", "zh-tw", "zh-cn"}, f"unknown handbook locale: {document.locale}")
     text_values = _all_document_text(document)
@@ -261,12 +277,13 @@ def _render_page(
 
     if page_index == 0:
         if canvas is not None:
-            canvas.setFillColor(HexColor("#143A53"))
+            canvas.setFillColor(HexColor(document.banner_color))
             canvas.rect(0, height - 190, width, 190, stroke=0, fill=1)
-            canvas.setFillColor(HexColor("#2D9CDB"))
+            canvas.setFillColor(HexColor(document.accent_color))
             canvas.rect(0, height - 196, width, 6, stroke=0, fill=1)
         y = height - 58
         draw_lines(document.author, PAGE_MARGIN, width - 2 * PAGE_MARGIN, bold_font, 10.5, 16, "#D6EAF5")
+        y -= document.cover_header_gap
         draw_lines(document.title, PAGE_MARGIN, width - 2 * PAGE_MARGIN, bold_font, 22, 27, "#FFFFFF")
         draw_lines(document.subtitle, PAGE_MARGIN, width - 2 * PAGE_MARGIN, regular_font, 10.5, 18, "#E9F3F8")
         y = height - 224
@@ -278,7 +295,7 @@ def _render_page(
             canvas.line(PAGE_MARGIN, height - 42, width - PAGE_MARGIN, height - 42)
         draw_lines(document.author, PAGE_MARGIN, width - 2 * PAGE_MARGIN, bold_font, 8.0, 12, "#436277")
         y = height - 68
-        draw_lines(page.title, PAGE_MARGIN, width - 2 * PAGE_MARGIN, bold_font, 15.0, 19, "#143A53")
+        draw_lines(page.title, PAGE_MARGIN, width - 2 * PAGE_MARGIN, bold_font, 15.0, 19, document.banner_color)
         y -= 5
         body_top = y
 
@@ -294,11 +311,11 @@ def _render_page(
         if isinstance(block, Heading):
             y -= 3
             if block.level == 1:
-                draw_lines(block.text, PAGE_MARGIN, body_available, bold_font, 12.4, 17, "#143A53")
+                draw_lines(block.text, PAGE_MARGIN, body_available, bold_font, 12.4, 17, document.banner_color)
             elif block.level == 2:
-                draw_lines(block.text, PAGE_MARGIN, body_available, bold_font, 10.3, 15, "#315B73")
+                draw_lines(block.text, PAGE_MARGIN, body_available, bold_font, 10.3, 15, document.subheading_color)
             else:
-                draw_lines(block.text, PAGE_MARGIN, body_available, bold_font, 9.3, 13, "#315B73")
+                draw_lines(block.text, PAGE_MARGIN, body_available, bold_font, 9.3, 13, document.subheading_color)
             y -= 3
             continue
 
@@ -387,7 +404,11 @@ def _render_page(
             for row_index, (cells, row_height) in enumerate(zip(wrapped_rows, row_heights, strict=True)):
                 row_bottom = current_y - row_height
                 if canvas is not None:
-                    fill = "#143A53" if row_index == 0 else ("#F2F7FA" if row_index % 2 == 0 else "#FFFFFF")
+                    fill = (
+                        document.table_header_color
+                        if row_index == 0
+                        else ("#F2F7FA" if row_index % 2 == 0 else "#FFFFFF")
+                    )
                     canvas.setFillColor(HexColor(fill))
                     canvas.setStrokeColor(HexColor("#C3D2DB"))
                     canvas.setLineWidth(0.55)
@@ -423,17 +444,23 @@ def _render_page(
         canvas.setLineWidth(0.5)
         canvas.line(PAGE_MARGIN, footer_y + 15, width - PAGE_MARGIN, footer_y + 15)
     draw_text(document.document_id, PAGE_MARGIN, footer_y, regular_font, 7.2, "#647D8B")
+    classification = document.classification or _classification_label(document.locale)
+    from reportlab.pdfbase.pdfmetrics import stringWidth
+
+    classification_x = (
+        (width / 2) - 31
+        if document.classification is None
+        else (width - stringWidth(classification, regular_font, 7.2)) / 2
+    )
     draw_text(
-        _classification_label(document.locale),
-        (width / 2) - 31,
+        classification,
+        classification_x,
         footer_y,
         regular_font,
         7.2,
         "#647D8B",
     )
     page_label = _page_label(document.locale, page_index + 1, total_pages)
-    from reportlab.pdfbase.pdfmetrics import stringWidth
-
     draw_text(
         page_label,
         width - PAGE_MARGIN - stringWidth(page_label, regular_font, 7.2),

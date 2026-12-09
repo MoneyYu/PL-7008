@@ -42,10 +42,17 @@ from leave_handbook_pdf import (
     MAX_HANDBOOK_PAGES,
     MIN_HANDBOOK_PAGES,
     PAGE_MARGIN,
+    HandbookDocument,
     Paragraph,
     build_handbook_pdf,
     handbook_expected_pages,
 )
+from playbook_automotive import playbook_document as automotive_playbook_document
+from playbook_electronics import playbook_document as electronics_playbook_document
+from playbook_retail import playbook_document as retail_playbook_document
+from policy_automotive import policy_document as automotive_equipment_policy_document
+from policy_electronics import policy_document as electronics_equipment_policy_document
+from policy_retail import policy_document as retail_equipment_policy_document
 
 # Pin serializers before either Office or ReportLab modules are imported. OpenPyXL's
 # optional lxml path and ReportLab's ASCIIHex encoding can emit different bytes for
@@ -88,7 +95,8 @@ DATA_ROW_COUNT = 1_500
 ANTI_BOILERPLATE = re.compile(
     r"(?i)(?:example\.invalid|fictional training contact only|training report only|"
     r"fictional training data|for training only|fictitious|虛構的|虚构的|"
-    r"僅供虛構訓練|仅限虚构培训|虛構訓練資料|虚构培训数据)"
+    r"僅供虛構訓練|仅限虚构培训|僅供訓練使用|仅供培训使用|"
+    r"虛構內容|虚构内容|虛構訓練資料|虚构培训数据)"
 )
 SKILL_NAME = "store-equipment-recommendation"
 CATALOG_SLUG = "standard-03-manage-knowledge"
@@ -97,6 +105,7 @@ EQUIPMENT_SLUG = "copilot-02-knowledge-tools-skills"
 CATALOG_FILE = "Mega-Sale-Product-Catalog.csv"
 TRACKER_FILE = "Store-Issues-Tracker.xlsx"
 POLICY_FILE = "Store-Equipment-Policy.pdf"
+RETAIL_PLAYBOOK_FILE = "Mega-Sale-Playbook.pdf"
 INVENTORY_FILE = "Store-Equipment-Inventory.csv"
 SKILL_FILE = f"{SKILL_NAME}-skill.zip"
 CATALOG_HEADERS = (
@@ -387,96 +396,6 @@ ISSUES = (
      "Open"),
 )
 
-POLICIES = {
-    "en": (
-        "Store Equipment Policy",
-        "Tailwind Traders Retail | Mega Sale Week | Store operations policy",
-        (
-            ("1. Approved display and checkout equipment", (
-                "Display: adjustable and countertop display stands; lighted stands with approval.",
-                "Checkout: portable barcode scanners, accessible stands, and portable card readers.",
-                "Use equipment only for its approved display or staffed checkout purpose.",
-            )),
-            ("2. Check inventory for the requested location", (
-                "Match the store code in Location and require UnitsAvailable > 0.",
-                "Do not substitute another store, assume availability, or reserve stock.",
-            )),
-            ("3. Manager approval", (
-                "Accessible checkout stands, portable card readers, and powered displays",
-                "require store manager approval. Also honor ManagerApprovalRequired in inventory.",
-                "If approval is pending, report the condition; do not treat it as granted.",
-            )),
-            ("4. Accessibility and escalation", (
-                "Check seated reach and keep aisles and exits clear. Do not route cords across aisles.",
-                "If accessibility, safety, or compatibility cannot be confirmed, escalate to the store",
-                "manager for an on-site check before making a recommendation.",
-            )),
-            ("5. Source-bounded decisions", (
-                "Use this policy and the matching inventory rows only. Cite the section and EquipmentID.",
-                "If evidence is missing or conflicts, say why and ask only for what is missing.",
-                "Do not place orders or promise a purchase, transfer, or delivery.",
-            )),
-        ),
-    ),
-    "zh-tw": (
-        "門市設備政策",
-        "Tailwind Traders 零售事業部｜Mega Sale Week｜門市營運政策",
-        (
-            ("1. 核准的陳列及結帳設備", (
-                "陳列：可調式及桌上型陳列架；附照明陳列架須經核准。",
-                "結帳：行動條碼掃描器、無障礙結帳架及行動刷卡機。",
-                "設備僅可用於核准的陳列用途或有人員服務的結帳櫃檯。",
-            )),
-            ("2. 確認指定地點庫存", (
-                "Location 必須符合門市代碼，且 UnitsAvailable > 0。",
-                "不得改用其他門市設備、假定有貨或預留庫存。",
-            )),
-            ("3. 門市主管核准", (
-                "無障礙結帳架、行動刷卡機和用電陳列設備須經門市主管核准。",
-                "也須遵循庫存資料的 ManagerApprovalRequired 欄位。",
-                "若尚未核准，請說明條件，不得視為已核准。",
-            )),
-            ("4. 無障礙與通報", (
-                "確認坐姿可及範圍，保持走道和出口暢通；電源線不得穿越走道。",
-                "若無法確認無障礙、安全性或相容性，先請門市主管現場確認。",
-            )),
-            ("5. 僅依據可用來源判斷", (
-                "只依本政策與符合條件的庫存資料；引用章節與 EquipmentID。",
-                "若資料不足或互相矛盾，請說明原因，並只詢問缺少的資訊。",
-                "不得下單，也不得承諾採購、調撥或交貨。",
-            )),
-        ),
-    ),
-    "zh-cn": (
-        "门店设备政策",
-        "Tailwind Traders 零售事业部｜Mega Sale Week｜门店运营政策",
-        (
-            ("1. 获批的陈列和结账设备", (
-                "陈列：可调式和台式陈列架；带照明的陈列架须经审批。",
-                "结账：便携式条码扫描仪、无障碍结账架和便携式读卡器。",
-                "设备仅可用于获批的陈列用途或人工结账柜台。",
-            )),
-            ("2. 确认指定地点的库存", (
-                "Location 必须匹配门店代码，且 UnitsAvailable > 0。",
-                "不得改用其他门店的设备、假定有货或预留库存。",
-            )),
-            ("3. 门店经理审批", (
-                "无障碍结账架、便携式读卡器和用电陈列设备须由门店经理审批。",
-                "同时遵守库存数据中的 ManagerApprovalRequired 字段。",
-                "若尚未审批，请说明条件，不得视为已获批。",
-            )),
-            ("4. 无障碍与上报", (
-                "确认坐姿触及范围，保持通道和出口畅通；电源线不得穿越通道。",
-                "若无法确认无障碍、安全性或兼容性，请先由门店经理现场核实。",
-            )),
-            ("5. 仅依据已知来源判断", (
-                "仅使用本政策和匹配的库存记录；引用章节和 EquipmentID。",
-                "若证据不足或冲突，请说明原因，并仅询问缺少的信息。",
-                "不得下单，也不得承诺采购、调拨或交货。",
-            )),
-        ),
-    ),
-}
 SKILL_CONTENT = {
     "en": (
         "Recommend approved store equipment from the exact S101-S150 inventory slice after applying policy and positive-stock rules.",
@@ -576,285 +495,8 @@ ELECTRONICS_LINE_CATEGORIES = {
     "L5-EDG": 4,
 }
 
-ELECTRONICS_LEAVE_GUIDES = {
-    "en": (
-        "Employee Leave and Benefits Guide",
-        "Tailwind Traders Electronics Manufacturing BU | Employee and shift policy",
-        (
-            ("1. Scope and source", (
-                "Applies at TW-N1, TW-C2, TW-S3, MY-P4, HQ, and R&D for Day and Night shifts.",
-                "Use this guide for leave pre-checks; the responsible HR owner retains approval authority.",
-            )),
-            ("2. Production Line vs Office/R&D", (
-                "Production Line leave depends on staffing, line handoff, and trained relief coverage.",
-                "Office/R&D uses business coverage rules and is not automatically line-restricted.",
-                "A Night Shift is identified by its shift-start date; do not move an Oct 21 start to Oct 22.",
-            )),
-            ("3. Marriage leave", (
-                "Section 3 grants 5 paid days of marriage leave, taken within 3 months of registration, after approval.",
-                "Cite this section when checking a marriage-leave question and confirm the employee category.",
-            )),
-            ("4. Advance notice", (
-                "Requests for 1 or 2 leave days require 3 Monday-Friday working days of notice.",
-                "Requests for 3 or more consecutive leave days require 14 calendar days of notice.",
-                "Sick and bereavement leave use the emergency path and do not require advance notice.",
-            )),
-            ("5. Peak Shipment restrictions", (
-                "Peak Shipment Week is Oct 15-21; freeze and changeover run Oct 12-14.",
-                "Planned annual/personal Production Line leave is restricted Oct 12-21.",
-                "It requires both Plant Manager and HR approval.",
-                "Office/R&D supporting Peak Shipment needs Department Head approval in the restriction.",
-                "Office/R&D not supporting Peak Shipment follows standard manager approval.",
-            )),
-            ("6. Privacy and emergency use", (
-                "Do not include medical, payroll, or access-control details in a policy question.",
-                "Safety or medical emergencies use the emergency path; never delay urgent care.",
-            )),
-        ),
-    ),
-    "zh-tw": (
-        "員工休假與福利指南",
-        "Tailwind Traders Electronics Manufacturing BU｜員工與班別政策",
-        (
-            ("1. 適用範圍與來源", (
-                "適用於 TW-N1、TW-C2、TW-S3、MY-P4、HQ 與 R&D 的 Day/Night 班。",
-                "本指南供休假預檢使用；核准權限仍由負責 HR 主管保留。",
-            )),
-            ("2. Production Line 與 Office/R&D", (
-                "Production Line 休假須確認人力、產線交接及合格代理人員。",
-                "Office/R&D 採業務涵蓋規則，不會自動套用產線休假限制。",
-                "Night Shift 以班次開始日期判定；10 月 21 日開始不得改算為 10 月 22 日。",
-            )),
-            ("3. 婚假", (
-                "第 3 節提供核准後 5 天有薪婚假，須在登記後 3 個月內請畢。",
-                "訓練 agent 查詢婚假時，必須引用本節內容。",
-            )),
-            ("4. 事前通知", (
-                "1–2 天的休假申請至少須提前 3 個 Monday–Friday 工作日提出。",
-                "連續 3 天以上的休假申請須至少提前 14 個日曆日提出。",
-                "病假與喪假走緊急路徑，不要求事前通知。",
-            )),
-            ("5. Peak Shipment 限制", (
-                "Peak Shipment Week 為 Oct 15-21；freeze 與 changeover 為 Oct 12-14。",
-                "Oct 12-21 期間限制 Production Line 的年假／個人假，須 Plant Manager 與 HR 同時核准。",
-                "支援 Peak Shipment 的 Office/R&D 在此期間請年假／個人假須 Department Head 核准。",
-                "未支援 Peak Shipment 的 Office/R&D 採標準主管核准，並適用對應通知期規則。",
-            )),
-            ("6. 隱私與緊急狀況", (
-                "不得在訓練檔案中放入真實員工、醫療、薪資或門禁資料。",
-                "安全或醫療緊急事件走緊急流程，不得延誤緊急照護。",
-            )),
-        ),
-    ),
-    "zh-cn": (
-        "员工休假与福利指南",
-        "Tailwind Traders Electronics Manufacturing BU｜员工与班次政策",
-        (
-            ("1. 适用范围与来源", (
-                "适用于 TW-N1、TW-C2、TW-S3、MY-P4、HQ 与 R&D 的 Day/Night 班。",
-                "本指南供休假预检使用；审批权限仍由责任 HR 主管保留。",
-            )),
-            ("2. Production Line 与 Office/R&D", (
-                "Production Line 休假须确认人员、产线交接和合格替代人员。",
-                "Office/R&D 采用业务覆盖规则，不会自动套用产线休假限制。",
-                "Night Shift 以班次开始日期判定；10 月 21 日开始不得改算为 10 月 22 日。",
-            )),
-            ("3. 婚假", (
-                "第 3 节提供审批后的 5 天带薪婚假，须在登记后 3 个月内请完。",
-                "培训 agent 查询婚假时，必须引用本节内容。",
-            )),
-            ("4. 事前通知", (
-                "1–2 天的休假申请至少须提前 3 个 Monday–Friday 工作日提交。",
-                "连续 3 天以上的休假申请须至少提前 14 个日历日提交。",
-                "病假与丧假走紧急路径，不要求事前通知。",
-            )),
-            ("5. Peak Shipment 限制", (
-                "Peak Shipment Week 为 Oct 15-21；freeze 与 changeover 为 Oct 12-14。",
-                "Oct 12-21 期间限制 Production Line 的年假／事假，须 Plant Manager 与 HR 同时审批。",
-                "支持 Peak Shipment 的 Office/R&D 在此期间请年假／事假须 Department Head 审批。",
-                "未支持 Peak Shipment 的 Office/R&D 采用标准经理审批，并适用对应的通知期规则。",
-            )),
-            ("6. 隐私与紧急状况", (
-                "不得在培训文件中放入真实员工、医疗、薪资或门禁数据。",
-                "安全或医疗紧急事件走紧急流程，不得延误紧急照护。",
-            )),
-        ),
-    ),
-}
 
-ELECTRONICS_PLAYBOOKS = {
-    "en": (
-        "Peak Ramp Playbook",
-        "Tailwind Traders Electronics Manufacturing BU | Peak Shipment Week | Operations playbook",
-        (
-            ("1. Event window", (
-                "Peak Shipment Week runs Oct 15-21 after the Oct 12-14 freeze and changeover.",
-                "All four FATP plants coordinate with HQ and R&D through one daily control room.",
-            )),
-            ("2. Plant and shift coverage", (
-                "Plants: TW-N1 Taoyuan, TW-C2 Hsinchu, TW-S3 Kaohsiung, and MY-P4 Penang.",
-                "Each Production Line records Day/Night ownership, relief, and handoff status.",
-            )),
-            ("3. Changeover controls", (
-                "Use released fixtures, verified ESD grounding, and the approved line recipe only.",
-                "No fixture substitution is allowed while quality or safety approval is pending.",
-            )),
-            ("4. Ramp readiness", (
-                "Check UnitsAvailable, Yield, quality release, material status, and line-down risks.",
-                "Escalate low stock before promising a build quantity or shipment date.",
-            )),
-            ("5. Incident and evidence rules", (
-                "Safety/ESD events and Yield drops are Urgent; all other incident types are Standard.",
-                "Cite the source row or policy section and do not invent production evidence.",
-            )),
-        ),
-    ),
-    "zh-tw": (
-        "Peak Ramp 作戰手冊",
-        "Tailwind Traders Electronics Manufacturing BU｜Peak Shipment Week｜營運作戰手冊",
-        (
-            ("1. 活動期間", (
-                "Peak Shipment Week 為 Oct 15-21；前置 freeze 與 changeover 為 Oct 12-14。",
-                "四座 FATP 廠與 HQ、R&D 透過同一個每日 control room 協調。",
-            )),
-            ("2. 廠區與班別涵蓋", (
-                "廠區：TW-N1 Taoyuan、TW-C2 Hsinchu、TW-S3 Kaohsiung、MY-P4 Penang。",
-                "每條 Production Line 記錄 Day/Night 責任人、替補及交接狀態。",
-            )),
-            ("3. Changeover 控制", (
-                "僅使用已 release 的治具、已驗證 ESD grounding 及核准 line recipe。",
-                "quality 或 safety 核准未完成時，不得替換治具。",
-            )),
-            ("4. Ramp readiness", (
-                "確認 UnitsAvailable、Yield、quality release、物料及 line-down 風險。",
-                "庫存不足時先通報，不得承諾產量或出貨日期。",
-            )),
-            ("5. 事件與證據規則", (
-                "Safety/ESD event 與 Yield drop 為 Urgent；其他事件為 Standard。",
-                "必須引用資料列或政策章節，不得臆造生產證據。",
-            )),
-        ),
-    ),
-    "zh-cn": (
-        "Peak Ramp 作战手册",
-        "Tailwind Traders Electronics Manufacturing BU｜Peak Shipment Week｜运营作战手册",
-        (
-            ("1. 活动期间", (
-                "Peak Shipment Week 为 Oct 15-21；前置 freeze 与 changeover 为 Oct 12-14。",
-                "四座 FATP 厂与 HQ、R&D 通过同一个每日 control room 协调。",
-            )),
-            ("2. 工厂与班次覆盖", (
-                "工厂：TW-N1 Taoyuan、TW-C2 Hsinchu、TW-S3 Kaohsiung、MY-P4 Penang。",
-                "每条 Production Line 记录 Day/Night 负责人、替补和交接状态。",
-            )),
-            ("3. Changeover 控制", (
-                "仅使用已 release 的治具、已验证 ESD grounding 和审批的 line recipe。",
-                "quality 或 safety 审批未完成时，不得替换治具。",
-            )),
-            ("4. Ramp readiness", (
-                "确认 UnitsAvailable、Yield、quality release、物料和 line-down 风险。",
-                "库存不足时先上报，不得承诺产量或出货日期。",
-            )),
-            ("5. 事件与证据规则", (
-                "Safety/ESD event 与 Yield drop 为 Urgent；其他事件为 Standard。",
-                "必须引用数据行或政策章节，不得臆造生产证据。",
-            )),
-        ),
-    ),
-}
 
-ELECTRONICS_POLICIES = {
-    "en": (
-        "Fixture and ESD Policy",
-        "Tailwind Traders Electronics Manufacturing BU | Approved fixture and ESD policy",
-        (
-            ("1. Approved fixtures and ESD equipment", (
-                "Approved items include AOI fixtures, ESD grounding kits, monitors, and wrist-strap gear.",
-                "Use each item only for its listed EquipmentType, line scenario, and approved product.",
-            )),
-            ("2. Location and availability", (
-                "Match PlantCode, LineCode, and Location before using an inventory row.",
-                "Require UnitsAvailable > 0; never substitute another plant or assume stock.",
-            )),
-            ("3. Changeover and compatibility", (
-                "AOI fixtures require the current board or assembly revision and a released setup sheet.",
-                "If product compatibility cannot be proven, stop and escalate for an engineering check.",
-            )),
-            ("4. Quality and safety approval", (
-                "Honor QualityApprovalRequired and SafetyApprovalRequired in the inventory.",
-                "Quality approval covers fixture/setup evidence; safety approval covers ESD and handling risk.",
-            )),
-            ("5. ESD grounding and accessibility", (
-                "Verify grounding, wrist-strap testing, cable protection, and clear emergency access.",
-                "Honor the accessibility note and escalate unsafe reach, lifting, or handling needs.",
-            )),
-            ("6. Bounded recommendation", (
-                "Cite the EquipmentID and this policy section in every recommendation.",
-                "Do not order, reserve, promise availability, or bypass a pending approval.",
-            )),
-        ),
-    ),
-    "zh-tw": (
-        "治具與 ESD 政策",
-        "Tailwind Traders Electronics Manufacturing BU｜核准治具與 ESD 政策",
-        (
-            ("1. 核准治具與 ESD 設備", (
-                "核准項目包含 AOI fixtures、ESD grounding kits、monitors 與 wrist-strap gear。",
-                "僅能依設備列出的 EquipmentType、line scenario 與核准產品使用。",
-            )),
-            ("2. 地點與可用數量", (
-                "使用庫存列前，須比對 PlantCode、LineCode 與 Location。",
-                "UnitsAvailable 必須 > 0；不得改用其他廠區或假定有貨。",
-            )),
-            ("3. Changeover 與相容性", (
-                "AOI fixtures 須符合目前 board 或 assembly revision，並附已 release setup sheet。",
-                "若無法證明產品相容性，必須停止並通報工程確認。",
-            )),
-            ("4. Quality 與 safety 核准", (
-                "遵守庫存中的 QualityApprovalRequired 與 SafetyApprovalRequired。",
-                "quality 核准治具證據；safety 核准 ESD 與搬運風險。",
-            )),
-            ("5. ESD grounding 與無障礙", (
-                "驗證 grounding、wrist-strap test、線材保護及緊急通道。",
-                "遵守無障礙備註；不安全的伸取、搬運或操作需求須通報。",
-            )),
-            ("6. 有界限的推薦", (
-                "每次推薦都要引用 EquipmentID 及本政策章節。",
-                "不得下單、預留、承諾有貨，或略過尚未完成的核准。",
-            )),
-        ),
-    ),
-    "zh-cn": (
-        "治具与 ESD 政策",
-        "Tailwind Traders Electronics Manufacturing BU｜获批治具与 ESD 政策",
-        (
-            ("1. 获批治具与 ESD 设备", (
-                "获批项目包括 AOI fixtures、ESD grounding kits、monitors 和 wrist-strap gear。",
-                "只能按设备列出的 EquipmentType、line scenario 和获批产品使用。",
-            )),
-            ("2. 地点与可用数量", (
-                "使用库存行前，须匹配 PlantCode、LineCode 和 Location。",
-                "UnitsAvailable 必须 > 0；不得改用其他工厂或假定有货。",
-            )),
-            ("3. Changeover 与兼容性", (
-                "AOI fixtures 须匹配当前 board 或 assembly revision，并附已 release setup sheet。",
-                "若无法证明产品兼容性，必须停止并上报工程确认。",
-            )),
-            ("4. Quality 与 safety 审批", (
-                "遵守库存中的 QualityApprovalRequired 与 SafetyApprovalRequired。",
-                "quality 审批治具证据；safety 审批 ESD 与搬运风险。",
-            )),
-            ("5. ESD grounding 与无障碍", (
-                "验证 grounding、wrist-strap test、电缆保护和紧急通道。",
-                "遵守无障碍备注；不安全的触达、搬运或操作需求须上报。",
-            )),
-            ("6. 有界限的推荐", (
-                "每次推荐都要引用 EquipmentID 及本政策章节。",
-                "不得下单、预留、承诺有货或绕过尚未完成的审批。",
-            )),
-        ),
-    ),
-}
 
 ELECTRONICS_LINE_GUIDES = {
     "en": (
@@ -1104,327 +746,8 @@ Required inputs: PlantCode, fixture test station LineCode, equipment need, produ
 }
 
 
-AUTOMOTIVE_LEAVE_GUIDES = {
-    "en": (
-        "Employee Leave and Benefits Guide",
-        f"{AUTOMOTIVE_BU_NAME} | Employee and launch-ramp policy",
-        (
-            ("1. Scope", (
-                "Applies to Shop Floor and HQ / Vehicle Engineering roles at all four plants and HQ.",
-                "This guide supports leave pre-checks; the responsible HR owner retains approval authority.",
-            )),
-            ("2. Day/Night shifts", (
-                "Use the shift-start date for both Day and Night shifts, not the date the shift ends.",
-                "A Night shift that starts Mar 21 and ends Mar 22 is a Mar 21 shift.",
-            )),
-            ("3. Marriage leave", (
-                "Employees receive 5 paid days of marriage leave, taken within 3 months of registration.",
-            )),
-            ("4. Advance notice", (
-                "Requests for 1-2 leave days require 3 Monday-Friday working days of advance notice.",
-                "Requests for 3 or more leave days require 14 calendar days of advance notice.",
-                "Sick and bereavement leave are exempt from these notice rules and the ramp restriction.",
-                "Use the normal sick or bereavement reporting process; do not delay urgent care.",
-            )),
-            ("5. Launch Ramp leave restriction", (
-                "Pilot-line freeze and changeover: Mar 12-14. Model Launch Ramp Week: Mar 15-21.",
-                "If planned annual or personal leave overlaps Mar 12-21 (inclusive), apply these rules:",
-                "Shop Floor: both Production Manager and HR must approve.",
-                "HQ / Vehicle Engineering supporting Launch Ramp: Director approval is required.",
-                "HQ / Vehicle Engineering not supporting Launch Ramp: use standard manager approval.",
-                "Outside the restriction, use standard manager approval for annual and personal leave.",
-            )),
-            ("6. Privacy and approval boundary", (
-                "A leave pre-check is not approval. Supply only the role, location, dates, and reason category; do not include medical details.",
-            )),
-        ),
-    ),
-    "zh-tw": (
-        "員工休假與福利指南",
-        f"{AUTOMOTIVE_BU_NAME}｜員工與 Launch Ramp 政策",
-        (
-            ("1. 適用範圍", (
-                "適用於四座廠區與總部的 Shop Floor 及 HQ / Vehicle Engineering 角色。",
-                "本指南供休假預檢；核准權限仍由負責 HR 主管保留。",
-            )),
-            ("2. Day/Night 班別", (
-                "Day 與 Night 班都以班次開始日認定，不以結束日計算。",
-                "3 月 21 日開始、3 月 22 日結束的 Night 班，仍算 3 月 21 日。",
-            )),
-            ("3. 婚假", (
-                "員工有 5 天有薪婚假，須在結婚登記後 3 個月內休畢。",
-            )),
-            ("4. 事前通知", (
-                "請假 1–2 天須提前 3 個工作日（週一至週五）提出。",
-                "請假 3 天以上須提前 14 個日曆日提出。",
-                "病假與喪假不受上述通知期與 Launch Ramp 休假限制。",
-                "依平常病假／喪假流程通報；不得延誤緊急照護。",
-            )),
-            ("5. Launch Ramp 休假限制", (
-                "試產線凍結與換線：3 月 12–14 日；Model Launch Ramp Week：3 月 15–21 日。",
-                "預排年假或個人假與 3 月 12–21 日（含首尾）重疊時，適用下列規則：",
-                "Shop Floor：Production Manager 與 HR 均須核准。",
-                "支援 Launch Ramp 的 HQ / Vehicle Engineering：須 Director 核准。",
-                "未支援 Launch Ramp 的 HQ / Vehicle Engineering：依標準主管核准流程。",
-                "限制期間以外，年假及個人假依標準主管核准流程。",
-            )),
-            ("6. 隱私與核准界線", (
-                "休假預檢不等於核准。只提供職務、地點、日期與假別類別，不記錄醫療細節。",
-            )),
-        ),
-    ),
-    "zh-cn": (
-        "员工休假与福利指南",
-        f"{AUTOMOTIVE_BU_NAME}｜员工与 Launch Ramp 政策",
-        (
-            ("1. 适用范围", (
-                "适用于四家工厂与总部的 Shop Floor 及 HQ / Vehicle Engineering 角色。",
-                "本指南供休假预检；审批权限仍由责任 HR 主管保留。",
-            )),
-            ("2. Day/Night 班次", (
-                "Day 和 Night 班均按班次开始日期认定，不按结束日期计算。",
-                "3 月 21 日开始、3 月 22 日结束的 Night 班，仍算 3 月 21 日。",
-            )),
-            ("3. 婚假", (
-                "员工有 5 天带薪婚假，须在结婚登记后 3 个月内休完。",
-            )),
-            ("4. 提前通知", (
-                "请假 1–2 天须提前 3 个工作日（周一至周五）提交。",
-                "请假 3 天以上须提前 14 个日历日提交。",
-                "病假和丧假不受上述通知期和 Launch Ramp 休假限制。",
-                "按正常病假／丧假流程报告；不得延误紧急救护。",
-            )),
-            ("5. Launch Ramp 休假限制", (
-                "试产线冻结与换线：3 月 12–14 日；Model Launch Ramp Week：3 月 15–21 日。",
-                "预排年假或事假与 3 月 12–21 日（含首尾）重叠时，适用以下规则：",
-                "Shop Floor：Production Manager 和 HR 均须审批。",
-                "支持 Launch Ramp 的 HQ / Vehicle Engineering：须 Director 审批。",
-                "不支持 Launch Ramp 的 HQ / Vehicle Engineering：按标准经理审批流程。",
-                "限制期间之外，年假及事假按标准经理审批流程。",
-            )),
-            ("6. 隐私与审批边界", (
-                "休假预检不等于审批。仅提供职位、地点、日期和假别类别，不记录医疗细节。",
-            )),
-        ),
-    ),
-}
 
-AUTOMOTIVE_SITE_LINES = tuple(
-    "; ".join(f"{plant} {AUTOMOTIVE_SITES[plant]}" for plant in plants) + "."
-    for plants in (("TW-A1", "TW-A2"), ("TW-A3", "TH-A4"))
-)
-AUTOMOTIVE_PLAYBOOKS = {
-    "en": (
-        "Launch Ramp Playbook",
-        f"{AUTOMOTIVE_BU_NAME} | Model Launch Ramp Week | Operations playbook",
-        (
-            ("1. Launch window", (
-                "Pilot-line freeze and changeover: Mar 12-14. Model Launch Ramp Week: Mar 15-21.",
-                "During freeze, use only approved changes and record the revision at each shift handoff.",
-            )),
-            ("2. Plants and coordination", (
-                *AUTOMOTIVE_SITE_LINES,
-                "HQ / Vehicle Engineering coordinates build revisions, PPAP evidence and gate decisions.",
-            )),
-            ("3. Launch gates and release", (
-                "Under IATF 16949 controls, verify the released build revision and operation sheet.",
-                "Check PPAP and first-piece evidence; hold affected units if anything is missing or fails.",
-                "Only authorized Plant Quality and Vehicle Engineering may clear their release gates.",
-                "A readiness flag, report, or agent summary cannot release a line, vehicle, lot, or shipment.",
-            )),
-            ("4. HV safety and line stops", (
-                "Stop and escalate unsafe conditions, failed HV safeguards, and missing quality evidence.",
-                "Site HV safety and lockout/tagout apply; only qualified, authorized personnel may act.",
-                "No energized DIY work, bypass of guards or holds, or agent-led restart.",
-            )),
-            ("5. Andon event priorities", (
-                "Critical: HV isolation fault; Battery thermal event; Brake/steering safety issue.",
-                "Urgent: Torque/traceability gap; Water leak / ingress.",
-                "Standard: Cosmetic / trim defect; Other.",
-                "Critical: escalate immediately via site emergency / Andon channels; do not wait for a flow.",
-                "Urgent: contain affected units and notify Plant Quality promptly. Standard: log and route.",
-            )),
-            ("6. Traceability and handoff", (
-                "Record PlantStationCode, VehicleProgram/build revision, affected lot or vehicle ID,",
-                "released operation sheet, torque tool/result records, ReportID, owner and hold status.",
-                "Carry unresolved holds into Day/Night handoff. Cite verified records; do not invent evidence.",
-            )),
-        ),
-    ),
-    "zh-tw": (
-        "Launch Ramp 作戰手冊",
-        f"{AUTOMOTIVE_BU_NAME}｜Model Launch Ramp Week｜營運作戰手冊",
-        (
-            ("1. Launch 時程", (
-                "試產線凍結與換線：3 月 12–14 日；Model Launch Ramp Week：3 月 15–21 日。",
-                "凍結期間只採用已核准的變更，並在每次交接記錄版本。",
-            )),
-            ("2. 廠區與協調", (
-                *AUTOMOTIVE_SITE_LINES,
-                "HQ / Vehicle Engineering 協調 build revision、PPAP 證據與 gate 決策。",
-            )),
-            ("3. Launch gate 與放行", (
-                "依 IATF 16949 管制確認已 release 的 build revision 與作業單。",
-                "確認 PPAP 與首件證據；缺漏或未達標時，須暫停放行受影響品項。",
-                "僅獲授權的 Plant Quality 與 Vehicle Engineering 可解除各自的放行關卡。",
-                "Readiness 旗標、回報或 agent 摘要都不能放行產線、車輛、批次或出貨。",
-            )),
-            ("4. HV 安全與停線", (
-                "遇到不安全狀況、HV 防護失效或缺少品質證據時，停止作業並通報。",
-                "依廠區 HV 安全及 lockout/tagout 規範，僅合格且獲授權的人員可執行。",
-                "不得自行帶電作業、繞過防護或管制，亦不得由 agent 重啟產線。",
-            )),
-            ("5. Andon 事件優先順序", (
-                "Critical：HV isolation fault、Battery thermal event、Brake/steering safety issue。",
-                "Urgent：Torque/traceability gap、Water leak / ingress。",
-                "Standard：Cosmetic / trim defect、Other。",
-                "Critical 立即走廠區緊急／Andon 通報，不等待 flow；Urgent 隔離並通知 Plant Quality。",
-                "Standard 則記錄並交由負責人處理。",
-            )),
-            ("6. 追溯與交接", (
-                "記錄 PlantStationCode、VehicleProgram/build revision、受影響批次或車輛 ID、",
-                "已 release 作業單、扭力工具與結果紀錄、ReportID、負責人及 hold 狀態。",
-                "Day/Night 交接須保留未解除的 hold；引用已驗證紀錄，不得臆造證據。",
-            )),
-        ),
-    ),
-    "zh-cn": (
-        "Launch Ramp 作战手册",
-        f"{AUTOMOTIVE_BU_NAME}｜Model Launch Ramp Week｜运营作战手册",
-        (
-            ("1. Launch 时间", (
-                "试产线冻结与换线：3 月 12–14 日；Model Launch Ramp Week：3 月 15–21 日。",
-                "冻结期间只采用已审批的变更，并在每次交接时记录版本。",
-            )),
-            ("2. 工厂与协调", (
-                *AUTOMOTIVE_SITE_LINES,
-                "HQ / Vehicle Engineering 协调 build revision、PPAP 证据和 gate 决策。",
-            )),
-            ("3. Launch gate 与放行", (
-                "按 IATF 16949 控制要求确认已 release 的 build revision 和作业单。",
-                "核对 PPAP 和首件证据；缺失或不合格时，暂停放行受影响的产品。",
-                "仅获授权的 Plant Quality 和 Vehicle Engineering 可解除各自的放行关卡。",
-                "Readiness 标记、报告或 agent 摘要均不能放行产线、车辆、批次或发货。",
-            )),
-            ("4. HV 安全与停线", (
-                "遇到不安全状况、HV 防护失效或缺少质量证据时，停止作业并上报。",
-                "遵守工厂 HV 安全和 lockout/tagout 规定，仅合格且获授权的人员可执行。",
-                "不得自行带电作业、绕过防护或管控，也不得由 agent 重启产线。",
-            )),
-            ("5. Andon 事件优先级", (
-                "Critical：HV isolation fault、Battery thermal event、Brake/steering safety issue。",
-                "Urgent：Torque/traceability gap、Water leak / ingress。",
-                "Standard：Cosmetic / trim defect、Other。",
-                "Critical 立即走工厂紧急／Andon 上报，不等待 flow；Urgent 隔离并通知 Plant Quality。",
-                "Standard 则记录并交由负责人处理。",
-            )),
-            ("6. 追溯与交接", (
-                "记录 PlantStationCode、VehicleProgram/build revision、受影响批次或车辆 ID、",
-                "已 release 作业单、扭矩工具与结果记录、ReportID、负责人和 hold 状态。",
-                "Day/Night 交接须保留未解除的 hold；引用已验证记录，不得臆造证据。",
-            )),
-        ),
-    ),
-}
 
-AUTOMOTIVE_POLICIES = {
-    "en": (
-        "Tooling and HV Safety Policy",
-        f"{AUTOMOTIVE_BU_NAME} | Approved tooling and HV safety policy",
-        (
-            ("1. Approved tooling and HV testing", (
-                "Use approved fixtures, torque traceability tools, handling aids, or guarded HV test tooling.",
-                "An inventory entry is not permission to use equipment or run an HV test.",
-            )),
-            ("2. Exact station and available stock", (
-                "Match both PlantCode and StationCode exactly; confirm the listed Location.",
-                "Require UnitsAvailable > 0. No cross-plant/station substitutions or assumptions about stock.",
-            )),
-            ("3. Product, line and revision compatibility", (
-                "Match VehicleProgram, production line, and build revision to the released operation sheet.",
-                "A setup sheet is usable only if it is released for that operation, station, and revision.",
-                "Refer any uncertain fit or unreleased instruction to Vehicle Engineering; do not improvise.",
-            )),
-            ("4. Quality and safety approvals", (
-                "Honor QualityApprovalRequired and SafetyApprovalRequired; report any pending approvals.",
-                "Quality checks release, calibration, and traceability. Safety checks hazards and handling.",
-            )),
-            ("5. HV safety and accessibility boundary", (
-                "Only qualified, authorized personnel follow site lockout/tagout and verified isolation rules.",
-                "Do not give energized-work instructions or bypass any guards, interlocks or safety holds.",
-                "Check reach, clear access, and lifting needs. If unsafe or uncertain, refer to site HV Safety.",
-            )),
-            ("6. Recommendation only", (
-                "Cite EquipmentID and the policy section(s); state compatibility and any unmet conditions.",
-                "Do not order, reserve, commission, authorize use, or promise availability or release.",
-            )),
-        ),
-    ),
-    "zh-tw": (
-        "工裝與 HV 安全政策",
-        f"{AUTOMOTIVE_BU_NAME}｜核准工裝與 HV 安全政策",
-        (
-            ("1. 核准工裝與 HV 測試", (
-                "使用核准的治具、扭力追溯工具、搬運輔具或有防護的 HV 測試工裝。",
-                "列入庫存不代表已獲准使用設備或執行 HV 測試。",
-            )),
-            ("2. 工作站與可用庫存", (
-                "須完全符合 PlantCode 與 StationCode，並確認所列的 Location。",
-                "UnitsAvailable 必須 > 0；不得跨廠／跨站替代，亦不得臆測庫存。",
-            )),
-            ("3. 產品、產線與版本相容性", (
-                "比對 VehicleProgram、產線與 build revision 是否符合已 release 的作業單。",
-                "Setup sheet 須已對該作業、工作站及版本 release 才可使用。",
-                "相容性不明或指示未 release 時，請交由 Vehicle Engineering 處理，不得自行變更。",
-            )),
-            ("4. Quality 與 Safety 核准", (
-                "遵守 QualityApprovalRequired 及 SafetyApprovalRequired，註明所有待完成的核准。",
-                "Quality 確認放行、校正與追溯；Safety 確認危害與搬運要求。",
-            )),
-            ("5. HV 安全與無障礙界線", (
-                "只有合格且獲授權人員才可依廠區 lockout/tagout 與隔離驗證規範作業。",
-                "不得提供帶電作業指示或繞過護欄、interlock 或安全 hold。",
-                "確認可及範圍、通道與抬舉需求；不安全或未確認時交由廠區 HV Safety 處理。",
-            )),
-            ("6. 僅供推薦", (
-                "引用 EquipmentID 及政策章節，說明相容性與未滿足的條件。",
-                "不得下單、預留、啟用、授權使用，亦不得承諾有貨或放行。",
-            )),
-        ),
-    ),
-    "zh-cn": (
-        "工装与 HV 安全政策",
-        f"{AUTOMOTIVE_BU_NAME}｜获批工装与 HV 安全政策",
-        (
-            ("1. 获批工装与 HV 测试", (
-                "使用获批的治具、扭矩追溯工具、搬运辅助设备或有防护的 HV 测试工装。",
-                "列入库存不代表获准使用设备或执行 HV 测试。",
-            )),
-            ("2. 工位与可用库存", (
-                "必须完全匹配 PlantCode 与 StationCode，并确认所列的 Location。",
-                "UnitsAvailable 必须 > 0；不得跨工厂或跨工位替换，也不得假设库存。",
-            )),
-            ("3. 产品、产线与版本兼容性", (
-                "核对 VehicleProgram、产线和 build revision 是否符合已 release 的作业单。",
-                "Setup sheet 须已对该操作、工位和版本 release 才可使用。",
-                "兼容性不明或指示未 release 时，交由 Vehicle Engineering 处理，不得自行更改。",
-            )),
-            ("4. Quality 与 Safety 审批", (
-                "遵守 QualityApprovalRequired 和 SafetyApprovalRequired，注明所有待完成的审批。",
-                "Quality 核对放行、校准和追溯；Safety 核对危险和搬运要求。",
-            )),
-            ("5. HV 安全与无障碍边界", (
-                "仅合格且获授权的人员可按工厂 lockout/tagout 和隔离验证规定作业。",
-                "不得提供带电作业指示或绕过护栏、interlock 或安全 hold。",
-                "检查触达范围、通道和抬举需求；不安全或不确定时交由工厂 HV Safety 处理。",
-            )),
-            ("6. 仅供推荐", (
-                "引用 EquipmentID 和政策章节，说明兼容性和未满足的条件。",
-                "不得下单、预留、投运、授权使用，也不得承诺有货或放行。",
-            )),
-        ),
-    ),
-}
 
 AUTOMOTIVE_EXECUTION_GUIDES = {
     "en": (
@@ -2870,166 +2193,28 @@ def validate_automotive_tracker(data: bytes) -> None:
                 "Automotive tracker must contain exactly 25 history rows per plant station")
 
 
-def business_pdf_sections(bu: str, locale: str) -> tuple[tuple[str, Sequence[str]], ...]:
-    contacts = {
-        "retail": (
-            "store-operations@tailwindtraders.com",
-            "accessibility@tailwindtraders.com",
-        ),
-        "electronics": (
-            "quality-escalation@tailwindtraders.com",
-            "plant-safety@tailwindtraders.com",
-        ),
-        "automotive": (
-            "vehicle-quality@tailwindtraders.com",
-            "hv-safety@tailwindtraders.com",
-        ),
-    }[bu]
-    if locale == "en":
-        return (
-            ("Governance, evidence, and record retention", (
-                "The responsible business function owns source approval, field definitions, and the current operating version.",
-                "Record the source section, unique item or report ID, owner, decision time, and next review checkpoint.",
-                "Retain operational evidence with the originating system of record; do not copy sensitive employee or customer data.",
-                "Superseded copies are read-only references and must not be presented as the current policy.",
-            )),
-            ("Service levels and business handoff", (
-                "Standard questions are acknowledged in the operating shift and routed before the next committed handoff.",
-                "Urgent quality, safety, accessibility, or transaction issues are escalated without waiting for a scheduled report.",
-                "Every handoff names an accountable owner and a measurable next checkpoint instead of promising an outcome.",
-                "If evidence is incomplete, the owner records the missing fact and does not infer approval or availability.",
-            )),
-            ("Change control and source precedence", (
-                "Use only the released policy, approved inventory row, and current business calendar for an operational answer.",
-                "A newer published control takes precedence over an older local note after the effective date is confirmed.",
-                "Material changes are reviewed with the relevant Quality, Operations, HR, Safety, or Customer Care owner.",
-                "An agent recommendation remains advisory and cannot create stock, release work, or grant authorization.",
-            )),
-            ("Specialist and support contacts", (
-                f"Business owner: {contacts[0]}; route active quality, policy interpretation, or evidence questions here.",
-                f"Safety and escalation owner: {contacts[1]}; use the site or store emergency process for immediate hazards.",
-                "Include the exact location code, item or report ID, affected business date, concise evidence, and requested decision.",
-                "The recipient confirms the response window and next action; the sender must not invent a delivery commitment.",
-            )),
-            ("Operating measures and review cadence", (
-                "Operations reviews inventory accuracy, unresolved approvals, aged exceptions, and open response owners at each handoff.",
-                "The control owner samples source records by unique ID and compares the current field values with the published policy.",
-                "Repeated mismatches are logged as a process issue with a named owner, due date, and verification action.",
-                "Monthly trend review separates demand, quality, safety, accessibility, and execution causes before proposing a change.",
-            )),
-            ("Exception closure and after-action evidence", (
-                "An exception remains open until the responsible owner records the verified outcome and any follow-up control.",
-                "A closed record identifies the approver, effective time, source evidence, and affected location or production scope.",
-                "If a proposed remedy is rejected, retain the reason and the approved alternative without overwriting the original request.",
-                "After a severe event, document what changed, whether the policy or inventory source needs correction, and the next audit sample.",
-            )),
-        )
-    if locale == "zh-tw":
-        return (
-            ("治理、證據與紀錄保存", (
-                "由負責業務單位維護來源核准、欄位定義及目前作業版本。",
-                "紀錄來源章節、唯一品項或報告 ID、負責人、決策時間與下一個查核點。",
-                "營運證據保留於原始紀錄系統；不得複製敏感員工或顧客資料。",
-                "已汰換版本僅作唯讀參考，不得當成現行政策。",
-            )),
-            ("服務層級與業務交接", (
-                "一般問題於作業班次內確認，並在下一次既定交接前分派。",
-                "緊急品質、安全、無障礙或交易問題不得等待排程報告才升級。",
-                "每次交接指定可追責的負責人與可衡量的下一查核點，不承諾結果。",
-                "證據不完整時，負責人記錄缺少的事實，不得推論核准或有貨。",
-            )),
-            ("變更控制與來源優先序", (
-                "營運回答僅使用已 release 政策、核准庫存資料與目前業務行事曆。",
-                "較新控制在生效日確認後，優先於較舊的地方備註。",
-                "重大變更由相關 Quality、Operations、HR、Safety 或 Customer Care 負責人審核。",
-                "Agent 建議僅供決策參考，不能新增庫存、放行作業或授權。",
-            )),
-            ("專責團隊與支援聯絡", (
-                f"業務負責人：{contacts[0]}；品質、政策解釋或證據問題由此轉派。",
-                f"安全及升級負責人：{contacts[1]}；立即危害仍依現場或門市緊急流程。",
-                "內容須含精確地點代碼、品項或報告 ID、受影響日期、精簡證據與所需決策。",
-                "收件者確認回覆時間與下一步；寄件者不得無據承諾交付。",
-            )),
-            ("營運衡量與覆核週期", (
-                "Operations 於每次交接覆核庫存正確性、待核准事項、逾期例外及未結回覆負責人。",
-                "控制負責人依唯一 ID 抽核原始紀錄，並比較目前欄位與已發布政策。",
-                "重複不一致列為流程問題，指定負責人、到期日與驗證動作。",
-                "月度趨勢覆核先區分需求、品質、安全、無障礙及執行原因，再建議變更。",
-            )),
-            ("例外結案與事後證據", (
-                "例外須由負責人記錄已驗證結果及後續控制後，才可結案。",
-                "已結紀錄須註明核准人、生效時間、來源證據及受影響地點或生產範圍。",
-                "若建議處置遭退回，保留退回原因及核准替代方案，不得覆寫原申請。",
-                "重大事件後記錄實際變更、政策或庫存來源是否需修正，以及下一次稽核抽樣。",
-            )),
-        )
-    return (
-        ("治理、证据与记录保留", (
-            "由责任业务单位维护来源审批、字段定义和当前作业版本。",
-            "记录来源章节、唯一物料或报告 ID、负责人、决策时间和下一个检查点。",
-            "运营证据保留在原始记录系统；不得复制敏感员工或客户数据。",
-            "已废止版本仅作只读参考，不得作为现行政策。",
-        )),
-        ("服务级别与业务交接", (
-            "一般问题在作业班次内确认，并在下一次既定交接前分派。",
-            "紧急质量、安全、无障碍或交易问题不得等待计划报告才升级。",
-            "每次交接指定可追责的负责人和可衡量的下一个检查点，不承诺结果。",
-            "证据不完整时，负责人记录缺失事实，不得推断审批或库存。",
-        )),
-        ("变更控制与来源优先级", (
-            "运营回答仅使用已 release 政策、获批库存行和当前业务日历。",
-            "较新控制在生效日期确认后，优先于较旧的本地备注。",
-            "重大变更由相关 Quality、Operations、HR、Safety 或 Customer Care 负责人审核。",
-            "Agent 建议仅供决策参考，不能创建库存、放行作业或授权。",
-        )),
-        ("专责团队与支持联系", (
-            f"业务负责人：{contacts[0]}；质量、政策解释或证据问题由此转派。",
-            f"安全及升级负责人：{contacts[1]}；即时危险仍按现场或门店紧急流程处理。",
-            "内容必须包含准确地点代码、物料或报告 ID、受影响日期、简要证据和所需决策。",
-            "收件人确认回复时间和下一步；发件人不得无据承诺交付。",
-        )),
-        ("运营衡量与复核周期", (
-            "Operations 在每次交接复核库存准确性、待审批事项、逾期异常和未结回复负责人。",
-            "控制负责人按唯一 ID 抽核原始记录，并比较当前字段与已发布政策。",
-            "重复不一致列为流程问题，指定负责人、到期日和验证动作。",
-            "月度趋势复核先区分需求、质量、安全、无障碍和执行原因，再建议变更。",
-        )),
-        ("异常关闭与事后证据", (
-            "异常须由负责人记录已验证结果和后续控制后才可关闭。",
-            "已关闭记录须注明审批人、生效时间、来源证据及受影响地点或生产范围。",
-            "若建议处置被退回，保留退回原因和获批替代方案，不得覆盖原申请。",
-            "重大事件后记录实际变更、政策或库存来源是否需要修正，以及下一次审计抽样。",
-        )),
+
+
+
+
+def policy_document(locale: str):
+    return retail_equipment_policy_document(
+        locale,
+        RETAIL_EQUIPMENT_TYPES,
+        RETAIL_MANAGER_APPROVAL_TYPE_INDEXES,
     )
-
-
-def retail_policy_sections(locale: str) -> tuple[tuple[str, Sequence[str]], ...]:
-    lang = LOCALES.index(locale)
-    equipment_lines = tuple(
-        ", ".join(item[lang] for item in RETAIL_EQUIPMENT_TYPES[start:start + 4])
-        for start in range(0, len(RETAIL_EQUIPMENT_TYPES), 4)
-    )
-    heading = (
-        "1A. Approved equipment model catalogue",
-        "1A. 核准設備型號目錄",
-        "1A. 获批设备型号目录",
-    )[lang]
-    note = (
-        "Inventory names may add a model or series suffix; the EquipmentType and policy class still determine the approval rule.",
-        "庫存名稱可加上型號或系列尾碼；EquipmentType 與政策分類仍決定核准規則。",
-        "库存名称可添加型号或系列后缀；EquipmentType 和政策分类仍决定审批规则。",
-    )[lang]
-    return ((heading, (*equipment_lines, note)),)
-
-
-def policy_document(locale: str) -> tuple[str, str, tuple[tuple[str, Sequence[str]], ...]]:
-    title, subtitle, sections = POLICIES[locale]
-    expanded = (*sections, *retail_policy_sections(locale), *business_pdf_sections("retail", locale))
-    return title, subtitle, expanded
 
 
 def policy_lines(locale: str) -> tuple[tuple[str, ...], ...]:
-    return pdf_expected_pages(*policy_document(locale), locale=locale)
+    document = policy_document(locale)
+    regular, bold = pdf_fonts(locale)
+    return handbook_expected_pages(
+        document,
+        regular,
+        bold,
+        validate_text=require_clean_generated_text,
+        require=require,
+    )
 
 
 def pdf_fonts(locale: str) -> tuple[str, str]:
@@ -3050,8 +2235,61 @@ def pdf_fonts(locale: str) -> tuple[str, str]:
 
 
 def build_policy(locale: str) -> bytes:
-    return build_sectioned_pdf(
-        locale, *policy_document(locale), author="Tailwind Traders Retail",
+    document = policy_document(locale)
+    regular, bold = pdf_fonts(locale)
+    return build_handbook_pdf(
+        document,
+        regular,
+        bold,
+        fixed_time=FIXED_TIME.replace(tzinfo=UTC),
+        validate_text=require_clean_generated_text,
+        require=require,
+    )
+
+
+def build_retail_playbook(locale: str) -> bytes:
+    document = retail_playbook_document(locale)
+    regular, bold = pdf_fonts(locale)
+    return build_handbook_pdf(
+        document,
+        regular,
+        bold,
+        fixed_time=FIXED_TIME.replace(tzinfo=UTC),
+        validate_text=require_clean_generated_text,
+        require=require,
+    )
+
+
+def validate_retail_playbook(data: bytes, locale: str) -> None:
+    document = retail_playbook_document(locale)
+    regular, bold = pdf_fonts(locale)
+    validate_pdf(
+        data,
+        handbook_expected_pages(
+            document,
+            regular,
+            bold,
+            validate_text=require_clean_generated_text,
+            require=require,
+        ),
+        expected_title=document.title,
+        expected_author=document.author,
+        min_pages=document.min_pages,
+        max_pages=document.max_pages,
+        body_coverage_minimum=BODY_INK_COVERAGE_MINIMUM,
+    )
+
+
+def validate_retail_policy(data: bytes, locale: str) -> None:
+    document = policy_document(locale)
+    validate_pdf(
+        data,
+        policy_lines(locale),
+        expected_title=document.title,
+        expected_author=document.author,
+        min_pages=document.min_pages,
+        max_pages=document.max_pages,
+        body_coverage_minimum=BODY_INK_COVERAGE_MINIMUM,
     )
 
 
@@ -3092,16 +2330,12 @@ def validate_retail_handbook(data: bytes, locale: str) -> None:
     )
 
 
-def electronics_pdf_document(document: str, locale: str) -> tuple[str, str, Sequence[tuple[str, Sequence[str]]]]:
-    documents = {
-        "playbook": ELECTRONICS_PLAYBOOKS,
-        "policy": ELECTRONICS_POLICIES,
-    }
-    try:
-        title, subtitle, sections = documents[document][locale]
-        return title, subtitle, (*sections, *business_pdf_sections("electronics", locale))
-    except KeyError as error:
-        raise AssetError(f"unknown Electronics PDF document or locale: {document}/{locale}") from error
+def electronics_pdf_document(document: str, locale: str) -> HandbookDocument:
+    if document == "playbook":
+        return electronics_playbook_document(locale)
+    if document == "policy":
+        return electronics_equipment_policy_document(locale, electronics_fixture_models())
+    raise AssetError(f"unknown Electronics PDF document or locale: {document}/{locale}")
 
 
 def electronics_pdf_lines(document: str, locale: str) -> tuple[tuple[str, ...], ...]:
@@ -3114,134 +2348,23 @@ def electronics_pdf_lines(document: str, locale: str) -> tuple[tuple[str, ...], 
             validate_text=require_clean_generated_text,
             require=require,
         )
-    return pdf_expected_pages(*electronics_pdf_document(document, locale), locale=locale)
-
-
-def wrap_pdf_text(text: str, font: str, size: float, width: float) -> tuple[str, ...]:
-    from reportlab.pdfbase.pdfmetrics import stringWidth
-
-    if stringWidth(text, font, size) <= width:
-        return (text,)
-    lines: list[str] = []
-    current = ""
-    for char in text:
-        candidate = f"{current}{char}"
-        if current and stringWidth(candidate, font, size) > width:
-            split = current.rfind(" ")
-            if split >= max(4, len(current) // 2):
-                lines.append(current[:split])
-                current = f"{current[split + 1:]}{char}"
-            else:
-                lines.append(current)
-                current = char
-        else:
-            current = candidate
-    if current:
-        lines.append(current)
-    require(all(stringWidth(line, font, size) <= width + 0.01 for line in lines),
-            f"could not wrap PDF text safely: {text!r}")
-    return tuple(lines)
-
-
-def pdf_layout(
-    locale: str,
-    title: str,
-    subtitle: str,
-    sections: Sequence[tuple[str, Sequence[str]]],
-) -> tuple[tuple[tuple[str, str, float, float, str], ...], ...]:
-    from reportlab.lib.pagesizes import A4
-    from reportlab.pdfbase.pdfmetrics import getFont
-
-    width, height = A4
-    margin = 48
+    pdf_document = electronics_pdf_document(document, locale)
     regular, bold = pdf_fonts(locale)
-    specs: list[tuple[str, str, float, float, str]] = []
-    available = width - 2 * margin
-    require_clean_generated_text(f"{title}\n{subtitle}", "PDF title and subtitle")
-    for text, font, size, leading, color in (
-        (title, bold, 22, 24, "#143A53"),
-        (subtitle, regular, 9.5, 27, "#435568"),
-    ):
-        for wrapped in wrap_pdf_text(text, font, size, available):
-            specs.append((wrapped, font, size, leading, color))
-    for heading, body in sections:
-        require_clean_generated_text(heading, f"PDF heading {heading!r}")
-        for wrapped in wrap_pdf_text(heading, bold, 12.5, available):
-            specs.append((wrapped, bold, 12.5, 18, "#143A53"))
-        for paragraph in body:
-            require_clean_generated_text(paragraph, f"PDF paragraph under {heading!r}")
-            face = getFont(regular).face
-            if locale != "en":
-                require(all(ord(char) in face.charToGlyph for char in paragraph),
-                        f"missing CJK glyph in {paragraph!r}")
-            for wrapped in wrap_pdf_text(paragraph, regular, 10.25, available):
-                specs.append((wrapped, regular, 10.25, 15, "#182734"))
-        specs.append(("", regular, 10.25, 8, "#182734"))
-
-    pages: list[list[tuple[str, str, float, float, str]]] = [[]]
-    y = height - 58
-    for spec in specs:
-        if spec[0] == "":
-            y -= spec[3]
-            continue
-        if y - spec[3] < margin:
-            pages.append([])
-            y = height - 58
-        pages[-1].append(spec)
-        y -= spec[3]
-    return tuple(tuple(page) for page in pages)
+    return handbook_expected_pages(
+        pdf_document,
+        regular,
+        bold,
+        validate_text=require_clean_generated_text,
+        require=require,
+    )
 
 
-def pdf_expected_pages(
-    title: str,
-    subtitle: str,
-    sections: Sequence[tuple[str, Sequence[str]]],
-    *,
-    locale: str,
-) -> tuple[tuple[str, ...], ...]:
-    return tuple(tuple(spec[0] for spec in page) for page in pdf_layout(locale, title, subtitle, sections))
 
 
-def build_sectioned_pdf(
-    locale: str,
-    title: str,
-    subtitle: str,
-    sections: Sequence[tuple[str, Sequence[str]]],
-    *,
-    author: str,
-) -> bytes:
-    from reportlab.lib.colors import HexColor
-    from reportlab.lib.pagesizes import A4
-    from reportlab.pdfbase.pdfmetrics import getFont, stringWidth
-    from reportlab.pdfgen.canvas import Canvas
 
-    width, height = A4
-    margin = 48
-    out = io.BytesIO()
-    epoch = os.environ.get("SOURCE_DATE_EPOCH")
-    os.environ["SOURCE_DATE_EPOCH"] = str(int(FIXED_TIME.replace(tzinfo=UTC).timestamp()))
-    try:
-        pdf = Canvas(out, pagesize=A4, invariant=1, pageCompression=1)
-    finally:
-        if epoch is None:
-            del os.environ["SOURCE_DATE_EPOCH"]
-        else:
-            os.environ["SOURCE_DATE_EPOCH"] = epoch
-    pdf.setTitle(title)
-    pdf.setAuthor(author)
-    pages = pdf_layout(locale, title, subtitle, sections)
-    require(2 <= len(pages) <= 4, f"self-generated PDF must naturally paginate to 2-4 pages; found {len(pages)}")
-    for page_index, page in enumerate(pages):
-        y = height - 58
-        for text, font, _size, leading, color in page:
-            pdf.setFillColor(HexColor(color))
-            pdf.setFont(font, _size)
-            pdf.drawString(margin, y, text)
-            y -= leading
-        if page_index + 1 < len(pages):
-            pdf.showPage()
-    pdf.save()
-    return out.getvalue()
+
+
+
 
 
 def build_electronics_pdf(document: str, locale: str) -> bytes:
@@ -3255,7 +2378,16 @@ def build_electronics_pdf(document: str, locale: str) -> bytes:
             validate_text=require_clean_generated_text,
             require=require,
         )
-    return build_sectioned_pdf(locale, *electronics_pdf_document(document, locale), author=ELECTRONICS_BU_NAME)
+    pdf_document = electronics_pdf_document(document, locale)
+    regular, bold = pdf_fonts(locale)
+    return build_handbook_pdf(
+        pdf_document,
+        regular,
+        bold,
+        fixed_time=FIXED_TIME.replace(tzinfo=UTC),
+        validate_text=require_clean_generated_text,
+        require=require,
+    )
 
 
 def validate_electronics_pdf(data: bytes, document: str, locale: str) -> None:
@@ -3271,22 +2403,36 @@ def validate_electronics_pdf(data: bytes, document: str, locale: str) -> None:
             body_coverage_minimum=BODY_INK_COVERAGE_MINIMUM,
         )
         return
-    title, _, _ = electronics_pdf_document(document, locale)
+    pdf_document = electronics_pdf_document(document, locale)
     validate_pdf(
         data,
         electronics_pdf_lines(document, locale),
-        expected_title=title,
-        expected_author=ELECTRONICS_BU_NAME,
+        expected_title=pdf_document.title,
+        expected_author=pdf_document.author,
+        min_pages=pdf_document.min_pages,
+        max_pages=pdf_document.max_pages,
+        body_coverage_minimum=BODY_INK_COVERAGE_MINIMUM,
     )
 
 
-def automotive_pdf_document(document: str, locale: str) -> tuple[str, str, Sequence[tuple[str, Sequence[str]]]]:
-    documents = {
-        "playbook": AUTOMOTIVE_PLAYBOOKS,
-        "policy": AUTOMOTIVE_POLICIES,
-    }
-    title, subtitle, sections = documents[document][locale]
-    return title, subtitle, (*sections, *business_pdf_sections("automotive", locale))
+def automotive_pdf_document(document: str, locale: str) -> HandbookDocument:
+    if document == "playbook":
+        return automotive_playbook_document(locale)
+    if document == "policy":
+        return automotive_equipment_policy_document(locale, automotive_tooling_models())
+    raise AssetError(f"unknown Automotive PDF document or locale: {document}/{locale}")
+
+
+def automotive_pdf_lines(document: str, locale: str) -> tuple[tuple[str, ...], ...]:
+    pdf_document = automotive_pdf_document(document, locale)
+    regular, bold = pdf_fonts(locale)
+    return handbook_expected_pages(
+        pdf_document,
+        regular,
+        bold,
+        validate_text=require_clean_generated_text,
+        require=require,
+    )
 
 
 def build_automotive_pdf(document: str, locale: str) -> bytes:
@@ -3300,7 +2446,16 @@ def build_automotive_pdf(document: str, locale: str) -> bytes:
             validate_text=require_clean_generated_text,
             require=require,
         )
-    return build_sectioned_pdf(locale, *automotive_pdf_document(document, locale), author=AUTOMOTIVE_BU_NAME)
+    pdf_document = automotive_pdf_document(document, locale)
+    regular, bold = pdf_fonts(locale)
+    return build_handbook_pdf(
+        pdf_document,
+        regular,
+        bold,
+        fixed_time=FIXED_TIME.replace(tzinfo=UTC),
+        validate_text=require_clean_generated_text,
+        require=require,
+    )
 
 
 def validate_automotive_pdf(data: bytes, document: str, locale: str) -> None:
@@ -3323,10 +2478,15 @@ def validate_automotive_pdf(data: bytes, document: str, locale: str) -> None:
             body_coverage_minimum=BODY_INK_COVERAGE_MINIMUM,
         )
         return
-    title, _, _ = automotive_pdf_document(document, locale)
+    pdf_document = automotive_pdf_document(document, locale)
     validate_pdf(
-        data, pdf_expected_pages(*automotive_pdf_document(document, locale), locale=locale),
-        expected_title=title, expected_author=AUTOMOTIVE_BU_NAME,
+        data,
+        automotive_pdf_lines(document, locale),
+        expected_title=pdf_document.title,
+        expected_author=pdf_document.author,
+        min_pages=pdf_document.min_pages,
+        max_pages=pdf_document.max_pages,
+        body_coverage_minimum=BODY_INK_COVERAGE_MINIMUM,
     )
 
 
@@ -3769,17 +2929,22 @@ def retail_assets() -> list[Asset]:
                 lambda locale=locale: build_retail_handbook(locale),
                 lambda data, locale=locale: validate_retail_handbook(data, locale),
             ),
+            Asset(
+                Path("docs", "retail", "assets", locale, RETAIL_PLAYBOOK_FILE),
+                lambda locale=locale: build_retail_playbook(locale),
+                lambda data, locale=locale: validate_retail_playbook(data, locale),
+            ),
             Asset(Path("docs", "retail", CATALOG_SLUG, locale, CATALOG_FILE),
                   lambda locale=locale: build_catalog(locale),
                   lambda data, locale=locale: validate_catalog(data, locale)),
             Asset(Path("docs", "retail", TRACKER_SLUG, locale, TRACKER_FILE),
                   lambda locale=locale: build_tracker(locale),
                   lambda data, locale=locale: validate_tracker(data, locale)),
-            Asset(equipment_asset(locale, POLICY_FILE), lambda locale=locale: build_policy(locale),
-                  lambda data, locale=locale: validate_pdf(
-                      data, policy_lines(locale), expected_title=POLICIES[locale][0],
-                      expected_author="Tailwind Traders Retail",
-                  )),
+            Asset(
+                equipment_asset(locale, POLICY_FILE),
+                lambda locale=locale: build_policy(locale),
+                lambda data, locale=locale: validate_retail_policy(data, locale),
+            ),
             Asset(equipment_asset(locale, INVENTORY_FILE),
                   lambda locale=locale: build_inventory(locale),
                   lambda data, locale=locale: validate_inventory(data, locale)),
@@ -3934,12 +3099,12 @@ def generated_files(root: Path, bu: str) -> set[str]:
     files = set()
     for entry in directory.iterdir():
         if bu == "retail" and entry.name.casefold() == "assets":
-            handbook = "Employee-Leave-and-Benefits-Guide.pdf"
             for locale in LOCALES:
-                path = entry / locale / handbook
-                if path.is_file():
-                    require(path.resolve() == path, f"refusing redirected Retail handbook: {path}")
-                    files.add(path.relative_to(root).as_posix())
+                for filename in ("Employee-Leave-and-Benefits-Guide.pdf", RETAIL_PLAYBOOK_FILE):
+                    path = entry / locale / filename
+                    if path.is_file():
+                        require(path.resolve() == path, f"refusing redirected Retail PDF: {path}")
+                        files.add(path.relative_to(root).as_posix())
             continue
         require(entry.resolve() == entry, f"refusing redirected path: {entry}")
         for path in entry.rglob("*") if entry.is_dir() else (entry,):
@@ -4134,74 +3299,131 @@ def self_test_automotive() -> None:
     )
 
 
-def self_test_handbooks(bu: str) -> None:
-    handbook = next(
-        asset
-        for asset in BUILDERS[bu]()
-        if asset.path.name == "Employee-Leave-and-Benefits-Guide.pdf"
-        and asset.path.parent.name == "en"
-    )
-    valid = handbook.build()
-    pages = pdf_page_count(valid)
-    require(MIN_HANDBOOK_PAGES <= pages <= MAX_HANDBOOK_PAGES, "handbook self-test fixture has invalid pages")
-    expect_asset_error(
-        lambda: handbook.validate(with_blank_pdf_page(valid)),
-        f"blank PDF page {pages + 1}",
-    )
-    expect_asset_error(
-        lambda: handbook.validate(with_removed_pdf_page(valid)),
-        "unexpected PDF page count",
-    )
-    expect_asset_error(
-        lambda: handbook.validate(
-            with_duplicated_pdf_pages(
-                valid,
-                MAX_HANDBOOK_PAGES + 1 - pages,
-            )
-        ),
-        "unexpected PDF page count",
-    )
-    if bu != "retail":
-        return
+def corporate_pdf_documents(bu: str, locale: str) -> dict[str, HandbookDocument]:
+    if bu == "retail":
+        return {
+            "Employee-Leave-and-Benefits-Guide.pdf": retail_handbook_document(locale),
+            RETAIL_PLAYBOOK_FILE: retail_playbook_document(locale),
+            POLICY_FILE: policy_document(locale),
+        }
+    if bu == "electronics":
+        return {
+            ELECTRONICS_LEAVE_FILE: electronics_handbook_document(locale),
+            ELECTRONICS_PLAYBOOK_FILE: electronics_pdf_document("playbook", locale),
+            ELECTRONICS_POLICY_FILE: electronics_pdf_document("policy", locale),
+        }
+    if bu == "automotive":
+        return {
+            AUTOMOTIVE_LEAVE_FILE: automotive_handbook_document(locale),
+            AUTOMOTIVE_PLAYBOOK_FILE: automotive_pdf_document("playbook", locale),
+            AUTOMOTIVE_POLICY_FILE: automotive_pdf_document("policy", locale),
+        }
+    raise AssetError(f"unknown corporate PDF business unit: {bu}")
 
+
+def self_test_corporate_pdfs(bu: str) -> None:
+    assets = {
+        asset.path.name: asset
+        for asset in BUILDERS[bu]()
+        if asset.path.parent.name == "en"
+        and asset.path.suffix.casefold() == ".pdf"
+    }
+    documents = corporate_pdf_documents(bu, "en")
+    require(assets.keys() == documents.keys(), f"{bu} corporate PDF self-test asset set differs")
     regular, bold = pdf_fonts("en")
-    document = retail_handbook_document("en")
-    tainted_page = replace(
-        document.pages[0],
-        blocks=(*document.pages[0].blocks, Paragraph("For training only.")),
-    )
-    tainted = replace(document, pages=(tainted_page, *document.pages[1:]))
-    expect_asset_error(
-        lambda: build_handbook_pdf(
-            tainted,
+    for filename, document in documents.items():
+        asset = assets[filename]
+        valid = asset.build()
+        pages = pdf_page_count(valid)
+        require(
+            document.min_pages <= pages <= document.max_pages,
+            f"{filename} self-test fixture has invalid pages: {pages}",
+        )
+        expect_asset_error(
+            lambda asset=asset, valid=valid: asset.validate(with_blank_pdf_page(valid)),
+            f"blank PDF page {pages + 1}",
+        )
+        expect_asset_error(
+            lambda asset=asset, valid=valid: asset.validate(with_removed_pdf_page(valid)),
+            "unexpected PDF page count",
+        )
+        expect_asset_error(
+            lambda asset=asset, valid=valid, maximum=document.max_pages, pages=pages: asset.validate(
+                with_duplicated_pdf_pages(valid, maximum + 1 - pages)
+            ),
+            "unexpected PDF page count",
+        )
+
+        tainted_page = replace(
+            document.pages[0],
+            blocks=(*document.pages[0].blocks, Paragraph("Training report only.")),
+        )
+        tainted = replace(document, pages=(tainted_page, *document.pages[1:]))
+        expect_asset_error(
+            lambda tainted=tainted: build_handbook_pdf(
+                tainted,
+                regular,
+                bold,
+                fixed_time=FIXED_TIME.replace(tzinfo=UTC),
+                validate_text=require_clean_generated_text,
+                require=require,
+            ),
+            "immersion-breaking boilerplate",
+        )
+        expected_pages = handbook_expected_pages(
+            document,
             regular,
             bold,
-            fixed_time=FIXED_TIME.replace(tzinfo=UTC),
             validate_text=require_clean_generated_text,
             require=require,
-        ),
-        "immersion-breaking boilerplate",
-    )
+        )
+        tainted_expected = (
+            (*expected_pages[0], "Training report only."),
+            *expected_pages[1:],
+        )
+        expect_asset_error(
+            lambda valid=valid, expected=tainted_expected, document=document: validate_pdf(
+                valid,
+                expected,
+                min_pages=document.min_pages,
+                max_pages=document.max_pages,
+                body_coverage_minimum=BODY_INK_COVERAGE_MINIMUM,
+            ),
+            "immersion-breaking boilerplate",
+        )
+
+    if bu != "retail":
+        return
+    for locale, banner in (
+        ("en", "FICTIONAL - FOR TRAINING ONLY"),
+        ("zh-tw", "僅供訓練使用"),
+        ("zh-cn", "仅供培训使用"),
+    ):
+        document = retail_playbook_document(locale)
+        local_regular, local_bold = pdf_fonts(locale)
+        tainted_page = replace(
+            document.pages[0],
+            blocks=(*document.pages[0].blocks, Paragraph(banner)),
+        )
+        tainted = replace(document, pages=(tainted_page, *document.pages[1:]))
+        expect_asset_error(
+            lambda tainted=tainted, regular=local_regular, bold=local_bold: build_handbook_pdf(
+                tainted,
+                regular,
+                bold,
+                fixed_time=FIXED_TIME.replace(tzinfo=UTC),
+                validate_text=require_clean_generated_text,
+                require=require,
+            ),
+            "immersion-breaking boilerplate",
+        )
 
 
 def self_test(bu: str) -> None:
-    self_test_handbooks(bu)
+    self_test_corporate_pdfs(bu)
     if bu == "automotive":
         self_test_automotive()
         return
-    pdf_cases = (
-        (build_policy("en"), policy_lines("en"))
-        if bu == "retail"
-        else (
-            build_electronics_pdf("playbook", "en"),
-            electronics_pdf_lines("playbook", "en"),
-        )
-    )
-    original, expected_pages = pdf_cases
-    expect_asset_error(
-        lambda: validate_pdf(with_blank_pdf_page(original), expected_pages),
-        f"blank PDF page {len(expected_pages) + 1}",
-    )
 
     headings = ("Scope", "Escalation")
     first, second = ("Scope", "Business rules and source ownership."), ("Escalation", "Contact the store manager.")
@@ -4286,21 +3508,6 @@ def self_test(bu: str) -> None:
                 with_xlsx_string(build_tracker("en"), "StoreIssues", "G2", banned),
                 "en",
             ),
-            "immersion-breaking boilerplate",
-        )
-        expect_asset_error(
-            lambda: build_sectioned_pdf(
-                "en", "Operations guide", "Source-controlled policy",
-                (("Scope", (banned,)),), author="Tailwind Traders",
-            ),
-            "immersion-breaking boilerplate",
-        )
-        tainted_expected = (
-            (*expected_pages[0], banned),
-            *expected_pages[1:],
-        )
-        expect_asset_error(
-            lambda: validate_pdf(original, tainted_expected),
             "immersion-breaking boilerplate",
         )
         catalog = build_catalog("en")

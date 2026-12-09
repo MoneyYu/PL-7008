@@ -124,7 +124,7 @@ reproducible results:
   a user-profile `PATCH` per role account, and Phase 4 still re-issues its `completeMigration`
   calls and one `POST` per team member. Every one of those calls re-asserts state that already
   exists, which is why the first and second 196-leaf snapshots are identical. The offline unit/AST
-  test suite passes **418/418**.
+  test suite passes **419/419**.
 
 **Calendar events and Meeting Chats are intentionally not created** — Phases 5 (Calendar) and 6
 (Meeting Chats) of the engine are skipped by design for this scenario. Do not expect calendar

@@ -98,7 +98,8 @@ OPPOSITE_TERMS = {
 ANTI_BOILERPLATE = re.compile(
     r"(?i)(?:example\.invalid|fictional training contact only|training report only|"
     r"fictional training data|for training only|fictitious|虛構的|虚构的|"
-    r"僅供虛構訓練|仅限虚构培训|虛構訓練資料|虚构培训数据)"
+    r"僅供虛構訓練|仅限虚构培训|僅供訓練使用|仅供培训使用|"
+    r"虛構內容|虚构内容|虛構訓練資料|虚构培训数据)"
 )
 SHAREPOINT_CONNECTOR = re.compile(
     r"(?i)(?:sharepoint\.com|connectors\s*>\s*sharepoint|sharepoint\s*>\s*get items)"

@@ -111,7 +111,7 @@ items 看起來像出自一個真實的 IT 團隊。講師從不以這些角色�
   個 leaf value 的快照 diff 顯示兩次**零差異**。這兩次執行屬於 idempotent，而非完全不送出呼叫——
   Phase 1 仍會對每個角色帳號送出 profile `PATCH`，Phase 4 仍會重送 `completeMigration` 與每位 team
   member 一次 `POST`。這些呼叫都只是重新宣告既有狀態，所以第一次與第二次的 196-leaf 快照才會完全
-  一致。離線 unit / AST 測試套件通過 **418/418**。
+  一致。離線 unit / AST 測試套件通過 **419/419**。
 
 **行事曆事件與會議聊天記錄刻意不建立**——本場景中引擎的 Phase 5（Calendar）與 Phase 6（Meeting
 Chats）依設計被跳過。demo 時請勿預期看到行事曆項目或會議聊天記錄。
