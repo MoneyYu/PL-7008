@@ -9,6 +9,7 @@ on:
       - .github/workflows/pages.yml
       - .github/workflows/pages-production.yml
       - scripts/test_download_links.mjs
+      - scripts/verify_pages_release_tag.py
       - scripts/verify_pages_site.py
       - scripts/test_site_js.mjs
   pull_request:
@@ -19,6 +20,7 @@ on:
       - .github/workflows/pages.yml
       - .github/workflows/pages-production.yml
       - scripts/test_download_links.mjs
+      - scripts/verify_pages_release_tag.py
       - scripts/verify_pages_site.py
       - scripts/test_site_js.mjs
   workflow_dispatch:
@@ -27,26 +29,7 @@ permissions:
   contents: read
 
 jobs:
-  classify:
-    runs-on: ubuntu-latest
-    outputs:
-      production_ref: ${{ steps.production_ref.outputs.enabled }}
-    steps:
-      - name: Classify production ref
-        id: production_ref
-        shell: bash
-        env:
-          EXPECTED_REF: refs/heads/main
-        run: |
-          enabled=false
-          if [[ "$GITHUB_EVENT_NAME" != "pull_request" && "$GITHUB_REF" = "$EXPECTED_REF" ]]; then
-            enabled=true
-          fi
-          echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
-
-  validate_nonproduction:
-    if: needs.classify.outputs.production_ref != 'true'
-    needs: classify
+  validate:
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -56,6 +39,7 @@ jobs:
 
       - name: Verify Pages source
         run: |
+          python3 scripts/verify_pages_release_tag.py --self-test
           python3 scripts/verify_pages_site.py --self-test
           node --test scripts/test_site_js.mjs
           python3 scripts/verify_pages_site.py --stage-dir ./.pages-source --docs-dir ./docs
@@ -78,12 +62,3 @@ jobs:
           path: ./_site
           if-no-files-found: error
           retention-days: 1
-
-  publish:
-    if: needs.classify.outputs.production_ref == 'true'
-    needs: classify
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    uses: ./.github/workflows/pages-production.yml
