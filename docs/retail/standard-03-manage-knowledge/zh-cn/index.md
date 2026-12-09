@@ -88,26 +88,19 @@ Copilot Studio 和 Power Apps 必须使用**同一个 Power Platform environment
 
 1. 在 **Tables** 页面，若显示 **Create with Excel or .CSV file** tile，直接选择它。若没有该 tile，先选择 **+ New table**，再在 **Choose an option to create tables** 页面选择 **Import an Excel file or .CSV**。
 2. 上传 `Mega-Sale-Product-Catalog.csv`；出现提示时选择 **Import**。Preview 一开始只显示前 20 行，剩余数据在保存后后台导入。
-3. 如果底部数据网格未打开，选择 **View data**。确认 CSV 第 1 行作为列标题。
-4. 对每一列单击列标题或标题箭头 > **Edit column**，按 Task 1.1 核对 9 个 Display name 与 Data type，特别确认：
-   - `SKU`、`ProductName`、`Category`、`PriceType`、`ExclusionReason` 为 **Text** / **Single line of text**；
-   - `UnitPrice` 为 **Decimal number**（或已批准环境使用的 **Currency**）；
-   - `DiscountPercent` 为 **Decimal number**；
-   - `UnitsInStock` 为 **Whole number**；
-   - `MegaSaleEligible` 为 **Yes/No**。
-5. 选择 Table card 的 **...** > **Properties**（或 Table designer toolbar 的 **Properties**），在 **Edit table** 将 Display name 设为：
+3. 在 Data workspace 画布上，沿着已上传 CSV 文件延伸出的虚线找到新生成的表方框（通常位于右侧，显示 AI 自动生成的表名与 **Imported with AI** 标签）。选择该表方框右上角的 **...**（不是 CSV 文件上的菜单）> **Properties** 打开 **Edit table**，将 **Display name** 设为：
 
    ```text
    Mega Sale Product Catalog
    ```
 
-6. 在 **Primary column** 选择现有的 `SKU`。如果画面无法选择现有列，不要选择 **Save and exit**，改用 Power Query。
-7. 选择 **Save**，再选择 **Save and exit** 创建 Table 并开始后台导入。
+4. 在 **Primary column** 选择现有的 `SKU`。如果画面无法选择现有列，不要选择 **Save and exit**，改用 Power Query。
+5. 选择 **Save**，再选择 **Save and exit** 创建 Table 并开始后台导入。
 
 **直接 external-data preview 路径**
 
 1. 选择 **Tables** > **+ New table** > **Create with external data** > **File (Excel, .CSV)**。
-2. 上传 `Mega-Sale-Product-Catalog.csv`，确认标题与上列全部名称／类型；单击列标题 > **Edit column** 修正。
+2. 上传 `Mega-Sale-Product-Catalog.csv`，确认第 1 行已作为列标题；仅在列名称或数据类型明显推断错误时，才依 Task 1.1 的表格单击该列标题 > **Edit column** 调整。
 3. 打开 **Edit table properties**，Display name 设为 `Mega Sale Product Catalog`，并在 **Primary column** 选择 `SKU`。
 4. 如果 preview 无法选择现有 `SKU`，不要选择 **Create**，改用 Power Query；能够选择时再选择 **Create**。
 

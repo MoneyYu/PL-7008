@@ -82,42 +82,27 @@ lang: zh-Hant
 
 1. 在 **Tables** 頁面，若顯示 **Create with Excel or .CSV file** tile，直接選它。若沒有該 tile，先選 **+ New table**，再在 **Choose an option to create tables** 頁面選 **Import an Excel file or .CSV**。
 2. 上傳 `Plant-Tooling-Inventory.csv`；出現提示時選 **Import**。Preview 一開始只顯示前 20 列，剩餘資料在儲存後匯入。
-3. 若底部資料格未開啟，選 **View data**。確認 CSV 第 1 列已作為欄位標頭。
-4. 對每欄點欄首或欄首箭頭 > **Edit column**，同時核對 Display name 與 Data type；AI-assisted import 可能推錯其中任一項。
-
-   | CSV Column | Dataverse Type | Required mapping |
-   |---|---|---|
-   | `EquipmentID` | Single line of text | **Primary name column**；唯一 `FIX-0001`–`FIX-1500` |
-   | `EquipmentName` | Single line of text | 原值 |
-   | `EquipmentType` | Single line of text | 原值 |
-   | `PlantCode` | Single line of text | Plant Slice key |
-   | `StationCode` | Single line of text | 移除 Country 前綴後的 Station key |
-   | `Location` | Single line of text | 原值 |
-   | `UnitsAvailable` | Whole number／不使用小數 | 無小數 |
-   | `QualityApprovalRequired` | Yes/No | 保留 true/false |
-   | `SafetyApprovalRequired` | Yes/No | 保留 true/false |
-   | `AccessibilityNotes` | Multiple lines of text | 保留完整內容 |
-   | `SafetyNotes` | Multiple lines of text | 保留完整內容 |
-
-5. 選 Table card 的 **...** > **Properties**（或 Table designer toolbar 的 **Properties**），在 **Edit table** 將 Display name 設為：
+3. 在 Data workspace 畫布上，沿著已上傳 CSV 檔案延伸出的虛線找到新產生的資料表方框（通常位於右側，顯示 AI 自動產生的資料表名稱，例如 `Equipment`，以及 **Imported with AI** 標籤）。選取該資料表方框右上角的 **...**（不是 CSV 檔案上的選單）> **Properties** 開啟 **Edit table**，將 **Display name** 設為：
 
    ```text
    Plant Tooling Inventory
    ```
 
-6. 在 **Primary column** 選既有的 `EquipmentID`。不得使用隱藏 Row GUID 或重複 code column。若此畫面無法選既有的 `EquipmentID`，不要按 **Save and exit**，改走下方 Power Query。
-7. 選 **Save**，再選 **Save and exit** 建立 Table 並開始背景匯入。
+4. 在 **Primary column** 選既有的 `EquipmentID`。不得使用隱藏 Row GUID 或重複 code column。若此畫面無法選既有的 `EquipmentID`，不要按 **Save and exit**，改走下方 Power Query。
+5. 選 **Save**，再選 **Save and exit** 建立 Table 並開始背景匯入。
 
 **直接 external-data preview 路徑**
 
 1. 選 **+ New table** > **Create with external data** > **File (Excel, .CSV)**。
-2. 上傳 `Plant-Tooling-Inventory.csv`，確認第 1 列為標頭，並逐欄比對上表；點欄首 > **Edit column** 修正。
+2. 上傳 `Plant-Tooling-Inventory.csv`，確認第 1 列已作為欄位標頭；僅在欄位名稱或型別明顯誤判時，才點選該欄標頭 > **Edit column** 調整。
 3. 開啟 **Edit table properties**，將 Display name 設為 `Plant Tooling Inventory`，並在 **Primary column** 選 `EquipmentID`。
 4. 若 preview 無法選既有的 `EquipmentID`，不要按 **Create**，改走 Power Query；可選擇時才按 **Create**。
 
 ### Power Query 備援
 
 選 **Tables** > **Import** > **Import data** > **Text/CSV**，上傳 CSV 後選 **Load to new table**，Table name 使用 `Plant Tooling Inventory`，在 **Unique primary name column** 選 `EquipmentID`，核對 11 欄 Mapping，再選 **Next** > **Refresh manually** > **Publish**。
+
+若需在 Direct preview 或 Power Query 調整欄位型別，將 `UnitsAvailable` 設為 **Whole number**（不使用小數）、`QualityApprovalRequired` 與 `SafetyApprovalRequired` 設為 **Yes/No**、`AccessibilityNotes` 與 `SafetyNotes` 設為 **Multiple lines of text**，其餘欄位設為 **Single line of text**。
 
 Table 建立後，開啟 **Solutions** > **Lab Exercises**（或核准的 Solution），確認 Table 已列出。若 **Preferred solution** 已自動加入就不需操作；未列出時才選 **Add existing** > **Table** 加入。
 

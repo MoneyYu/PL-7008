@@ -92,26 +92,19 @@ Confirm the source rule before import:
 
 1. On the **Tables** page, select the **Create with Excel or .CSV file** tile when it is shown. If the tile is not shown, select **+ New table** and then choose **Import an Excel file or .CSV** on the **Choose an option to create tables** page.
 2. Upload `Mega-Sale-Product-Catalog.csv`, then select **Import** if prompted. The preview initially shows only the first 20 rows; the rest ingest after saving.
-3. If the bottom data grid is hidden, select **View data**. Confirm that row 1 is used as the column headers.
-4. Select every column header or header arrow > **Edit column**. Verify all nine displayed names and types against Task 1.1, including:
-   - `SKU`, `ProductName`, `Category`, `PriceType`, and `ExclusionReason` as **Text** / **Single line of text**;
-   - `UnitPrice` as **Decimal number** (or **Currency** if that is the approved environment convention);
-   - `DiscountPercent` as **Decimal number**;
-   - `UnitsInStock` as **Whole number**;
-   - `MegaSaleEligible` as **Yes/No**.
-5. Select the table card's **...** > **Properties** (or **Properties** on the table designer toolbar) to open **Edit table**. Set **Display name** to:
+3. On the Data workspace canvas, follow the dashed line from the uploaded CSV file to the newly generated table box (typically on the right, showing an AI-generated table name and an **Imported with AI** badge). Select the **...** menu in that table box's upper-right corner (not on the CSV file) > **Properties** to open **Edit table**, and set **Display name** to:
 
    ```text
    Mega Sale Product Catalog
    ```
 
-6. Select the existing `SKU` as **Primary column**. If this screen cannot select that existing column, do not select **Save and exit**; use the Power Query path.
-7. Select **Save**, then **Save and exit** to create the table and begin background ingestion.
+4. Select the existing `SKU` as **Primary column**. If this screen cannot select that existing column, do not select **Save and exit**; use the Power Query path.
+5. Select **Save**, then **Save and exit** to create the table and begin background ingestion.
 
 **Direct external-data preview path**
 
 1. Select **Tables** > **+ New table** > **Create with external data** > **File (Excel, .CSV)**.
-2. Upload `Mega-Sale-Product-Catalog.csv`. Verify row 1 as the headers and all names/types above; select a column header > **Edit column** to correct a value.
+2. Upload `Mega-Sale-Product-Catalog.csv` and confirm row 1 is used as the column headers. Only if a column name or data type is clearly inferred incorrectly, select that column header > **Edit column** and correct it using the Task 1.1 table.
 3. Open **Edit table properties**, set the display name to `Mega Sale Product Catalog`, and select `SKU` as **Primary column**.
 4. If the preview cannot select the existing `SKU`, do not select **Create**; use Power Query. Otherwise, select **Create**.
 

@@ -86,42 +86,27 @@ The imported CSV has these exact controls:
 
 1. On the **Tables** page, select the **Create with Excel or .CSV file** tile when it is shown. If the tile is not shown, select **+ New table** and then choose **Import an Excel file or .CSV** on the **Choose an option to create tables** page.
 2. Upload `Plant-Tooling-Inventory.csv`, then select **Import** if prompted. The preview initially shows only the first 20 rows; the rest are ingested after saving.
-3. If the bottom data grid is hidden, select **View data**. Confirm that the CSV's first row is used as the column headers.
-4. Select each column header or header arrow > **Edit column**. Verify both the displayed column name and the data type; AI-assisted import can infer either incorrectly.
-
-   | CSV display column | Dataverse type | Required mapping |
-   |---|---|---|
-   | `EquipmentID` | Single line of text | **Primary name column**; unique `FIX-0001`–`FIX-1500` |
-   | `EquipmentName` | Single line of text | Imported as supplied |
-   | `EquipmentType` | Single line of text | Imported as supplied |
-   | `PlantCode` | Single line of text | Exact plant slice key |
-   | `StationCode` | Single line of text | Exact station-without-country key |
-   | `Location` | Single line of text | Location description |
-   | `UnitsAvailable` | Whole number / no decimal places | No fractions |
-   | `QualityApprovalRequired` | Yes/No | Preserve true/false |
-   | `SafetyApprovalRequired` | Yes/No | Preserve true/false |
-   | `AccessibilityNotes` | Multiple lines of text | Preserve full text |
-   | `SafetyNotes` | Multiple lines of text | Preserve full text |
-
-5. Select the table card's **...** > **Properties** (or **Properties** on the table designer toolbar) to open **Edit table**. Set **Display name** to:
+3. On the Data workspace canvas, follow the dashed line from the uploaded CSV file to the newly generated table box (typically on the right, showing an AI-generated table name such as `Equipment` and an **Imported with AI** badge). Select the **...** menu in that table box's upper-right corner (not on the CSV file) > **Properties** to open **Edit table**, and set **Display name** to:
 
    ```text
    Plant Tooling Inventory
    ```
 
-6. Select the existing `EquipmentID` as **Primary column**. Do not use the hidden Dataverse row GUID or a repeating code column. If this screen cannot select the existing `EquipmentID`, do not select **Save and exit**; switch to Power Query below.
-7. Select **Save**, then **Save and exit** to create the table and start background ingestion.
+4. Select the existing `EquipmentID` as **Primary column**. Do not use the hidden Dataverse row GUID or a repeating code column. If this screen cannot select the existing `EquipmentID`, do not select **Save and exit**; switch to Power Query below.
+5. Select **Save**, then **Save and exit** to create the table and start background ingestion.
 
 **Direct external-data preview path**
 
 1. Select **+ New table** > **Create with external data** > **File (Excel, .CSV)**.
-2. Upload `Plant-Tooling-Inventory.csv`. Verify row 1 as the headers and check every displayed column name and data type against the table above; select a column header > **Edit column** to correct a value.
+2. Upload `Plant-Tooling-Inventory.csv` and confirm row 1 is used as the column headers. Only if a column name or data type is clearly inferred incorrectly, select that column header > **Edit column** to adjust it.
 3. Open **Edit table properties**, set the display name to `Plant Tooling Inventory`, and select `EquipmentID` as **Primary column**.
 4. If the preview cannot select the existing `EquipmentID`, do not select **Create**; use Power Query. Otherwise, select **Create**.
 
 ### Alternate Power Query path
 
 Select **Tables** > **Import** > **Import data** > **Text/CSV**, upload the CSV, choose **Load to new table**, use `Plant Tooling Inventory`, select `EquipmentID` as **Unique primary name column**, verify all 11 mappings, and select **Next** > **Refresh manually** > **Publish**.
+
+If you adjust column types in Direct preview or Power Query, set `UnitsAvailable` to **Whole number** (no decimals), `QualityApprovalRequired` and `SafetyApprovalRequired` to **Yes/No**, `AccessibilityNotes` and `SafetyNotes` to **Multiple lines of text**, and all other columns to **Single line of text**.
 
 After creation, open **Solutions** > **Lab Exercises** (or the approved solution) and confirm that the table is listed. If the environment's **Preferred solution** already added it, do nothing; otherwise select **Add existing** > **Table** and add it.
 

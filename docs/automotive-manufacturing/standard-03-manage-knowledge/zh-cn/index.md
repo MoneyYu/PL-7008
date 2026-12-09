@@ -78,7 +78,7 @@ PartCode,PartName,PlantLineCode,PlantCode,Site,LineCode,ProgramCategory,VehicleP
 | `ProgramCategory` | Text，Program family。 |
 | `VehicleProgram` | Text，Vehicle-program 名称。 |
 | `ShiftModel` | Text，例如 `Day` 或 `Day/Night`。 |
-| `LaunchReadiness` | Yes/No；Catalog 字段，不是 Release decision。 |
+| `LaunchReadiness` | Yes/No；保留 `false`，不要把它转换为空值。此列是 Catalog 字段，不是 Release decision。 |
 | `OwnerTeam` | Text，Owner team。 |
 
 文件必须是 **20 个 Plant-line Slice × 每线 75 行 = 1,500 行**。最后一条 Control row 必须是 `EV-1500`。唯一 Primary lookup key 是 `PartCode`，不要将 `PlantLineCode` 设为 Primary name。
@@ -92,21 +92,19 @@ PartCode,PartName,PlantLineCode,PlantCode,Site,LineCode,ProgramCategory,VehicleP
 
 1. 在 **Tables** 页面，若显示 **Create with Excel or .CSV file** tile，直接选择它。若没有该 tile，先选择 **+ New table**，再在 **Choose an option to create tables** 页面选择 **Import an Excel file or .CSV**。
 2. 上传 `EV-Program-Parts-Catalog.csv`；出现提示时选择 **Import**。Preview 一开始只显示前 20 行，剩余数据在保存后后台导入。
-3. 如果底部数据网格未打开，选择 **View data**。确认 CSV 第 1 行作为列标题。
-4. 对每列单击列标题或标题箭头 > **Edit column**。核对全部 11 个 Display name；10 个非 Boolean 列设为 **Single line of text**，`LaunchReadiness` 设为 **Yes/No**；不要将 `false` 转为空值。
-5. 选择 Table card 的 **...** > **Properties**（或 Table designer toolbar 的 **Properties**），在 **Edit table** 将 Display name 设为：
+3. 在 Data workspace 画布上，沿着已上传 CSV 文件延伸出的虚线找到新生成的表方框（通常位于右侧，显示 AI 自动生成的表名与 **Imported with AI** 标签）。选择该表方框右上角的 **...**（不是 CSV 文件上的菜单）> **Properties** 打开 **Edit table**，将 **Display name** 设为：
 
    ```text
    EV Program Parts Catalog
    ```
 
-6. 在 **Primary column** 选择现有的 `PartCode`。如果画面无法选择现有列，不要选择 **Save and exit**，改用 Power Query。
-7. 选择 **Save**，再选择 **Save and exit** 创建 Table 并开始后台导入。
+4. 在 **Primary column** 选择现有的 `PartCode`。如果画面无法选择现有列，不要选择 **Save and exit**，改用 Power Query。
+5. 选择 **Save**，再选择 **Save and exit** 创建 Table 并开始后台导入。
 
 **直接 external-data preview 路径**
 
 1. 选择 **Tables** > **+ New table** > **Create with external data** > **File (Excel, .CSV)**。
-2. 上传 `EV-Program-Parts-Catalog.csv`，确认第 1 行为标题，并核对全部 11 个列；单击列标题 > **Edit column** 修正。
+2. 上传 `EV-Program-Parts-Catalog.csv`，确认第 1 行已作为列标题；仅在列名称或数据类型明显推断错误时，才依练习 1 的列类型表单击该列标题 > **Edit column** 调整。
 3. 打开 **Edit table properties**，Display name 设为 `EV Program Parts Catalog`，并在 **Primary column** 选择 `PartCode`。
 4. 如果 preview 无法选择现有 `PartCode`，不要选择 **Create**，改用 Power Query；能够选择时再选择 **Create**。
 

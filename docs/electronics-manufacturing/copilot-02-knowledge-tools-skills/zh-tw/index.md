@@ -98,29 +98,19 @@ MY-P4-L1-SRV, MY-P4-L2-NET, MY-P4-L3-PWR, MY-P4-L4-AUT, MY-P4-L5-EDG
 
 1. 在 **Tables** 頁面，若顯示 **Create with Excel or .CSV file** tile，直接選它。若沒有該 tile，先選 **+ New table**，再在 **Choose an option to create tables** 頁面選 **Import an Excel file or .CSV**。
 2. 上傳 `Plant-Fixture-Inventory.csv`；出現提示時選 **Import**。Preview 一開始只顯示前 20 列，剩餘資料在 Table 儲存後背景匯入。
-3. 若底部資料格未開啟，選 command bar 或 Table card 的 **...** 選單中的 **View data**。確認 CSV 第 1 列已作為欄位標頭。
-4. 對每個欄位點欄標頭或欄首箭頭 > **Edit column**，同時核對 Display name 與 Data type；AI-assisted import 可能推錯其中任一項。
-
-   | 欄位 | Data type |
-   |---|---|
-   | `EquipmentID`、`EquipmentName`、`EquipmentType`、`PlantCode`、`LineCode`、`Location` | Single line of text |
-   | `UnitsAvailable` | Whole number／不使用小數 |
-   | `QualityApprovalRequired`、`SafetyApprovalRequired` | Yes/No |
-   | `AccessibilityNotes`、`SafetyNotes` | Multiple lines of text |
-
-5. 選 Table card 的 **...** > **Properties**（或 Table designer toolbar 的 **Properties**），在 **Edit table** 將 Display name 設為：
+3. 在 Data workspace 畫布上，沿著已上傳 CSV 檔案延伸出的虛線找到新產生的資料表方框（通常位於右側，顯示 AI 自動產生的資料表名稱，例如 `Equipment`，以及 **Imported with AI** 標籤）。選取該資料表方框右上角的 **...**（不是 CSV 檔案上的選單）> **Properties** 開啟 **Edit table**，將 **Display name** 設為：
 
    ```text
    Plant Fixture Inventory
    ```
 
-6. 在 **Primary column** 選既有的 `EquipmentID`。不得使用隱藏的 Dataverse GUID，也不得使用會重複的 `LineCode`。若此畫面無法選既有的 `EquipmentID`，不要按 **Save and exit**，改走下方 Power Query 路徑。
-7. 選 **Save**，再選 **Save and exit** 建立 Table 並開始背景匯入。
+4. 在 **Primary column** 選既有的 `EquipmentID`。不得使用隱藏的 Dataverse GUID，也不得使用會重複的 `LineCode`。若此畫面無法選既有的 `EquipmentID`，不要按 **Save and exit**，改走下方 Power Query 路徑。
+5. 選 **Save**，再選 **Save and exit** 建立 Table 並開始背景匯入。
 
 **直接 external-data preview 路徑**
 
 1. 選 **Tables** > **+ New table** > **Create with external data** > **File (Excel, .CSV)**。
-2. 上傳 `Plant-Fixture-Inventory.csv`，確認第 1 列是欄位標頭，並逐欄比對上表；點欄首 > **Edit column** 修正。
+2. 上傳 `Plant-Fixture-Inventory.csv`，確認第 1 列已作為欄位標頭；僅在欄位名稱或型別明顯誤判時，才點選該欄標頭 > **Edit column** 調整。
 3. 開啟 **Edit table properties**，將 Display name 設為 `Plant Fixture Inventory`，並在 **Primary column** 選 `EquipmentID`。
 4. 若 preview 無法將既有的 `EquipmentID` 選為 **Primary column**，不要按 **Create**，改走 Power Query；可選擇時才按 **Create**。
 
@@ -129,6 +119,8 @@ MY-P4-L1-SRV, MY-P4-L2-NET, MY-P4-L3-PWR, MY-P4-L4-AUT, MY-P4-L5-EDG
 1. 選 **Tables** > **Import** > **Import data** > **Text/CSV**。
 2. 上傳 `Plant-Fixture-Inventory.csv`，核對標頭與欄位型別，並選 **Load to new table**。
 3. Table name 使用 `Plant Fixture Inventory`，在 **Unique primary name column** 選 `EquipmentID`；核對 Mapping 後選 **Next** > **Refresh manually** > **Publish**。
+
+若需在 Direct preview 或 Power Query 調整欄位型別，將 `UnitsAvailable` 設為 **Whole number**（不使用小數）、`QualityApprovalRequired` 與 `SafetyApprovalRequired` 設為 **Yes/No**、`AccessibilityNotes` 與 `SafetyNotes` 設為 **Multiple lines of text**，其餘欄位設為 **Single line of text**。
 
 Table 建立後，開啟 **Solutions** > **Lab Exercises**（或核准的 Solution），確認 Table 已列出。若 **Preferred solution** 已自動加入就不需操作；未列出時才選 **Add existing** > **Table** 加入。背景匯入期間可先做練習 2。
 
