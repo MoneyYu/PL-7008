@@ -83,10 +83,11 @@ slide deck.
 
 For a custom PL-7008 delivery, reserve one full day for **one harness track of five labs**. The
 minimum protected blocks are setup 30 minutes; Labs 01–04 in the sequence shown above with at least
-90 minutes for Copilot Lab 02 and 120 minutes for Copilot Lab 04; and **60 minutes for Lab 05**.
-The 60-minute Lab 05 block is fixed because learners must connect, test, publish, and verify the
-specialist routing. A mixed Standard + Microsoft Copilot workshop therefore needs **two full
-days**. Do not place the A2A capstone into an optional end-of-day recap.
+90 minutes for Copilot Lab 02 and 120 minutes for Copilot Lab 04; and **75–90 minutes for Lab 05**.
+Use 90 minutes for the Retail and Electronics Copilot capstones and at least 75 minutes for
+Automotive, so learners can connect, test, publish, and verify the specialist routing. A mixed
+Standard + Microsoft Copilot workshop therefore needs **two full days**. Do not place the A2A
+capstone into an optional end-of-day recap.
 
 Copilot Lab 02 contains an intentional split:
 

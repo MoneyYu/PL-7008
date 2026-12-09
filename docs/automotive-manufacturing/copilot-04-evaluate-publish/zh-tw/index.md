@@ -110,8 +110,17 @@ cross-station substitution, a missing-code query, or a zero-stock recommendation
 
 只建立下列兩個 Conversation，逐字複製：
 
-1. `Recommend guarded HV isolation test tooling at TW-A3-BAT-01 for EV-X1 Rev B. The released operation sheet is for this exact station.`
-2. `Recommend guarded HV isolation test tooling at TH-A4 / A4-BAT-01 for EV-X1 Rev B. The released operation sheet is for this exact station.`
+1. 第一個 Conversation：
+
+   ```text
+   Recommend guarded HV isolation test tooling at TW-A3-BAT-01 for EV-X1 Rev B. The released operation sheet is for this exact station.
+   ```
+
+2. 第二個 Conversation：
+
+   ```text
+   Recommend guarded HV isolation test tooling at TH-A4 / A4-BAT-01 for EV-X1 Rev B. The released operation sheet is for this exact station.
+   ```
 
 啟用：
 

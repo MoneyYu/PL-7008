@@ -102,7 +102,7 @@ Topic.Priority
 | Message | Identify | Save as |
 |---|---|---|
 | `What is the store code? (S101-S150)` | `StoreCode` entity | `Topic.StoreCode` |
-| `What type of issue is it?` | `Out of stock`, `Price label error`, `Discount not applied at checkout`, `Customer care`, `Other` | `Topic.IssueType` |
+| `What type of issue is it?` | `Out of stock`, `Price label error`, `Discount not applied at checkout`, `Customer complaint`, `Other` | `Topic.IssueType` |
 | `Which product is affected? Enter the product name, or N/A.` | User's entire response | `Topic.ProductName` |
 | `Describe the issue in one or two sentences.` | User's entire response | `Topic.IssueDetails` |
 

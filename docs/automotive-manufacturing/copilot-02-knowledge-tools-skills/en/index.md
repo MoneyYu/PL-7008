@@ -208,7 +208,7 @@ While the CSV imports, return to `EV Launch Operations Assistant`.
    | **Sort By** | `<prefix>_equipmentid asc` |
    | **Permissions** | **Always allow** |
 
-   The next value is only an illustration for an environment whose copied names happen to use `fab_`. Replace **every comma-separated token** with the complete corresponding Logical Name recorded in Task 1.4; do not paste the example unchanged and do not assume that only the prefix changes.
+   The next value is only an illustration for an environment whose copied names happen to use `fab_`. Replace **every comma-separated token** with the complete corresponding Logical Name recorded in **Record Logical Names**; do not paste the example unchanged and do not assume that only the prefix changes.
 
    `fab_equipmentid,fab_equipmentname,fab_equipmenttype,fab_plantcode,fab_stationcode,fab_location,fab_unitsavailable,fab_qualityapprovalrequired,fab_safetyapprovalrequired,fab_accessibilitynotes,fab_safetynotes`
 
@@ -216,11 +216,11 @@ While the CSV imports, return to `EV Launch Operations Assistant`.
 
 ### Stage A - learn one fixed Custom filter
 
-1. Set **Filter rows** to **Custom value**. Replace both bracketed tokens with the complete PlantCode and StationCode Logical Names copied in Task 1.4:
+1. Set **Filter rows** to **Custom value**. Replace both bracketed tokens with the complete PlantCode and StationCode Logical Names copied in **Record Logical Names**:
 
    `[COPIED PLANTCODE LOGICAL NAME] eq 'TW-A3' and [COPIED STATIONCODE LOGICAL NAME] eq 'A3-BAT-01'`
 
-   For example, only if Task 1.4 actually copied `fab_plantcode` and `fab_stationcode`, the resulting filter is `fab_plantcode eq 'TW-A3' and fab_stationcode eq 'A3-BAT-01'`. Never put the full `TW-A3-BAT-01` value in the StationCode field.
+   For example, only if **Record Logical Names** actually copied `fab_plantcode` and `fab_stationcode`, the resulting filter is `fab_plantcode eq 'TW-A3' and fab_stationcode eq 'A3-BAT-01'`. Never put the full `TW-A3-BAT-01` value in the StationCode field.
 2. Set the tool description:
 
    `Read the configured positive-stock tooling inventory only after the exact PlantCode and StationCode are known.`
@@ -234,7 +234,7 @@ While the CSV imports, return to `EV Launch Operations Assistant`.
 ### Stage B - enable multiple exact slices with Fill with AI
 
 1. Change only **Filter rows** from Custom to **Fill with AI** / **Dynamically fill with AI**.
-2. Before pasting the input description, replace both bracketed tokens with the complete PlantCode and StationCode Logical Names copied in Task 1.4; do not copy the placeholders or assume a `fab_` prefix:
+2. Before pasting the input description, replace both bracketed tokens with the complete PlantCode and StationCode Logical Names copied in **Record Logical Names**; do not copy the placeholders or assume a `fab_` prefix:
 
    ```text
    Return one exact Dataverse OData filter using [COPIED PLANTCODE LOGICAL NAME] and [COPIED STATIONCODE LOGICAL NAME].

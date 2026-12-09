@@ -45,7 +45,7 @@ You first prove the Dataverse connection in Preview. Then you temporarily replac
 Use no more than five steps:
 
 1. Open or create **Retail Operations Assistant** and set Microsoft authentication.
-2. Add the HR, GOV.UK, Store Equipment, Playbook, Execution Guide, and FAQ sources.
+2. Add the HR, Store Equipment, Playbook, Execution Guide, and FAQ sources. For GOV.UK, follow Copilot 01's public-website order: open **Build** > **Knowledge** > **Add knowledge** > **Public websites**, turn **Search all websites** off first, and then add the URL.
 3. Restore the 1,500-row Dataverse table and the exact `Get store equipment inventory` tool.
 4. Upload the Skill and add `Send Mega Sale Action Alert`.
 5. Confirm one HR answer, one `S101` inventory result, and the alert confirmation path.

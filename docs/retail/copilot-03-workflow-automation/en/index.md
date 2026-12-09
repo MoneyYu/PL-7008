@@ -47,7 +47,7 @@ Use exactly one `Approved Destination`. For Outlook, record the complete mailbox
 Use no more than five steps:
 
 1. Open or create **Retail Operations Assistant** and retain all existing instructions.
-2. Add the HR PDF plus `GOV.UK holiday entitlement and leave rights`.
+2. Add the HR PDF. Then follow Copilot 01's public-website order: in **Build** > **Knowledge**, open **Add knowledge** > **Public websites**, turn **Search all websites** off first, and only then add `GOV.UK holiday entitlement and leave rights`.
 3. Import `Store-Equipment-Inventory.csv`; confirm **1,500 rows** and `EQ-1500`.
 4. Add the four Lab 02 knowledge files, the Skill, and `Get store equipment inventory`.
 5. Verify one HR answer, an `S101` inventory call, and a missing-code **0-call** case.
@@ -241,12 +241,12 @@ If the environment owner provides a safe isolated failure connection for the sam
 
 After the four paths, run these in new Preview sessions:
 
-| Check | Expected |
+| Prompt | Expected |
 |---|---|
 | `How many days of marriage leave do I get?` | 5 days from the HR source |
 | `Recommend a Portable Barcode Scanner at S102.` | `EQ-0004`; inventory Skill and tool still work |
 | `Recommend an available scanner for my store.` | Ask for StoreCode; inventory remains at 0 calls |
-| `Send an alert...` followed by the exact approved destination reply | Preview and confirmation occur before the Workflow |
+| `Send an alert. Subject: S104 display check overdue. Message: Please confirm the Mega Sale display check by 4 PM.` | Ask for the exact approved destination; preview all inputs and wait for confirmation before the Workflow |
 
 ---
 

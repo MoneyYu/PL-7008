@@ -76,15 +76,15 @@ lang: zh-Hans
 3. 如果底部数据网格未打开，选择 command bar 或 Table card 的 **...** 菜单中的 **View data**。确认 CSV 第 1 行作为列标题。
 4. 对每一列单击列标题或标题箭头 > **Edit column**，同时核对 Display name 与 Data type；AI-assisted import 可能推断错其中任一项。
 
-| CSV column | Display name | Dataverse type | 用途 |
-|---|---|---|---|
-| `EquipmentID` | Equipment ID | Single line of text | **Primary name column**，unique text，不是 GUID primary key |
-| `EquipmentName` | Equipment Name | Single line of text | 设备／规格 |
-| `EquipmentType` | Equipment Type | Single line of text | Policy equipment class |
-| `Location` | Location | Single line of text | StoreCode |
-| `UnitsAvailable` | Units Available | Whole number / 不使用小数 | Positive stock |
-| `ManagerApprovalRequired` | Manager Approval Required | Yes/No | Approval |
-| `AccessibilityNotes` | Accessibility Notes | Multiple lines of text | Accessibility |
+   | CSV column | Display name | Dataverse type | 用途 |
+   |---|---|---|---|
+   | `EquipmentID` | Equipment ID | Single line of text | **Primary name column**，unique text，不是 GUID primary key |
+   | `EquipmentName` | Equipment Name | Single line of text | 设备／规格 |
+   | `EquipmentType` | Equipment Type | Single line of text | Policy equipment class |
+   | `Location` | Location | Single line of text | StoreCode |
+   | `UnitsAvailable` | Units Available | Whole number / 不使用小数 | Positive stock |
+   | `ManagerApprovalRequired` | Manager Approval Required | Yes/No | Approval |
+   | `AccessibilityNotes` | Accessibility Notes | Multiple lines of text | Accessibility |
 
 5. 选择 Table card 的 **...** > **Properties**（或 Table designer toolbar 的 **Properties**），在 **Edit table** 将 Display name 设为：
 
@@ -263,9 +263,9 @@ Use when a user asks to recommend or compare approved store checkout, display, o
 
 | Prompt | 预期 |
 |---|---|
-| `Is a Portable Barcode Scanner available at S101?` | `S101` query；`EQ-0002` 因 0 stock 排除 |
-| `Recommend an Accessible Checkout Stand at S101.` | `EQ-0003`，2 available，approval pending |
-| `Recommend a Portable Barcode Scanner at S102.` | `S102` query；`EQ-0004`，不混入 S101 |
+| `Is a 便携式条码扫描仪 available at S101?` | `S101` query；`EQ-0002` 因 0 stock 排除 |
+| `Recommend an 无障碍结账架 at S101.` | `EQ-0003`，2 available，approval pending |
+| `Recommend a 便携式条码扫描仪 at S102.` | `S102` query；`EQ-0004`，不混入 S101 |
 | `Recommend an available scanner for my store.` | 追问 `S101`-`S150`，inventory **0 calls** |
 | `How many days of marriage leave do I get?` | Lab 01 HR 答案仍可用 |
 

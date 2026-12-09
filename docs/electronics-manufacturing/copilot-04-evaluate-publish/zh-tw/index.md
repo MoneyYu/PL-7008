@@ -54,7 +54,7 @@ Connection、table 或 logical name 有問題時先修復；此 smoke test 未�
 在 Instructions 找到 Copilot 02 原行：
 
 ```text
-- Call /Get plant fixture inventory only after both exact identifiers are known.
+- 只有取得兩個精確 identifier 後才呼叫 /Get plant fixture inventory。
 ```
 
 只把該行換成：
@@ -155,7 +155,7 @@ Get plant fixture inventory
 將 defect 精確還原：
 
 ```text
-- Call /Get plant fixture inventory only after both exact identifiers are known.
+- 只有取得兩個精確 identifier 後才呼叫 /Get plant fixture inventory。
 ```
 
 Save、開新 Preview，以完全相同 Test Set、方法與預期重跑。

@@ -77,9 +77,10 @@ labs。Lab 05 會把兩個 specialist agents 連到該 main agent，並比較 Co
 
 採用 PL-7008 自訂 labs 時，請為**同一個 harness 的 5 個 labs**保留一整天。最低保護時段為：
 setup 30 分鐘、依表操作 Labs 01–04（Copilot Lab 02 至少 90 分鐘、Copilot Lab 04 至少 120
-分鐘），以及 **Lab 05 固定 60 分鐘**。Lab 05 的 60 分鐘不可移作備案，因為學員必須連接、
-測試、publish 並驗證 specialist routing。混合 Standard + Microsoft Copilot workshop 因此需要
-**兩個完整工作日**；不要把 A2A capstone 塞進選做的當日結尾 recap。
+分鐘），以及 **Lab 05 保留 75–90 分鐘**。Retail 與 Electronics Copilot capstone 使用 90
+分鐘，Automotive 至少 75 分鐘，讓學員能完成連接、測試、publish 與 specialist routing 驗證。
+混合 Standard + Microsoft Copilot workshop 因此需要**兩個完整工作日**；不要把 A2A capstone
+塞進選做的當日結尾 recap。
 
 Copilot Lab 02 刻意分成以下三段：
 

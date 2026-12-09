@@ -95,7 +95,7 @@ Specialist 只提供 Checklist 与 Contact，不发送邮件、不发 Teams、�
 
 6. 选择 **More options (`…`)** > **Settings** > **Safety & access** > **Authentication**，设为 `Authenticate with Microsoft`。
 7. 选择 **More options (`…`)** > **Settings** > **AI & behavior**，将 **Allow other agents to connect** 设为 **On**。
-8. 在 **Build** 打开 **Knowledge** > **Public websites**，关闭 **Search all websites**；不要添加其他 Public source。
+8. 在 **Build** 打开 **Knowledge** > **Add knowledge** > **Public websites**，关闭 **Search all websites**；不要添加其他 Public source。
 9. 选择 **Save** 图标。在 **Preview** 运行练习 4 的 Scenario A，确认 Checklist 与 Vehicle Quality Route。
 10. 选择 **Publish**；界面显示确认对话框时选择 **Publish agent**，等待完成，再进入练习 3 前记录 Resource ID。
 
@@ -143,7 +143,7 @@ Specialist 只提供 Checklist 与 Contact，不发送邮件、不发 Teams、�
 
 6. 在 **More options (`…`)** > **Settings** > **Safety & access** > **Authentication** 选择 `Authenticate with Microsoft`。
 7. 在 **More options (`…`)** > **Settings** > **AI & behavior** 将 **Allow other agents to connect** 设为 **On**。
-8. 在 **Build** 打开 **Knowledge** > **Public websites**，关闭 **Search all websites**；不要添加其他 Public source。
+8. 在 **Build** 打开 **Knowledge** > **Add knowledge** > **Public websites**，关闭 **Search all websites**；不要添加其他 Public source。
 9. 选择 **Save** 图标。在 **Preview** 测试练习 4 的 Scenario B，确认 Checklist 与 Route。
 10. 选择 **Publish**；界面显示确认对话框时选择 **Publish agent**，等待完成，再进入练习 3 前记录 Resource ID。
 
@@ -242,7 +242,7 @@ Agent 必须询问 Missing Destination；然后在 Preview 回复栏输入 Lab 0
 Yes, send it.
 ```
 
-在 **Preview** > **Debug mode** 查看 **activity trace**。收集 Destination 后，Main agent 必须调用 `Send Launch Gate Containment Alert` 并要求最终 Confirmation。回答 Yes 后，只有这个 Main-agent Workflow 发送；两个 Connected Specialists 都不会被调用，Specialist Contact 也不会成为 Send Destination。回答 No 时，不调用 Workflow，也不发送。
+在 **Preview** > **Debug mode** 查看 **activity trace**。收集 Destination 后，Main agent 必须显示完整 Inputs 并要求最终 Confirmation，但此时不得调用 `Send Launch Gate Containment Alert`；等待 Confirmation 期间 Workflow 必须保持 **0 次执行**。回答 Yes 后，只有这个 Main-agent Workflow 会执行一次并发送；回答 No 时仍保持 **0 次执行**，完全不发送。两个 Connected Specialists 都不会被调用，Specialist Contact 也不会成为 Send Destination。
 
 ### Scenario E - Boundary／No match
 

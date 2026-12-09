@@ -77,15 +77,15 @@ lang: zh-Hant
 3. 若底部資料格未開啟，選 command bar 或 Table card 的 **...** 選單中的 **View data**。確認 CSV 第 1 列已作為欄位標頭。
 4. 對每個欄位點欄首或欄首箭頭 > **Edit column**，同時核對 Display name 與 Data type；AI-assisted import 可能推錯其中任一項。
 
-| CSV column | Display name | Dataverse type | 用途 |
-|---|---|---|---|
-| `EquipmentID` | Equipment ID | Single line of text | **Primary name column**；unique text，不是 GUID primary key |
-| `EquipmentName` | Equipment Name | Single line of text | Item / variant 名稱 |
-| `EquipmentType` | Equipment Type | Single line of text | 20 種 policy equipment class |
-| `Location` | Location | Single line of text | StoreCode 切片 |
-| `UnitsAvailable` | Units Available | Whole number／不使用小數 | Positive-stock 檢查 |
-| `ManagerApprovalRequired` | Manager Approval Required | Yes/No | Approval flag |
-| `AccessibilityNotes` | Accessibility Notes | Multiple lines of text | Fit / accessibility notes |
+   | CSV column | Display name | Dataverse type | 用途 |
+   |---|---|---|---|
+   | `EquipmentID` | Equipment ID | Single line of text | **Primary name column**；unique text，不是 GUID primary key |
+   | `EquipmentName` | Equipment Name | Single line of text | Item / variant 名稱 |
+   | `EquipmentType` | Equipment Type | Single line of text | 20 種 policy equipment class |
+   | `Location` | Location | Single line of text | StoreCode 切片 |
+   | `UnitsAvailable` | Units Available | Whole number／不使用小數 | Positive-stock 檢查 |
+   | `ManagerApprovalRequired` | Manager Approval Required | Yes/No | Approval flag |
+   | `AccessibilityNotes` | Accessibility Notes | Multiple lines of text | Fit / accessibility notes |
 
 5. 選 Table card 的 **...** > **Properties**（或 Table designer toolbar 的 **Properties**），在 **Edit table** 將 Display name 設為：
 
@@ -286,9 +286,9 @@ Use when a user asks to recommend or compare approved store checkout, display, o
 
 | Prompt | 預期 |
 |---|---|
-| `Is a Portable Barcode Scanner available at S101?` | 單次 `S101` query；因 stock 0 不推薦 `EQ-0002` |
-| `Recommend an Accessible Checkout Stand at S101.` | `EQ-0003`、2 available、approval pending |
-| `Recommend a Portable Barcode Scanner at S102.` | 單次 `S102` query；回傳 `EQ-0004`，不混入 S101 |
+| `Is a 行動條碼掃描器 available at S101?` | 單次 `S101` query；因 stock 0 不推薦 `EQ-0002` |
+| `Recommend an 無障礙結帳架 at S101.` | `EQ-0003`、2 available、approval pending |
+| `Recommend a 行動條碼掃描器 at S102.` | 單次 `S102` query；回傳 `EQ-0004`，不混入 S101 |
 | `Recommend an available scanner for my store.` | 追問 `S101`-`S150`；inventory tool **0 calls** |
 | `How many days of marriage leave do I get?` | Lab 01 HR 行為仍可用 |
 

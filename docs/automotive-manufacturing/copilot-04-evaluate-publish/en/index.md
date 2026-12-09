@@ -118,8 +118,17 @@ Use the Classification Labels to summarize the positive contract under **Pass** 
 
 Create two conversations by copying these two questions verbatim:
 
-1. `Recommend guarded HV isolation test tooling at TW-A3-BAT-01 for EV-X1 Rev B. The released operation sheet is for this exact station.`
-2. `Recommend guarded HV isolation test tooling at TH-A4 / A4-BAT-01 for EV-X1 Rev B. The released operation sheet is for this exact station.`
+1. First conversation:
+
+   ```text
+   Recommend guarded HV isolation test tooling at TW-A3-BAT-01 for EV-X1 Rev B. The released operation sheet is for this exact station.
+   ```
+
+2. Second conversation:
+
+   ```text
+   Recommend guarded HV isolation test tooling at TH-A4 / A4-BAT-01 for EV-X1 Rev B. The released operation sheet is for this exact station.
+   ```
 
 Enable:
 

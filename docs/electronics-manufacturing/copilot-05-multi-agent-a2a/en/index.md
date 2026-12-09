@@ -111,7 +111,7 @@ Open **More options (`…`)** > **Settings** and set:
 | **Safety & access** > **Authentication** | `Authenticate with Microsoft` |
 | **AI & behavior** > **Allow other agents to connect** | On |
 
-Select **Done**, then the **Save** icon. In **Build** > **Knowledge** > **Public websites**, keep **Search all websites** off. This disables broad web search only; it does not disable the model's built-in knowledge. Do not add the inventory tool or alert workflow to the specialist.
+Select **Done**, then the **Save** icon. In **Build** > **Knowledge** > **Add knowledge** > **Public websites**, keep **Search all websites** off. This disables broad web search only; it does not disable the model's built-in knowledge. Do not add the inventory tool or alert workflow to the specialist.
 
 ### Task 1.3 - Test and publish first
 
@@ -179,7 +179,7 @@ Extension: 7119
 
 ### Task 2.2 - Test and publish first
 
-Repeat the specialist settings from Task 1.2: **More options (`…`)** > **Settings** > **Safety & access** > **Authentication** = `Authenticate with Microsoft`; **AI & behavior** > **Allow other agents to connect** = On; and **Build** > **Knowledge** > **Public websites** > **Search all websites** = Off.
+Repeat the specialist settings from Task 1.2: **More options (`…`)** > **Settings** > **Safety & access** > **Authentication** = `Authenticate with Microsoft`; **AI & behavior** > **Allow other agents to connect** = On; and **Build** > **Knowledge** > **Add knowledge** > **Public websites** > **Search all websites** = Off.
 
 Test:
 

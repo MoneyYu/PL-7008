@@ -406,6 +406,11 @@ a:focus-visible,
   padding-top: 40px;
 }
 
+.markdown-body pre.copy-enabled {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .copy-btn {
   position: absolute;
   top: 8px;
@@ -448,6 +453,7 @@ a:focus-visible,
   background: var(--code-bg);
   border-radius: 4px;
   padding: 0.1em 0.35em;
+  overflow-wrap: anywhere;
 }
 
 .markdown-body pre code {
@@ -825,6 +831,7 @@ a:focus-visible,
     border: 1px solid #d1d5db;
   }
 
+  .markdown-body pre.copy-enabled,
   .js .markdown-body .language-text pre {
     padding-top: 12px;
   }

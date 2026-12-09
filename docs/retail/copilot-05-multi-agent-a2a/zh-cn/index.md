@@ -39,7 +39,7 @@ Retail Operations Assistant
 | [ ] | 创建、Publish、Connect Microsoft Copilot agents 权限 |
 | [ ] | Evaluate + General quality + Classification + Capability use |
 
-Parent 保持 **Authenticate with Microsoft**；在 **Build** > **Knowledge** > **Public websites** 中，**Search all websites** 保持关闭。Microsoft Copilot harness 不提供 general-knowledge switch，因此无需设置。
+Parent 保持 **Authenticate with Microsoft**；在 **Build** > **Knowledge** > **Add knowledge** > **Public websites** 中，**Search all websites** 保持关闭。Microsoft Copilot harness 不提供 general-knowledge switch，因此无需设置。
 
 ---
 
@@ -109,7 +109,7 @@ mega-sale-project@tailwindtraders.com, extension 6401.
 1. **More options (`…`)** > **Settings** > **Safety & access** > **Authentication** = **Authenticate with Microsoft**
 2. **More options (`…`)** > **Settings** > **AI & behavior** > **Allow other agents to connect** = **On**
 3. 按 **Done**，再按 **Save** 图标。
-4. **Build** > **Knowledge** > **Public websites** > **Search all websites** = **Off**，再保存；无需设置 general-knowledge switch。
+4. **Build** > **Knowledge** > **Add knowledge** > **Public websites** > **Search all websites** = **Off**，再保存；无需设置 general-knowledge switch。
 
 测试：
 
@@ -174,7 +174,7 @@ vip-care@tailwindtraders.com, extension 6200.
 1. **More options (`…`)** > **Settings** > **Safety & access** > **Authentication** = **Authenticate with Microsoft**
 2. **More options (`…`)** > **Settings** > **AI & behavior** > **Allow other agents to connect** = **On**
 3. 按 **Done**，再按 **Save** 图标。
-4. **Build** > **Knowledge** > **Public websites** > **Search all websites** = **Off**，再保存；Microsoft Copilot harness 不需要 general-knowledge switch。
+4. **Build** > **Knowledge** > **Add knowledge** > **Public websites** > **Search all websites** = **Off**，再保存；Microsoft Copilot harness 不需要 general-knowledge switch。
 
 测试：
 
@@ -252,7 +252,7 @@ What are the Mega Sale pricing, lower-label, e-coupon, and four-exclusion policy
 #### 4B - Inventory query
 
 ```text
-Recommend an Accessible Checkout Stand at S101.
+Recommend an 无障碍结账架 at S101.
 ```
 
 预期 parent 调用 actual `Get store equipment inventory` 并返回 `EQ-0003`；**Preview > Debug mode > activity trace** 无任何 specialist。
@@ -268,9 +268,9 @@ Send a Mega Sale action alert. Subject: S104 display check overdue. Action Messa
 
 预期 **Preview > Debug mode > activity trace**：
 
-- Parent Agent 先询问缺少的 Destination，只接受 Copilot 03 Literal，再调用
-  `Send Mega Sale Action Alert`、显示完整 Inputs 并询问 confirmation。
-- 在 Preview 回答 **Yes**；只有之后 main-agent Workflow 才运行并返回实际 `Status` / `Confirmation`。
+- Parent Agent 先询问缺少的 Destination，只接受 Copilot 03 Literal；接着显示完整 Inputs 并询问 confirmation。等待 confirmation 时，Workflow 必须保持 **0 次执行**。
+- 在 Preview 回答 **Yes**；只有之后 main-agent Workflow 才执行一次，并返回实际 `Status` / `Confirmation`。
+- 若回答 **No**，Workflow 必须保持 **0 次执行**，且不发送任何 action。
 - 两位 connected specialists 均未调用。
 - Workflow 保留 Copilot 03 的 `Approved Destination`；不得替换为 `mega-sale-project@tailwindtraders.com` 或 `vip-care@tailwindtraders.com`。
 

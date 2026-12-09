@@ -116,12 +116,14 @@ PartCode,PartName,PlantLineCode,PlantCode,Site,LineCode,ProgramCategory,VehicleP
 
 Table 创建后，打开 **Solutions** > **Lab Exercises**（或已批准 Solution），确认 Table 已列出。若 **Preferred solution** 已自动添加，不需操作；未列出时才选择 **Add existing** > **Table** 添加。
 
-5. 打开 Table 并选择 **Refresh**，只确认 Lab 的验收条件：正好导入 **1,500 rows**。
-6. 直接确认总行数时，打开 Table hub 的 **Table properties** card > **Tools** > **API link to table data**。在新标签页网址中，将完整 query string（从 `?` 开始）替换为 `?$count=true&$top=1`，按 Enter 后确认 `"@odata.count": 1500`。
+**验证完成的导入**
 
-如果立即少于 1,500 rows，稍后再 **Refresh**。
+1. 打开 Table 并选择 **Refresh**，只确认 Lab 的验收条件：正好导入 **1,500 rows**。
+2. 直接确认总行数时，打开 Table hub 的 **Table properties** card > **Tools** > **API link to table data**。在新标签页网址中，将完整 query string（从 `?` 开始）替换为 `?$count=true&$top=1`，按 Enter 后确认 `"@odata.count": 1500`。
 
-7. 确认 Dataverse search 已启用，且 Table 可搜索。参阅 [Dataverse knowledge prerequisites](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-add-dataverse)。
+   如果立即少于 1,500 rows，稍后再 **Refresh**。
+
+3. 确认 Dataverse search 已启用，且 Table 可搜索。参阅 [Dataverse knowledge prerequisites](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-add-dataverse)。
 
 如果主 Import 路径不存在，改用上方 Power Query 备用路径，并完成相同的 1,500 行验收。
 

@@ -95,7 +95,7 @@ Specialist 只提供 Checklist 與 Contact，不寄信、不發 Teams、不寫 R
 
 6. 選 **More options (`…`)** > **Settings** > **Safety & access** > **Authentication**，設為 `Authenticate with Microsoft`。
 7. 選 **More options (`…`)** > **Settings** > **AI & behavior**，將 **Allow other agents to connect** 設為 **On**。
-8. 在 **Build** 開啟 **Knowledge** > **Public websites**，關閉 **Search all websites**；不要加入其他 Public source。
+8. 在 **Build** 開啟 **Knowledge** > **Add knowledge** > **Public websites**，關閉 **Search all websites**；不要加入其他 Public source。
 9. 選取 **Save** 圖示。在 **Preview** 跑練習 4 的 Scenario A，確認 Checklist 與 Vehicle Quality Route。
 10. 選 **Publish**；介面顯示確認視窗時選取 **Publish agent**，等待完成，再進入練習 3 前記錄 Resource ID。
 
@@ -143,7 +143,7 @@ Specialist 只提供 Checklist 與 Contact，不寄信、不發 Teams、不寫 R
 
 6. 在 **More options (`…`)** > **Settings** > **Safety & access** > **Authentication** 選 `Authenticate with Microsoft`。
 7. 在 **More options (`…`)** > **Settings** > **AI & behavior** 將 **Allow other agents to connect** 設為 **On**。
-8. 在 **Build** 開啟 **Knowledge** > **Public websites**，關閉 **Search all websites**；不要加入其他 Public source。
+8. 在 **Build** 開啟 **Knowledge** > **Add knowledge** > **Public websites**，關閉 **Search all websites**；不要加入其他 Public source。
 9. 選取 **Save** 圖示。在 **Preview** 測練習 4 的 Scenario B，確認 Checklist 與 Route。
 10. 選 **Publish**；介面顯示確認視窗時選取 **Publish agent**，等待完成，再進入練習 3 前記錄 Resource ID。
 
@@ -242,7 +242,7 @@ Agent 必須詢問 Missing Destination；接著在 Preview 回覆欄輸入 Lab 0
 Yes, send it.
 ```
 
-在 **Preview** > **Debug mode** 閱讀 **activity trace**。收集 Destination 後，Main agent 必須呼叫 `Send Launch Gate Containment Alert` 並要求最終 Confirmation。回答 Yes 後，只有這個 Main-agent Workflow 送出；兩位 Connected Specialists 都不被呼叫，Specialist Contact 也不會成為 Send Destination。回答 No 時，不會呼叫 Workflow，也不送出。
+在 **Preview** > **Debug mode** 閱讀 **activity trace**。收集 Destination 後，Main agent 必須顯示完整 Inputs 並要求最終 Confirmation，但此時不得呼叫 `Send Launch Gate Containment Alert`；等待 Confirmation 期間 Workflow 必須維持 **0 次執行**。回答 Yes 後，只有這個 Main-agent Workflow 會執行一次並送出；回答 No 時仍維持 **0 次執行**，完全不送出。兩位 Connected Specialists 都不被呼叫，Specialist Contact 也不會成為 Send Destination。
 
 ### Scenario E - Boundary／No match
 

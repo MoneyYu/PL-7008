@@ -14,6 +14,7 @@ const stylesheetSource = readFileSync(
   "utf8",
 );
 const {
+  addCopyButtons,
   addTablePromptCopyButtons,
   applyTheme,
   copyText,
@@ -227,6 +228,126 @@ test("accepts only exact inline-code prompt cells without spans", () => {
     }),
     false,
   );
+});
+
+test("adds Copy buttons to every rendered code block", () => {
+  const button = {
+    className: "",
+    setAttribute() {},
+    addEventListener() {},
+  };
+  const code = { innerText: "long-json-payload\n" };
+  const children = [];
+  const classes = [];
+  const pre = {
+    innerText: "long-json-payload\n",
+    classList: {
+      add(name) {
+        classes.push(name);
+      },
+    },
+    querySelector(selector) {
+      if (selector === ".copy-btn") return null;
+      if (selector === "code") return code;
+      return null;
+    },
+    appendChild(child) {
+      children.push(child);
+    },
+  };
+  const existing = {
+    classList: { add() { assert.fail("existing block was enhanced twice"); } },
+    querySelector(selector) {
+      return selector === ".copy-btn" ? {} : null;
+    },
+  };
+  const docFake = {
+    createElement(tag) {
+      assert.equal(tag, "button");
+      return button;
+    },
+    querySelectorAll(selector) {
+      assert.equal(selector, ".markdown-body pre");
+      return [pre, existing];
+    },
+  };
+
+  addCopyButtons({}, docFake);
+  assert.deepEqual(classes, ["copy-enabled"]);
+  assert.deepEqual(children, [button]);
+  assert.equal(button.textContent, "Copy");
+  assert.match(stylesheetSource, /\.markdown-body pre\.copy-enabled\s*\{[^}]*white-space: pre-wrap;/s);
+  assert.match(stylesheetSource, /\.markdown-body pre\.copy-enabled\s*\{[^}]*overflow-wrap: anywhere;/s);
+});
+
+test("adds table Copy buttons for Question and Message headers", () => {
+  const supportedHeaders = ["Question", "問題", "问题", "Message"];
+  for (const supportedHeader of supportedHeaders) {
+    const makeElement = (tag, text = "") => {
+      const element = {
+        tagName: tag.toUpperCase(),
+        textContent: text,
+        nodeType: 1,
+        className: "",
+        children: [],
+        childNodes: [],
+        colSpan: 1,
+        rowSpan: 1,
+        classList: { add() {} },
+        setAttribute() {},
+        addEventListener() {},
+        appendChild(child) {
+          this.children.push(child);
+          this.childNodes.push(child);
+          child.parentNode = this;
+          return child;
+        },
+        querySelector() {
+          return null;
+        },
+      };
+      return element;
+    };
+    const headerCell = makeElement("th", supportedHeader);
+    const expectedHeader = makeElement("th", "Expected");
+    const headerRow = { cells: [headerCell, expectedHeader] };
+    const code = {
+      nodeType: 1,
+      tagName: "CODE",
+      textContent: "What is the store code?",
+    };
+    const promptCell = makeElement("td");
+    promptCell.childNodes = [code];
+    const expectedCell = makeElement("td", "Store code");
+    const row = { cells: [promptCell, expectedCell] };
+    const table = {
+      tHead: { rows: [headerRow] },
+      rows: [headerRow, row],
+      querySelectorAll() {
+        return [headerCell, expectedHeader, promptCell, expectedCell];
+      },
+    };
+    const docFake = {
+      body: makeElement("body"),
+      createElement: makeElement,
+      getElementById: () => null,
+      querySelectorAll(selector) {
+        return selector === ".markdown-body table" ? [table] : [];
+      },
+    };
+    const winFake = {
+      location: { pathname: "/PL-7008/example/" },
+      setTimeout() {},
+      clearTimeout() {},
+    };
+
+    addTablePromptCopyButtons(winFake, docFake);
+    assert.equal(
+      promptCell.children.length,
+      1,
+      `${supportedHeader} header did not receive a Copy button`,
+    );
+  }
 });
 
 test("adds table Copy buttons only to eligible prompt columns", () => {

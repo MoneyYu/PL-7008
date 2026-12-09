@@ -103,7 +103,7 @@ Extension: 7101
 | **Safety & access** > **Authentication** | `Authenticate with Microsoft` |
 | **AI & behavior** > **Allow other agents to connect** | On |
 
-选择 **Done**，再选择 **Save** 图标。在 **Build** > **Knowledge** > **Public websites** 保持 **Search all websites** 关闭；此操作只禁用 broad web search，不会禁用 model built-in knowledge。
+选择 **Done**，再选择 **Save** 图标。在 **Build** > **Knowledge** > **Add knowledge** > **Public websites** 保持 **Search all websites** 关闭；此操作只禁用 broad web search，不会禁用 model built-in knowledge。
 
 测试：
 
@@ -160,7 +160,7 @@ Extension: 7119
 - Do not invent test results or bypass approved procedure.
 ```
 
-应用任务 1.2 的 Specialist 设置：**More options (`…`)** > **Settings** > **Safety & access** > **Authentication** = `Authenticate with Microsoft`；**AI & behavior** > **Allow other agents to connect** = On；**Build** > **Knowledge** > **Public websites** > **Search all websites** = Off。测试：
+应用任务 1.2 的 Specialist 设置：**More options (`…`)** > **Settings** > **Safety & access** > **Authentication** = `Authenticate with Microsoft`；**AI & behavior** > **Allow other agents to connect** = On；**Build** > **Knowledge** > **Add knowledge** > **Public websites** > **Search all websites** = Off。测试：
 
 ```text
 The grounding monitor at TW-S3-L3-PWR remains failed during the current shift

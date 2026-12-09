@@ -98,18 +98,18 @@ Start the import, then use its background time to upload the three Peak Ramp doc
 3. If the bottom data grid is hidden, select **View data**. Confirm that row 1 is used as the column headers.
 4. Select every column header or header arrow > **Edit column**. Verify both the displayed column name and the data type:
 
-| Column | Data type |
-|---|---|
-| `CatalogSKU` | Text |
-| `ProductName` | Text |
-| `PlantLineCode` | Text |
-| `PlantCode` | Text |
-| `Site` | Text |
-| `LineCode` | Text |
-| `ProductCategory` | Text |
-| `ShiftModel` | Text |
-| `PeakReadiness` | Yes/No |
-| `OwnerTeam` | Text |
+   | Column | Data type |
+   |---|---|
+   | `CatalogSKU` | Text |
+   | `ProductName` | Text |
+   | `PlantLineCode` | Text |
+   | `PlantCode` | Text |
+   | `Site` | Text |
+   | `LineCode` | Text |
+   | `ProductCategory` | Text |
+   | `ShiftModel` | Text |
+   | `PeakReadiness` | Yes/No |
+   | `OwnerTeam` | Text |
 
 5. Select the table card's **...** > **Properties** (or **Properties** on the table designer toolbar) to open **Edit table**. Set **Display name** to:
 
@@ -133,8 +133,10 @@ Select **Tables** > **Import** > **Import data** > **Text/CSV**, upload the CSV,
 
 After creation, open **Solutions** > **Lab Exercises** (or the approved solution) and confirm that the table is listed. If the environment's **Preferred solution** already added it, do nothing; otherwise select **Add existing** > **Table** and add it.
 
-8. Open the completed table and select **Refresh**. Confirm only the lab acceptance condition: the table contains **1,500 rows**.
-9. To check the total directly, open the table hub's **Table properties** card > **Tools** > **API link to table data**. Replace the opened URL's entire query string with `?$count=true&$top=1`, press Enter, and confirm `"@odata.count": 1500`.
+**Verify the completed import**
+
+1. Open the completed table and select **Refresh**. Confirm only the lab acceptance condition: the table contains **1,500 rows**.
+2. To check the total directly, open the table hub's **Table properties** card > **Tools** > **API link to table data**. Replace the opened URL's entire query string with `?$count=true&$top=1`, press Enter, and confirm `"@odata.count": 1500`.
 
 If fewer than 1,500 rows appear immediately, wait briefly and refresh again while ingestion completes.
 

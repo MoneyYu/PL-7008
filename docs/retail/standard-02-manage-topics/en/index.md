@@ -356,8 +356,9 @@ Initialize `Topic.RestrictionResult` to `""`, then use these ordered branches:
 | Branch | Condition | Value |
 |---|---|---|
 | 1 | Leave type is Sick leave **or** Bereavement leave | `OK: Sick and bereavement leave are not limited by the Mega Sale restriction.` |
-| 2 | `InRestriction = true` and `Global.Role = Store staff` | `Warning: Your leave dates are within 28 Nov-7 Dec. Store staff need Area Manager approval.` |
-| 3 | `InRestriction = true` and `Global.Role = Head office` | `Warning: Your leave dates are within 28 Nov-7 Dec. Head office needs department head approval.` |
+| 2 | `InRestriction = true`, `Global.Role = Store staff`, and leave type is Annual leave **or** Personal leave | `Warning: Your leave dates are within 28 Nov-7 Dec. Store staff need Area Manager approval for annual or personal leave.` |
+| 3 | `InRestriction = true`, `Global.Role = Store staff`, and leave type is neither Annual leave nor Personal leave | `OK: Your leave dates are within 28 Nov-7 Dec, but this leave type does not require the store Area Manager approval.` |
+| 4 | `InRestriction = true` and `Global.Role = Head office` | `Warning: Your leave dates are within 28 Nov-7 Dec. Head office needs department head approval.` |
 | Default | Other | `OK: Your leave dates are outside the Mega Sale restriction period.` |
 
 ### Task 5.6 - Evaluate the notice result

@@ -52,7 +52,7 @@ Retail 的三語系 `Employee-Leave-and-Benefits-Guide.pdf` 是本課程自行�
 - `Mega-Sale-FAQ.docx`
 - 每個檔案各有 `en`、`zh-tw`、`zh-cn` 三種語言版本
 
-上述 9 份營運檔案維持在 `docs/retail/assets/`；`Employee-Leave-and-Benefits-Guide.pdf` 不使用上游逐位元授權 manifest，改由本 repository 的生成與 frozen SHA-256 檢查管理。`Agent-Retail` Session 1 不在本 repository 的 Custom Labs 範圍內。
+上述 9 份營運檔案維持在 `docs/retail/assets/`；`Employee-Leave-and-Benefits-Guide.pdf` 不使用上游逐位元授權 manifest，改由本 repository 的 generator、`--check-structure` 與 `--verify` 檢查管理。`Agent-Retail` Session 1 不在本 repository 的 Custom Labs 範圍內。
 
 ## 五階段漸進式 Custom Lab 結構
 
@@ -76,8 +76,8 @@ anchors。Lab 頁面與此結構另由
 [`scripts/validate_pl7008_labs.py`](scripts/validate_pl7008_labs.py) 驗證。
 
 每個產業、每種語系的 Catalog CSV、Inventory CSV 與 Tracker XLSX 都包含恰好 **1,500 rows**。
-生成契約、Lab slug 與 frozen manifest 的 provenance 分別記錄在 generator、validator 與
-`scripts/phase*-frozen-sha256.json`。
+生成契約、Lab slug 與下載資產清單分別記錄在 generator、`scripts/validate_pl7008_labs.py`
+與 `scripts/verify_pages_site.py`；Markdown 內容不再使用逐檔 SHA-256 凍結 manifest。
 
 ## Lab 中使用的公開 Knowledge grounding
 
@@ -102,7 +102,7 @@ anchors。Lab 頁面與此結構另由
 
 ## 實作參考
 
-Custom Lab 的 repo 結構、phase freeze、validator 與 review workflow 參考 `MoneyYu/MS-4019` 的既有實作與 review 歷程，但該來源只用於 repository engineering pattern，不作為 PL-7008 教學內容或業務資料來源。主要追蹤紀錄見 [GitHub issue #2](https://github.com/MoneyYu/PL-7008/issues/2)。
+Custom Lab 的 repo 結構、validator 與 review workflow 參考 `MoneyYu/MS-4019` 的既有實作與 review 歷程，但該來源只用於 repository engineering pattern，不作為 PL-7008 教學內容或業務資料來源。主要追蹤紀錄見 [GitHub issue #2](https://github.com/MoneyYu/PL-7008/issues/2)。
 
 舊版 6-module README 與 zh-TW 01–07 slide deck 已標示為 retired/stale，沒有用於擴充目前
 的 4-module course map 與自訂 Lab 05。

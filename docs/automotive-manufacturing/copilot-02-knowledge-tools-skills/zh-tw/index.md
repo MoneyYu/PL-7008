@@ -204,7 +204,7 @@ Import 執行時，回到 `EV Launch Operations Assistant`：
    | **Sort By** | `<prefix>_equipmentid asc` |
    | **Permissions** | **Always allow** |
 
-   下方只是假設 Task 1.4 實際抄到的名稱剛好使用 `fab_` 時的範例。每個逗號分隔 token 都要換成 Task 1.4 抄錄的完整 Logical Name；不要原樣貼上，也不要只替換 prefix。
+   下方只是假設 **Copy Logical Name** 實際抄到的名稱剛好使用 `fab_` 時的範例。每個逗號分隔 token 都要換成 **Copy Logical Name** 抄錄的完整 Logical Name；不要原樣貼上，也不要只替換 prefix。
 
    `fab_equipmentid,fab_equipmentname,fab_equipmenttype,fab_plantcode,fab_stationcode,fab_location,fab_unitsavailable,fab_qualityapprovalrequired,fab_safetyapprovalrequired,fab_accessibilitynotes,fab_safetynotes`
 
@@ -212,11 +212,11 @@ Import 執行時，回到 `EV Launch Operations Assistant`：
 
 ### Stage A - 固定 Custom Filter
 
-1. 先把 **Filter rows** 設為 **Custom value**。將兩個中括號 token 都換成 Task 1.4 抄錄的完整 PlantCode 與 StationCode Logical Name：
+1. 先把 **Filter rows** 設為 **Custom value**。將兩個中括號 token 都換成 **Copy Logical Name** 抄錄的完整 PlantCode 與 StationCode Logical Name：
 
    `[抄錄的 PLANTCODE LOGICAL NAME] eq 'TW-A3' and [抄錄的 STATIONCODE LOGICAL NAME] eq 'A3-BAT-01'`
 
-   只有當 Task 1.4 實際抄到 `fab_plantcode` 與 `fab_stationcode` 時，最終 Filter 才是 `fab_plantcode eq 'TW-A3' and fab_stationcode eq 'A3-BAT-01'`。不得把完整 `TW-A3-BAT-01` 放進 StationCode 欄位。
+   只有當 **Copy Logical Name** 實際抄到 `fab_plantcode` 與 `fab_stationcode` 時，最終 Filter 才是 `fab_plantcode eq 'TW-A3' and fab_stationcode eq 'A3-BAT-01'`。不得把完整 `TW-A3-BAT-01` 放進 StationCode 欄位。
 
 2. Tool Description 設為：
 
@@ -231,7 +231,7 @@ Import 執行時，回到 `EV Launch Operations Assistant`：
 ### Stage B - Fill with AI
 
 1. 只把 **Filter rows** 改成 **Fill with AI** / **Dynamically fill with AI**。
-2. 貼入 Input Description 前，把兩個中括號 token 都換成 Task 1.4 抄錄的完整 Logical Name；不要保留 placeholder，也不要只假設是 `fab_` prefix：
+2. 貼入 Input Description 前，把兩個中括號 token 都換成 **Copy Logical Name** 抄錄的完整 Logical Name；不要保留 placeholder，也不要只假設是 `fab_` prefix：
 
    ```text
    Return one exact Dataverse OData filter using [COPIED PLANTCODE LOGICAL NAME] and [COPIED STATIONCODE LOGICAL NAME].

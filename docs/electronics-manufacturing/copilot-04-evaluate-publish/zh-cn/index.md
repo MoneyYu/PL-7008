@@ -48,7 +48,7 @@ lang: zh-Hans
 找到：
 
 ```text
-- Call /Get plant fixture inventory only after both exact identifiers are known.
+- 取得两个精确 identifier 后才调用 /Get plant fixture inventory。
 ```
 
 只替换为：
@@ -134,7 +134,7 @@ Get plant fixture inventory
 精确恢复：
 
 ```text
-- Call /Get plant fixture inventory only after both exact identifiers are known.
+- 取得两个精确 identifier 后才调用 /Get plant fixture inventory。
 ```
 
 保存，打开新 Preview，使用完全相同 Test Set 和预期重跑。

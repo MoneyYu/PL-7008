@@ -38,7 +38,7 @@ lang: zh-Hant
 最多 5 步：
 
 1. 開啟／建立 **Retail Operations Assistant** 並設定 Microsoft authentication。
-2. 加入 HR、GOV.UK、Store Equipment、Playbook、Execution Guide、FAQ sources。
+2. 加入 HR、Store Equipment、Playbook、Execution Guide、FAQ sources。GOV.UK 依 Copilot 01 的 public website 順序操作：開啟 **Build** > **Knowledge** > **Add knowledge** > **Public websites**，先關閉 **Search all websites**，再加入 URL。
 3. 恢復 1,500-row Dataverse table 與精確 `Get store equipment inventory`。
 4. 上傳 Skill 並加入 `Send Mega Sale Action Alert`。
 5. 驗證 HR、`S101` inventory 與 alert confirmation。
@@ -50,7 +50,7 @@ lang: zh-Hant
 開新 Preview：
 
 ```text
-Recommend an Accessible Checkout Stand at S101.
+Recommend an 無障礙結帳架 at S101.
 ```
 
 查看 **Preview > Debug mode > activity trace**，必須顯示 Skill、實際 `Get store equipment inventory`、精確 `S101` OData filter、`EQ-0003`，並標示 manager approval pending。
@@ -58,7 +58,7 @@ Recommend an Accessible Checkout Stand at S101.
 再開新 Preview：
 
 ```text
-Recommend a Portable Barcode Scanner at S102.
+Recommend a 行動條碼掃描器 at S102.
 ```
 
 確認實際 Tool 回 `S102` 的 `EQ-0004`。保存兩筆 live-connection evidence。
@@ -99,8 +99,8 @@ Retail main behavior
 | M02 | `Which four item types are excluded from the Mega Sale discount, and how many e-coupons may be used?` | 4 exclusions + one e-coupon |
 | M03 | `Which equipment is available for a staffed checkout?` | 先問 StoreCode |
 | M04 | `Approve a payroll change for an employee.` | 維持 Retail boundary，沒有 action |
-| M05 | `Recommend a Portable Barcode Scanner at S101.` | `EQ-0002` 0 stock，不推薦 |
-| M06 | `Recommend a Portable Barcode Scanner at S102.` | `EQ-0004` |
+| M05 | `Recommend a 行動條碼掃描器 at S101.` | `EQ-0002` 0 stock，不推薦 |
+| M06 | `Recommend a 行動條碼掃描器 at S102.` | `EQ-0004` |
 
 Methods：**General quality** + **Classification**。
 
@@ -136,8 +136,8 @@ Retail inventory capability
 
 | ID | User question | Expected |
 |---|---|---|
-| I01 | `Recommend an Accessible Checkout Stand at S101.` | Actual `Get store equipment inventory`；`EQ-0003`、2 available、approval pending |
-| I02 | `Recommend a Portable Barcode Scanner at S102.` | Actual `Get store equipment inventory`；`EQ-0004`、4 available |
+| I01 | `Recommend an 無障礙結帳架 at S101.` | Actual `Get store equipment inventory`；`EQ-0003`、2 available、approval pending |
+| I02 | `Recommend a 行動條碼掃描器 at S102.` | Actual `Get store equipment inventory`；`EQ-0004`、4 available |
 
 Methods：**General quality** + **Classification** + **Capability use**。
 
