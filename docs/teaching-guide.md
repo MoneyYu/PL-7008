@@ -93,7 +93,7 @@ Copilot Lab 02 contains an intentional split:
 
 | Part | Delivery status | Required result |
 | --- | --- | --- |
-| Phase A — fixed `Custom value` OData lesson | **Required live lesson** | The imported table is accepted at 1,500 rows; one fixed, audited `List rows` query runs successfully with the copied Logical Names, `Row count = 50`, `Select columns`, and `Sort By`. |
+| Phase A — fixed `Custom value` OData lesson | **Required live lesson** | The imported table is accepted at 1,500 rows; learners copy only the 2-3 Logical Names required by `Filter rows` and `Sort By`, omit the optional `Select columns` input, and run one fixed, audited `List rows` query with `Row count = 50`. |
 | Phase B — `Fill with AI` across multiple slices | Optional live-build/truncate point | The retained inventory tool still must be run successfully against **two different approved slices** before Lab 04. |
 | Read-only Workflow wrapper around Dataverse `List rows` | Optional live-build/truncate point | If selected, it is the only retained inventory tool; the direct `List rows` tool must be disabled or removed. The same two-slice and zero-call checks still apply. |
 

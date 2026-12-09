@@ -17,7 +17,7 @@ Continue **EV Launch Operations Assistant** from Lab 01 by combining operating K
 You learn to:
 
 - add and validate the tooling policy and operating Knowledge, then use Instructions to enforce PlantCode/StationCode boundaries and ask for clarification instead of guessing;
-- import structured inventory into Dataverse and configure a read-only **Microsoft Dataverse > List rows** Tool with copied column logical names; select the table in the picker, or, if the UI requires manual entry, paste the copied table set name;
+- import structured inventory into Dataverse and configure a read-only **Microsoft Dataverse > List rows** Tool with only the copied column logical names required by **Filter rows** and **Sort By**; select the table in the picker, or, if the UI requires manual entry, paste the copied table set name;
 - prove a fixed OData `Custom value` filter, then change to `Fill with AI` for dynamic exact plant/station queries;
 - upload the packaged Skill and verify its activation through **Preview > Debug mode > activity trace**, including clarification and a no-inventory-call guardrail when required codes are missing;
 - verify activation on a combined code, distinct OData filters for two plant/station slices, and consistent results for `TW-A3-BAT-01` versus `TW-A3 / A3-BAT-01`.
@@ -121,27 +121,25 @@ If fewer than 1,500 rows appear immediately, wait briefly and refresh again.
 ### Record Logical Names
 
 1. Open **Solutions** > **Lab Exercises** (or **Tables** > **Custom**) > `Plant Tooling Inventory`.
-2. On the table hub's **Table properties** card, select **Tools** > **Copy set name**. From a solution table list, the equivalent path is the table row's **...** > **Advanced** > **Tools** > **Copy set name**.
-3. In the **Schema** card, select **Columns**. For every imported business column, select the row's **...** > **Advanced** > **Tools** > **Copy logical name** and record the complete lowercase value. The **Name** column is a visual cross-check.
-4. Do not assume that only a `fab_` prefix changes. AI-assisted import can also change column suffixes. Replace every example below with the full copied logical name.
+2. In the **Schema** card, select **Columns**, and then select the **Custom columns** filter. This hides system columns and leaves the imported business columns visible.
+3. Power Apps copies only one column name at a time; `Ctrl+A` does not bulk-copy this grid, and a long **Name** can be visually shortened with `...`. Copy only these three Logical Names:
 
-   | Display name | Example Logical Name | Copied logical name for JSON / Skill input |
-   |---|---|---|
-   | `EquipmentID` | `fab_equipmentid` | `fab_equipmentid` |
-   | `EquipmentName` | `fab_equipmentname` | `fab_equipmentname` |
-   | `EquipmentType` | `fab_equipmenttype` | `fab_equipmenttype` |
-   | `PlantCode` | `fab_plantcode` | `fab_plantcode` |
-   | `StationCode` | `fab_stationcode` | `fab_stationcode` |
-   | `Location` | `fab_location` | `fab_location` |
-   | `UnitsAvailable` | `fab_unitsavailable` | `fab_unitsavailable` |
-   | `QualityApprovalRequired` | `fab_qualityapprovalrequired` | `fab_qualityapprovalrequired` |
-   | `SafetyApprovalRequired` | `fab_safetyapprovalrequired` | `fab_safetyapprovalrequired` |
-   | `AccessibilityNotes` | `fab_accessibilitynotes` | `fab_accessibilitynotes` |
-   | `SafetyNotes` | `fab_safetynotes` | `fab_safetynotes` |
+   - Locate the row by its **Display name**.
+   - Select that row's **...** menu beside the Display name.
+   - Select **Advanced** > **Tools** > **Copy logical name**.
+   - Paste the full lowercase value into a temporary note, such as Notepad, and label it with the Display name.
+   - Repeat for the remaining rows in this table.
 
-5. Select the copied set name if the tool's **Table name** requires a typed value. Replace the **entire** example name—not only `fab_`—in **Select columns**, **Sort By**, and **Filter rows**.
+   | Display name | Where the copied Logical Name is used |
+   |---|---|
+   | `EquipmentID` | **Sort By** |
+   | `PlantCode` | **Filter rows** |
+   | `StationCode` | **Filter rows** |
 
-The display names appear to users; OData **Filter rows**, **Select columns**, and **Sort By** use the complete copied lowercase Logical Names.
+4. Replace each bracketed token in Exercise 3 with the entire copied value, not a shortened display name and not only a replacement prefix. AI-assisted import can change the stem or suffix; for example, `EquipmentID` might become `cr644_equipmentid1`, while `Location` might become `cr644_locationdescription`.
+5. Do not copy the other business columns for this lab. The optional **Select columns** input is omitted from the tool. If **Table name** cannot be selected and requires a typed table string, copy the table's **set name** from the table hub's **Table properties** card > **Tools** > **Copy set name** (or from a solution table row > **...** > **Advanced** > **Tools** > **Copy set name**).
+
+For this populated lab table, the JSON opened in the import-verification step through **API link to table data** (`?$count=true&$top=1`) is a quick visual cross-check of the imported JSON property keys. It is not a complete table-metadata list for a production table; use the **Copy logical name** steps above for the required exact values.
 
 ## Exercise 2 - Add policy and operating knowledge
 
@@ -189,13 +187,11 @@ While the CSV imports, return to `EV Launch Operations Assistant`.
    |---|---|
    | **Table name** | Select `Plant Tooling Inventory` or enter its copied set name |
    | **Row count** | `50` |
-   | **Select columns** | `<prefix>_equipmentid,<prefix>_equipmentname,<prefix>_equipmenttype,<prefix>_plantcode,<prefix>_stationcode,<prefix>_location,<prefix>_unitsavailable,<prefix>_qualityapprovalrequired,<prefix>_safetyapprovalrequired,<prefix>_accessibilitynotes,<prefix>_safetynotes` |
-   | **Sort By** | `<prefix>_equipmentid asc` |
+   | **Select columns** | Do not add this optional input. If it is already present, remove it; never leave it on **Dynamically fill with AI**. If the UI forces the row to remain, use **Custom value** with no text and verify the actual request has no `$select`. |
+   | **Sort By** | `[COPIED EQUIPMENTID LOGICAL NAME] asc` |
    | **Permissions** | **Always allow** |
 
-   The next value is only an illustration for an environment whose copied names happen to use `fab_`. Replace **every comma-separated token** with the complete corresponding Logical Name recorded in **Record Logical Names**; do not paste the example unchanged and do not assume that only the prefix changes.
-
-   `fab_equipmentid,fab_equipmentname,fab_equipmenttype,fab_plantcode,fab_stationcode,fab_location,fab_unitsavailable,fab_qualityapprovalrequired,fab_safetyapprovalrequired,fab_accessibilitynotes,fab_safetynotes`
+   Replace the entire **Sort By** token with the full copied `EquipmentID` Logical Name. Do not assume a `fab_` prefix or an unchanged suffix.
 
    The 50-row cap is above the 25-row slice size, so a correctly filtered station cannot be truncated.
 
@@ -205,7 +201,7 @@ While the CSV imports, return to `EV Launch Operations Assistant`.
 
    `[COPIED PLANTCODE LOGICAL NAME] eq 'TW-A3' and [COPIED STATIONCODE LOGICAL NAME] eq 'A3-BAT-01'`
 
-   For example, only if **Record Logical Names** actually copied `fab_plantcode` and `fab_stationcode`, the resulting filter is `fab_plantcode eq 'TW-A3' and fab_stationcode eq 'A3-BAT-01'`. Never put the full `TW-A3-BAT-01` value in the StationCode field.
+   Replace the whole bracketed tokens, and never put the full `TW-A3-BAT-01` value in the StationCode field.
 2. Set the tool description:
 
    `Read the configured positive-stock tooling inventory only after the exact PlantCode and StationCode are known.`
@@ -230,7 +226,7 @@ While the CSV imports, return to `EV Launch Operations Assistant`.
    or cannot be identified as one exact 60-station value, stop, ask for it, and do not run this tool.
    ```
 
-3. Leave Table name, Row count `50`, Select columns, Sort By, and the tool name unchanged.
+3. Leave Table name, Row count `50`, Sort By, and the tool name unchanged. Confirm that the optional **Select columns** input is not added.
 4. Confirm the instructions still contain the same exact name `Get plant tooling inventory`.
 
 ### Keep one inventory tool
@@ -243,7 +239,7 @@ If you add that wrapper, disable or remove the original direct `List rows` tool 
 
 1. Open **Build** > **Skills** > **Upload a skill** and upload `tooling-recommendation-skill.zip`.
 2. Confirm the Skill name is `tooling-recommendation` and save.
-3. If upload is temporarily blocked but **Create from blank** is available, use the name and description below and paste the exact body. This is the exact packaged `SKILL.md`:
+3. If upload is temporarily blocked but **Create from blank** is available, use the name and description below and paste the exact body. This is the exact packaged `SKILL.md`; its `<prefix>_...` values are illustrative inside the Skill, and the tool's actual full copied Logical Names are configured in the `List rows` inputs above:
 
 ```markdown
 ---
@@ -302,9 +298,9 @@ Run `How many paid marriage-leave days are available?` and `What stock and appro
 
 - [ ] Dataverse contains exactly 1,500 rows.
 - [ ] The table's primary name is `EquipmentID`.
-- [ ] All copied Logical Names map to the expected display columns.
+- [ ] The three required copied Logical Names map to `EquipmentID`, `PlantCode`, and `StationCode`.
 - [ ] Exactly one inventory tool remains, named `Get plant tooling inventory`.
-- [ ] Row count `50`, Select columns, EquipmentID ascending Sort By, and the two-part Fill with AI filter are saved.
+- [ ] Row count `50`, EquipmentID ascending Sort By, and the two-part Fill with AI filter are saved; optional `Select columns` is not added.
 - [ ] Two different slices and the equivalent combined/separate codes pass.
 - [ ] A missing code produces no Dataverse call.
 - [ ] HR, ILO, the four operating knowledge sources, and the `tooling-recommendation` Skill remain available.

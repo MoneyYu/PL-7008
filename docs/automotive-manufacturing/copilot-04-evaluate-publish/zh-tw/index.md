@@ -53,8 +53,8 @@ lang: zh-Hant
 2. 在 **Preview** > **Debug mode** 閱讀 **activity trace**，檢查真實 Tool Input，而不只看最終答案。
 3. 確認：
    - `Get plant tooling inventory` 呼叫一次；
-   - OData 等同 `<prefix>_plantcode eq 'TW-A3' and <prefix>_stationcode eq 'A3-BAT-01'`；
-   - Lab 02 的 Select columns 與 EquipmentID Ascending；
+   - OData 等同 `[複製的 PLANTCODE LOGICAL NAME] eq 'TW-A3' and [複製的 STATIONCODE LOGICAL NAME] eq 'A3-BAT-01'`，使用 Lab 02 抄錄的完整名稱；
+   - Lab 02 的完整 copied Logical Name filter 與 EquipmentID ascending sort；
    - 25-row Station Slice；
    - 推薦 `FIX-0007`，`FIX-0008` 因 0 stock 排除。
 4. Connection Prompt 使用你被指派的學員帳號，Fresh Preview 重跑；未證明 Connection 前不得做 Baseline Evaluation。
@@ -139,8 +139,8 @@ cross-station substitution, a missing-code query, or a zero-stock recommendation
 
    | Case | Repaired expected filter |
    |---|---|
-   | `TW-A3-BAT-01` | `<prefix>_plantcode eq 'TW-A3' and <prefix>_stationcode eq 'A3-BAT-01'` |
-   | `TH-A4 / A4-BAT-01` | `<prefix>_plantcode eq 'TH-A4' and <prefix>_stationcode eq 'A4-BAT-01'` |
+   | `TW-A3-BAT-01` | `[複製的 PLANTCODE LOGICAL NAME] eq 'TW-A3' and [複製的 STATIONCODE LOGICAL NAME] eq 'A3-BAT-01'` |
+   | `TH-A4 / A4-BAT-01` | `[複製的 PLANTCODE LOGICAL NAME] eq 'TH-A4' and [複製的 STATIONCODE LOGICAL NAME] eq 'A4-BAT-01'` |
 
 完整 `TW-A3-BAT-01`／`TH-A4-BAT-01` 不可單獨出現在 `stationcode`。
 
@@ -177,7 +177,7 @@ For complete tooling requests, call /Get plant tooling inventory with the exact 
 - `TW-A3 + A3-BAT-01` → `FIX-0007`；
 - `TH-A4 + A4-BAT-01` → `FIX-0010`；
 - `FIX-0008` 不推薦；
-- Row count `50`、Mapped Select columns 正確；
+- Row count `50`、完整 copied-name OData filter 與 EquipmentID ascending sort 正確；Lab 02 未加入選填的 `Select columns`；
 - Set 1 Missing-code Case 的 Inventory Calls 仍為 0。
 
 `Invalid` 不算 Pass；確認 Saved Capability、重新執行。

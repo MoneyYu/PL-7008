@@ -17,7 +17,7 @@ lang: zh-Hant
 你會學到：
 
 - 加入並驗證 tooling policy 與 operating Knowledge，再用 Instructions 限定 PlantCode／StationCode 邊界，缺少資訊時要求釐清而非猜測；
-- 將結構化 inventory 匯入 Dataverse，並使用複製的 column logical names 設定唯讀 **Microsoft Dataverse > List rows** Tool；從 table picker 選取 table；若 UI 需要手動輸入，則貼上複製的 table set name；
+- 將結構化 inventory 匯入 Dataverse，只複製 **Filter rows** 與 **Sort By** 真正需要的 column logical names，以設定唯讀 **Microsoft Dataverse > List rows** Tool；從 table picker 選取 table；若 UI 需要手動輸入，則貼上複製的 table set name；
 - 先驗證固定 OData `Custom value` filter，再改成 `Fill with AI` 處理動態 exact plant／station query；
 - 上傳封裝 Skill，透過 **Preview > Debug mode > activity trace** 驗證 activation，包括必要 code 缺少時要求釐清且不得呼叫 inventory Tool；
 - 驗證 combined-code query 可啟動 Skill、兩個 plant／station slice 會產生不同 OData filters，以及 `TW-A3-BAT-01` 與 `TW-A3 / A3-BAT-01` 回傳一致結果。
@@ -117,27 +117,25 @@ Table 建立後，開啟 **Solutions** > **Lab Exercises**（或核准的 Soluti
 ### Copy Logical Name
 
 1. 開啟 **Solutions** > **Lab Exercises**（或 **Tables** > **Custom**）> `Plant Tooling Inventory`。
-2. 在 Table hub 的 **Table properties** card 選 **Tools** > **Copy set name**。從 Solution 清單操作時，也可在該列選 **...** > **Advanced** > **Tools** > **Copy set name**。
-3. 在 **Schema** card 選 **Columns**。對每個匯入 business column 選該列的 **...** > **Advanced** > **Tools** > **Copy logical name**，記錄完整的小寫值；**Name** 欄可作目視核對。
-4. 不要假設只會變更 `fab_` prefix。AI-assisted import 也可能改欄名後綴；下表每一項都要以完整複製值取代：
+2. 在 **Schema** card 選 **Columns**，再選上方的 **Custom columns** filter。此動作會隱藏 system columns，只留下匯入的 business columns。
+3. Power Apps 一次只能複製一個欄位名稱；`Ctrl+A` 無法批次複製此 grid，過長的 **Name** 也可能在畫面上縮短成 `...`。本 Lab 只要複製以下三個 Logical Names：
 
-   | Display name | Example Logical Name | 複製的 JSON / Skill Logical Name |
-   |---|---|---|
-   | `EquipmentID` | `fab_equipmentid` | `fab_equipmentid` |
-   | `EquipmentName` | `fab_equipmentname` | `fab_equipmentname` |
-   | `EquipmentType` | `fab_equipmenttype` | `fab_equipmenttype` |
-   | `PlantCode` | `fab_plantcode` | `fab_plantcode` |
-   | `StationCode` | `fab_stationcode` | `fab_stationcode` |
-   | `Location` | `fab_location` | `fab_location` |
-   | `UnitsAvailable` | `fab_unitsavailable` | `fab_unitsavailable` |
-   | `QualityApprovalRequired` | `fab_qualityapprovalrequired` | `fab_qualityapprovalrequired` |
-   | `SafetyApprovalRequired` | `fab_safetyapprovalrequired` | `fab_safetyapprovalrequired` |
-   | `AccessibilityNotes` | `fab_accessibilitynotes` | `fab_accessibilitynotes` |
-   | `SafetyNotes` | `fab_safetynotes` | `fab_safetynotes` |
+   - 依 **Display name** 找到目標列。
+   - 選該 Display name 右側列的 **...** 選單。
+   - 選 **Advanced** > **Tools** > **Copy logical name**。
+   - 把完整小寫值立即貼到記事本等暫存區，並標示對應 Display name。
+   - 對表中的其他目標列重複此操作。
 
-5. Tool 的 **Table name** 需要手填時使用 copied set name；在 **Select columns**、**Sort By**、**Filter rows** 使用完整 copied logical name，不能只替換 `fab_`。
+   | Display name | 複製的 Logical Name 用途 |
+   |---|---|
+   | `EquipmentID` | **Sort By** |
+   | `PlantCode` | **Filter rows** |
+   | `StationCode` | **Filter rows** |
 
-OData **Filter rows**、**Select columns**、**Sort By** 使用完整 copied lowercase Logical Names，不使用 Display name。
+4. 練習 3 的每個中括號 placeholder 都要替換成整段 copied value；不可縮成 display name，也不可只替換 prefix。AI-assisted import 可能同時改變名稱主體或後綴，例如 `EquipmentID` 可能變成 `cr644_equipmentid1`、`Location` 可能變成 `cr644_locationdescription`。
+5. 本 Lab 不需要複製其餘 business columns；Tool 會省略選填的 **Select columns** input。若 **Table name** picker 不能直接選取、必須手填 Table string，才從 Table hub 的 **Table properties** card > **Tools** > **Copy set name** 複製 Table 的 **set name**（Solution Table 列的替代路徑：**...** > **Advanced** > **Tools** > **Copy set name**）。
+
+在此已填入資料的 Lab table 中，匯入驗證步驟開過的 **API link to table data** JSON 分頁（`?$count=true&$top=1`）可快速目視核對已匯入資料的 JSON property keys；它不是 production Table 的完整 metadata 清單，精確值仍以本節 **Copy logical name** 步驟為準。
 
 ## 練習 2 - 加入 Policy 與 Operating Knowledge
 
@@ -185,13 +183,11 @@ Import 執行時，回到 `EV Launch Operations Assistant`：
    |---|---|
    | **Table name** | 選 `Plant Tooling Inventory` 或填複製的 set name |
    | **Row count** | `50` |
-   | **Select columns** | `<prefix>_equipmentid,<prefix>_equipmentname,<prefix>_equipmenttype,<prefix>_plantcode,<prefix>_stationcode,<prefix>_location,<prefix>_unitsavailable,<prefix>_qualityapprovalrequired,<prefix>_safetyapprovalrequired,<prefix>_accessibilitynotes,<prefix>_safetynotes` |
-   | **Sort By** | `<prefix>_equipmentid asc` |
+   | **Select columns** | 不要加入此選填 input。若已存在，先移除；不要保持在 **Dynamically fill with AI**。若 UI 強制保留該列，改用 **Custom value** 並留空，同時確認實際 request 沒有 `$select`。 |
+   | **Sort By** | `[複製的 EQUIPMENTID LOGICAL NAME] asc` |
    | **Permissions** | **Always allow** |
 
-   下方只是假設 **Copy Logical Name** 實際抄到的名稱剛好使用 `fab_` 時的範例。每個逗號分隔 token 都要換成 **Copy Logical Name** 抄錄的完整 Logical Name；不要原樣貼上，也不要只替換 prefix。
-
-   `fab_equipmentid,fab_equipmentname,fab_equipmenttype,fab_plantcode,fab_stationcode,fab_location,fab_unitsavailable,fab_qualityapprovalrequired,fab_safetyapprovalrequired,fab_accessibilitynotes,fab_safetynotes`
+   整段取代 **Sort By** placeholder，貼上實際複製的 `EquipmentID` Logical Name；不要只假設 prefix 是 `fab_` 或後綴不會改。
 
    Row count `50` 高於每站 25 rows，不會截斷完整 Filtered Slice。
 
@@ -201,7 +197,7 @@ Import 執行時，回到 `EV Launch Operations Assistant`：
 
    `[抄錄的 PLANTCODE LOGICAL NAME] eq 'TW-A3' and [抄錄的 STATIONCODE LOGICAL NAME] eq 'A3-BAT-01'`
 
-   只有當 **Copy Logical Name** 實際抄到 `fab_plantcode` 與 `fab_stationcode` 時，最終 Filter 才是 `fab_plantcode eq 'TW-A3' and fab_stationcode eq 'A3-BAT-01'`。不得把完整 `TW-A3-BAT-01` 放進 StationCode 欄位。
+   兩個中括號 token 都要整段取代；不得把完整 `TW-A3-BAT-01` 放進 StationCode 欄位。
 
 2. Tool Description 設為：
 
@@ -219,15 +215,15 @@ Import 執行時，回到 `EV Launch Operations Assistant`：
 2. 貼入 Input Description 前，把兩個中括號 token 都換成 **Copy Logical Name** 抄錄的完整 Logical Name；不要保留 placeholder，也不要只假設是 `fab_` prefix：
 
    ```text
-   Return one exact Dataverse OData filter using [COPIED PLANTCODE LOGICAL NAME] and [COPIED STATIONCODE LOGICAL NAME].
+   Return one exact Dataverse OData filter using [複製的 PLANTCODE LOGICAL NAME] and [複製的 STATIONCODE LOGICAL NAME].
    The user must supply PlantCode and StationCode, either separately or as one full station code.
-   Convert full TW-A3-BAT-01 to [COPIED PLANTCODE LOGICAL NAME] eq 'TW-A3' and [COPIED STATIONCODE LOGICAL NAME] eq 'A3-BAT-01'.
+   Convert full TW-A3-BAT-01 to [複製的 PLANTCODE LOGICAL NAME] eq 'TW-A3' and [複製的 STATIONCODE LOGICAL NAME] eq 'A3-BAT-01'.
    More examples: TW-A3 / A3-BAT-01; TH-A4 / A4-BAT-01.
-   Never place a full PlantStationCode in [COPIED STATIONCODE LOGICAL NAME]. If PlantCode or StationCode is missing
+   Never place a full PlantStationCode in [複製的 STATIONCODE LOGICAL NAME]. If PlantCode or StationCode is missing
    or cannot be identified as one exact 60-station value, stop, ask for it, and do not run this tool.
    ```
 
-3. Table name、Row count `50`、Select columns、Sort By 與 Tool Name 都不改。
+3. Table name、Row count `50`、Sort By 與 Tool Name 都不改，並再次確認未加入選填的 **Select columns**。
 4. Instructions、Skill 與 Lab 04 Capability use 都必須使用精確名稱 `Get plant tooling inventory`。
 
 ### 只保留一個 Inventory Tool
@@ -240,7 +236,7 @@ Direct **List rows** 是主要路徑。若核准環境必須採 Read-only Workfl
 
 1. **Build** > **Skills** > **Upload a skill**，上傳 `tooling-recommendation-skill.zip`。
 2. 確認 Skill Name 為 `tooling-recommendation`。
-3. 若 Upload 暫時受阻，但可 **Create from blank**，Name／Description 與下方完全一致，Body 原樣貼入。以下就是 Packaged `SKILL.md`：
+3. 若 Upload 暫時受阻，但可 **Create from blank**，Name／Description 與下方完全一致，Body 原樣貼入。以下就是 Packaged `SKILL.md`；`<prefix>_...` 僅是 Skill 內的說明範例，Tool 的實際完整 copied Logical Names 仍以 `List rows` input 設定為準：
 
 ```markdown
 ---
@@ -291,9 +287,9 @@ description: "依政策檢查後，從精確 60 工站庫存切片推薦相容�
 
 - [ ] Dataverse 恰好 1,500 rows。
 - [ ] Primary name 是 `EquipmentID`。
-- [ ] Logical Name Mapping 全部完成。
+- [ ] 三個必要 Logical Names 已對應 `EquipmentID`、`PlantCode`、`StationCode`。
 - [ ] 只剩一個 `Get plant tooling inventory` Tool。
-- [ ] Row count `50`、Select columns、`<prefix>_equipmentid asc` 與 Fill with AI Filter 已儲存。
+- [ ] Row count `50`、EquipmentID ascending Sort By 與 Fill with AI Filter 已儲存；未加入選填的 `Select columns`。
 - [ ] 兩個 Slice 與 Combined／Separate Equivalent Codes 通過。
 - [ ] 缺 Code 時 Dataverse Call 為 0。
 - [ ] HR、ILO、四份 Operating Knowledge 與 `tooling-recommendation` 仍可用。

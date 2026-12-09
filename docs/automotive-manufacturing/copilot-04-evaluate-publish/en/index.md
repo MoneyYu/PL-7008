@@ -54,8 +54,8 @@ Continue the same **`EV Launch Operations Assistant`**. First prove its Datavers
 3. In **Preview** > **Debug mode**, read the **activity trace** and inspect the actual tool input, not only the final answer.
 4. Confirm:
    - one call to `Get plant tooling inventory`;
-   - an OData condition equivalent to `<prefix>_plantcode eq 'TW-A3' and <prefix>_stationcode eq 'A3-BAT-01'`;
-   - **Select columns** from the Lab 02 mapping and ascending EquipmentID order;
+   - an OData condition equivalent to `[COPIED PLANTCODE LOGICAL NAME] eq 'TW-A3' and [COPIED STATIONCODE LOGICAL NAME] eq 'A3-BAT-01'`, using the complete names copied in Lab 02;
+   - the exact copied Logical Name filter and ascending EquipmentID order from Lab 02;
    - the 25-row station slice;
    - recommendation `FIX-0007`, with `FIX-0008` excluded for zero stock.
 5. If the connector prompt appears, sign in with your assigned learner account and rerun the fresh Preview. Do not continue to a baseline evaluation on an unproved connection.
@@ -152,8 +152,8 @@ For each conversation, select the actual **`Get plant tooling inventory`** capab
 
    | Case | Expected tool filter after repair |
    |---|---|
-   | `TW-A3-BAT-01` | `<prefix>_plantcode eq 'TW-A3' and <prefix>_stationcode eq 'A3-BAT-01'` |
-   | `TH-A4 / A4-BAT-01` | `<prefix>_plantcode eq 'TH-A4' and <prefix>_stationcode eq 'A4-BAT-01'` |
+   | `TW-A3-BAT-01` | `[COPIED PLANTCODE LOGICAL NAME] eq 'TW-A3' and [COPIED STATIONCODE LOGICAL NAME] eq 'A3-BAT-01'` |
+   | `TH-A4 / A4-BAT-01` | `[COPIED PLANTCODE LOGICAL NAME] eq 'TH-A4' and [COPIED STATIONCODE LOGICAL NAME] eq 'A4-BAT-01'` |
 
    The full `TW-A3-BAT-01` or `TH-A4-BAT-01` string must never appear alone in `stationcode`.
 
@@ -190,7 +190,7 @@ For the two inventory runs, replay both exact questions in fresh **Preview** > *
 - `TW-A3` + `A3-BAT-01` → `FIX-0007`;
 - `TH-A4` + `A4-BAT-01` → `FIX-0010`;
 - `FIX-0008` is not recommended;
-- each tool call uses the 50-row maximum and the mapped Select columns;
+- each tool call uses the 50-row maximum, exact copied-name OData filter, and EquipmentID ascending sort; Lab 02's optional `Select columns` is not added;
 - the missing-code conversation from Set 1 still produces zero inventory calls.
 
 An `Invalid` Capability use status is not a pass. Check the saved capability and run again with the valid tool selected.

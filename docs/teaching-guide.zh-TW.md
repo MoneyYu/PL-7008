@@ -86,7 +86,7 @@ Copilot Lab 02 刻意分成以下三段：
 
 | 部分 | 授課狀態 | 必要結果 |
 | --- | --- | --- |
-| Phase A — 固定 `Custom value` OData lesson | **必要的現場教學** | 匯入表格必須以 1,500 rows 驗收；使用抄錄的 Logical Names、`Row count = 50`、`Select columns`、`Sort By`，成功執行一個固定且可稽核的 `List rows` query。 |
+| Phase A — 固定 `Custom value` OData lesson | **必要的現場教學** | 匯入表格必須以 1,500 rows 驗收；學員只抄錄 `Filter rows` 與 `Sort By` 需要的 2–3 個 Logical Names，省略選填的 `Select columns` input，並以 `Row count = 50` 成功執行一個固定且可稽核的 `List rows` query。 |
 | Phase B — `Fill with AI` 跨 slices | 可省略 live build 的截斷點 | 保留的 inventory tool 在 Lab 04 前仍必須對**兩個不同核准 slices**各執行成功。 |
 | 包裝 Dataverse `List rows` 的 read-only Workflow wrapper | 可省略 live build 的截斷點 | 若採用，必須成為唯一保留的 inventory tool，並停用或移除 direct `List rows` tool；相同的 two-slice 與 zero-call 檢查仍適用。 |
 

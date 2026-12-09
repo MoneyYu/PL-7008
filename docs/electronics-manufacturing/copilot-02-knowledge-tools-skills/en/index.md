@@ -17,7 +17,7 @@ Continue **FATP Operations Assistant** from Copilot 01 by combining governed Kno
 You learn to:
 
 - add and validate the Fixture/ESD policy and Peak Ramp operating Knowledge, then use Instructions to enforce identifier boundaries and ask for clarification instead of guessing;
-- import structured inventory into Dataverse and configure the read-only **Microsoft Dataverse > List rows** Tool `Get plant fixture inventory` with copied column logical names; select the table in the picker, or, if the UI requires manual entry, paste the copied table set name;
+- import structured inventory into Dataverse and configure the read-only **Microsoft Dataverse > List rows** Tool `Get plant fixture inventory` with only the copied column logical names required by **Filter rows** and **Sort By**; select the table in the picker, or, if the UI requires manual entry, paste the copied table set name;
 - prove a fixed OData `Custom value` filter, then switch to `Fill with AI` for dynamic exact-slice queries;
 - upload the `fixture-recommendation` Skill and verify activation, tool inputs, and results through **Preview > Debug mode > activity trace**, including clarification and a no-inventory-call path when required identifiers are missing or mismatched;
 - test a broad prompt, **Replace** only the Skill activation `description:`, and rerun broad and narrow prompts to confirm activation improves without changing Skill logic.
@@ -137,25 +137,25 @@ If the table shows fewer than 1,500 rows immediately after creation, wait briefl
 ### Task 1.4 - Record the actual names
 
 1. Open **Solutions** > **Lab Exercises** (or **Tables** > **Custom**) > `Plant Fixture Inventory`.
-2. To record the table's **set name**, use the table hub's **Table properties** card > **Tools** > **Copy set name**. From a solution table list, the equivalent path is the table row's **...** > **Advanced** > **Tools** > **Copy set name**.
-3. In the **Schema** card, select **Columns**. For each imported business column, select the column row's **...** > **Advanced** > **Tools** > **Copy logical name**. Record the complete lowercase value; the **Name** column is also a useful visual cross-check.
-4. Do not assume that only a `fab_` prefix changes. AI-assisted import can also change column suffixes. Replace every example below with the complete copied logical name, not just a replacement prefix.
+2. In the **Schema** card, select **Columns**, and then select the **Custom columns** filter. This hides system columns and leaves the imported business columns visible.
+3. Power Apps copies only one column name at a time; `Ctrl+A` does not bulk-copy this grid, and a long **Name** can be visually shortened with `...`. Copy only these three Logical Names:
 
-| Display name | Logical-name pattern | Dataverse JSON property |
-|---|---|---|
-| `EquipmentID` | `<prefix>_equipmentid` | same lowercase logical name |
-| `EquipmentName` | `<prefix>_equipmentname` | same lowercase logical name |
-| `EquipmentType` | `<prefix>_equipmenttype` | same lowercase logical name |
-| `PlantCode` | `<prefix>_plantcode` | same lowercase logical name |
-| `LineCode` | `<prefix>_linecode` | same lowercase logical name |
-| `Location` | `<prefix>_location` | same lowercase logical name |
-| `UnitsAvailable` | `<prefix>_unitsavailable` | same lowercase logical name |
-| `QualityApprovalRequired` | `<prefix>_qualityapprovalrequired` | same lowercase logical name |
-| `SafetyApprovalRequired` | `<prefix>_safetyapprovalrequired` | same lowercase logical name |
-| `AccessibilityNotes` | `<prefix>_accessibilitynotes` | same lowercase logical name |
-| `SafetyNotes` | `<prefix>_safetynotes` | same lowercase logical name |
+   - Locate the row by its **Display name**.
+   - Select that row's **...** menu beside the Display name.
+   - Select **Advanced** > **Tools** > **Copy logical name**.
+   - Paste the full lowercase value into a temporary note, such as Notepad, and label it with the Display name.
+   - Repeat for the remaining rows in this table.
 
-Use the full copied values later in **Filter rows**, **Select columns**, and **Sort By**. Do not shorten them to bare names such as `linecode`.
+   | Display name | Where the copied Logical Name is used |
+   |---|---|
+   | `EquipmentID` | **Sort By** |
+   | `PlantCode` | **Filter rows** |
+   | `LineCode` | **Filter rows** |
+
+4. Replace each bracketed token in Exercise 3 with the entire copied value, not a shortened display name and not only a replacement prefix. AI-assisted import can change the stem or suffix; for example, `EquipmentID` might become `cr644_equipmentid1`, while `Location` might become `cr644_locationdescription`.
+5. Do not copy the other business columns for this lab. The optional **Select columns** input is omitted from the tool. If **Table name** cannot be selected and requires a typed table string, copy the table's **set name** from the table hub's **Table properties** card > **Tools** > **Copy set name** (or from a solution table row > **...** > **Advanced** > **Tools** > **Copy set name**).
+
+For this populated lab table, the JSON opened in Task 1.3 through **API link to table data** (`?$count=true&$top=1`) is a quick visual cross-check of the imported JSON property keys. It is not a complete table-metadata list for a production table; use the **Copy logical name** steps above for the required exact values.
 
 ## Exercise 2 - Add knowledge and cumulative instructions
 
@@ -221,32 +221,20 @@ Insert the real tool reference after the tool exists in Exercise 3.
 | Field | Setting |
 |---|---|
 | Row count | `50` |
-| Select columns | the copied logical names for all business columns |
-| Sort By | `<prefix>_equipmentid asc` |
+| Select columns | Do not add this optional input. If it is already present, remove it; never leave it on **Dynamically fill with AI**. If the UI forces the row to remain, use **Custom value** with no text and verify the actual request has no `$select`. |
+| Sort By | `[COPIED EQUIPMENTID LOGICAL NAME] asc` |
 | Permissions | **Always allow** |
 | When this tool may be used | Agent may use this tool at any time |
 | After running | Write the response with generative AI |
 
-With an example `fab_` prefix, **Select columns** is:
-
-```text
-fab_equipmentid,fab_equipmentname,fab_equipmenttype,fab_plantcode,fab_linecode,fab_location,fab_unitsavailable,fab_qualityapprovalrequired,fab_safetyapprovalrequired,fab_accessibilitynotes,fab_safetynotes
-```
-
-Use the actual copied names even when the prefix differs. `Row count = 50` is above the largest 25-row station slice; it prevents unintended truncation.
+Replace the entire **Sort By** token with the full copied `EquipmentID` Logical Name. Do not assume a `fab_` prefix or an unchanged suffix. `Row count = 50` is above the largest 25-row station slice; it prevents unintended truncation.
 
 ### Task 3.2 - Stage A: prove one fixed Custom query
 
-Keep **Filter rows** on **Custom value** for the first run:
+Keep **Filter rows** on **Custom value** for the first run. Before pasting, replace **both** bracketed tokens with the complete copied Logical Names:
 
 ```odata
-<prefix>_plantcode eq 'TW-N1' and <prefix>_linecode eq 'N1-SMT-01'
-```
-
-For a `fab_` prefix, the exact query is:
-
-```odata
-fab_plantcode eq 'TW-N1' and fab_linecode eq 'N1-SMT-01'
+[COPIED PLANTCODE LOGICAL NAME] eq 'TW-N1' and [COPIED LINECODE LOGICAL NAME] eq 'N1-SMT-01'
 ```
 
 Use this tool description:
@@ -254,8 +242,8 @@ Use this tool description:
 ```text
 Read the approved Plant Fixture Inventory Dataverse table. The current custom
 filter proves the exact TW-N1 / N1-SMT-01 slice. Match PlantCode and fixture
-test station LineCode using their copied logical names and return the selected
-columns in EquipmentID order. This read does not reserve equipment.
+test station LineCode using their copied logical names and return rows in
+EquipmentID order. This read does not reserve equipment.
 ```
 
 Save, start a fresh **Preview**, enable **Debug mode**, and ask:
@@ -274,25 +262,25 @@ In **Preview** > **Debug mode** > activity trace, inspect the tool call and conf
 
 ### Task 3.3 - Stage B: advance to Fill with AI
 
-Change only **Filter rows** to **Fill with AI**. Set its field description to:
+Change only **Filter rows** to **Fill with AI**. Replace every bracketed token in the field description with the complete copied Logical Name:
 
 ```text
-Build one Dataverse OData $filter using the copied PlantCode and LineCode logical
-names. The input is complete only when the user supplied an exact PlantCode and
-exact 60-station fixture test station LineCode. Use this form:
-<prefix>_plantcode eq 'TW-C2' and <prefix>_linecode eq 'C2-AOI-01'.
+Build one Dataverse OData $filter using [COPIED PLANTCODE LOGICAL NAME] and
+[COPIED LINECODE LOGICAL NAME]. The input is complete only when the user supplied
+an exact PlantCode and exact 60-station fixture test station LineCode. Use:
+[COPIED PLANTCODE LOGICAL NAME] eq 'TW-C2' and [COPIED LINECODE LOGICAL NAME] eq 'C2-AOI-01'.
 Never derive a fixture LineCode from a catalog PlantLineCode or from L2-NET.
 When either identifier is missing, return without a tool call and ask one question.
 ```
 
-Keep **Table name**, **Row count `50`**, **Select columns**, **Sort By**, and the tool's other settings unchanged. Replace the Stage A tool description with:
+Keep **Table name**, **Row count `50`**, **Sort By**, and the tool's other settings unchanged. Confirm that the optional **Select columns** input is not added. Replace the Stage A tool description with:
 
 ```text
 Read one exact PlantCode plus fixture test station LineCode slice from the Plant
 Fixture Inventory Dataverse table. Reject missing identifiers. Never translate
 a catalog PlantLineCode such as TW-C2-L2-NET or L2-NET into C2-AOI-01. Use the
-copied logical names, selected columns, 50-row limit, and EquipmentID ascending
-sort. This tool is read-only.
+copied Logical Names, 50-row limit, and EquipmentID ascending sort. This tool
+is read-only.
 ```
 
 Save and start a fresh Preview.
@@ -312,7 +300,7 @@ When this wrapper is published as the agent tool, **disable or remove the origin
 3. Confirm the Skill name is `fixture-recommendation`.
 4. Save and open a new Preview.
 
-The packaged `SKILL.md` source is exactly:
+The packaged `SKILL.md` source is exactly the following. Its `<prefix>_...` values are illustrative inside the Skill; configure the tool's actual full copied Logical Names in the `List rows` inputs above.
 
 ```markdown
 ---
@@ -438,8 +426,8 @@ Preserve the agent, imported table, connection, tool, knowledge, and Skill for C
 |---|---|
 | The inventory table has exactly 1,500 rows | [ ] |
 | Twenty catalog `PlantLineCode` values remain separate from fixture station codes | [ ] |
-| Copied table/column logical names drive OData rather than display-name guesses | [ ] |
-| `Get plant fixture inventory` uses `List rows`, Row count 50, selected columns, and EquipmentID ascending sort | [ ] |
+| The three required copied column Logical Names drive Filter rows and Sort By rather than display-name guesses | [ ] |
+| `Get plant fixture inventory` uses `List rows`, Row count 50, and EquipmentID ascending sort; optional `Select columns` is not added | [ ] |
 | The fixed Custom query proves the connection before `Fill with AI` | [ ] |
 | Both `TW-N1/N1-SMT-01` and `TW-C2/C2-AOI-01` slices are verified with the **Preview > Debug mode > activity trace** | [ ] |
 | `TW-C2-L2-NET` or `L2-NET` never becomes `C2-AOI-01` | [ ] |

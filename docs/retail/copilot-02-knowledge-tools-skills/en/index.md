@@ -17,7 +17,7 @@ Continue **Retail Operations Assistant** from Copilot 01 by combining governed S
 You learn to:
 
 - add and validate the store-equipment policy and operating Knowledge, then use Instructions to enforce StoreCode boundaries and ask for clarification instead of guessing;
-- import structured inventory into Dataverse and configure the read-only **Microsoft Dataverse > List rows** Tool `Get store equipment inventory` with copied column logical names; select the table in the picker, or, if the UI requires manual entry, paste the copied table set name;
+- import structured inventory into Dataverse and configure the read-only **Microsoft Dataverse > List rows** Tool `Get store equipment inventory` with only the copied column logical names required by **Filter rows** and **Sort By**; select the table in the picker, or, if the UI requires manual entry, paste the copied table set name;
 - prove a fixed OData `Custom value` filter, then change to `Fill with AI` for dynamic exact-store queries;
 - upload the packaged Skill, configure missing/invalid StoreCode guardrails, and verify behavior in **Preview > Debug mode > activity trace**; this lab explicitly verifies the missing-code no-call path;
 - test narrow and broad prompts; only if the broad prompt does not activate the Skill, **Replace** just its activation `description:` and rerun the tests.
@@ -111,21 +111,24 @@ If fewer than 1,500 rows appear immediately after creation, wait briefly and ref
 ### Task 1.4 - Copy the actual Logical Names
 
 1. Open **Solutions** > **Lab Exercises** (or **Tables** > **Custom**) > `Store Equipment Inventory`.
-2. On the table hub's **Table properties** card, select **Tools** > **Copy set name**. From a solution table list, the equivalent path is the table row's **...** > **Advanced** > **Tools** > **Copy set name**.
-3. In the **Schema** card, select **Columns**. For every imported business column, select the row's **...** > **Advanced** > **Tools** > **Copy logical name**. Record the complete lowercase value; the **Name** column provides a visual cross-check.
-4. Do not assume that only a `fab_` prefix changes. AI-assisted import can also change a column suffix. Replace each complete example below with the actual copied logical name.
+2. In the **Schema** card, select **Columns**, and then select the **Custom columns** filter. This hides system columns and leaves the imported business columns visible.
+3. Power Apps copies only one column name at a time; `Ctrl+A` does not bulk-copy this grid, and a long **Name** can be visually shortened with `...`. Copy only these two Logical Names:
 
-| Display name | Logical Name to record | JSON / OData property |
-|---|---|---|
-| Equipment ID | `<prefix>_equipmentid` | `<prefix>_equipmentid` |
-| Equipment Name | `<prefix>_equipmentname` | `<prefix>_equipmentname` |
-| Equipment Type | `<prefix>_equipmenttype` | `<prefix>_equipmenttype` |
-| Location | `<prefix>_location` | `<prefix>_location` |
-| Units Available | `<prefix>_unitsavailable` | `<prefix>_unitsavailable` |
-| Manager Approval Required | `<prefix>_managerapprovalrequired` | `<prefix>_managerapprovalrequired` |
-| Accessibility Notes | `<prefix>_accessibilitynotes` | `<prefix>_accessibilitynotes` |
+   - Locate the row by its **Display name**.
+   - Select that row's **...** menu beside the Display name.
+   - Select **Advanced** > **Tools** > **Copy logical name**.
+   - Paste the full lowercase value into a temporary note, such as Notepad, and label it with the Display name.
+   - Repeat for the other row in this table.
 
-Use the copied set name when a connector asks for a typed table string, and use each full copied logical name in **Filter rows**, **Select columns**, and **Sort By**.
+   | Display name | Where the copied Logical Name is used |
+   |---|---|
+   | `EquipmentID` | **Sort By** |
+   | `Location` | **Filter rows** |
+
+4. Replace each bracketed token in Exercise 3 with the entire copied value, not a shortened display name and not only a replacement prefix. AI-assisted import can change the stem or suffix; for example, `EquipmentID` might become `cr644_equipmentid1`, while `Location` might become `cr644_locationdescription`.
+5. Do not copy the other business columns for this lab. The optional **Select columns** input is omitted from the tool. If **Table name** cannot be selected and requires a typed table string, copy the table's **set name** from the table hub's **Table properties** card > **Tools** > **Copy set name** (or from a solution table row > **...** > **Advanced** > **Tools** > **Copy set name**).
+
+For this populated lab table, the JSON opened in Task 1.3 through **API link to table data** (`?$count=true&$top=1`) is a quick visual cross-check of the imported JSON property keys. It is not a complete table-metadata list for a production table; use the **Copy logical name** steps above for the required exact values.
 
 ---
 
@@ -187,12 +190,12 @@ Save. Confirm the HR role and source instructions remain present above this bloc
    |---|---|---|
    | `Table name` | Custom / picker | Select **Store Equipment Inventory**; for typed input use the exact copied set name |
    | `Row count` | Custom value | `50` |
-   | `Select columns` | Custom value | Actual logical names for all seven business columns, comma separated |
-   | `Sort By` | Custom value | `<prefix>_equipmentid asc` |
-   | `Filter rows` | Custom value for the first run | `<prefix>_location eq 'S101'` |
+   | `Select columns` | Omit optional input | Do not add it. If it is already present, remove it; never leave it on **Dynamically fill with AI**. If the UI forces the row to remain, use **Custom value** with no text and verify the actual request has no `$select`. |
+   | `Sort By` | Custom value | `[COPIED EQUIPMENTID LOGICAL NAME] asc` |
+   | `Filter rows` | Custom value for the first run | `[COPIED LOCATION LOGICAL NAME] eq 'S101'` |
    | `Permissions` | Setting | `Always allow` |
 
-`Row count = 50` is deliberate: it exceeds the largest 30-row store slice and prevents truncation. `Select columns` reduces payload. `Sort By` keeps results deterministic.
+Before saving, replace the entire bracketed **Sort By** and **Filter rows** tokens with the two full Logical Names copied in Task 1.4. `Row count = 50` exceeds the largest 30-row store slice and prevents truncation; `Sort By` keeps results deterministic.
 
 ### Task 3.2 - Prove the fixed `S101` query
 
@@ -209,10 +212,10 @@ Save. Confirm the HR role and source instructions remain present above this bloc
 
 ### Task 3.3 - Switch to exact AI-filled slicing
 
-Change only `Filter rows` to **Fill with AI**. Give the field a direct description:
+Change only `Filter rows` to **Fill with AI**. Replace the bracketed token in the field description with the complete copied Logical Name:
 
 ```text
-Generate one OData filter for the exact StoreCode supplied by the user. Map StoreCode 1:1 to the <prefix>_location logical name, for example <prefix>_location eq 'S101'. Accept only S101-S150. If StoreCode is missing or invalid, ask for it and do not call this tool. Never use a different field, a partial match, or a different store.
+Generate one OData filter for the exact StoreCode supplied by the user. Map StoreCode 1:1 to [COPIED LOCATION LOGICAL NAME], for example [COPIED LOCATION LOGICAL NAME] eq 'S101'. Accept only S101-S150. If StoreCode is missing or invalid, ask for it and do not call this tool. Never use a different field, a partial match, or a different store.
 ```
 
 Update the tool description:
@@ -221,7 +224,7 @@ Update the tool description:
 Returns the selected StoreCode inventory slice from Dataverse. Use only for approved store equipment recommendations after a valid S101-S150 StoreCode is known. Keep only positive stock and apply the Store Equipment Policy.
 ```
 
-Save and test `S101` and a different store, `S102`, in separate new Preview sessions. Inspect the **Preview > Debug mode > activity trace** and confirm that only the requested `<prefix>_location` value was used.
+Keep **Table name**, **Row count `50`**, and **Sort By** unchanged, and confirm that the optional **Select columns** input is not added. Save and test `S101` and a different store, `S102`, in separate new Preview sessions. Inspect the **Preview > Debug mode > activity trace** and confirm that only the requested Location value was used.
 
 If a read-only Workflow wraps this Dataverse operation, keep exactly one retained inventory capability: disable or remove this direct `List rows` tool after validating the Workflow, and point the Skill and evaluation to the retained Workflow name. Never leave both paths enabled.
 
@@ -232,7 +235,7 @@ If a read-only Workflow wraps this Dataverse operation, keep exactly one retaine
 1. Open **Build** > **Skills** > **Add skill** > **Upload a skill**.
 2. Upload `store-equipment-recommendation-skill.zip`.
 3. Confirm the Skill name is `store-equipment-recommendation`.
-4. Compare the uploaded `SKILL.md` with this exact block:
+4. Compare the uploaded `SKILL.md` with this exact block. Its `<prefix>_...` values are illustrative inside the Skill; configure the actual full copied Logical Names on the `List rows` tool:
 
 ```markdown
 ---
@@ -299,9 +302,9 @@ For the two store-specific calls, each **Preview > Debug mode > activity trace**
 |---|---|
 | The same **Retail Operations Assistant** is open | [ ] |
 | Dataverse import has **1,500 rows** | [ ] |
-| Actual Logical Names were copied, including `<prefix>_location` | [ ] |
+| The two required copied Logical Names are recorded for `EquipmentID` and `Location` | [ ] |
 | `Get store equipment inventory` uses **Microsoft Dataverse > List rows** | [ ] |
-| `Row count = 50`, `Select columns`, and `<prefix>_equipmentid asc` are configured | [ ] |
+| `Row count = 50` and EquipmentID ascending Sort By are configured; optional `Select columns` is not added | [ ] |
 | Fixed Custom `S101` worked before switching to **Fill with AI** | [ ] |
 | `S101` and `S102` queries return different exact slices | [ ] |
 | Missing StoreCode asks and makes **0 inventory calls** | [ ] |
