@@ -100,36 +100,19 @@ Use the button set shown by your Power Apps tenant; the Data workspace and direc
 
 1. On the **Tables** page, select the **Create with Excel or .CSV file** tile when it is shown. If the tile is not shown, select **+ New table** and then choose **Import an Excel file or .CSV** on the **Choose an option to create tables** page.
 2. Upload `Plant-Fixture-Inventory.csv`, then select **Import** if prompted. The preview initially shows only the first 20 rows; the remaining rows are ingested after the table is saved.
-3. If the bottom data grid is hidden, select **View data** (on the command bar or from the table card's **...** menu). Confirm that row 1 is being used as the column headers.
-4. For every column, select its header or header arrow > **Edit column**. Verify both the displayed column name and the data type; AI-assisted import can infer either incorrectly.
-
-   | Column | Data type |
-   |---|---|
-   | `EquipmentID` | Single line of text |
-   | `EquipmentName` | Single line of text |
-   | `EquipmentType` | Single line of text |
-   | `PlantCode` | Single line of text |
-   | `LineCode` | Single line of text |
-   | `Location` | Single line of text |
-   | `UnitsAvailable` | Whole number / no decimal places |
-   | `QualityApprovalRequired` | Yes/No |
-   | `SafetyApprovalRequired` | Yes/No |
-   | `AccessibilityNotes` | Multiple lines of text |
-   | `SafetyNotes` | Multiple lines of text |
-
-5. Select the table card's **...** > **Properties** (or **Properties** on the table designer toolbar) to open **Edit table**. Set **Display name** to:
+3. On the Data workspace canvas, follow the dashed line from the uploaded CSV file to the newly generated table box (typically on the right, showing an AI-generated table name such as `Equipment` and an **Imported with AI** badge). Select the **...** menu in that table box's upper-right corner (not on the CSV file) > **Properties** to open **Edit table**, and set **Display name** to:
 
    ```text
    Plant Fixture Inventory
    ```
 
-6. In **Primary column**, select the existing `EquipmentID` column. Do not use the hidden Dataverse GUID or the repeating `LineCode` column. If this screen cannot select the existing `EquipmentID` column, do not select **Save and exit**; switch to the Power Query path below.
-7. Select **Save**, then select **Save and exit** to create the table and start background ingestion.
+4. In **Primary column**, select the existing `EquipmentID` column. Do not use the hidden Dataverse GUID or the repeating `LineCode` column. If this screen cannot select the existing `EquipmentID` column, do not select **Save and exit**; switch to the Power Query path below.
+5. Select **Save**, then select **Save and exit** to create the table and start background ingestion.
 
 **Direct external-data preview path**
 
 1. Select **Tables** > **+ New table** > **Create with external data** > **File (Excel, .CSV)**.
-2. Upload `Plant-Fixture-Inventory.csv`. Verify that row 1 is used as the headers and that all column names and types match the table above. Select a column header > **Edit column** to fix a value.
+2. Upload `Plant-Fixture-Inventory.csv` and confirm row 1 is used as the column headers. Only if a column name or data type is clearly inferred incorrectly, select that column header > **Edit column** to adjust it.
 3. Open **Edit table properties**, set the display name to `Plant Fixture Inventory`, and select `EquipmentID` as **Primary column**.
 4. If the preview cannot select the existing `EquipmentID` column as **Primary column**, do not select **Create**; use the Power Query path. Otherwise, select **Create**.
 
@@ -138,6 +121,8 @@ Use the button set shown by your Power Apps tenant; the Data workspace and direc
 1. Select **Tables** > **Import** > **Import data** > **Text/CSV**.
 2. Upload `Plant-Fixture-Inventory.csv`, verify its headers and column types, and select **Load to new table**.
 3. Use `Plant Fixture Inventory` as the table name and select `EquipmentID` as **Unique primary name column**. Verify the mappings, then select **Next** > **Refresh manually** > **Publish**.
+
+If you adjust column types in Direct preview or Power Query, set `UnitsAvailable` to **Whole number** (no decimals), `QualityApprovalRequired` and `SafetyApprovalRequired` to **Yes/No**, `AccessibilityNotes` and `SafetyNotes` to **Multiple lines of text**, and all other columns to **Single line of text**.
 
 After the table is created, open **Solutions** > **Lab Exercises** (or the approved solution) and confirm that the table is listed. If it is already present through the environment's **Preferred solution**, do nothing; otherwise select **Add existing** > **Table** and add it. Use the background import time for Exercise 2.
 
