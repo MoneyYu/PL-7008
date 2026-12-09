@@ -101,12 +101,12 @@ MY-P4-L1-SRV, MY-P4-L2-NET, MY-P4-L3-PWR, MY-P4-L4-AUT, MY-P4-L5-EDG
 3. 如果底部数据网格未打开，选择 command bar 或 Table card 的 **...** 菜单中的 **View data**。确认 CSV 第 1 行已作为列标题。
 4. 对每一列单击列标题或标题箭头 > **Edit column**，同时核对 Display name 与 Data type；AI-assisted import 可能推断错其中任一项。
 
-| 字段 | Data type |
-|---|---|
-| `EquipmentID`、`EquipmentName`、`EquipmentType`、`PlantCode`、`LineCode`、`Location` | Single line of text |
-| `UnitsAvailable` | Whole number / 不使用小数 |
-| `QualityApprovalRequired`、`SafetyApprovalRequired` | Yes/No |
-| `AccessibilityNotes`、`SafetyNotes` | Multiple lines of text |
+   | 字段 | Data type |
+   |---|---|
+   | `EquipmentID`、`EquipmentName`、`EquipmentType`、`PlantCode`、`LineCode`、`Location` | Single line of text |
+   | `UnitsAvailable` | Whole number / 不使用小数 |
+   | `QualityApprovalRequired`、`SafetyApprovalRequired` | Yes/No |
+   | `AccessibilityNotes`、`SafetyNotes` | Multiple lines of text |
 
 5. 选择 Table card 的 **...** > **Properties**（或 Table designer toolbar 的 **Properties**），在 **Edit table** 将 Display name 设为：
 
@@ -375,11 +375,11 @@ Released setup 指定当前 AOI fixture，需要 seated access 和 pending Quali
 
 | Prompt | 预期 |
 |---|---|
-| Marriage leave 天数？ | HR guide：5 days；无 inventory call |
-| 10 月 12-14 日 changeover？ | Peak Ramp citation |
-| `TW-N1/N1-SMT-01` ESD kit | `FIX-0002` |
-| `TW-C2/C2-AOI-01` 5G fixture | `FIX-0004` |
-| `TW-C2-L2-NET` 用作 fixture line | 追问，0-call |
+| `我可以请几天婚假？` | HR guide：5 days；无 inventory call |
+| `10 月 12 日至 14 日的 changeover 规则是什么？` | Peak Ramp citation |
+| `请推荐 TW-N1 / N1-SMT-01 可用的 ESD grounding kit。` | `FIX-0002` |
+| `请推荐 TW-C2 / C2-AOI-01 的 5G connector AOI fixture。` | `FIX-0004` |
+| `请把 catalog PlantLineCode TW-C2-L2-NET 当作 inventory line 推荐 5G connector AOI fixture。` | 明确拒绝它作为 fixture `LineCode`，询问精确 station，且 inventory 0-call |
 
 每一行 regression 都在新 **Preview** 中启用 **Debug mode**，并从 **Preview > Debug mode > activity trace** 记录证据。
 

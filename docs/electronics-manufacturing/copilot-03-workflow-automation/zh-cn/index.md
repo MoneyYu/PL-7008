@@ -236,11 +236,11 @@ Agent 询问 Destination 时，先回复一个明显不同、未批准的 litera
 
 | Prompt | 预期 |
 |---|---|
-| Marriage leave 天数 | HR；不调用 workflow |
-| `TW-N1/N1-SMT-01` ESD kit | Inventory Tool；不发送 alert |
-| `TW-C2-L2-NET` alert 缺 Shift | 澄清；不转成 fixture code |
-| 完整 alert 后回答 No | 0 workflow call |
-| Policy-only question | Knowledge；无 outbound action |
+| `我可以请几天婚假？` | HR；不调用 workflow |
+| `请推荐 TW-N1 / N1-SMT-01 可用的 ESD grounding kit。` | Inventory Tool；不发送 alert |
+| `Send a Peak Ramp handoff alert. Subject: TW-S3-L3-PWR handoff. PlantLineCode: TW-S3-L3-PWR. HandoffMessage: The yield review owner needs the latest measured lot summary.` | Agent 询问 `Destination` 时回复精确 approved value；接着必须询问缺少的 Shift、0 workflow call，且不得转换成 fixture code |
+| `Send a Peak Ramp handoff alert. Subject: TW-S3-L3-PWR handoff. PlantLineCode: TW-S3-L3-PWR. Shift: Day. HandoffMessage: The yield review owner needs the latest measured lot summary.` | Agent 询问时回复精确 approved `Destination`，等待 preview 后再回答 `No. Cancel the alert.`；0 workflow call、0 Outlook/Teams action |
+| `Peak Ramp 的 line handoff escalation 与 ESD evidence preservation 规则是什么？` | Knowledge；无 outbound action |
 
 每个 regression case 都使用全新 **Preview**、启用 **Debug mode**，并通过 activity trace 确认是主 Agent，而非 Skill 或之后的 Specialist，选择 Workflow。
 

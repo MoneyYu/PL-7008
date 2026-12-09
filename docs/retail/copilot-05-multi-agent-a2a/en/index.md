@@ -46,7 +46,7 @@ You learn to:
 Confirm the main agent still has:
 
 - **Authenticate with Microsoft**
-- In **Build** > **Knowledge** > **Public websites**, **Search all websites** remains off
+- In **Build** > **Knowledge** > **Add knowledge** > **Public websites**, **Search all websites** remains off
 - No general-knowledge toggle; the Microsoft Copilot harness does not expose one
 
 These parent settings do not change in this lab.
@@ -123,7 +123,7 @@ mega-sale-project@tailwindtraders.com, extension 6401.
 1. Open **More options (`…`)** > **Settings** > **Safety & access** > **Authentication** and confirm **Authenticate with Microsoft**.
 2. Open **More options (`…`)** > **Settings** > **AI & behavior** and turn on **Allow other agents to connect**.
 3. Select **Done**, then the **Save** icon.
-4. Open **Build** > **Knowledge** > **Public websites**, turn off **Search all websites**, and save. No general-knowledge toggle is needed.
+4. Open **Build** > **Knowledge** > **Add knowledge** > **Public websites**, turn off **Search all websites**, and save. No general-knowledge toggle is needed.
 
 In a fresh Preview:
 
@@ -194,7 +194,7 @@ Repeat the same configuration as Specialist 1:
 1. **More options (`…`)** > **Settings** > **Safety & access** > **Authentication** = **Authenticate with Microsoft**
 2. **More options (`…`)** > **Settings** > **AI & behavior** > **Allow other agents to connect** = **On**
 3. Select **Done**, then the **Save** icon.
-4. **Build** > **Knowledge** > **Public websites** > **Search all websites** = **Off**, then save. The Microsoft Copilot harness has no general-knowledge toggle to configure.
+4. **Build** > **Knowledge** > **Add knowledge** > **Public websites** > **Search all websites** = **Off**, then save. The Microsoft Copilot harness has no general-knowledge toggle to configure.
 
 In a fresh Preview:
 
@@ -307,8 +307,10 @@ Send a Mega Sale action alert. Subject: S104 display check overdue. Action Messa
 Expected **Preview > Debug mode > activity trace**:
 
 - The parent agent asks for the missing Destination, accepts only the Copilot 03 literal,
-  calls `Send Mega Sale Action Alert`, then shows the completed inputs and asks for confirmation.
-- Answer **Yes** in Preview; only then does the main-agent Workflow run and return its actual `Status` and `Confirmation`.
+  then shows the completed inputs and asks for confirmation. The Workflow has **0 runs** while
+  this confirmation is pending.
+- Answer **Yes** in Preview; only then does the main-agent Workflow run once and return its actual `Status` and `Confirmation`.
+- Answer **No** instead and the Workflow must have **0 runs** and no action is sent.
 - Neither connected specialist is called.
 - The Workflow retains the Copilot 03 `Approved Destination`; neither `mega-sale-project@tailwindtraders.com` nor `vip-care@tailwindtraders.com` is substituted as the destination.
 

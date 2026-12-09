@@ -96,18 +96,18 @@ CatalogSKU,ProductName,PlantLineCode,PlantCode,Site,LineCode,ProductCategory,Shi
 3. 若底部資料格未開啟，選 **View data**。確認 CSV 第 1 列作為欄位標頭。
 4. 對每一欄點欄首或欄首箭頭 > **Edit column**，同時核對 Display name 與 Data type：
 
-| Column | Data type |
-|---|---|
-| `CatalogSKU` | Text |
-| `ProductName` | Text |
-| `PlantLineCode` | Text |
-| `PlantCode` | Text |
-| `Site` | Text |
-| `LineCode` | Text |
-| `ProductCategory` | Text |
-| `ShiftModel` | Text |
-| `PeakReadiness` | Yes/No |
-| `OwnerTeam` | Text |
+   | Column | Data type |
+   |---|---|
+   | `CatalogSKU` | Text |
+   | `ProductName` | Text |
+   | `PlantLineCode` | Text |
+   | `PlantCode` | Text |
+   | `Site` | Text |
+   | `LineCode` | Text |
+   | `ProductCategory` | Text |
+   | `ShiftModel` | Text |
+   | `PeakReadiness` | Yes/No |
+   | `OwnerTeam` | Text |
 
 5. 選 Table card 的 **...** > **Properties**（或 Table designer toolbar 的 **Properties**），在 **Edit table** 將 Display name 設為：
 
@@ -131,8 +131,10 @@ CatalogSKU,ProductName,PlantLineCode,PlantCode,Site,LineCode,ProductCategory,Shi
 
 Table 建立後，開啟 **Solutions** > **Lab Exercises**（或核准的 Solution），確認 Table 已列出。若 **Preferred solution** 已自動加入就不需操作；未列出時才選 **Add existing** > **Table** 加入。
 
-8. 開啟完成的 Table 並選 **Refresh**，只確認 Lab 的驗收條件：Table 有 **1,500 rows**。
-9. 直接確認總筆數時，開啟 Table hub 的 **Table properties** card > **Tools** > **API link to table data**。在新分頁網址中，將完整 query string（從 `?` 開始）替換為 `?$count=true&$top=1`，按 Enter 後確認 `"@odata.count": 1500`。
+**驗證完成的匯入**
+
+1. 開啟完成的 Table 並選 **Refresh**，只確認 Lab 的驗收條件：Table 有 **1,500 rows**。
+2. 直接確認總筆數時，開啟 Table hub 的 **Table properties** card > **Tools** > **API link to table data**。在新分頁網址中，將完整 query string（從 `?` 開始）替換為 `?$count=true&$top=1`，按 Enter 後確認 `"@odata.count": 1500`。
 
 若立即少於 1,500 rows，稍後再 **Refresh**，等待背景匯入完成。
 

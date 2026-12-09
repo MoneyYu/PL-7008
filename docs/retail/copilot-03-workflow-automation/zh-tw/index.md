@@ -47,7 +47,7 @@ Outlook 記錄完整 mailbox；Teams 記錄精確 `Team / Channel`，並在 conn
 最多 5 步：
 
 1. 建立／開啟 **Retail Operations Assistant**，保留既有 instructions。
-2. 加入 HR PDF 與 GOV.UK holiday source。
+2. 加入 HR PDF；接著依 Copilot 01 的 public website 順序，在 **Build** > **Knowledge** 開啟 **Add knowledge** > **Public websites**，先關閉 **Search all websites**，再加入 GOV.UK holiday source。
 3. 匯入 `Store-Equipment-Inventory.csv`，確認 **1,500 rows** 與 `EQ-1500`。
 4. 加入四份 Lab 02 knowledge、Skill 與 `Get store equipment inventory`。
 5. 驗證 HR、`S101` inventory call 與 missing-code **0-call**。
@@ -206,9 +206,9 @@ No, cancel it.
 | Prompt | 預期 |
 |---|---|
 | `How many days of marriage leave do I get?` | 仍由 HR source 回 5 days |
-| `Recommend a Portable Barcode Scanner at S102.` | `EQ-0004`，Skill / inventory tool 仍運作 |
+| `Recommend a 行動條碼掃描器 at S102.` | `EQ-0004`，Skill / inventory tool 仍運作 |
 | `Recommend an available scanner for my store.` | 追問 StoreCode，inventory 0 calls |
-| `Send an alert...` 後接精確 Approved Destination 回覆 | 先 preview，確認後才執行 Workflow |
+| `Send an alert. Subject: S104 display check overdue. Message: Please confirm the Mega Sale display check by 4 PM.` | 詢問精確 Approved Destination；先 preview 所有 inputs，確認後才執行 Workflow |
 
 ---
 

@@ -116,12 +116,14 @@ Select **Tables** > **Import** > **Import data** > **Text/CSV**, choose **Load t
 
 After creation, open **Solutions** > **Lab Exercises** (or the approved solution) and confirm that the table is listed. If the environment's **Preferred solution** already added it, do nothing; otherwise select **Add existing** > **Table** and add it.
 
-5. Open the table and select **Refresh**. Confirm only the lab acceptance condition: exactly **1,500 imported rows**.
-6. To check the total directly, open the table hub's **Table properties** card > **Tools** > **API link to table data**. Replace the opened URL's entire query string with `?$count=true&$top=1`, press Enter, and confirm `"@odata.count": 1500`.
+**Verify the completed import**
 
-If fewer than 1,500 rows appear immediately, wait briefly and refresh again.
+1. Open the table and select **Refresh**. Confirm only the lab acceptance condition: exactly **1,500 imported rows**.
+2. To check the total directly, open the table hub's **Table properties** card > **Tools** > **API link to table data**. Replace the opened URL's entire query string with `?$count=true&$top=1`, press Enter, and confirm `"@odata.count": 1500`.
 
-7. Confirm Dataverse search is enabled and the imported table is searchable. See [Dataverse knowledge prerequisites](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-add-dataverse).
+   If fewer than 1,500 rows appear immediately, wait briefly and refresh again.
+
+3. Confirm Dataverse search is enabled and the imported table is searchable. See [Dataverse knowledge prerequisites](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-add-dataverse).
 
 If the primary route is unavailable, use the Power Query fallback above and finish with the same 1,500-row check.
 

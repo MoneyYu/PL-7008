@@ -77,15 +77,15 @@ Use the button set shown by your Power Apps tenant; the Data workspace and direc
 3. If the bottom data grid is hidden, select **View data** (on the command bar or from the table card's **...** menu). Confirm that row 1 is being used as the column headers.
 4. Select each column header or header arrow > **Edit column**. Verify the displayed column name and data type; AI-assisted import can infer either incorrectly.
 
-| CSV column | Display name | Dataverse type | Imported role |
-|---|---|---|---|
-| `EquipmentID` | Equipment ID | Single line of text | **Primary name column**; unique text, not the GUID primary key |
-| `EquipmentName` | Equipment Name | Single line of text | Equipment or variant name |
-| `EquipmentType` | Equipment Type | Single line of text | Policy equipment class |
-| `Location` | Location | Single line of text | StoreCode slice |
-| `UnitsAvailable` | Units Available | Whole number / no decimal places | Positive-stock check |
-| `ManagerApprovalRequired` | Manager Approval Required | Yes/No | Approval flag |
-| `AccessibilityNotes` | Accessibility Notes | Multiple lines of text | Fit and accessibility notes |
+   | CSV column | Display name | Dataverse type | Imported role |
+   |---|---|---|---|
+   | `EquipmentID` | Equipment ID | Single line of text | **Primary name column**; unique text, not the GUID primary key |
+   | `EquipmentName` | Equipment Name | Single line of text | Equipment or variant name |
+   | `EquipmentType` | Equipment Type | Single line of text | Policy equipment class |
+   | `Location` | Location | Single line of text | StoreCode slice |
+   | `UnitsAvailable` | Units Available | Whole number / no decimal places | Positive-stock check |
+   | `ManagerApprovalRequired` | Manager Approval Required | Yes/No | Approval flag |
+   | `AccessibilityNotes` | Accessibility Notes | Multiple lines of text | Fit and accessibility notes |
 
 5. Select the table card's **...** > **Properties** (or **Properties** on the table designer toolbar) to open **Edit table**. Set **Display name** to:
 

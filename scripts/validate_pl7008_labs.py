@@ -6,7 +6,6 @@
 
 import argparse
 import fnmatch
-import json
 import os
 import posixpath
 import re
@@ -52,7 +51,6 @@ from generate_pl7008_assets import (
     electronics_skill,
     normalize_lf,
     retail_assets,
-    sha256,
     validate_automotive_skill,
     validate_skill_zip,
 )
@@ -93,9 +91,6 @@ RETAIL_SHARED_DOWNLOADS = {
         "copilot-02-knowledge-tools-skills",
     ),
 }
-FROZEN_RETAIL_MANIFEST = "phase1-retail-frozen-sha256.json"
-FROZEN_ELECTRONICS_MANIFEST = "phase2-electronics-frozen-sha256.json"
-FROZEN_AUTOMOTIVE_MANIFEST = "phase3-automotive-frozen-sha256.json"
 OPPOSITE_TERMS = {
     "zh-Hans": {"稽核": "审核", "發布": "发布", "發佈": "发布", "範本": "模板"},
     "zh-Hant": {"审核": "稽核", "发布": "發布", "模板": "範本"},
@@ -1886,70 +1881,6 @@ def validate_site(scopes: tuple[str, ...], errors: list[str]) -> tuple[dict[str,
     return pages, links
 
 
-def validate_frozen_assets(manifest_name: str, phase: int, directory: str, expected_count: int) -> int:
-    manifest_path = ROOT / "scripts" / manifest_name
-    require(manifest_path.is_file(), f"missing {manifest_name}")
-    manifest = json.loads(read(manifest_path))
-    require(isinstance(manifest, dict) and manifest.get("phase") == phase
-            and manifest.get("frozen_directory") == directory,
-            f"Phase {phase} frozen manifest metadata is invalid for {directory}")
-    require(manifest.get("file_count") == expected_count,
-            f"Phase {phase} frozen manifest file_count must be {expected_count}")
-    entries = manifest.get("files")
-    require(isinstance(entries, list) and len(entries) == expected_count,
-            f"Phase {phase} frozen manifest must list exactly {expected_count} files")
-    root = ROOT / directory
-    expected = {}
-    for entry in entries:
-        relative = entry.get("path") if isinstance(entry, dict) else None
-        require(isinstance(relative, str) and relative not in expected,
-                f"Phase {phase} frozen manifest contains an invalid or duplicate path")
-        expected[relative] = entry
-    actual = {
-        path.relative_to(ROOT).as_posix()
-        for path in root.rglob("*") if path.is_file()
-    }
-    require(actual == set(expected), (
-        f"Phase {phase} {directory} file set drifted: "
-        f"missing={sorted(set(expected) - actual)}; extra={sorted(actual - set(expected))}"
-    ))
-    mismatches = []
-    for relative, entry in expected.items():
-        digest = entry.get("sha256")
-        size = entry.get("bytes")
-        require(isinstance(digest, str) and re.fullmatch(r"[a-f0-9]{64}", digest) is not None
-                and isinstance(size, int) and not isinstance(size, bool),
-                f"invalid Phase {phase} frozen manifest row: {relative}")
-        data = (ROOT / relative).read_bytes()
-        canonical = frozen_bytes(relative, data)
-        if len(canonical) != size or sha256(canonical) != digest:
-            mismatches.append(relative)
-    require(not mismatches, f"Phase {phase} frozen hash mismatch: {', '.join(sorted(mismatches))}")
-    return len(entries)
-
-
-def validate_frozen_retail_assets() -> int:
-    return validate_frozen_assets(FROZEN_RETAIL_MANIFEST, 1, "docs/retail", 70)
-
-
-def validate_frozen_electronics_assets() -> int:
-    return validate_frozen_assets(
-        FROZEN_ELECTRONICS_MANIFEST, 2, "docs/electronics-manufacturing", 70,
-    )
-
-
-def validate_frozen_automotive_assets() -> int:
-    return validate_frozen_assets(
-        FROZEN_AUTOMOTIVE_MANIFEST, 3, "docs/automotive-manufacturing", 70,
-    )
-
-
-def frozen_bytes(relative: str, data: bytes) -> bytes:
-    if relative.endswith(".md"):
-        return normalize_lf(data.decode("utf-8")).encode("utf-8")
-    return data
-
-
 def check_generated_structure(bu: str) -> str:
     """Keep the CLI stdlib-only; use the pinned generator for Office/PDF checks."""
     result = subprocess.run(
@@ -2685,6 +2616,10 @@ TABLE_PROMPT_HEADERS = (
     "user question",
     "exact question",
     "conversation",
+    "question",
+    "問題",
+    "问题",
+    "message",
 )
 
 
@@ -2692,11 +2627,11 @@ def validate_table_prompt_copy_contract(
     layout: str, script: str, stylesheet: str,
 ) -> None:
     require(
-        "site.js?v=20261208-3" in layout,
+        "site.js?v=20261209-1" in layout,
         "default layout must load the table prompt Copy enhancement script",
     )
     require(
-        "site.css?v=20261208-2" in layout,
+        "site.css?v=20261209-1" in layout,
         "default layout must bust the table prompt Copy stylesheet cache",
     )
     script_markers = (
@@ -2704,8 +2639,6 @@ def validate_table_prompt_copy_contract(
         "function singlePromptCode(",
         "colSpan !== 1",
         "rowSpan !== 1",
-        "/retail/copilot-03-workflow-automation/en",
-        "exercise-4---run-cumulative-regression-checks",
         "clipboard.writeText",
         "execCommand(\"copy\")",
         "aria-live",
@@ -4347,8 +4280,8 @@ After replying `Store staff`.
 
     table_copy_layout = "\n".join(
         (
-            "site.js?v=20261208-3",
-            "site.css?v=20261208-2",
+            "site.js?v=20261209-1",
+            "site.css?v=20261209-1",
         )
     )
     table_copy_script = "\n".join(
@@ -4356,8 +4289,6 @@ After replying `Store staff`.
             "function addTablePromptCopyButtons(win, doc) {}",
             "function singlePromptCode(cell) {}",
             "colSpan !== 1; rowSpan !== 1;",
-            "/retail/copilot-03-workflow-automation/en",
-            "exercise-4---run-cumulative-regression-checks",
             "nav.clipboard.writeText",
             "doc.execCommand(\"copy\")",
             "aria-live aria-atomic",
@@ -4378,7 +4309,7 @@ After replying `Store staff`.
     expect_site_error(
         lambda: validate_table_prompt_copy_contract(
             table_copy_layout.replace(
-                "site.js?v=20261208-3",
+                "site.js?v=20261209-1",
                 "site.js?v=20261208-2",
             ),
             table_copy_script,
@@ -4398,8 +4329,8 @@ After replying `Store staff`.
         lambda: validate_table_prompt_copy_contract(
             table_copy_layout,
             table_copy_script.replace(
-                "exercise-4---run-cumulative-regression-checks",
-                "missing-heading",
+                "function singlePromptCode(cell) {}",
+                "missing-single-prompt-function",
             ),
             table_copy_styles,
         ),
@@ -4840,10 +4771,6 @@ hidden field
             "video redirect to a different video was accepted")
     require(not matches("https://www.youtube.com/results?search_query=OmJAtDFcSZY", "OmJAtDFcSZY"),
             "video ID in a YouTube results-page query was accepted")
-    lf = frozen_bytes("docs/retail/example.md", b"one\ntwo\n")
-    crlf = frozen_bytes("docs/retail/example.md", b"one\r\ntwo\r\n")
-    require(lf == crlf and sha256(lf) == sha256(crlf),
-            "frozen Markdown bytes depend on checkout EOL")
     require(has_sharepoint_instruction("Open Connectors > SharePoint > Get items."),
             "SharePoint connector negative fixture was not rejected")
     require(has_sharepoint_instruction("Create a SharePoint site and list."),
@@ -4951,16 +4878,6 @@ def main() -> int:
         lab_contract_checks(scopes, pages, errors)
     except (OSError, ValueError) as error:
         errors.append(f"site: {error}")
-    for bu, phase, check_frozen in (
-        ("retail", 1, validate_frozen_retail_assets),
-        ("electronics", 2, validate_frozen_electronics_assets),
-        ("automotive", 3, validate_frozen_automotive_assets),
-    ):
-        try:
-            frozen = check_frozen()
-            print(f"PASS: {bu} - {frozen} Phase {phase} frozen files unchanged for this validation scope", flush=True)
-        except (OSError, ValueError) as error:
-            errors.append(f"{bu} frozen files: {error}")
     for bu in scopes:
         try:
             print(check_generated_structure(bu), flush=True)

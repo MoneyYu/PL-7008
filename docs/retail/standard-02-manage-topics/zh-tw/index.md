@@ -298,8 +298,9 @@ The last day is earlier than the first day. Please restart and check the dates.
 | Branch | Condition | Result |
 |---|---|---|
 | 1 | Sick leave 或 Bereavement leave | `OK: Sick and bereavement leave are not limited by the Mega Sale restriction.` |
-| 2 | `InRestriction = true` 且 Store staff | `Warning: Your leave dates are within 28 Nov-7 Dec. Store staff need Area Manager approval.` |
-| 3 | `InRestriction = true` 且 Head office | `Warning: Your leave dates are within 28 Nov-7 Dec. Head office needs department head approval.` |
+| 2 | `InRestriction = true`、Store staff，且 Leave type 是 Annual leave **或** Personal leave | `Warning: Your leave dates are within 28 Nov-7 Dec. Store staff need Area Manager approval for annual or personal leave.` |
+| 3 | `InRestriction = true`、Store staff，且 Leave type 既非 Annual leave 也非 Personal leave | `OK: Your leave dates are within 28 Nov-7 Dec, but this leave type does not require the store Area Manager approval.` |
+| 4 | `InRestriction = true` 且 Head office | `Warning: Your leave dates are within 28 Nov-7 Dec. Head office needs department head approval.` |
 | Default | 其他 | `OK: Your leave dates are outside the Mega Sale restriction period.` |
 
 將 `Topic.NoticeResult` 設定：

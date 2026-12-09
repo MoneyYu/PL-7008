@@ -44,7 +44,7 @@ lang: zh-Hans
 最多 5 步：
 
 1. 打开或创建 **Retail Operations Assistant**，保留 instructions。
-2. 添加 HR PDF 与 GOV.UK holiday source。
+2. 添加 HR PDF；接着依 Copilot 01 的 public website 顺序，在 **Build** > **Knowledge** 打开 **Add knowledge** > **Public websites**，先关闭 **Search all websites**，再添加 GOV.UK holiday source。
 3. 导入 inventory，确认 **1,500 rows** 与 `EQ-1500`。
 4. 添加四份 Lab 02 knowledge、Skill 与 inventory tool。
 5. 验证 HR、`S101` query 和 missing-code **0-call**。
@@ -173,12 +173,12 @@ No, cancel it.
 
 ## 累积回归
 
-| Check | 预期 |
+| Prompt | 预期 |
 |---|---|
-| HR | Marriage leave 返回 5 days |
-| Inventory | `S102` 返回 `EQ-0004` |
-| Missing code | 追问，inventory 0 calls |
-| Alert | preview 与 confirmation 后才运行 |
+| `我可以请几天婚假？` | Marriage leave 返回 5 days |
+| `请在 S102 推荐一台便携式条码扫描仪。` | 返回 `EQ-0004` |
+| `请为我的门店推荐一台可用的条码扫描仪。` | 追问 StoreCode，inventory 0 calls |
+| `Send an alert. Subject: S104 display check overdue. Message: Please confirm the Mega Sale display check by 4 PM.` | 询问精确 Approved Destination；先 preview 所有 inputs，确认后才运行 Workflow |
 
 ---
 

@@ -96,18 +96,18 @@ CatalogSKU,ProductName,PlantLineCode,PlantCode,Site,LineCode,ProductCategory,Shi
 3. 如果底部数据网格未打开，选择 **View data**。确认 CSV 第 1 行作为列标题。
 4. 对每列单击列标题或标题箭头 > **Edit column**，同时核对 Display name 与 Data type：
 
-| Column | Data type |
-|---|---|
-| `CatalogSKU` | Text |
-| `ProductName` | Text |
-| `PlantLineCode` | Text |
-| `PlantCode` | Text |
-| `Site` | Text |
-| `LineCode` | Text |
-| `ProductCategory` | Text |
-| `ShiftModel` | Text |
-| `PeakReadiness` | Yes/No |
-| `OwnerTeam` | Text |
+   | Column | Data type |
+   |---|---|
+   | `CatalogSKU` | Text |
+   | `ProductName` | Text |
+   | `PlantLineCode` | Text |
+   | `PlantCode` | Text |
+   | `Site` | Text |
+   | `LineCode` | Text |
+   | `ProductCategory` | Text |
+   | `ShiftModel` | Text |
+   | `PeakReadiness` | Yes/No |
+   | `OwnerTeam` | Text |
 
 5. 选择 Table card 的 **...** > **Properties**（或 Table designer toolbar 的 **Properties**），在 **Edit table** 将 Display name 设为：
 
@@ -131,8 +131,10 @@ CatalogSKU,ProductName,PlantLineCode,PlantCode,Site,LineCode,ProductCategory,Shi
 
 Table 创建后，打开 **Solutions** > **Lab Exercises**（或已批准 Solution），确认 Table 已列出。若 **Preferred solution** 已自动添加，不需操作；未列出时才选择 **Add existing** > **Table** 添加。
 
-8. 打开完成的 Table 并选择 **Refresh**，只确认 Lab 的验收条件：Table 有 **1,500 rows**。
-9. 直接确认总行数时，打开 Table hub 的 **Table properties** card > **Tools** > **API link to table data**。在新标签页网址中，将完整 query string（从 `?` 开始）替换为 `?$count=true&$top=1`，按 Enter 后确认 `"@odata.count": 1500`。
+**验证完成的导入**
+
+1. 打开完成的 Table 并选择 **Refresh**，只确认 Lab 的验收条件：Table 有 **1,500 rows**。
+2. 直接确认总行数时，打开 Table hub 的 **Table properties** card > **Tools** > **API link to table data**。在新标签页网址中，将完整 query string（从 `?` 开始）替换为 `?$count=true&$top=1`，按 Enter 后确认 `"@odata.count": 1500`。
 
 如果立即少于 1,500 rows，稍后再 **Refresh**，等待后台导入完成。
 

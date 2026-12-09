@@ -309,7 +309,7 @@ You can add a deterministic route inside **Report a store issue**:
 3. In the Yes branch:
    - Select **Add node (`+`)** > **Add an agent**.
    - For `Price label error` or `Discount not applied at checkout`, choose **Mega Sale Pricing & Promo Specialist**.
-   - For `Customer care`, choose **VIP & Customer Care Specialist**.
+   - For `Customer complaint`, choose **VIP & Customer Care Specialist**.
 4. In the No branch, continue the existing notification or tracker choices without delegation.
 
 Keep the redirect conditional on an explicit Yes. A simple request to log a report must not automatically invoke a specialist.

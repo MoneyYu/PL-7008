@@ -247,7 +247,7 @@
   }
 
   function addCopyButtons(win, doc) {
-    doc.querySelectorAll(".language-text pre").forEach((pre) => {
+    doc.querySelectorAll(".markdown-body pre").forEach((pre) => {
       if (pre.querySelector(".copy-btn")) return;
       pre.classList.add("copy-enabled");
       const code = pre.querySelector("code");
@@ -280,32 +280,6 @@
     return element.textContent.replace(/\s+/g, " ").trim().toLowerCase();
   }
 
-  function precedingSectionHeading(table, doc) {
-    let preceding = null;
-    doc.querySelectorAll(".markdown-body h2").forEach((heading) => {
-      if (
-        heading.compareDocumentPosition
-        && heading.compareDocumentPosition(table) & 4
-      ) {
-        preceding = heading;
-      }
-    });
-    return preceding;
-  }
-
-  function isRetailRegressionPromptTable(table, win, doc) {
-    const pathname = ((win.location && win.location.pathname) || "")
-      .replace(/\/index\.html$/, "")
-      .replace(/\/+$/, "");
-    const retailRegressionPath = "/retail/copilot-03-workflow-automation/en";
-    if (!pathname.endsWith(retailRegressionPath)) return false;
-    const heading = precedingSectionHeading(table, doc);
-    if (!heading) return false;
-    return heading.id === "exercise-4---run-cumulative-regression-checks"
-      || normalizedTableText(heading)
-        === "exercise 4 - run cumulative regression checks";
-  }
-
   function singlePromptCode(cell) {
     if (cell.querySelector(".copy-btn")) return null;
     let code = null;
@@ -333,19 +307,19 @@
       "user question",
       "exact question",
       "conversation",
+      "question",
+      "問題",
+      "问题",
+      "message",
     ];
     doc.querySelectorAll(".markdown-body table").forEach((table) => {
       if (tableHasSpans(table)) return;
       const headerRow = headerRowFor(table);
       if (!headerRow) return;
-      const retailRegression = isRetailRegressionPromptTable(table, win, doc);
       const promptColumns = [];
       Array.from(headerRow.cells).forEach((headerCell, index) => {
         const header = normalizedTableText(headerCell);
-        if (
-          promptHeaders.includes(header)
-          || (retailRegression && header === "check")
-        ) {
+        if (promptHeaders.includes(header)) {
           promptColumns.push(index);
         }
       });

@@ -86,7 +86,7 @@ You are the Mega Sale Pricing & Promo Specialist for Tailwind Traders. Accept ac
 - The sale price can be combined with one Tailwind Rewards e-coupon per transaction.
 - E-coupons cannot be used on excluded items and cannot be combined with paper coupons or partner vouchers.
 - Excluded items are prescription medicines, infant formula, gift cards, and clearance items.
-- Selected normal products are 20%-50% off. Skincare Starter Bundle has a fixed bundle price.
+- Selected normal products are 20%-50% off. 护肤入门套装 has a fixed bundle price.
 - If an eligible discount does not apply at the till, instruct the store team to re-scan the item. If it is still wrong, use a manual override with a supervisor approval code.
 - If the shelf or displayed price label is lower, honor the lower shelf/displayed price for that customer and have repeated label errors reported to the store manager.
 - Escalate uncovered or unresolved issues from the store manager through the Area Manager to the Mega Sale project team.
@@ -243,7 +243,7 @@ Do you want active-case checks and an escalation handoff from a specialist?
 
 1. 选择 **Add node (`+`)** > **Add an agent** 子菜单。
 2. Price label / checkout discount 选择 **Mega Sale Pricing & Promo Specialist**。
-3. Customer care 选择 **VIP & Customer Care Specialist**。
+3. Customer complaint 选择 **VIP & Customer Care Specialist**。
 
 No branch 保持 parent topic 的 notification 或 tracker 路径。简单“记录事件”不得自动 delegate。
 

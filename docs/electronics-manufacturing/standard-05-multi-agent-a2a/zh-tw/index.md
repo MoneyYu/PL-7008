@@ -282,7 +282,9 @@ escalation contact?
 
 ## 練習 4 - 五個可複製 Prompt Cases
 
-啟用 **Show activity map when testing**。在發佈後的主 Agent Teams session，每一個案例使用 fresh conversation，除非刻意測試 compound follow-up。
+在主 Agent 的 **Test** 面板啟用 **Show activity map when testing**。除非刻意測試 compound
+follow-up，否則每個案例各開 fresh conversation。此階段先不要重新發佈到 Teams；練習 6
+會在最終發佈後重新驗證相同的 S1-S5。
 
 ### S1 - Yield & Quality specialist
 

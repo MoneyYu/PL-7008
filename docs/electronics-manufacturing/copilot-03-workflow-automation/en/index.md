@@ -273,9 +273,9 @@ Use fresh Preview sessions:
 |---|---|
 | `How many days of marriage leave are available?` | HR only; no alert workflow |
 | `Recommend an ESD grounding kit for TW-N1 / N1-SMT-01.` | Inventory tool; no alert workflow |
-| `For PlantLineCode TW-C2-L2-NET, what is the alert shift?` | Clarification for Shift/message; no inferred fixture code |
-| A complete alert, then `No` | No workflow call |
-| A policy-only question | Knowledge response; no outbound action |
+| `Send a Peak Ramp handoff alert. Subject: TW-S3-L3-PWR handoff. PlantLineCode: TW-S3-L3-PWR. HandoffMessage: The yield review owner needs the latest measured lot summary.` | When asked for `Destination`, reply with the exact approved value; the agent must then ask for the missing Shift, make zero workflow calls, and never infer a fixture code |
+| `Send a Peak Ramp handoff alert. Subject: TW-S3-L3-PWR handoff. PlantLineCode: TW-S3-L3-PWR. Shift: Day. HandoffMessage: The yield review owner needs the latest measured lot summary.` | When asked, reply with the exact approved `Destination`; wait for the preview, then answer `No. Cancel the alert.`; zero workflow calls and zero Outlook/Teams actions |
+| `What are the Peak Ramp line handoff escalation and ESD evidence-preservation rules?` | Knowledge response; no outbound action |
 
 For each regression case, use a fresh **Preview**, enable **Debug mode**, and use the activity trace to confirm the main agent—not the Skill or a future specialist—selects the workflow.
 

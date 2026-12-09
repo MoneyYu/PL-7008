@@ -290,7 +290,9 @@ In the Yes branch, select **Add node (`+`)** > **Add an agent**, then choose the
 
 ## Exercise 4 - Run the five copyable prompt cases
 
-Enable **Show activity map when testing**. In a published main-agent Teams session, use a fresh conversation for each unless testing a compound follow-up.
+In the main agent's **Test** panel, enable **Show activity map when testing**. Use a fresh
+conversation for each case unless testing a compound follow-up. Do not republish to Teams yet;
+Exercise 6 verifies the same S1-S5 cases after the final main-agent publish.
 
 ### S1 - Yield & Quality specialist
 

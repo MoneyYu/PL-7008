@@ -46,7 +46,7 @@ Retail Operations Assistant
 Parent 必須維持：
 
 - **Authenticate with Microsoft**
-- 在 **Build** > **Knowledge** > **Public websites**，**Search all websites** 維持關閉
+- 在 **Build** > **Knowledge** > **Add knowledge** > **Public websites**，**Search all websites** 維持關閉
 - Microsoft Copilot harness 不提供 general-knowledge switch，因此不需設定
 
 ---
@@ -119,7 +119,7 @@ mega-sale-project@tailwindtraders.com, extension 6401.
 1. 開啟 **More options (`…`)** > **Settings** > **Safety & access** > **Authentication**，確認 **Authenticate with Microsoft**。
 2. 開啟 **More options (`…`)** > **Settings** > **AI & behavior**，開啟 **Allow other agents to connect**。
 3. 按 **Done**，再按 **Save** 圖示。
-4. 開啟 **Build** > **Knowledge** > **Public websites**，關閉 **Search all websites** 並儲存；不需設定 general-knowledge switch。
+4. 開啟 **Build** > **Knowledge** > **Add knowledge** > **Public websites**，關閉 **Search all websites** 並儲存；不需設定 general-knowledge switch。
 
 新 Preview 測：
 
@@ -186,7 +186,7 @@ vip-care@tailwindtraders.com, extension 6200.
 1. **More options (`…`)** > **Settings** > **Safety & access** > **Authentication** = **Authenticate with Microsoft**
 2. **More options (`…`)** > **Settings** > **AI & behavior** > **Allow other agents to connect** = **On**
 3. 按 **Done**，再按 **Save** 圖示。
-4. **Build** > **Knowledge** > **Public websites** > **Search all websites** = **Off**，再儲存；Microsoft Copilot harness 不需設定 general-knowledge switch。
+4. **Build** > **Knowledge** > **Add knowledge** > **Public websites** > **Search all websites** = **Off**，再儲存；Microsoft Copilot harness 不需設定 general-knowledge switch。
 
 測試：
 
@@ -264,7 +264,7 @@ What are the Mega Sale pricing, lower-label, e-coupon, and four-exclusion policy
 #### 4B - Inventory query
 
 ```text
-Recommend an Accessible Checkout Stand at S101.
+Recommend an 無障礙結帳架 at S101.
 ```
 
 預期 parent 呼叫 actual `Get store equipment inventory` 並回傳 `EQ-0003`；**Preview > Debug mode > activity trace** 沒有任何 Specialist。
@@ -280,9 +280,9 @@ Send a Mega Sale action alert. Subject: S104 display check overdue. Action Messa
 
 預期 **Preview > Debug mode > activity trace**：
 
-- Parent Agent 先詢問缺少的 Destination，只接受 Copilot 03 Literal，再呼叫
-  `Send Mega Sale Action Alert`、顯示完整 Inputs 並詢問 confirmation。
-- 在 Preview 回答 **Yes**；只有此後 main-agent Workflow 才執行，並回傳實際 `Status` / `Confirmation`。
+- Parent Agent 先詢問缺少的 Destination，只接受 Copilot 03 Literal；接著顯示完整 Inputs 並詢問 confirmation。等待 confirmation 時，Workflow 必須維持 **0 次執行**。
+- 在 Preview 回答 **Yes**；只有此後 main-agent Workflow 才執行一次，並回傳實際 `Status` / `Confirmation`。
+- 若回答 **No**，Workflow 必須維持 **0 次執行**，且不送出任何 action。
 - 兩位 connected specialists 都未被呼叫。
 - Workflow 保留 Copilot 03 的 `Approved Destination`；不得替換成 `mega-sale-project@tailwindtraders.com` 或 `vip-care@tailwindtraders.com`。
 

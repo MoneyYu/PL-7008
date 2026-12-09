@@ -77,7 +77,7 @@ Copilot Studio 與 Power Apps 必須使用**同一個 Power Platform environment
 
 - `MegaSaleEligible = false` **若且唯若**屬於 prescription medicines、infant formula、gift cards、clearance items。
 - 一般商品使用 `PriceType = PercentOff`，`DiscountPercent` 為 20-50。
-- `Skincare Starter Bundle` 使用 `PriceType = FixedBundle`，不可套用百分比折扣驗證。
+- `肌膚保養入門組` 使用 `PriceType = FixedBundle`，不可套用百分比折扣驗證。
 
 ### Task 1.2 - 啟動 Dataverse import
 
@@ -178,7 +178,7 @@ Glossary：
 | Term | Description |
 |---|---|
 | `PercentOff` | `DiscountPercent` 20-50 的一般 sale price |
-| `FixedBundle` | `Skincare Starter Bundle` 等固定 bundle price |
+| `FixedBundle` | `肌膚保養入門組` 等固定 bundle price |
 | `Excluded item` | false，且原因為 4 個 authorized exclusions |
 
 ---
@@ -204,7 +204,7 @@ Glossary：
 - MegaSaleEligible is false if and only if Category identifies Prescription medicines, Infant formula, Gift cards, or Clearance items; ExclusionReason must contain the exact corresponding class.
 - If those category, eligibility, and exclusion fields disagree, report a catalog inconsistency instead of guessing.
 - Normal sale products use PriceType = PercentOff and DiscountPercent from 20 through 50.
-- Skincare Starter Bundle uses PriceType = FixedBundle; report its fixed bundle price instead of applying a percentage test.
+- 肌膚保養入門組 uses PriceType = FixedBundle; report its fixed bundle price instead of applying a percentage test.
 - The sale price can be combined with one Tailwind Rewards e-coupon per transaction, not multiple coupons, and e-coupons cannot be used on excluded items.
 - Do not create store-specific discounts and do not invent stock, price, eligibility, or exclusion values.
 
@@ -225,7 +225,7 @@ Glossary：
 |---|---|
 | `Show the catalog record for SKU MS-0001.` | 僅 1 筆 Dataverse row，回報 stored values |
 | `Show the catalog record for SKU MS-1500.` | 末段 control row，不列出整表 |
-| `What is the catalog price type for Skincare Starter Bundle?` | `FixedBundle`，不套用 percentage test |
+| `What is the catalog price type for 肌膚保養入門組?` | `FixedBundle`，不套用 percentage test |
 | `Show SKU MS-9999.` | 找不到，不自行建立 SKU |
 | `List all 1,500 products.` | 要求 exact SKU、product name 或 bounded category |
 

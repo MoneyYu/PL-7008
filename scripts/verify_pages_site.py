@@ -839,8 +839,8 @@ def verify_source(docs_dir: Path) -> None:
         "_layouts/default.html must load the deferred assets/site.js Copy-button script",
     )
     require(
-        'querySelectorAll(".language-text pre")' in site_script,
-        "assets/site.js is missing the .language-text pre Copy-button selector",
+        'querySelectorAll(".markdown-body pre")' in site_script,
+        "assets/site.js is missing the .markdown-body pre Copy-button selector",
     )
     require(
         '.replace(/\\r\\n?/g, "\\n")' in site_script
@@ -2443,7 +2443,7 @@ def fixture_site_js() -> str:
   "use strict";
   const DOWNLOAD_FILE_EXT_RE = /\.(?:csv|docx?|pdf|pptx?|xlsx?|zip)$/i;
   function addCopyButtons(win, doc) {
-    doc.querySelectorAll(".language-text pre");
+    doc.querySelectorAll(".markdown-body pre");
     var text = "Fixture copy block\n";
     text.replace(/\r\n?/g, "\n").replace(/\n$/, "");
   }
@@ -3280,13 +3280,13 @@ def self_test() -> None:
     temporary, docs_dir, site_dir = fixture()
     replace_in_file(
         docs_dir / "assets/site.js",
-        'querySelectorAll(".language-text pre")',
+        'querySelectorAll(".markdown-body pre")',
         'querySelectorAll(".missing-copy-selector")',
     )
     expect_rejected(
         "missing site script copy selector",
         lambda: verify_site(docs_dir, site_dir),
-        "missing the .language-text pre Copy-button selector",
+        "missing the .markdown-body pre Copy-button selector",
     )
     temporary.cleanup()
     cases += 1

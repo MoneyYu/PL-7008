@@ -95,7 +95,7 @@ A specialist returns a practical checklist and contact. It does not send mail, p
 
 6. Select **More options (`…`)** > **Settings** > **Safety & access** > **Authentication**, and set it to `Authenticate with Microsoft`.
 7. Select **More options (`…`)** > **Settings** > **AI & behavior**, and set **Allow other agents to connect** = **On**.
-8. On **Build**, open **Knowledge** > **Public websites** and turn **Search all websites** off. Do not add another public source.
+8. On **Build**, open **Knowledge** > **Add knowledge** > **Public websites** and turn **Search all websites** off. Do not add another public source.
 9. Select the **Save** icon. In **Preview**, run Scenario A from Exercise 4 once. Confirm a practical checklist and the exact Vehicle Quality route.
 10. Select **Publish**. In the confirmation dialog, select **Publish agent** when it is shown, wait for completion, and record the published specialist resource ID before starting Exercise 3.
 
@@ -143,7 +143,7 @@ A specialist returns a practical checklist and contact. It does not send mail, p
 
 6. Under **More options (`…`)** > **Settings** > **Safety & access** > **Authentication**, select `Authenticate with Microsoft`.
 7. Under **More options (`…`)** > **Settings** > **AI & behavior**, set **Allow other agents to connect** = **On**.
-8. On **Build**, open **Knowledge** > **Public websites** and turn **Search all websites** off. Do not add another public source.
+8. On **Build**, open **Knowledge** > **Add knowledge** > **Public websites** and turn **Search all websites** off. Do not add another public source.
 9. Select the **Save** icon. In **Preview**, test Scenario B from Exercise 4 and confirm the HV checklist and route.
 10. Select **Publish**. In the confirmation dialog, select **Publish agent** when it is shown, wait for completion, and record the exact resource ID before starting Exercise 3.
 
@@ -242,7 +242,12 @@ Inspect the completed inputs, then answer:
 Yes, send it.
 ```
 
-In **Preview** > **Debug mode**, read the **activity trace**. After destination collection, the main agent must call `Send Launch Gate Containment Alert` and ask for the final confirmation. After Yes, only that main-agent workflow sends; neither connected specialist is called, and neither specialist contact becomes the send destination. If the user says No, there is no workflow call or send.
+In **Preview** > **Debug mode**, read the **activity trace**. After destination collection, the
+main agent must show the completed inputs and ask for the final confirmation without calling
+`Send Launch Gate Containment Alert`; the Workflow has **0 runs** while confirmation is pending.
+After Yes, only that main-agent Workflow runs once and sends. If the user says No, the Workflow
+still has **0 runs** and nothing is sent. Neither connected specialist is called, and neither
+specialist contact becomes the send destination.
 
 ### Scenario E - boundary and no match
 

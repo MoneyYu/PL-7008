@@ -32,11 +32,13 @@ jobs:
           pages_workflow_oid="$(git rev-parse --verify HEAD:.github/workflows/pages.yml)"
           production_workflow_oid="$(git rev-parse --verify HEAD:.github/workflows/pages-production.yml)"
           verifier_oid="$(git rev-parse --verify HEAD:scripts/verify_pages_site.py)"
+          site_test_oid="$(git rev-parse --verify HEAD:scripts/test_site_js.mjs)"
           download_test_oid="$(git rev-parse --verify HEAD:scripts/test_download_links.mjs)"
           test -n "$docs_oid"
           test -n "$pages_workflow_oid"
           test -n "$production_workflow_oid"
           test -n "$verifier_oid"
+          test -n "$site_test_oid"
           test -n "$download_test_oid"
           fingerprint="$(
             printf '%s\n' \
@@ -44,6 +46,7 @@ jobs:
               "$pages_workflow_oid" \
               "$production_workflow_oid" \
               "$verifier_oid" \
+              "$site_test_oid" \
               "$download_test_oid" |
               sha256sum |
               cut -d ' ' -f 1
@@ -99,11 +102,13 @@ jobs:
           pages_workflow_oid="$(git rev-parse --verify HEAD:.github/workflows/pages.yml)"
           production_workflow_oid="$(git rev-parse --verify HEAD:.github/workflows/pages-production.yml)"
           verifier_oid="$(git rev-parse --verify HEAD:scripts/verify_pages_site.py)"
+          site_test_oid="$(git rev-parse --verify HEAD:scripts/test_site_js.mjs)"
           download_test_oid="$(git rev-parse --verify HEAD:scripts/test_download_links.mjs)"
           test -n "$docs_oid"
           test -n "$pages_workflow_oid"
           test -n "$production_workflow_oid"
           test -n "$verifier_oid"
+          test -n "$site_test_oid"
           test -n "$download_test_oid"
           current="$(
             printf '%s\n' \
@@ -111,6 +116,7 @@ jobs:
               "$pages_workflow_oid" \
               "$production_workflow_oid" \
               "$verifier_oid" \
+              "$site_test_oid" \
               "$download_test_oid" |
               sha256sum |
               cut -d ' ' -f 1

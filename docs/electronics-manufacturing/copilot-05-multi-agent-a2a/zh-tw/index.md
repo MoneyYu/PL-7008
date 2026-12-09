@@ -108,7 +108,7 @@ Extension: 7101
 | **Safety & access** > **Authentication** | `Authenticate with Microsoft` |
 | **AI & behavior** > **Allow other agents to connect** | On |
 
-選取 **Done**，再選取 **Save** 圖示。在 **Build** > **Knowledge** > **Public websites** 維持 **Search all websites** 關閉；此操作只停用 broad web search，不會停用 model built-in knowledge。不加入 inventory Tool 或 alert Workflow。
+選取 **Done**，再選取 **Save** 圖示。在 **Build** > **Knowledge** > **Add knowledge** > **Public websites** 維持 **Search all websites** 關閉；此操作只停用 broad web search，不會停用 model built-in knowledge。不加入 inventory Tool 或 alert Workflow。
 
 ### 任務 1.3 - 先測試、先 Publish
 
@@ -165,7 +165,7 @@ Extension: 7119
 - Do not invent test results or bypass approved procedure.
 ```
 
-套用任務 1.2 的 Specialist 設定：**More options (`…`)** > **Settings** > **Safety & access** > **Authentication** = `Authenticate with Microsoft`；**AI & behavior** > **Allow other agents to connect** = On；**Build** > **Knowledge** > **Public websites** > **Search all websites** = Off。測試：
+套用任務 1.2 的 Specialist 設定：**More options (`…`)** > **Settings** > **Safety & access** > **Authentication** = `Authenticate with Microsoft`；**AI & behavior** > **Allow other agents to connect** = On；**Build** > **Knowledge** > **Add knowledge** > **Public websites** > **Search all websites** = Off。測試：
 
 ```text
 The grounding monitor at TW-S3-L3-PWR remains failed during the current shift

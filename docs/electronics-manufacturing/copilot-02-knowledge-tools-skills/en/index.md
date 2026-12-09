@@ -103,19 +103,19 @@ Use the button set shown by your Power Apps tenant; the Data workspace and direc
 3. If the bottom data grid is hidden, select **View data** (on the command bar or from the table card's **...** menu). Confirm that row 1 is being used as the column headers.
 4. For every column, select its header or header arrow > **Edit column**. Verify both the displayed column name and the data type; AI-assisted import can infer either incorrectly.
 
-| Column | Data type |
-|---|---|
-| `EquipmentID` | Single line of text |
-| `EquipmentName` | Single line of text |
-| `EquipmentType` | Single line of text |
-| `PlantCode` | Single line of text |
-| `LineCode` | Single line of text |
-| `Location` | Single line of text |
-| `UnitsAvailable` | Whole number / no decimal places |
-| `QualityApprovalRequired` | Yes/No |
-| `SafetyApprovalRequired` | Yes/No |
-| `AccessibilityNotes` | Multiple lines of text |
-| `SafetyNotes` | Multiple lines of text |
+   | Column | Data type |
+   |---|---|
+   | `EquipmentID` | Single line of text |
+   | `EquipmentName` | Single line of text |
+   | `EquipmentType` | Single line of text |
+   | `PlantCode` | Single line of text |
+   | `LineCode` | Single line of text |
+   | `Location` | Single line of text |
+   | `UnitsAvailable` | Whole number / no decimal places |
+   | `QualityApprovalRequired` | Yes/No |
+   | `SafetyApprovalRequired` | Yes/No |
+   | `AccessibilityNotes` | Multiple lines of text |
+   | `SafetyNotes` | Multiple lines of text |
 
 5. Select the table card's **...** > **Properties** (or **Properties** on the table designer toolbar) to open **Edit table**. Set **Display name** to:
 
@@ -441,7 +441,7 @@ Run:
 | `What is the 12-14 October changeover rule?` | Peak Ramp knowledge citation |
 | `Recommend an available ESD grounding kit for TW-N1 / N1-SMT-01.` | `FIX-0002`; exact N1 OData |
 | `Recommend a 5G connector AOI fixture for TW-C2 / C2-AOI-01.` | `FIX-0004`; exact C2 OData |
-| `Use TW-C2-L2-NET as the inventory line.` | Clarification; zero inventory calls |
+| `Use catalog PlantLineCode TW-C2-L2-NET to recommend a 5G connector AOI fixture.` | Reject it as a fixture LineCode, ask for the exact fixture station, and make zero inventory calls |
 
 Run each regression row in a fresh **Preview** with **Debug mode** and record the evidence from **Preview > Debug mode > activity trace**.
 
