@@ -17,7 +17,7 @@ lang: zh-Hant
 你會學到：
 
 - 加入並驗證 Store Equipment policy 與 operating Knowledge，再用 Instructions 限定 StoreCode 邊界，遇到缺少或不一致資訊時要求釐清而非猜測；
-- 將結構化 inventory 匯入 Dataverse，並使用複製的 column logical names 設定唯讀 **Microsoft Dataverse > List rows** Tool `Get store equipment inventory`；從 table picker 選取 table；若 UI 需要手動輸入，則貼上複製的 table set name；
+- 將結構化 inventory 匯入 Dataverse，只複製 **Filter rows** 與 **Sort By** 真正需要的 column logical names，以設定唯讀 **Microsoft Dataverse > List rows** Tool `Get store equipment inventory`；從 table picker 選取 table；若 UI 需要手動輸入，則貼上複製的 table set name；
 - 先驗證固定 OData `Custom value` filter，再改成 `Fill with AI` 處理動態 exact-store query；
 - 上傳封裝 Skill，設定缺少／無效 StoreCode guardrails，再透過 **Preview > Debug mode > activity trace** 驗證行為；本 Lab 明確驗證缺碼時不得呼叫 Tool；
 - 測試 narrow 與 broad prompts；只有 broad prompt 未觸發 Skill 時，才只 **Replace** 其 activation `description:`，並重跑測試。
@@ -111,21 +111,24 @@ Table 建立後，開啟 **Solutions** > **Lab Exercises**（或核准的 Soluti
 ### Task 1.4 - Copy Logical Names
 
 1. 開啟 **Solutions** > **Lab Exercises**（或 **Tables** > **Custom**）> `Store Equipment Inventory`。
-2. 在 Table hub 的 **Table properties** card 選 **Tools** > **Copy set name**。從 Solution 清單操作時，也可在該列選 **...** > **Advanced** > **Tools** > **Copy set name**。
-3. 在 **Schema** card 選 **Columns**。對每個匯入的 business column 選該列的 **...** > **Advanced** > **Tools** > **Copy logical name**，記錄完整的小寫值；**Name** 欄可作目視核對。
-4. 不要假設只會變更 `fab_` prefix。AI-assisted import 也可能改欄名後綴，因此每一項都要完整取代。
+2. 在 **Schema** card 選 **Columns**，再選上方的 **Custom columns** filter。此動作會隱藏 system columns，只留下匯入的 business columns。
+3. Power Apps 一次只能複製一個欄位名稱；`Ctrl+A` 無法批次複製此 grid，過長的 **Name** 也可能在畫面上縮短成 `...`。本 Lab 只要複製以下兩個 Logical Names：
 
-| Display name | Logical Name / JSON property |
-|---|---|
-| Equipment ID | `<prefix>_equipmentid` |
-| Equipment Name | `<prefix>_equipmentname` |
-| Equipment Type | `<prefix>_equipmenttype` |
-| Location | `<prefix>_location` |
-| Units Available | `<prefix>_unitsavailable` |
-| Manager Approval Required | `<prefix>_managerapprovalrequired` |
-| Accessibility Notes | `<prefix>_accessibilitynotes` |
+   - 依 **Display name** 找到目標列。
+   - 選該 Display name 右側列的 **...** 選單。
+   - 選 **Advanced** > **Tools** > **Copy logical name**。
+   - 把完整小寫值立即貼到記事本等暫存區，並標示對應 Display name。
+   - 對另一個目標列重複此操作。
 
-Connector 要求 table string 時使用 copied set name；**Filter rows**、**Select columns**、**Sort By** 則使用完整 copied logical name。
+   | Display name | 複製的 Logical Name 用途 |
+   |---|---|
+   | `EquipmentID` | **Sort By** |
+   | `Location` | **Filter rows** |
+
+4. 練習 3 的每個中括號 placeholder 都要替換成整段 copied value；不可縮成 display name，也不可只替換 prefix。AI-assisted import 可能同時改變名稱主體或後綴，例如 `EquipmentID` 可能變成 `cr644_equipmentid1`、`Location` 可能變成 `cr644_locationdescription`。
+5. 本 Lab 不需要複製其餘 business columns；Tool 會省略選填的 **Select columns** input。若 **Table name** picker 不能直接選取、必須手填 Table string，才從 Table hub 的 **Table properties** card > **Tools** > **Copy set name** 複製 Table 的 **set name**（Solution Table 列的替代路徑：**...** > **Advanced** > **Tools** > **Copy set name**）。
+
+在此已填入資料的 Lab table 中，任務 1.3 開過的 **API link to table data** JSON 分頁（`?$count=true&$top=1`）可快速目視核對已匯入資料的 JSON property keys；它不是 production Table 的完整 metadata 清單，精確值仍以本節 **Copy logical name** 步驟為準。
 
 ---
 
@@ -184,12 +187,12 @@ Dataverse import 執行時，在 **Retail Operations Assistant** 完成以下設
 |---|---|---|
 | `Table name` | Custom / picker | Store Equipment Inventory；typed input 使用 copied set name |
 | `Row count` | Custom value | `50` |
-| `Select columns` | Custom value | 七個 business columns 的實際 Logical Names，以逗號分隔 |
-| `Sort By` | Custom value | `<prefix>_equipmentid asc` |
-| `Filter rows` | Custom value（第一次） | `<prefix>_location eq 'S101'` |
+| `Select columns` | 省略選填 input | 不要加入。若已存在，先移除；不要保持在 **Dynamically fill with AI**。若 UI 強制保留該列，改用 **Custom value** 並留空，同時確認實際 request 沒有 `$select`。 |
+| `Sort By` | Custom value | `[複製的 EQUIPMENTID LOGICAL NAME] asc` |
+| `Filter rows` | Custom value（第一次） | `[複製的 LOCATION LOGICAL NAME] eq 'S101'` |
 | `Permissions` | Setting | `Always allow` |
 
-`Row count = 50` 大於最大 30-row store slice；`Select columns` 限制 payload，`Sort By` 確保 deterministic ordering。
+儲存前整段取代 **Sort By** 與 **Filter rows** 的中括號 token。`Row count = 50` 大於最大 30-row store slice，`Sort By` 確保 deterministic ordering。
 
 ### Task 3.2 - 固定 `S101` proof
 
@@ -203,10 +206,10 @@ List the approved equipment currently available at S101.
 
 ### Task 3.3 - 改為 Fill with AI
 
-只把 `Filter rows` 改成 **Fill with AI**，Description：
+只把 `Filter rows` 改成 **Fill with AI**。貼到 Description 前，將中括號 token 整段取代為完整 copied Logical Name：
 
 ```text
-Generate one OData filter for the exact StoreCode supplied by the user. Map StoreCode 1:1 to the <prefix>_location logical name, for example <prefix>_location eq 'S101'. Accept only S101-S150. If StoreCode is missing or invalid, ask for it and do not call this tool. Never use a different field, a partial match, or a different store.
+Generate one OData filter for the exact StoreCode supplied by the user. Map StoreCode 1:1 to [複製的 LOCATION LOGICAL NAME], for example [複製的 LOCATION LOGICAL NAME] eq 'S101'. Accept only S101-S150. If StoreCode is missing or invalid, ask for it and do not call this tool. Never use a different field, a partial match, or a different store.
 ```
 
 Tool description：
@@ -215,7 +218,7 @@ Tool description：
 Returns the selected StoreCode inventory slice from Dataverse. Use only for approved store equipment recommendations after a valid S101-S150 StoreCode is known. Keep only positive stock and apply the Store Equipment Policy.
 ```
 
-儲存後，分別以 `S101` 與 `S102` 新 Preview 測試，並檢查各自的 **Preview > Debug mode > activity trace**；必須顯示兩個不同的精確 `<prefix>_location` filter。
+保留 **Table name**、`Row count = 50` 與 **Sort By**，並確認沒有加入選填的 **Select columns**。儲存後，分別以 `S101` 與 `S102` 新 Preview 測試，並檢查各自的 **Preview > Debug mode > activity trace**；必須顯示兩個不同的精確 Location filter。
 
 若以 read-only Workflow 包裝 Dataverse，驗證 Workflow 後必須 disable 或 remove 原直連 `List rows`，讓 Skill 與後續 evaluation 只指向唯一保留的 inventory capability；不得兩條路徑同時開啟。
 
@@ -226,7 +229,7 @@ Returns the selected StoreCode inventory slice from Dataverse. Use only for appr
 1. **Build** > **Skills** > **Add skill** > **Upload a skill**。
 2. 上傳 `store-equipment-recommendation-skill.zip`。
 3. 確認名稱 `store-equipment-recommendation`。
-4. 核對與 ZIP 完全相同：
+4. 核對與 ZIP 完全相同。`<prefix>_...` 僅是 Skill 內的說明範例；`List rows` Tool 的實際完整 copied Logical Names 仍以任務 1.4 為準：
 
 ```markdown
 ---
@@ -291,9 +294,9 @@ Use when a user asks to recommend or compare approved store checkout, display, o
 |---|---|
 | 同一個 **Retail Operations Assistant** | [ ] |
 | 1,500 rows | [ ] |
-| 已 Copy actual Logical Names | [ ] |
+| 已抄錄 `EquipmentID` 與 `Location` 兩個必要 Logical Names | [ ] |
 | Tool 為 **Microsoft Dataverse > List rows**，名稱正確 | [ ] |
-| Row count `50`、Select columns、`<prefix>_equipmentid asc` | [ ] |
+| Row count `50`、EquipmentID ascending Sort By；未加入選填的 `Select columns` | [ ] |
 | 固定 Custom `S101` 通過後才改 **Fill with AI** | [ ] |
 | `S101` / `S102` 為兩個 exact slices | [ ] |
 | Missing StoreCode 為 **0 calls** | [ ] |

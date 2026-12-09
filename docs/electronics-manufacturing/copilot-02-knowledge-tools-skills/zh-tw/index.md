@@ -17,7 +17,7 @@ lang: zh-Hant
 你會學到：
 
 - 加入並驗證 Fixture／ESD policy 與 Peak Ramp operating Knowledge，再用 Instructions 限定識別碼邊界，遇到缺少或不一致資訊時要求釐清而非猜測；
-- 將結構化 inventory 匯入 Dataverse，並使用複製的 column logical names 設定唯讀 **Microsoft Dataverse > List rows** Tool `Get plant fixture inventory`；從 table picker 選取 table；若 UI 需要手動輸入，則貼上複製的 table set name；
+- 將結構化 inventory 匯入 Dataverse，只複製 **Filter rows** 與 **Sort By** 真正需要的 column logical names，以設定唯讀 **Microsoft Dataverse > List rows** Tool `Get plant fixture inventory`；從 table picker 選取 table；若 UI 需要手動輸入，則貼上複製的 table set name；
 - 先以固定 OData `Custom value` filter 驗證，再改成 `Fill with AI` 處理動態的 exact-slice query；
 - 上傳 `fixture-recommendation` Skill，透過 **Preview > Debug mode > activity trace** 驗證 activation、Tool inputs 與結果，包括必要識別碼缺少或不一致時要求釐清且不得呼叫 inventory Tool；
 - 測試 broad prompt，接著只 **Replace** Skill activation 的 `description:`，再重跑 broad 與 narrow prompts，確認 activation 改善且 Skill 邏輯未變。
@@ -135,25 +135,25 @@ Table 建立後，開啟 **Solutions** > **Lab Exercises**（或核准的 Soluti
 ### 任務 1.4 - 抄錄 Logical Name
 
 1. 開啟 **Solutions** > **Lab Exercises**（或 **Tables** > **Custom**）> `Plant Fixture Inventory`。
-2. 複製 Table 的 **set name**：在 Table hub 的 **Table properties** card 選 **Tools** > **Copy set name**。從 Solution 清單操作時，也可在該 Table 列選 **...** > **Advanced** > **Tools** > **Copy set name**。
-3. 在 **Schema** card 選 **Columns**。對每個匯入的 business column 選該列的 **...** > **Advanced** > **Tools** > **Copy logical name**，記錄完整的小寫值；也可用 **Name** 欄目視核對。
-4. 不要假設只會變更 `fab_` prefix。AI-assisted import 也可能改變欄名後綴，因此下表每一項都要以完整複製值取代，不可只換 prefix。
+2. 在 **Schema** card 選 **Columns**，再選上方的 **Custom columns** filter。此動作會隱藏 system columns，只留下匯入的 business columns。
+3. Power Apps 一次只能複製一個欄位名稱；`Ctrl+A` 無法批次複製此 grid，過長的 **Name** 也可能在畫面上縮短成 `...`。本 Lab 只要複製以下三個 Logical Names：
 
-| Display name | Logical name | OData／JSON 使用 |
-|---|---|---|
-| `EquipmentID` | `<prefix>_equipmentid` | 小寫 logical name |
-| `EquipmentName` | `<prefix>_equipmentname` | 小寫 logical name |
-| `EquipmentType` | `<prefix>_equipmenttype` | 小寫 logical name |
-| `PlantCode` | `<prefix>_plantcode` | 小寫 logical name |
-| `LineCode` | `<prefix>_linecode` | 小寫 logical name |
-| `Location` | `<prefix>_location` | 小寫 logical name |
-| `UnitsAvailable` | `<prefix>_unitsavailable` | 小寫 logical name |
-| `QualityApprovalRequired` | `<prefix>_qualityapprovalrequired` | 小寫 logical name |
-| `SafetyApprovalRequired` | `<prefix>_safetyapprovalrequired` | 小寫 logical name |
-| `AccessibilityNotes` | `<prefix>_accessibilitynotes` | 小寫 logical name |
-| `SafetyNotes` | `<prefix>_safetynotes` | 小寫 logical name |
+   - 依 **Display name** 找到目標列。
+   - 選該 Display name 右側列的 **...** 選單。
+   - 選 **Advanced** > **Tools** > **Copy logical name**。
+   - 把完整小寫值立即貼到記事本等暫存區，並標示對應 Display name。
+   - 對表中的其他列重複此操作。
 
-之後在 **Filter rows**、**Select columns**、**Sort By** 使用完整 copied values，不可縮成 `linecode` 等裸名稱。
+   | Display name | 複製的 Logical Name 用途 |
+   |---|---|
+   | `EquipmentID` | **Sort By** |
+   | `PlantCode` | **Filter rows** |
+   | `LineCode` | **Filter rows** |
+
+4. 練習 3 的每個中括號 placeholder 都要替換成整段 copied value；不可縮成 display name，也不可只替換 prefix。AI-assisted import 可能同時改變名稱主體或後綴，例如 `EquipmentID` 可能變成 `cr644_equipmentid1`、`Location` 可能變成 `cr644_locationdescription`。
+5. 本 Lab 不需要複製其餘 business columns；Tool 會省略選填的 **Select columns** input。若 **Table name** picker 不能直接選取、必須手填 Table string，才從 Table hub 的 **Table properties** card > **Tools** > **Copy set name** 複製 Table 的 **set name**（Solution Table 列的替代路徑：**...** > **Advanced** > **Tools** > **Copy set name**）。
+
+在此已填入資料的 Lab table 中，任務 1.3 開過的 **API link to table data** JSON 分頁（`?$count=true&$top=1`）可快速目視核對已匯入資料的 JSON property keys；它不是 production Table 的完整 metadata 清單，精確值仍以本節 **Copy logical name** 步驟為準。
 
 ## 練習 2 - 加入 Knowledge 與累積 Instructions
 
@@ -215,32 +215,20 @@ Table 建立後，開啟 **Solutions** > **Lab Exercises**（或核准的 Soluti
 | 欄位 | 值 |
 |---|---|
 | Row count | `50` |
-| Select columns | 所有 business columns 的 copied logical names |
-| Sort By | `<prefix>_equipmentid asc` |
+| Select columns | 不要加入此選填 input。若已存在，先移除；不要保持在 **Dynamically fill with AI**。若 UI 強制保留該列，改用 **Custom value** 並留空，同時確認實際 request 沒有 `$select`。 |
+| Sort By | `[複製的 EQUIPMENTID LOGICAL NAME] asc` |
 | Permissions | **Always allow** |
 | When this tool may be used | Agent may use this tool at any time |
 | After running | Write the response with generative AI |
 
-若 prefix 是 `fab_`，**Select columns**：
-
-```text
-fab_equipmentid,fab_equipmentname,fab_equipmenttype,fab_plantcode,fab_linecode,fab_location,fab_unitsavailable,fab_qualityapprovalrequired,fab_safetyapprovalrequired,fab_accessibilitynotes,fab_safetynotes
-```
-
-只使用實際抄錄值。`50` 大於最大 25-row station slice，避免截斷。
+整段取代 **Sort By** placeholder，貼上實際複製的 `EquipmentID` Logical Name；不要只假設 prefix 是 `fab_` 或後綴不會改。`50` 大於最大 25-row station slice，避免截斷。
 
 ### 任務 3.2 - Stage A：固定 Custom query
 
-先將 **Filter rows** 設為 **Custom value**：
+先將 **Filter rows** 設為 **Custom value**。貼上前，將兩個中括號 token 都取代為完整 copied Logical Name：
 
 ```odata
-<prefix>_plantcode eq 'TW-N1' and <prefix>_linecode eq 'N1-SMT-01'
-```
-
-例如 prefix 為 `fab_`：
-
-```odata
-fab_plantcode eq 'TW-N1' and fab_linecode eq 'N1-SMT-01'
+[複製的 PLANTCODE LOGICAL NAME] eq 'TW-N1' and [複製的 LINECODE LOGICAL NAME] eq 'N1-SMT-01'
 ```
 
 Tool description：
@@ -248,8 +236,8 @@ Tool description：
 ```text
 Read the approved Plant Fixture Inventory Dataverse table. The current custom
 filter proves the exact TW-N1 / N1-SMT-01 slice. Match PlantCode and fixture
-test station LineCode using copied logical names and return selected columns
-in EquipmentID order. This read does not reserve equipment.
+test station LineCode using copied logical names and return rows in EquipmentID
+order. This read does not reserve equipment.
 ```
 
 儲存後開啟新 **Preview**，啟用 **Debug mode**：
@@ -262,23 +250,24 @@ Show the available ESD grounding kit for the fixed TW-N1 / N1-SMT-01 inventory s
 
 ### 任務 3.3 - Stage B：改為 Fill with AI
 
-只將 **Filter rows** 改為 **Fill with AI**，field description：
+只將 **Filter rows** 改為 **Fill with AI**。貼到 field description 前，將每個中括號 token 都取代為完整 copied Logical Name：
 
 ```text
-Build one Dataverse OData $filter using copied PlantCode and LineCode logical
-names. Require an exact PlantCode and an exact 60-station fixture test station
-LineCode. Example: <prefix>_plantcode eq 'TW-C2' and
-<prefix>_linecode eq 'C2-AOI-01'. Never derive fixture LineCode from catalog
-PlantLineCode or L2-NET. If either identifier is missing, ask and make no call.
+Build one Dataverse OData $filter using [複製的 PLANTCODE LOGICAL NAME] and
+[複製的 LINECODE LOGICAL NAME]. Require an exact PlantCode and an exact 60-station
+fixture test station LineCode. Use:
+[複製的 PLANTCODE LOGICAL NAME] eq 'TW-C2' and [複製的 LINECODE LOGICAL NAME] eq 'C2-AOI-01'.
+Never derive fixture LineCode from catalog PlantLineCode or L2-NET. If either
+identifier is missing, ask and make no call.
 ```
 
-保留 Table name、`Row count = 50`、Select columns、Sort By，其餘 Tool 設定不動。新的 Tool description：
+保留 Table name、`Row count = 50`、Sort By 與其餘 Tool 設定不動，並再次確認未加入選填的 **Select columns**。新的 Tool description：
 
 ```text
 Read one exact PlantCode plus fixture test station LineCode slice from Plant
 Fixture Inventory. Reject missing identifiers. Never translate catalog
-TW-C2-L2-NET or L2-NET into C2-AOI-01. Use copied logical names, selected
-columns, 50-row limit, and EquipmentID ascending sort. This tool is read-only.
+TW-C2-L2-NET or L2-NET into C2-AOI-01. Use copied Logical Names, the 50-row
+limit, and EquipmentID ascending sort. This tool is read-only.
 ```
 
 若改用唯讀 wrapper Workflow：required inputs 必須是 `PlantCode` 與 `FixtureLineCode`，Workflow 需在 connector 前以 60 組核准 pair 驗證；發佈 wrapper 後，**停用或移除原直接 `List rows` Tool**，Skill 與後續 Capability use 只指向唯一保留 Tool。
@@ -289,7 +278,7 @@ columns, 50-row limit, and EquipmentID ascending sort. This tool is read-only.
 2. 上傳 `fixture-recommendation-skill.zip`。
 3. 確認名稱 `fixture-recommendation`。
 
-此 ZIP 中的 `SKILL.md` 逐字為：
+此 ZIP 中的 `SKILL.md` 逐字為下方內容。`<prefix>_...` 僅是 Skill 內的說明範例；`List rows` Tool 的實際設定仍以任務 1.4 複製的完整 Logical Names 為準。
 
 ```markdown
 ---
@@ -384,7 +373,7 @@ Released setup 指定現行 AOI fixture，需要 seated access 與 pending Quali
 | Table 為 1,500 rows | [ ] |
 | 20 catalog `PlantLineCode` 與 fixture station 完全分離 | [ ] |
 | OData 使用 copied logical name，不猜 display name | [ ] |
-| Tool 使用 `List rows`、Row count 50、Select columns、EquipmentID asc | [ ] |
+| Tool 使用 `List rows`、Row count 50、EquipmentID asc，且未加入選填的 `Select columns` | [ ] |
 | 先跑固定 Custom query，再改為 Fill with AI | [ ] |
 | 兩個 slice 都通過 **Preview > Debug mode > activity trace** 檢查 | [ ] |
 | `TW-C2-L2-NET`／`L2-NET` 絕不推成 `C2-AOI-01` | [ ] |
