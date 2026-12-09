@@ -13,7 +13,7 @@ lang: en
 **Tailwind Traders** is a health and beauty retailer with physical stores and an online shop. During **Mega Sale Week (December 1–7)**, Store Operations needs consistent answers about discounts, displays, stock, and issue handling. HR checks leave requests against the **November 28–December 7** restriction window and the applicable rules in the HR guide.
 
 > [!NOTE]
-> The three localized `Employee-Leave-and-Benefits-Guide.pdf` files are course-owned employee handbooks generated deterministically by `scripts/generate_pl7008_assets.py`. The remaining localized Retail operating files—`Mega-Sale-Playbook.pdf`, `Store-Execution-Guide.docx`, and `Mega-Sale-FAQ.docx`—are adapted from [Kristen Chan (`kristenchan/Agent-Retail`)](https://github.com/kristenchan/Agent-Retail) **Microsoft Copilot Studio (Session 2)** at commit [`8ff3780634b7e776f39360eb6f8904806a47b842`](https://github.com/kristenchan/Agent-Retail/commit/8ff3780634b7e776f39360eb6f8904806a47b842). Session 1 (Microsoft 365 Copilot Agent Builder) is not part of these labs.
+> The localized `Employee-Leave-and-Benefits-Guide.pdf` and `Mega-Sale-Playbook.pdf` files are course-maintained documents generated deterministically by `scripts/generate_pl7008_assets.py`. The Playbook's source policy and the remaining `Store-Execution-Guide.docx` and `Mega-Sale-FAQ.docx` files are adapted from [Kristen Chan (`kristenchan/Agent-Retail`)](https://github.com/kristenchan/Agent-Retail) **Microsoft Copilot Studio (Session 2)** at commit [`8ff3780634b7e776f39360eb6f8904806a47b842`](https://github.com/kristenchan/Agent-Retail/commit/8ff3780634b7e776f39360eb6f8904806a47b842). Session 1 (Microsoft 365 Copilot Agent Builder) is not part of these labs.
 
 ## Choose a track
 

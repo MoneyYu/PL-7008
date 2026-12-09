@@ -992,6 +992,20 @@ Assert-True 'DEMO-FILE: every .pdf starts with %PDF-' {
     }
     $bad.Count -eq 0
 } 'PDF signature check failed'
+Assert-True 'DEMO-FILE: IT policy PDFs contain 8-10 pages' {
+    $bad = @()
+    foreach ($name in @('IT政策_密碼規範.pdf', 'IT政策_設備使用規則.pdf')) {
+        $path = Join-Path $demoDir $name
+        if (-not (Test-Path $path)) {
+            $bad += "$name missing"
+            continue
+        }
+        $ascii = [System.Text.Encoding]::ASCII.GetString([System.IO.File]::ReadAllBytes($path))
+        $pages = [System.Text.RegularExpressions.Regex]::Matches($ascii, '/Type\s*/Page\b').Count
+        if ($pages -lt 8 -or $pages -gt 10) { $bad += "$name=$pages" }
+    }
+    $bad.Count -eq 0
+} 'Every IT policy PDF must be an 8-10 page knowledge document'
 Assert-True 'DEMO-FILE: every .docx starts with the ZIP magic PK' {
     $bad = @()
     foreach ($f in (Get-ChildItem $demoDir -File -Filter '*.docx')) {

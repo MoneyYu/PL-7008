@@ -45,14 +45,15 @@ main-agent sequence。
 
 Retail 的三語系 `Employee-Leave-and-Benefits-Guide.pdf` 是本課程自行維護的完整員工手冊，由 [`scripts/generate_pl7008_assets.py`](scripts/generate_pl7008_assets.py) 搭配 `scripts/handbook_retail.py` 及共用 PDF 引擎確定性產生。
 
-其餘三種 Retail 營運文件改編自 Kristen Chan 的 [Agent-Retail](https://github.com/kristenchan/Agent-Retail) Microsoft Copilot Studio Session 2，固定來源為 commit [`8ff3780634b7e776f39360eb6f8904806a47b842`](https://github.com/kristenchan/Agent-Retail/commit/8ff3780634b7e776f39360eb6f8904806a47b842)：
+Retail 的三語系 `Mega-Sale-Playbook.pdf` 是本課程維護並由 [`scripts/generate_pl7008_assets.py`](scripts/generate_pl7008_assets.py) 搭配 `scripts/playbook_retail.py` 確定性產生的完整營運手冊。其政策與內容擴充自 Kristen Chan 的 [Agent-Retail](https://github.com/kristenchan/Agent-Retail) Microsoft Copilot Studio Session 2，固定來源為 commit [`8ff3780634b7e776f39360eb6f8904806a47b842`](https://github.com/kristenchan/Agent-Retail/commit/8ff3780634b7e776f39360eb6f8904806a47b842)。
 
-- `Mega-Sale-Playbook.pdf`
+其餘兩種 Retail 營運文件仍由同一個固定 commit 改編：
+
 - `Store-Execution-Guide.docx`
 - `Mega-Sale-FAQ.docx`
 - 每個檔案各有 `en`、`zh-tw`、`zh-cn` 三種語言版本
 
-上述 9 份營運檔案維持在 `docs/retail/assets/`；`Employee-Leave-and-Benefits-Guide.pdf` 不使用上游逐位元授權 manifest，改由本 repository 的 generator、`--check-structure` 與 `--verify` 檢查管理。`Agent-Retail` Session 1 不在本 repository 的 Custom Labs 範圍內。
+上述 6 份 DOCX 檔案維持在 `docs/retail/assets/`。`Employee-Leave-and-Benefits-Guide.pdf` 與 `Mega-Sale-Playbook.pdf` 不使用上游逐位元授權 manifest，改由本 repository 的 generator、`--check-structure` 與 `--verify` 檢查管理。`Agent-Retail` Session 1 不在本 repository 的 Custom Labs 範圍內。
 
 ## 五階段漸進式 Custom Lab 結構
 
