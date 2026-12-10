@@ -10,7 +10,7 @@ import re
 import shutil
 import sys
 import tempfile
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
@@ -81,6 +81,29 @@ BUSINESS_UNITS = {
     },
 }
 LOCALES = ("en", "zh-tw", "zh-cn")
+SITE_CSS_VERSION = "20261210-1"
+DATAVERSE_IMPORT_PATH_TABLES = {
+    "retail/copilot-02-knowledge-tools-skills": "Store Equipment Inventory",
+    "retail/standard-03-manage-knowledge": "Mega Sale Product Catalog",
+    "electronics-manufacturing/copilot-02-knowledge-tools-skills": "Plant Fixture Inventory",
+    "electronics-manufacturing/standard-03-manage-knowledge": "FATP Line Catalog",
+    "automotive-manufacturing/copilot-02-knowledge-tools-skills": "Plant Tooling Inventory",
+    "automotive-manufacturing/standard-03-manage-knowledge": "EV Program Parts Catalog",
+}
+DATAVERSE_IMPORT_MARKDOWN_TABLES = {
+    f"{base}/{locale}/index.md": table
+    for base, table in DATAVERSE_IMPORT_PATH_TABLES.items()
+    for locale in LOCALES
+}
+DATAVERSE_IMPORT_HTML_TABLES = {
+    source.removesuffix("index.md") + "index.html": table
+    for source, table in DATAVERSE_IMPORT_MARKDOWN_TABLES.items()
+}
+DATAVERSE_FALLBACK_SUMMARIES = {
+    "en": "Alternative import paths (use only if the Data workspace path is unavailable)",
+    "zh-tw": "備用匯入方式（僅當 Data workspace 入口不同或無法選既有 Primary column 時展開，擇一使用）",
+    "zh-cn": "备用导入方式（仅当 Data workspace 入口不同或无法选择现有 Primary column 时展开，择一使用）",
+}
 PUBLIC_WEBSITE_COPY_BLOCKS = {
     ("retail", "standard-01-create-agents"): (
         "https://www.gov.uk/consumer-protection-rights",
@@ -822,6 +845,165 @@ def verify_file_link_enhancer(docs_dir: Path) -> None:
         )
 
 
+DATAVERSE_COUNT_QUERY = "?$count=true&$top=1"
+DATAVERSE_COUNT_RESULT = '"@odata.count": 1500'
+
+
+def has_exact_dataverse_count_pair(text: str) -> bool:
+    token_boundary = r"(?![A-Za-z0-9_-]|\.[A-Za-z0-9])"
+    query = re.search(
+        rf"\?\$count=true&\$top=1{token_boundary}",
+        text,
+    )
+    result = re.search(
+        rf'"@odata\.count"\s*:\s*1500{token_boundary}',
+        text,
+    )
+    return query is not None and result is not None
+
+
+def verify_dataverse_import_source(
+    relative: str,
+    source: str,
+    table: str,
+) -> None:
+    locale = next(locale for locale in LOCALES if f"/{locale}/" in relative)
+    details_matches = tuple(re.finditer(r"(?m)^<details>$", source))
+    require(
+        len(details_matches) == 1,
+        f"{relative}: expected exactly one un-attributed <details> block",
+    )
+    require(
+        len(re.findall(r"(?m)^<details(?:\s|>)", source)) == 1,
+        f"{relative}: unexpected additional or attributed <details> element",
+    )
+    details_start = details_matches[0].start()
+    close_matches = tuple(re.finditer(r"(?m)^</details>$", source))
+    require(len(close_matches) == 1, f"{relative}: missing or duplicate </details>")
+    details_end = close_matches[0].end()
+    require(details_start < details_end, f"{relative}: malformed <details> ordering")
+    primary = source[:details_start]
+    fallback = source[details_start:details_end]
+    post_import = source[details_end:]
+    next_exercise = re.search(r"(?m)^##\s+", post_import)
+    post_acceptance = (
+        post_import[: next_exercise.start()]
+        if next_exercise is not None
+        else post_import
+    )
+    post_leadin = post_acceptance.lstrip().split("\n\n", 1)[0]
+
+    summary = DATAVERSE_FALLBACK_SUMMARIES[locale]
+    require(
+        fallback.count(f"<summary>{summary}</summary>") == 1,
+        f"{relative}: fallback summary must use the exact localized text",
+    )
+    require(
+        fallback.count('<div markdown="1">') == 1,
+        f"{relative}: fallback must parse Markdown through one <div markdown=\"1\">",
+    )
+    require(
+        "<details open" not in source and "<details open=" not in source,
+        f"{relative}: fallback <details> must be collapsed by default",
+    )
+    require(
+        re.search(
+            r"(?m)^Complete only this primary \*\*Data workspace\*\*|"
+            r"^本 Lab 只需完成這個主要 \*\*Data workspace\*\*|"
+            r"^本实验只需完成这个主要 \*\*Data workspace\*\*",
+            primary,
+        ),
+        f"{relative}: primary Data workspace path needs explicit one-method guidance",
+    )
+    primary_list_items = re.findall(
+        r"(?m)^\d+[.)][ \t]+[^\n]+$",
+        primary,
+    )
+    primary_import_steps = [
+        item
+        for item in primary_list_items
+        if "Create with Excel or .CSV file" in item
+        or "Import an Excel file or .CSV" in item
+    ]
+    require(
+        len(primary_import_steps) == 1,
+        f"{relative}: expected exactly one primary Data workspace ordered-list entry; "
+        f"found {len(primary_import_steps)}",
+    )
+    require(
+        all(marker in primary_import_steps[0] for marker in (
+            "Create with Excel or .CSV file",
+            "Import an Excel file or .CSV",
+        )),
+        f"{relative}: canonical primary Data workspace entry must show both supported labels",
+    )
+    require("Save and exit" in primary, f"{relative}: primary path is missing Save and exit")
+    table_fence = re.compile(
+        rf"(?m)^[ \t]*```text\n[ \t]*{re.escape(table)}\n[ \t]*```[ \t]*$"
+    )
+    require(
+        len(tuple(table_fence.finditer(primary))) == 1,
+        f"{relative}: exact table Display name copy fence must appear once in the primary path",
+    )
+    for action in ("Create with external data", "> **Import data** >"):
+        require(action not in primary, f"{relative}: fallback action leaked into the primary path: {action}")
+        require(action not in post_import, f"{relative}: fallback action leaked after </details>: {action}")
+        require(action in fallback, f"{relative}: fallback action is missing from <details>: {action}")
+    for marker in (
+        "File (Excel, .CSV)",
+        "Power Query",
+        "Text/CSV",
+        "Load to new table",
+        "Unique primary name column",
+    ):
+        require(marker in fallback, f"{relative}: <details> is missing {marker}")
+    power_query_lines = re.findall(
+        r"(?m)^(?:\d+[.)][ \t]+)?(?:Select|選|选择)[^\n]*"
+        r"\*\*Tables\*\*[^\n]*>[^\n]*\*\*Import data\*\*[^\n]*$",
+        fallback,
+    )
+    require(
+        len(power_query_lines) == 1,
+        f"{relative}: Power Query actions must be in one top-level paragraph or ordered-list item",
+    )
+    for marker in ("Solutions", "Lab Exercises"):
+        require(
+            marker in post_leadin,
+            f"{relative}: post-import acceptance lead-in is missing {marker}",
+        )
+    for marker in (DATAVERSE_COUNT_QUERY, "1,500", DATAVERSE_COUNT_RESULT):
+        require(
+            marker in post_acceptance,
+            f"{relative}: post-import acceptance is missing {marker}",
+        )
+    require(
+        any(
+            has_exact_dataverse_count_pair(line)
+            for line in post_acceptance.splitlines()
+        ),
+        f"{relative}: post-import acceptance must pair the exact count query with \"@odata.count\": 1500 on one line",
+    )
+    if locale != "en":
+        require(
+            "### Main import path" not in source,
+            f"{relative}: Main import path heading is not localized",
+        )
+
+
+def verify_dataverse_import_sources(docs_dir: Path) -> None:
+    require(
+        len(DATAVERSE_IMPORT_MARKDOWN_TABLES) == 18,
+        "internal Dataverse import contract is not 18 pages",
+    )
+    for relative, table in sorted(DATAVERSE_IMPORT_MARKDOWN_TABLES.items()):
+        path = docs_dir / relative
+        verify_dataverse_import_source(
+            relative,
+            path.read_text(encoding="utf-8"),
+            table,
+        )
+
+
 def verify_source(docs_dir: Path) -> None:
     require(len(EXPECTED_MARKDOWN_FILES) == 132, "internal page inventory is not 132 files")
     require(len(EXPECTED_STATIC_FILES) == 84, "internal static asset inventory is not 84 files")
@@ -834,10 +1016,26 @@ def verify_source(docs_dir: Path) -> None:
     verify_config(docs_dir)
     layout = (docs_dir / "_layouts" / "default.html").read_text(encoding="utf-8")
     site_script = (docs_dir / "assets" / "site.js").read_text(encoding="utf-8")
+    site_styles = (docs_dir / "assets" / "site.css").read_text(encoding="utf-8")
+    require(
+        f"/assets/site.css?v={SITE_CSS_VERSION}" in layout,
+        f"_layouts/default.html must load assets/site.css?v={SITE_CSS_VERSION}",
+    )
+    for selector in (
+        ".markdown-body details",
+        ".markdown-body details > summary",
+        ".markdown-body details > summary:focus-visible",
+        ".markdown-body details > div",
+    ):
+        require(
+            selector in site_styles,
+            f"assets/site.css is missing details disclosure selector: {selector}",
+        )
     require(
         "/assets/site.js" in layout and "defer" in layout,
         "_layouts/default.html must load the deferred assets/site.js Copy-button script",
     )
+    verify_dataverse_import_sources(docs_dir)
     require(
         'querySelectorAll(".markdown-body pre")' in site_script,
         "assets/site.js is missing the .markdown-body pre Copy-button selector",
@@ -1203,6 +1401,35 @@ class CopyablePreBlock:
     ordered_list_item_text_before: str
     prose_before: str
     ordering_prose_before: str
+    inside_details: bool
+    document_offset: int
+
+
+@dataclass(frozen=True)
+class RenderedParagraph:
+    text: str
+    inside_ordered_list: bool
+    start_offset: int
+    end_offset: int
+
+
+@dataclass(frozen=True)
+class DetailsParagraph:
+    text: str
+    inside_ordered_list: bool
+
+
+@dataclass(frozen=True)
+class DetailsBlock:
+    has_open_attribute: bool
+    summary_count: int
+    direct_summary_count: int
+    summary_text: str
+    visible_text: str
+    start_offset: int
+    end_offset: int
+    ordered_list_ids: tuple[int, ...]
+    paragraphs: tuple[DetailsParagraph, ...]
 
 
 @dataclass(frozen=True)
@@ -1211,6 +1438,18 @@ class ScriptReference:
     deferred: bool
     nomodule: bool
     script_type: str
+
+
+@dataclass
+class ActiveDetails:
+    has_open_attribute: bool
+    start_offset: int
+    summary_count: int = 0
+    direct_summary_count: int = 0
+    summary_parts: list[str] = field(default_factory=list)
+    visible_parts: list[str] = field(default_factory=list)
+    ordered_list_ids: list[int] = field(default_factory=list)
+    paragraphs: list[DetailsParagraph] = field(default_factory=list)
 
 
 class PageParser(HTMLParser):
@@ -1288,9 +1527,20 @@ class PageParser(HTMLParser):
         self.has_base = False
         self.div_stack: list[bool] = []
         self.copyable_pre_blocks: list[CopyablePreBlock] = []
+        self.details_blocks: list[DetailsBlock] = []
+        self.rendered_markdown_attributes = 0
+        self.visible_text_parts: list[str] = []
+        self._visible_text_length = 0
+        self._active_details: ActiveDetails | None = None
+        self._summary_depth = 0
+        self._paragraph_parts: list[str] | None = None
+        self._paragraph_start_offset = 0
+        self._paragraph_inside_ordered_list = False
         self.ordered_list_text: dict[int, list[str]] = {}
         self.ordered_list_item_text: dict[tuple[int, int], list[str]] = {}
+        self.ordered_list_item_start_offsets: dict[tuple[int, int], int] = {}
         self.ordered_list_is_top_level: dict[int, bool] = {}
+        self.paragraph_blocks: list[RenderedParagraph] = []
         self.ordered_list_direct_items: dict[int, list[str]] = {}
         self.ordered_list_item_all_prose: dict[int, list[str]] = {}
         self.ordered_list_all_prose: dict[int, list[str]] = {}
@@ -1300,6 +1550,8 @@ class PageParser(HTMLParser):
         self._next_ordered_list_id = 1
         self._heading_level: int | None = None
         self._heading_parts: list[str] = []
+        self._heading_start_offset = 0
+        self.h2_heading_starts: list[int] = []
         self.section = ""
         self.subsection = ""
         self._visibility_stack: list[bool] = []
@@ -1316,12 +1568,50 @@ class PageParser(HTMLParser):
         self._copyable_pre_ordered_list_item_text_before = ""
         self._copyable_pre_prose_before = ""
         self._copyable_pre_ordering_prose_before = ""
+        self._copyable_pre_inside_details = False
+        self._copyable_pre_document_offset = 0
         self._copyable_code: list[str] | None = None
         self._copyable_code_visible = False
         self._copyable_context: list[str] = []
 
     def _element_is_hidden(self) -> bool:
         return bool(self._visibility_stack and self._visibility_stack[-1])
+
+    def _finish_details_block(self) -> None:
+        require(self._active_details is not None, "</details> has no active <details>")
+        active = self._active_details
+        self.details_blocks.append(
+            DetailsBlock(
+                active.has_open_attribute,
+                active.summary_count,
+                active.direct_summary_count,
+                "".join(active.summary_parts).strip(),
+                "".join(active.visible_parts),
+                active.start_offset,
+                self._visible_text_length,
+                tuple(active.ordered_list_ids),
+                tuple(active.paragraphs),
+            )
+        )
+        self._active_details = None
+        self._summary_depth = 0
+
+    def _finish_paragraph(self) -> None:
+        if self._paragraph_parts is None:
+            return
+        text = "".join(self._paragraph_parts).strip()
+        paragraph = RenderedParagraph(
+            text,
+            self._paragraph_inside_ordered_list,
+            self._paragraph_start_offset,
+            self._visible_text_length,
+        )
+        self.paragraph_blocks.append(paragraph)
+        if self._active_details is not None:
+            self._active_details.paragraphs.append(
+                DetailsParagraph(text, self._paragraph_inside_ordered_list)
+            )
+        self._paragraph_parts = None
 
     def _current_ordered_list_item(self) -> tuple[int, int] | None:
         if (
@@ -1370,6 +1660,10 @@ class PageParser(HTMLParser):
         ):
             return
         closing = self._open_tag_stack[li_index:]
+        require(
+            "details" not in closing,
+            "unclosed <details> cannot be implicitly closed before a sibling list item",
+        )
         for tag in reversed(closing):
             self._open_tag_stack.pop()
             self._visibility_stack.pop()
@@ -1399,7 +1693,14 @@ class PageParser(HTMLParser):
             for tag in self._open_tag_stack[p_index + 1:]
         ):
             return
-        for tag in reversed(self._open_tag_stack[p_index:]):
+        closing = self._open_tag_stack[p_index:]
+        if "p" in closing:
+            self._finish_paragraph()
+        for tag in reversed(closing):
+            if tag == "details":
+                raise VerificationError(
+                    "unclosed <details> cannot be implicitly closed by a paragraph boundary"
+                )
             self._open_tag_stack.pop()
             self._visibility_stack.pop()
             if tag == "pre":
@@ -1415,10 +1716,22 @@ class PageParser(HTMLParser):
             target = len(self._open_tag_stack) - 1 - self._open_tag_stack[::-1].index(tag)
         except ValueError as error:
             raise VerificationError(f"unmatched </{tag}> element") from error
-        for closing in reversed(self._open_tag_stack[target:]):
+        closing = self._open_tag_stack[target:]
+        if tag == "details":
+            require(
+                self._open_tag_stack[-1:] == ["details"],
+                "<details> has an unclosed child before </details>",
+            )
+        elif "details" in closing:
+            raise VerificationError(
+                f"unclosed <details> cannot be closed implicitly by </{tag}>"
+            )
+        for closing_tag in reversed(closing):
+            if closing_tag == "p":
+                self._finish_paragraph()
             self._open_tag_stack.pop()
             self._visibility_stack.pop()
-            if closing == "div":
+            if closing_tag == "div":
                 require(bool(self.div_stack), "unmatched </div> element")
                 require(
                     bool(self._language_text_div_stack),
@@ -1426,27 +1739,27 @@ class PageParser(HTMLParser):
                 )
                 self.div_stack.pop()
                 self._language_text_div_stack.pop()
-            elif closing == "li" and self._list_item_stack:
+            elif closing_tag == "li" and self._list_item_stack:
                 self._append_ordered_item_boundaries()
                 self._list_item_stack.pop()
-            elif closing in {"ol", "ul"} and self._list_stack:
+            elif closing_tag in {"ol", "ul"} and self._list_stack:
                 self._list_stack.pop()
-            elif closing == "pre":
+            elif closing_tag == "pre":
                 require(self._pre_depth > 0, "unmatched </pre> element")
                 self._pre_depth -= 1
-            elif closing in self.NON_RENDERED_TEXT_TAGS:
+            elif closing_tag in self.NON_RENDERED_TEXT_TAGS:
                 require(
                     self._non_rendered_text_depth > 0,
-                    f"unmatched </{closing}> element",
+                    f"unmatched </{closing_tag}> element",
                 )
                 self._non_rendered_text_depth -= 1
-            if closing == "head":
+            if closing_tag == "head":
                 require(self.head_depth > 0, "unmatched </head> element")
                 self.head_depth -= 1
-            elif closing == "header":
+            elif closing_tag == "header":
                 require(self.site_header_stack, "unmatched </header> element")
                 self.site_header_stack.pop()
-            elif closing == "title":
+            elif closing_tag == "title":
                 self.in_title = False
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
@@ -1468,14 +1781,41 @@ class PageParser(HTMLParser):
         values = {key.casefold(): value or "" for key, value in attrs}
         attribute_names = {key.casefold() for key, _ in attrs}
         classes = values.get("class", "").split()
+        if "markdown" in attribute_names:
+            self.rendered_markdown_attributes += 1
+        if name == "details":
+            require(
+                self._active_details is None,
+                "nested <details> elements are not supported",
+            )
+            self._active_details = ActiveDetails(
+                "open" in attribute_names,
+                self._visible_text_length,
+            )
+        if name == "summary" and self._active_details is not None:
+            self._active_details.summary_count += 1
+            if self._open_tag_stack and self._open_tag_stack[-1] == "details":
+                self._active_details.direct_summary_count += 1
+            self._summary_depth += 1
         if name in {"h1", "h2", "h3"}:
             require(self._heading_level is None, "nested heading elements are not supported")
             self._heading_level = int(name[1])
             self._heading_parts = []
+            self._heading_start_offset = self._visible_text_length
         if name == "li":
             self._close_implicit_li_before_sibling()
         if name in self.P_IMPLICIT_CLOSE_TAGS:
             self._close_implicit_p_before_sibling()
+        if name == "p":
+            require(
+                self._paragraph_parts is None,
+                "nested <p> elements are not supported",
+            )
+            self._paragraph_parts = []
+            self._paragraph_start_offset = self._visible_text_length
+            self._paragraph_inside_ordered_list = any(
+                list_name == "ol" for list_name, _ in self._list_stack
+            )
         hidden = self._element_is_hidden() or "hidden" in attribute_names
         if name not in self.VOID_TAGS:
             self._visibility_stack.append(hidden)
@@ -1500,6 +1840,8 @@ class PageParser(HTMLParser):
                 self.ordered_list_item_all_prose[list_id] = [""]
                 self.ordered_list_all_prose[list_id] = []
                 self._next_ordered_list_id += 1
+                if self._active_details is not None:
+                    self._active_details.ordered_list_ids.append(list_id)
             self._list_stack.append((name, list_id))
         elif name == "li":
             list_id = self._list_stack[-1][1] if self._list_stack else None
@@ -1517,6 +1859,9 @@ class PageParser(HTMLParser):
                 self._ordered_list_items[list_id] += 1
                 item = self._ordered_list_items[list_id]
                 self.ordered_list_item_text[(list_id, item)] = []
+                self.ordered_list_item_start_offsets[(list_id, item)] = (
+                    self._visible_text_length
+                )
                 self.ordered_list_direct_items[list_id].append("")
                 self.ordered_list_item_all_prose[list_id].append("")
             self._list_item_stack.append((list_id, item))
@@ -1527,6 +1872,8 @@ class PageParser(HTMLParser):
         ):
             self._copyable_pre_codes = []
             self._copyable_pre_visible = not self._element_is_hidden()
+            self._copyable_pre_inside_details = self._active_details is not None
+            self._copyable_pre_document_offset = self._visible_text_length
             ordered_item = self._current_ordered_list_item()
             inside_ordered_list_item = ordered_item is not None
             self._copyable_pre_ordered_list_id = (
@@ -1718,6 +2065,8 @@ class PageParser(HTMLParser):
                     self._copyable_pre_ordered_list_item_text_before,
                     self._copyable_pre_prose_before,
                     self._copyable_pre_ordering_prose_before,
+                    self._copyable_pre_inside_details,
+                    self._copyable_pre_document_offset,
                 )
             )
             self._copyable_pre_codes = None
@@ -1728,6 +2077,12 @@ class PageParser(HTMLParser):
             self._copyable_pre_ordered_list_item_text_before = ""
             self._copyable_pre_prose_before = ""
             self._copyable_pre_ordering_prose_before = ""
+            self._copyable_pre_inside_details = False
+            self._copyable_pre_document_offset = 0
+        if name == "summary" and self._summary_depth > 0:
+            self._summary_depth -= 1
+        if name == "details":
+            self._finish_details_block()
         if name in {"h1", "h2", "h3"} and self._heading_level is not None:
             heading = "".join(self._heading_parts).strip()
             if self._heading_level == 1:
@@ -1736,6 +2091,7 @@ class PageParser(HTMLParser):
             elif self._heading_level == 2:
                 self.section = heading
                 self.subsection = ""
+                self.h2_heading_starts.append(self._heading_start_offset)
             else:
                 self.subsection = heading
             self._heading_level = None
@@ -1755,6 +2111,14 @@ class PageParser(HTMLParser):
             or self._non_rendered_text_depth
         ):
             return
+        self.visible_text_parts.append(data)
+        self._visible_text_length += len(data)
+        if self._active_details is not None:
+            self._active_details.visible_parts.append(data)
+            if self._summary_depth > 0:
+                self._active_details.summary_parts.append(data)
+        if self._paragraph_parts is not None:
+            self._paragraph_parts.append(data)
         if self._list_stack and self._list_stack[-1][0] == "ol":
             list_id = self._list_stack[-1][1]
             require(list_id is not None, "ordered list is missing its owner id")
@@ -1790,6 +2154,13 @@ class PageParser(HTMLParser):
             self.ordered_list_direct_items[list_id][item_index] += data
         if self.in_title:
             self.title += data
+
+    def close(self) -> None:
+        super().close()
+        require(
+            self._active_details is None and "details" not in self._open_tag_stack,
+            "unclosed <details> element at end of document",
+        )
 
 
 def expected_language(relative_html: str) -> str:
@@ -1913,6 +2284,10 @@ def parse_html_pages(site_dir: Path) -> dict[str, ParsedPage]:
             f"{relative}: missing active <script id=\"theme-init\"> before assets/site.css",
         )
         require(bool(parser.stylesheets), f"{relative}: missing stylesheet link")
+        require(
+            f"{BASE_URL}/assets/site.css?v={SITE_CSS_VERSION}" in parser.stylesheets,
+            f"{relative}: missing {BASE_URL}/assets/site.css?v={SITE_CSS_VERSION}",
+        )
         stylesheet_paths = {
             internal_target(relative, href)[0]
             for href in parser.stylesheets
@@ -2404,6 +2779,246 @@ def verify_references(pages: dict[str, ParsedPage], site_files: frozenset[str]) 
     )
 
 
+def verify_dataverse_import_pages(pages: dict[str, ParsedPage]) -> None:
+    require(
+        len(DATAVERSE_IMPORT_HTML_TABLES) == 18,
+        "internal rendered Dataverse import contract is not 18 pages",
+    )
+    for relative, table in sorted(DATAVERSE_IMPORT_HTML_TABLES.items()):
+        page = pages[relative]
+        parser = page.parser
+        locale = next(
+            locale for locale in LOCALES if f"/{locale}/" in relative
+        )
+        require(
+            len(parser.details_blocks) == 1,
+            f"{relative}: expected exactly one rendered <details> block",
+        )
+        block = parser.details_blocks[0]
+        require(
+            not block.has_open_attribute,
+            f"{relative}: rendered <details> must not contain an open attribute",
+        )
+        require(
+            block.summary_count == 1 and block.direct_summary_count == 1,
+            f"{relative}: rendered <summary> must be a single direct child of <details>",
+        )
+        require(
+            block.summary_text == DATAVERSE_FALLBACK_SUMMARIES[locale],
+            f"{relative}: rendered fallback summary text differs from the localized contract",
+        )
+        require(
+            parser.rendered_markdown_attributes == 0,
+            f"{relative}: rendered HTML leaked a markdown parsing attribute",
+        )
+        require(
+            "**" not in block.visible_text
+            and "`" not in block.visible_text
+            and re.search(r"(?m)^\s*\d+[.)]\s", block.visible_text) is None,
+            f"{relative}: raw Markdown leaked inside the rendered <details> block",
+        )
+        text = "".join(parser.visible_text_parts)
+        require(
+            0 <= block.start_offset <= block.end_offset <= len(text),
+            f"{relative}: rendered <details> offsets are invalid",
+        )
+        before = text[: block.start_offset]
+        inside = text[block.start_offset : block.end_offset]
+        after_all = text[block.end_offset :]
+        acceptance_end = next(
+            (
+                offset
+                for offset in parser.h2_heading_starts
+                if offset > block.end_offset
+            ),
+            len(text),
+        )
+        acceptance = text[block.end_offset : acceptance_end]
+        for marker in (
+            "Create with Excel or .CSV file",
+            "Import an Excel file or .CSV",
+            "Save and exit",
+        ):
+            require(marker in before, f"{relative}: primary path is missing {marker}")
+        primary_import_lists = [
+            list_id
+            for list_id, prose_parts in parser.ordered_list_all_prose.items()
+            if list_id not in block.ordered_list_ids
+            and "Save and exit" in "".join(prose_parts)
+            and any(
+                marker in "".join(prose_parts)
+                for marker in (
+                    "Create with Excel or .CSV file",
+                    "Import an Excel file or .CSV",
+                )
+            )
+        ]
+        require(
+            len(primary_import_lists) == 1,
+            f"{relative}: expected exactly one primary Data workspace ordered list; "
+            f"found {len(primary_import_lists)}",
+        )
+        canonical_primary_text = "".join(
+            parser.ordered_list_all_prose[primary_import_lists[0]]
+        )
+        require(
+            all(
+                marker in canonical_primary_text
+                for marker in (
+                    "Create with Excel or .CSV file",
+                    "Import an Excel file or .CSV",
+                )
+            ),
+            f"{relative}: canonical primary Data workspace list must show both supported entry labels",
+        )
+        for marker in (
+            "Create with external data",
+            "Import data",
+            "Text/CSV",
+            "Load to new table",
+            "Unique primary name column",
+            "Power Query",
+        ):
+            require(marker in inside, f"{relative}: rendered fallback is missing {marker}")
+        for marker in ("Create with external data", "Import data"):
+            require(
+                marker not in before and marker not in after_all,
+                f"{relative}: fallback action leaked outside <details>: {marker}",
+            )
+        direct_lists = [
+            list_id
+            for list_id in block.ordered_list_ids
+            if "Create with external data"
+            in "".join(parser.ordered_list_all_prose[list_id])
+        ]
+        require(
+            len(direct_lists) == 1,
+            f"{relative}: Direct external-data fallback must be one structured ordered list",
+        )
+        power_query_lists = [
+            list_id
+            for list_id in block.ordered_list_ids
+            if all(
+                marker in "".join(parser.ordered_list_all_prose[list_id])
+                for marker in (
+                    "Import data",
+                    "Text/CSV",
+                    "Load to new table",
+                    "Unique primary name column",
+                )
+            )
+        ]
+        power_query_paragraphs = [
+            paragraph
+            for paragraph in block.paragraphs
+            if not paragraph.inside_ordered_list
+            and all(
+                marker in paragraph.text
+                for marker in (
+                    "Import data",
+                    "Text/CSV",
+                    "Load to new table",
+                    "Unique primary name column",
+                )
+            )
+        ]
+        require(
+            len(power_query_lists) + len(power_query_paragraphs) == 1,
+            f"{relative}: Power Query actions must be one structured paragraph or ordered list inside <details>",
+        )
+        count_acceptance_items = [
+            (list_id, item_index)
+            for list_id, item_parts in parser.ordered_list_item_all_prose.items()
+            if list_id not in block.ordered_list_ids
+            for item_index, item_text in enumerate(item_parts)
+            if has_exact_dataverse_count_pair(item_text)
+            and parser.ordered_list_item_start_offsets[(list_id, item_index)]
+            >= block.end_offset
+            and parser.ordered_list_item_start_offsets[(list_id, item_index)]
+            < acceptance_end
+        ]
+        count_acceptance_paragraphs = [
+            paragraph
+            for paragraph in parser.paragraph_blocks
+            if not paragraph.inside_ordered_list
+            and paragraph.start_offset >= block.end_offset
+            and paragraph.start_offset < acceptance_end
+            and has_exact_dataverse_count_pair(paragraph.text)
+        ]
+        require(
+            len(count_acceptance_items) + len(count_acceptance_paragraphs) == 1,
+            f"{relative}: post-import acceptance must pair the exact count query with \"@odata.count\": 1500 in one paragraph or ordered-list item",
+        )
+        for marker in (
+            "Solutions",
+            "Lab Exercises",
+            "?$count=true&$top=1",
+            "1,500",
+            '"@odata.count": 1500',
+        ):
+            require(
+                marker in acceptance,
+                f"{relative}: post-import acceptance must follow </details> before the next Exercise: {marker}",
+            )
+        require(
+            acceptance.index("Solutions") < acceptance.index("1,500"),
+            f"{relative}: Solutions must be confirmed before the row-count acceptance",
+        )
+        require(
+            acceptance.index("Lab Exercises") < acceptance.index("1,500"),
+            f"{relative}: Lab Exercises placement must be confirmed before the row-count acceptance",
+        )
+
+        display_blocks = [
+            copy_block
+            for copy_block in parser.copyable_pre_blocks
+            if any(
+                single_line_copy_payload(code.text) == table
+                for code in copy_block.codes
+            )
+        ]
+        primary_display_blocks = [
+            copy_block
+            for copy_block in display_blocks
+            if not copy_block.inside_details
+            and copy_block.document_offset < block.start_offset
+            and copy_block.ordered_list_id is not None
+            and copy_block.ordered_list_item is not None
+        ]
+        require(
+            len(primary_display_blocks) == 1,
+            f"{relative}: exact table Display name copy block must belong to one primary ordered-list item",
+        )
+        require(
+            not any(copy_block.inside_details for copy_block in display_blocks),
+            f"{relative}: table Display name copy block leaked into <details>",
+        )
+        primary_display = primary_display_blocks[0]
+        require(
+            len(primary_display.codes) == 1
+            and primary_display.pre_visible
+            and primary_display.codes[0].visible,
+            f"{relative}: table Display name copy block must expose one visible <code> element",
+        )
+        require(
+            "Display name" in primary_display.ordered_list_item_text_before,
+            f"{relative}: primary table copy block must follow Display name in its list item",
+        )
+        list_id = primary_display.ordered_list_id
+        require(
+            list_id is not None
+            and list_id == primary_import_lists[0]
+            and parser.ordered_list_is_top_level[list_id],
+            f"{relative}: table Display name copy block is not in the single top-level primary list",
+        )
+        primary_list_text = "".join(parser.ordered_list_all_prose[list_id])
+        for marker in ("Create with Excel or .CSV file", "Save and exit"):
+            require(
+                marker in primary_list_text,
+                f"{relative}: primary ordered list is missing {marker}",
+            )
+
+
 def verify_site(docs_dir: Path, site_dir: Path) -> None:
     verify_source(docs_dir)
     inventory = tree_inventory(site_dir)
@@ -2424,6 +3039,7 @@ def verify_site(docs_dir: Path, site_dir: Path) -> None:
         require(sha256(source) == sha256(output), f"_site static SHA-256 mismatch: {relative}")
 
     pages = parse_html_pages(site_dir)
+    verify_dataverse_import_pages(pages)
     verify_public_website_copy_blocks(pages)
     verify_refinement_copy_blocks(pages)
     verify_copyable_text_blocks(docs_dir, pages)
@@ -2470,11 +3086,68 @@ def fixture_site_js() -> str:
 def fixture_layout() -> str:
     return f"""<!doctype html>
 <html>
+<head>
+  <link rel="stylesheet" href="/PL-7008/assets/site.css?v={SITE_CSS_VERSION}">
+</head>
 <body>
   {{% comment %}}fixture layout{{% endcomment %}}
   <script defer src="/PL-7008/assets/site.js"></script>
 </body>
 </html>
+"""
+
+
+def fixture_site_css() -> str:
+    return f"""/* fixture CSS v={SITE_CSS_VERSION} */
+.markdown-body details {{ display: block; }}
+.markdown-body details > summary {{ cursor: pointer; }}
+.markdown-body details > summary:focus-visible {{ outline: auto; }}
+.markdown-body details[open] > summary {{ font-weight: 700; }}
+.markdown-body details > div {{ display: block; }}
+"""
+
+
+def dataverse_import_source_fixture(relative: str, table: str) -> str:
+    locale = next(locale for locale in LOCALES if f"/{locale}/" in relative)
+    summary = DATAVERSE_FALLBACK_SUMMARIES[locale]
+    guidance = {
+        "en": "Complete only this primary **Data workspace** path for the lab. Use an alternative only when necessary; do not run multiple import methods.",
+        "zh-tw": "本 Lab 只需完成這個主要 **Data workspace** 路徑。必要時才展開備用方式並擇一使用；不要重複匯入。",
+        "zh-cn": "本实验只需完成这个主要 **Data workspace** 路径。必要时才展开备用方式并择一使用；不要重复导入。",
+    }[locale]
+    return f"""## Exercise 1 - Import a Dataverse table
+
+{guidance}
+
+1. Open **Tables**, select **Create with Excel or .CSV file** or **Import an Excel file or .CSV**, and upload the supplied CSV.
+2. On the Data workspace canvas, open **Properties** and set **Display name** to:
+
+   ```text
+   {table}
+   ```
+
+3. Select **Save**, then **Save and exit** after choosing the existing **Primary column**.
+
+<details>
+<summary>{summary}</summary>
+<div markdown="1">
+
+**Direct external-data preview path**
+
+1. Select **Tables** > **+ New table** > **Create with external data** > **File (Excel, .CSV)**.
+2. Select **Create** only after confirming the existing **Primary column**.
+
+**Power Query fallback**
+
+Select **Tables** > **Import** > **Import data** > **Text/CSV**, choose **Load to new table**, select **Unique primary name column**, and publish.
+
+</div>
+</details>
+
+After creation, open **Solutions** > **Lab Exercises** and confirm the table is listed.
+
+1. Confirm exactly **1,500 rows**.
+2. Use `?$count=true&$top=1` and confirm `"@odata.count": 1500`.
 """
 
 
@@ -2485,6 +3158,7 @@ def fixture_page(
     downloads: Iterable[str] = (),
     *,
     copilot_public_website: bool = False,
+    dataverse_table: str | None = None,
 ) -> str:
     def copy_pre(payload: str) -> str:
         return (
@@ -2558,6 +3232,29 @@ def fixture_page(
                 f"<p>{escape(refinement.retest_introduction)}</p>\n"
                 f"{copy_pre(refinement.prompt)}"
             )
+    dataverse_fixture = ""
+    if dataverse_table is not None:
+        locale = "zh-tw" if lang == "zh-Hant" else "zh-cn" if lang == "zh-Hans" else "en"
+        dataverse_fixture = f"""  <h2>Dataverse import</h2>
+  <p>Complete only this primary Data workspace path for the lab.</p>
+  <ol>
+    <li>Open <strong>Tables</strong> and select <strong>Create with Excel or .CSV file</strong> or <strong>Import an Excel file or .CSV</strong>.</li>
+    <li>Set <strong>Display name</strong> to:
+      {copy_pre(dataverse_table)}
+    </li>
+    <li>Select <strong>Save</strong>, then <strong>Save and exit</strong>.</li>
+  </ol>
+  <details>
+    <summary>{escape(DATAVERSE_FALLBACK_SUMMARIES[locale])}</summary>
+    <div>
+      <p><strong>Direct external-data preview path</strong></p>
+      <ol><li>Select Tables &gt; New table &gt; <strong>Create with external data</strong> &gt; <strong>File (Excel, .CSV)</strong>.</li></ol>
+      <p><strong>Power Query fallback</strong></p>
+      <p>Select Tables &gt; Import &gt; <strong>Import data</strong> &gt; <strong>Text/CSV</strong>, choose <strong>Load to new table</strong>, select <strong>Unique primary name column</strong>, and publish.</p>
+    </div>
+  </details>
+  <p>After creation, open <strong>Solutions</strong> &gt; <strong>Lab Exercises</strong>.</p>
+  <ol><li>Use <code>?$count=true&amp;$top=1</code>, confirm exactly 1,500 rows, and confirm <code>"@odata.count": 1500</code>.</li></ol>"""
     links = "".join(
         f'      <a href="{BASE_URL}/{relative}">Download {Path(relative).name}</a>\n'
         for relative in downloads
@@ -2570,7 +3267,7 @@ def fixture_page(
   <link rel="canonical" href="{ORIGIN}{BASE_URL}/">
   <link rel="icon" href="{BASE_URL}/assets/favicon.svg" type="image/svg+xml">
   <script id="theme-init"></script>
-  <link rel="stylesheet" href="{BASE_URL}/assets/site.css?v=fixture">
+  <link rel="stylesheet" href="{BASE_URL}/assets/site.css?v={SITE_CSS_VERSION}">
 </head>
 <body>
   <header class="site-header"><a href="{BASE_URL}/">Home</a><button id="theme-toggle" type="button">Auto</button></header>
@@ -2580,6 +3277,7 @@ def fixture_page(
       <div class="nested-code"><span>Nested content</span></div>
 {copy_fixture}
 {refinement_fixture}
+{dataverse_fixture}
 {links}
     </div>
   </main>
@@ -2648,13 +3346,21 @@ defaults:
                 f"\n```text\n{refinement.instruction}\n```\n"
                 f"\n```text\n{refinement.prompt}\n```\n"
             )
+        dataverse_table = DATAVERSE_IMPORT_MARKDOWN_TABLES.get(relative)
+        if dataverse_table is not None:
+            copy_source += "\n" + dataverse_import_source_fixture(relative, dataverse_table)
         write_fixture_file(
             docs_dir / relative,
             f"---\nlayout: default\ntitle: Fixture\nlang: {lang}\n---\n\n# Fixture\n"
             f"{copy_source}",
         )
     for relative in EXPECTED_STATIC_FILES:
-        source = fixture_site_js() if relative == "assets/site.js" else f"fixture:{relative}\n"
+        if relative == "assets/site.js":
+            source = fixture_site_js()
+        elif relative == "assets/site.css":
+            source = fixture_site_css()
+        else:
+            source = f"fixture:{relative}\n"
         write_fixture_file(docs_dir / relative, source)
     for relative in EXPECTED_STATIC_FILES:
         destination = site_dir / relative
@@ -2676,6 +3382,7 @@ defaults:
                 refinement=expected_refinement_copy_blocks(relative),
                 downloads=downloads,
                 copilot_public_website="/copilot-01-policy-agent/" in relative,
+                dataverse_table=DATAVERSE_IMPORT_HTML_TABLES.get(relative),
             ),
         )
     return docs_dir, site_dir
@@ -2709,6 +3416,260 @@ def replace_in_file(path: Path, old: str, new: str) -> None:
     text = path.read_text(encoding="utf-8")
     require(old in text, f"self-test fixture text is missing: {old}")
     path.write_text(text.replace(old, new, 1), encoding="utf-8")
+
+
+def dataverse_import_self_tests() -> None:
+    target = "retail/copilot-02-knowledge-tools-skills/en/index.html"
+    table = DATAVERSE_IMPORT_HTML_TABLES[target]
+
+    def parse_page(relative: str, html: str) -> ParsedPage:
+        parser = PageParser()
+        parser.feed(html)
+        parser.close()
+        return ParsedPage(relative, parser)
+
+    def complete_pages() -> dict[str, ParsedPage]:
+        return {
+            relative: parse_page(
+                relative,
+                fixture_page(
+                    expected_language(relative),
+                    dataverse_table=expected_table,
+                ),
+            )
+            for relative, expected_table in DATAVERSE_IMPORT_HTML_TABLES.items()
+        }
+
+    pages = complete_pages()
+    verify_dataverse_import_pages(pages)
+    base_html = fixture_page("en", dataverse_table=table)
+    summary = DATAVERSE_FALLBACK_SUMMARIES["en"]
+    display_pre = (
+        '<div class="language-text highlighter-rouge">'
+        '<div class="highlight"><pre class="highlight">'
+        f"<code>{escape(table)}\n</code></pre></div></div>"
+    )
+
+    def verify_html(html: str) -> None:
+        mutated = complete_pages()
+        mutated[target] = parse_page(target, html)
+        verify_dataverse_import_pages(mutated)
+
+    power_query_ordered_html = base_html.replace(
+        "<p>Select Tables &gt; Import &gt; <strong>Import data</strong> &gt; <strong>Text/CSV</strong>, choose <strong>Load to new table</strong>, select <strong>Unique primary name column</strong>, and publish.</p>",
+        "<ol><li><p>Select Tables &gt; Import &gt; <strong>Import data</strong> &gt; <strong>Text/CSV</strong>, choose <strong>Load to new table</strong>, select <strong>Unique primary name column</strong>, and publish.</p></li></ol>",
+        1,
+    )
+    verify_html(power_query_ordered_html)
+    count_query_paragraph_html = base_html.replace(
+        "<ol><li>Use <code>?$count=true&amp;$top=1</code>, confirm exactly 1,500 rows, and confirm <code>\"@odata.count\": 1500</code>.</li></ol>",
+        "<p>Use <code>?$count=true&amp;$top=1</code>, confirm exactly 1,500 rows, and confirm <code>\"@odata.count\": 1500</code>.</p>",
+        1,
+    )
+    verify_html(count_query_paragraph_html)
+
+    invalid_html_fixtures = (
+        (
+            "duplicate primary import list",
+            base_html.replace(
+                "  <details>\n",
+                "  <ol><li>Select Create with Excel or .CSV file, then use Save and exit.</li></ol>\n  <details>\n",
+                1,
+            ),
+            "expected exactly one primary Data workspace ordered list",
+        ),
+        (
+            "open details",
+            base_html.replace("  <details>\n", "  <details open>\n", 1),
+            "must not contain an open attribute",
+        ),
+        (
+            "open=false details",
+            base_html.replace("  <details>\n", '  <details open="false">\n', 1),
+            "must not contain an open attribute",
+        ),
+        (
+            "indirect summary",
+            base_html.replace(
+                f"<summary>{escape(summary)}</summary>",
+                f"<p><summary>{escape(summary)}</summary></p>",
+                1,
+            ),
+            "single direct child",
+        ),
+        (
+            "leaked markdown attribute",
+            base_html.replace(
+                "<div>\n      <p><strong>Direct external-data preview path</strong></p>",
+                '<div markdown="1">\n      <p><strong>Direct external-data preview path</strong></p>',
+                1,
+            ),
+            "leaked a markdown parsing attribute",
+        ),
+        (
+            "raw Markdown in details",
+            base_html.replace(
+                "<p><strong>Power Query fallback</strong></p>",
+                "<p><strong>Power Query fallback</strong></p><p>**raw Markdown**</p>",
+                1,
+            ),
+            "raw Markdown leaked",
+        ),
+        (
+            "misplaced display copy block",
+            base_html.replace(display_pre, "<span>Wrong primary payload</span>", 1)
+            .replace(
+                "<p><strong>Direct external-data preview path</strong></p>",
+                f"{display_pre}<p><strong>Direct external-data preview path</strong></p>",
+                1,
+            )
+            .replace("</details>", f"</details>{display_pre}", 1),
+            "exact table Display name copy block must belong to one primary ordered-list item",
+        ),
+        (
+            "fallback action outside disclosure",
+            base_html.replace(
+                "  <details>\n",
+                "  <p>Create with external data</p>\n  <details>\n",
+                1,
+            ),
+            "fallback action leaked outside <details>",
+        ),
+        (
+            "missing Solutions acceptance",
+            base_html.replace("<strong>Solutions</strong>", "<strong>Review</strong>", 1),
+            "post-import acceptance must follow </details> before the next Exercise: Solutions",
+        ),
+        (
+            "missing count query",
+            base_html.replace(
+                "<code>?$count=true&amp;$top=1</code>",
+                "<code>?$top=1</code>",
+                1,
+            ),
+            "post-import acceptance must pair the exact count query with \"@odata.count\": 1500 in one paragraph or ordered-list item",
+        ),
+        (
+            "count query has suffix",
+            base_html.replace(
+                "<code>?$count=true&amp;$top=1</code>",
+                "<code>?$count=true&amp;$top=1x</code>",
+                1,
+            ),
+            "post-import acceptance must pair the exact count query with \"@odata.count\": 1500 in one paragraph or ordered-list item",
+        ),
+        (
+            "count query is decimal",
+            base_html.replace(
+                "<code>?$count=true&amp;$top=1</code>",
+                "<code>?$count=true&amp;$top=1.5</code>",
+                1,
+            ),
+            "post-import acceptance must pair the exact count query with \"@odata.count\": 1500 in one paragraph or ordered-list item",
+        ),
+        (
+            "count result has suffix",
+            base_html.replace(
+                '<code>"@odata.count": 1500</code>',
+                '<code>"@odata.count": 15000</code>',
+                1,
+            ),
+            "post-import acceptance must pair the exact count query with \"@odata.count\": 1500 in one paragraph or ordered-list item",
+        ),
+        (
+            "count result is decimal",
+            base_html.replace(
+                '<code>"@odata.count": 1500</code>',
+                '<code>"@odata.count": 1500.5</code>',
+                1,
+            ),
+            "post-import acceptance must pair the exact count query with \"@odata.count\": 1500 in one paragraph or ordered-list item",
+        ),
+        (
+            "missing row-count acceptance",
+            base_html.replace(
+                '<code>"@odata.count": 1500</code>',
+                '<code>"@odata.count": 0</code>',
+                1,
+            ),
+            "post-import acceptance must pair the exact count query with \"@odata.count\": 1500 in one paragraph or ordered-list item",
+        ),
+        (
+            "Power Query in unstructured div",
+            base_html.replace(
+                "<p>Select Tables &gt; Import &gt; <strong>Import data</strong> &gt; <strong>Text/CSV</strong>, choose <strong>Load to new table</strong>, select <strong>Unique primary name column</strong>, and publish.</p>",
+                "<div>Select Tables &gt; Import &gt; <strong>Import data</strong> &gt; <strong>Text/CSV</strong>, choose <strong>Load to new table</strong>, select <strong>Unique primary name column</strong>, and publish.</div>",
+                1,
+            ),
+            "Power Query actions must be one structured paragraph or ordered list",
+        ),
+        (
+            "direct fallback without ordered list",
+            base_html.replace(
+                "<ol><li>Select Tables &gt; New table &gt; <strong>Create with external data</strong> &gt; <strong>File (Excel, .CSV)</strong>.</li></ol>",
+                "<p>Select Tables &gt; New table &gt; <strong>Create with external data</strong> &gt; <strong>File (Excel, .CSV)</strong>.</p>",
+                1,
+            ),
+            "Direct external-data fallback must be one structured ordered list",
+        ),
+    )
+    for label, html, expected in invalid_html_fixtures:
+        expect_rejected(label, lambda value=html: verify_html(value), expected)
+
+    unclosed_html = base_html.replace("  </details>\n", "", 1)
+    expect_rejected(
+        "unclosed details",
+        lambda: parse_page(target, unclosed_html),
+        "unclosed <details> cannot be closed implicitly",
+    )
+
+    source_relative = "retail/copilot-02-knowledge-tools-skills/en/index.md"
+    source = dataverse_import_source_fixture(source_relative, table)
+    for label, fixture, expected in (
+        (
+            "source open attribute",
+            source.replace("<details>", "<details open=\"false\">", 1),
+            "un-attributed <details>",
+        ),
+        (
+            "source duplicate primary list",
+            source.replace(
+                "<details>",
+                "1. Select **Create with Excel or .CSV file**, then choose **Save and exit**.\n\n<details>",
+                1,
+            ),
+            "exactly one primary Data workspace ordered-list entry",
+        ),
+        (
+            "source fallback outside",
+            source.replace("<details>", "Create with external data\n\n<details>", 1),
+            "fallback action leaked into the primary path",
+        ),
+        (
+            "source missing count query",
+            source.replace("?$count=true&$top=1", "?$top=1", 1),
+            "post-import acceptance is missing ?$count=true&$top=1",
+        ),
+        (
+            "source decimal count query",
+            source.replace("?$count=true&$top=1", "?$count=true&$top=1.5", 1),
+            "post-import acceptance must pair the exact count query",
+        ),
+        (
+            "source decimal count result",
+            source.replace('"@odata.count": 1500', '"@odata.count": 1500.5', 1),
+            "post-import acceptance must pair the exact count query",
+        ),
+    ):
+        expect_rejected(
+            label,
+            lambda value=fixture: verify_dataverse_import_source(
+                source_relative,
+                value,
+                table,
+            ),
+            expected,
+        )
 
 
 def public_website_order_self_tests() -> None:
@@ -3202,6 +4163,7 @@ def self_test() -> None:
         "Markdown text-fence parser did not de-indent or ignore comments",
     )
     public_website_order_self_tests()
+    dataverse_import_self_tests()
     with tempfile.TemporaryDirectory(prefix="pl7008-pages-") as temporary:
         root = Path(temporary)
         docs_dir, site_dir = create_clean_fixture(root)
@@ -4113,13 +5075,13 @@ def self_test() -> None:
     temporary, docs_dir, site_dir = fixture()
     replace_in_file(
         site_dir / "index.html",
-        '<link rel="stylesheet" href="/PL-7008/assets/site.css?v=fixture">',
-        '<link rel="stylesheet" href="/PL-7008/assets/missing.css?v=fixture">',
+        '<link rel="stylesheet" href="/PL-7008/assets/site.css?v=20261210-1">',
+        '<link rel="stylesheet" href="/PL-7008/assets/missing.css?v=20261210-1">',
     )
     expect_rejected(
         "missing site stylesheet",
         lambda: verify_site(docs_dir, site_dir),
-        "missing /PL-7008/assets/site.css stylesheet",
+        "missing /PL-7008/assets/site.css?v=20261210-1",
     )
     temporary.cleanup()
     cases += 1
@@ -4149,8 +5111,8 @@ def self_test() -> None:
         "non-deferred site script",
     )
     html_case(
-        '<script id="theme-init"></script>\n  <link rel="stylesheet" href="/PL-7008/assets/site.css?v=fixture">',
-        '<link rel="stylesheet" href="/PL-7008/assets/site.css?v=fixture">\n  <script id="theme-init"></script>',
+        '<script id="theme-init"></script>\n  <link rel="stylesheet" href="/PL-7008/assets/site.css?v=20261210-1">',
+        '<link rel="stylesheet" href="/PL-7008/assets/site.css?v=20261210-1">\n  <script id="theme-init"></script>',
         "missing active <script id=\"theme-init\"> before assets/site.css",
         "late theme bootstrap",
     )

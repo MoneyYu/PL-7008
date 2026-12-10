@@ -89,9 +89,9 @@ If Dataverse search is Off, stop the Dataverse portion and ask the environment a
 
 ## Exercise 2 - Import the 1,500-row Dataverse table
 
-Start the import, then use its background time to upload the three Peak Ramp documents in Exercise 3. Use the current button set shown by your Power Apps tenant; do not combine controls from different screens.
+Start the import, then use its background time to upload the three Peak Ramp documents in Exercise 3.
 
-**Data workspace path**
+Complete only this primary **Data workspace** path for the lab. Use an alternative below only when the tenant entry screen differs or the existing **Primary column** cannot be selected; do not run multiple import methods.
 
 1. On the **Tables** page, select the **Create with Excel or .CSV file** tile when it is shown. If the tile is not shown, select **+ New table** and then choose **Import an Excel file or .CSV** on the **Choose an option to create tables** page.
 2. Upload `FATP-Line-Catalog.csv`, then select **Import** if prompted. The preview initially shows only the first 20 rows; the rest ingest after saving.
@@ -101,8 +101,12 @@ Start the import, then use its background time to upload the three Peak Ramp doc
    FATP Line Catalog
    ```
 
-4. Select the existing `CatalogSKU` as **Primary column**. If this screen cannot select that existing column, do not select **Save and exit**; use the Power Query path.
+4. Select the existing `CatalogSKU` as **Primary column**. If this screen cannot select the existing **Primary column**, stop before **Save and exit**. Expand the alternative import paths below and use the **Power Query fallback**.
 5. Select **Save**, then **Save and exit** to create the table and begin background ingestion.
+
+<details>
+<summary>Alternative import paths (use only if the Data workspace path is unavailable)</summary>
+<div markdown="1">
 
 **Direct external-data preview path**
 
@@ -116,6 +120,9 @@ Start the import, then use its background time to upload the three Peak Ramp doc
 Select **Tables** > **Import** > **Import data** > **Text/CSV**, upload the CSV, choose **Load to new table**, use `FATP Line Catalog`, select `CatalogSKU` as **Unique primary name column**, verify the mappings, and select **Next** > **Refresh manually** > **Publish**.
 
 If you adjust column types in Direct preview or Power Query, set `PeakReadiness` to **Yes/No** and all other columns to **Single line of text**.
+
+</div>
+</details>
 
 After creation, open **Solutions** > **Lab Exercises** (or the approved solution) and confirm that the table is listed. If the environment's **Preferred solution** already added it, do nothing; otherwise select **Add existing** > **Table** and add it.
 

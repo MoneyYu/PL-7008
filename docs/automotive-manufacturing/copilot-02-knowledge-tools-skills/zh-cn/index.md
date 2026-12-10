@@ -73,23 +73,26 @@ lang: zh-Hans
 
 ## 练习 1 - 创建并验收 Dataverse Table
 
-### Main import path
+### 主要导入路径
+
+本实验只需完成这个主要 **Data workspace** 路径。仅当租户入口不同或无法选择现有 **Primary column** 时，才展开下方备用方式并择一使用；不要重复执行多种导入方法。
 
 1. 在 [Power Apps](https://make.powerapps.com/) 选择获准 Environment，然后打开 **Tables**。
-2. 根据当前显示的入口任选一项；不要混用不同画面的最后按钮。
 
-**Data workspace 路径**
-
-1. 在 **Tables** 页面，若显示 **Create with Excel or .CSV file** tile，直接选择它。若没有该 tile，先选择 **+ New table**，再在 **Choose an option to create tables** 页面选择 **Import an Excel file or .CSV**。
-2. 上传 `Plant-Tooling-Inventory.csv`；出现提示时选择 **Import**。Preview 一开始只显示前 20 行，剩余数据在保存后导入。
-3. 在 Data workspace 画布上，沿着已上传 CSV 文件延伸出的虚线找到新生成的表方框（通常位于右侧，显示 AI 自动生成的表名，例如 `Equipment`，以及 **Imported with AI** 标签）。选择该表方框右上角的 **...**（不是 CSV 文件上的菜单）> **Properties** 打开 **Edit table**，将 **Display name** 设为：
+2. 在 **Tables** 页面，若显示 **Create with Excel or .CSV file** tile，直接选择它。若没有该 tile，先选择 **+ New table**，再在 **Choose an option to create tables** 页面选择 **Import an Excel file or .CSV**。
+3. 上传 `Plant-Tooling-Inventory.csv`；出现提示时选择 **Import**。Preview 一开始只显示前 20 行，剩余数据在保存后导入。
+4. 在 Data workspace 画布上，沿着已上传 CSV 文件延伸出的虚线找到新生成的表方框（通常位于右侧，显示 AI 自动生成的表名，例如 `Equipment`，以及 **Imported with AI** 标签）。选择该表方框右上角的 **...**（不是 CSV 文件上的菜单）> **Properties** 打开 **Edit table**，将 **Display name** 设为：
 
    ```text
    Plant Tooling Inventory
    ```
 
-4. 在 **Primary column** 选择现有的 `EquipmentID`。不得使用隐藏 Row GUID 或重复 code column。如果此画面无法选择现有 `EquipmentID`，不要选择 **Save and exit**，改用下方 Power Query。
-5. 选择 **Save**，再选择 **Save and exit** 创建 Table 并开始后台导入。
+5. 在 **Primary column** 选择现有的 `EquipmentID`。不得使用隐藏 Row GUID 或重复 code column。如果此画面无法选择现有 **Primary column**，先不要选择 **Save and exit**。展开下方备用导入方式，改用 **Power Query 备用路径**。
+6. 选择 **Save**，再选择 **Save and exit** 创建 Table 并开始后台导入。
+
+<details>
+<summary>备用导入方式（仅当 Data workspace 入口不同或无法选择现有 Primary column 时展开，择一使用）</summary>
+<div markdown="1">
 
 **直接 external-data preview 路径**
 
@@ -98,11 +101,14 @@ lang: zh-Hans
 3. 打开 **Edit table properties**，将 Display name 设为 `Plant Tooling Inventory`，并在 **Primary column** 选择 `EquipmentID`。
 4. 如果 preview 无法选择现有 `EquipmentID`，不要选择 **Create**，改用 Power Query；能够选择时再选择 **Create**。
 
-### Power Query 备用路径
+**Power Query 备用路径**
 
 选择 **Tables** > **Import** > **Import data** > **Text/CSV**，上传 CSV 后选择 **Load to new table**，Table name 使用 `Plant Tooling Inventory`，在 **Unique primary name column** 选择 `EquipmentID`，核对 11 列 Mapping，再选择 **Next** > **Refresh manually** > **Publish**。
 
 若需在 Direct preview 或 Power Query 调整列类型，将 `UnitsAvailable` 设为 **Whole number**（不使用小数）、`QualityApprovalRequired` 与 `SafetyApprovalRequired` 设为 **Yes/No**、`AccessibilityNotes` 与 `SafetyNotes` 设为 **Multiple lines of text**，其余列设为 **Single line of text**。
+
+</div>
+</details>
 
 Table 创建后，打开 **Solutions** > **Lab Exercises**（或已批准 Solution），确认 Table 已列出。若 **Preferred solution** 已自动添加，不需操作；未列出时才选择 **Add existing** > **Table** 添加。
 

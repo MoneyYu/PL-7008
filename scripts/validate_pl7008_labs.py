@@ -54,6 +54,12 @@ from generate_pl7008_assets import (
     validate_automotive_skill,
     validate_skill_zip,
 )
+from verify_pages_site import (
+    DATAVERSE_IMPORT_MARKDOWN_TABLES,
+    SITE_CSS_VERSION,
+    VerificationError as PagesVerificationError,
+    verify_dataverse_import_source,
+)
 
 DOCS = ROOT / "docs"
 LANGUAGES = dict(zip(LOCALES, ("en", "zh-Hant", "zh-Hans"), strict=True))
@@ -2632,7 +2638,7 @@ def validate_table_prompt_copy_contract(
         "default layout must load the table prompt Copy enhancement script",
     )
     require(
-        "site.css?v=20261209-1" in layout,
+        f"site.css?v={SITE_CSS_VERSION}" in layout,
         "default layout must bust the table prompt Copy stylesheet cache",
     )
     script_markers = (
@@ -2658,6 +2664,10 @@ def validate_table_prompt_copy_contract(
     for selector in (
         ".prompt-cell-wrap",
         ".copy-btn.table-copy-btn",
+        ".markdown-body details",
+        ".markdown-body details > summary",
+        ".markdown-body details > summary:focus-visible",
+        ".markdown-body details > div",
         ".sr-only",
         "@media (max-width: 640px)",
     ):
@@ -3167,6 +3177,12 @@ def lab_contract_checks(
         directory = BU_DIRECTORIES[bu]
         for source in sorted(page for page in pages if page.startswith(f"{directory}/")):
             text = read(DOCS / source)
+            dataverse_table = DATAVERSE_IMPORT_MARKDOWN_TABLES.get(source)
+            if dataverse_table is not None:
+                try:
+                    verify_dataverse_import_source(source, text, dataverse_table)
+                except PagesVerificationError as error:
+                    errors.append(str(error))
             if has_sharepoint_instruction(text):
                 errors.append(f"{source}: executable SharePoint lab instructions are not allowed")
             fenced = "\n".join(pages[source].blocks)
@@ -3397,7 +3413,7 @@ def git_diff_check() -> None:
 def expect_site_error(check: Callable[[], object], expected: str) -> None:
     try:
         check()
-    except SiteError as error:
+    except (SiteError, PagesVerificationError) as error:
         require(expected in str(error), f"negative validator test failed for the wrong reason: {error}")
     else:
         raise SiteError(f"negative validator test unexpectedly accepted {expected}")
@@ -3406,6 +3422,87 @@ def expect_site_error(check: Callable[[], object], expected: str) -> None:
 def validator_self_tests() -> None:
     expect_site_error(lambda: yaml_mapping('title: "unterminated'), "invalid YAML")
     expect_site_error(lambda: yaml_mapping("title: first\ntitle: second"), "duplicate YAML key")
+
+    dataverse_relative = "retail/copilot-02-knowledge-tools-skills/en/index.md"
+    dataverse_table = DATAVERSE_IMPORT_MARKDOWN_TABLES[dataverse_relative]
+    dataverse_source = read(DOCS / dataverse_relative)
+    verify_dataverse_import_source(
+        dataverse_relative,
+        dataverse_source,
+        dataverse_table,
+    )
+    dataverse_details_end = dataverse_source.index("</details>") + len("</details>")
+    dataverse_without_post_solutions = (
+        dataverse_source[:dataverse_details_end]
+        + dataverse_source[dataverse_details_end:].replace(
+            "**Solutions**",
+            "**Review**",
+            1,
+        )
+    )
+    dataverse_invalid_fixtures = (
+        (
+            dataverse_source.replace("<details>", "", 1),
+            "exactly one un-attributed <details>",
+        ),
+        (
+            dataverse_source.replace("<details>", "<details open=\"false\">", 1),
+            "exactly one un-attributed <details>",
+        ),
+        (
+            dataverse_source.replace(
+                "<details>",
+                "1. Select **Create with Excel or .CSV file**, then choose **Save and exit**.\n\n<details>",
+                1,
+            ),
+            "exactly one primary Data workspace ordered-list entry",
+        ),
+        (
+            dataverse_source.replace("?$count=true&$top=1", "?$top=1", 1),
+            "post-import acceptance must pair the exact count query",
+        ),
+        (
+            dataverse_source.replace("?$count=true&$top=1", "?$count=true&$top=1x", 1),
+            "post-import acceptance must pair the exact count query",
+        ),
+        (
+            dataverse_source.replace("?$count=true&$top=1", "?$count=true&$top=1.5", 1),
+            "post-import acceptance must pair the exact count query",
+        ),
+        (
+            dataverse_source.replace('"@odata.count": 1500', '"@odata.count": 15000', 1),
+            "post-import acceptance must pair the exact count query",
+        ),
+        (
+            dataverse_source.replace('"@odata.count": 1500', '"@odata.count": 1500.5', 1),
+            "post-import acceptance must pair the exact count query",
+        ),
+        (
+            dataverse_source.replace(
+                "<details>",
+                "Create with external data fallback duplicated here.\n\n<details>",
+                1,
+            ),
+            "fallback action leaked into the primary path",
+        ),
+        (
+            dataverse_source.replace(dataverse_table, "Wrong Table", 1),
+            "exact table Display name copy fence",
+        ),
+        (
+            dataverse_without_post_solutions,
+            "post-import acceptance lead-in is missing Solutions",
+        ),
+    )
+    for fixture, expected in dataverse_invalid_fixtures:
+        expect_site_error(
+            lambda source=fixture: verify_dataverse_import_source(
+                dataverse_relative,
+                source,
+                dataverse_table,
+            ),
+            expected,
+        )
 
     copy_expected = (
         "https://www.example.test/public-context",
@@ -4282,7 +4379,7 @@ After replying `Store staff`.
     table_copy_layout = "\n".join(
         (
             "site.js?v=20261209-1",
-            "site.css?v=20261209-1",
+            f"site.css?v={SITE_CSS_VERSION}",
         )
     )
     table_copy_script = "\n".join(
@@ -4300,6 +4397,10 @@ After replying `Store staff`.
         (
             ".prompt-cell-wrap {}",
             ".copy-btn.table-copy-btn {}",
+            ".markdown-body details {}",
+            ".markdown-body details > summary {}",
+            ".markdown-body details > summary:focus-visible {}",
+            ".markdown-body details > div {}",
             ".sr-only {}",
             "@media (max-width: 640px) {}",
         )
@@ -4317,6 +4418,17 @@ After replying `Store staff`.
             table_copy_styles,
         ),
         "table prompt Copy enhancement script",
+    )
+    expect_site_error(
+        lambda: validate_table_prompt_copy_contract(
+            table_copy_layout.replace(
+                f"site.css?v={SITE_CSS_VERSION}",
+                "site.css?v=20261209-1",
+            ),
+            table_copy_script,
+            table_copy_styles,
+        ),
+        "table prompt Copy stylesheet cache",
     )
     expect_site_error(
         lambda: validate_table_prompt_copy_contract(

@@ -87,9 +87,9 @@ CatalogSKU,ProductName,PlantLineCode,PlantCode,Site,LineCode,ProductCategory,Shi
 
 ## 練習 2 - 匯入 1,500 列 Dataverse Table
 
-啟動匯入後，利用背景時間執行練習 3 的文件上傳。請依租用戶顯示的入口操作，不要混用不同畫面的按鈕。
+啟動匯入後，利用背景時間執行練習 3 的文件上傳。
 
-**Data workspace 路徑**
+本 Lab 只需完成這個主要 **Data workspace** 路徑。僅當租用戶入口不同或無法選既有 **Primary column** 時，才展開下方備用方式並擇一使用；不要重複執行多種匯入方法。
 
 1. 在 **Tables** 頁面，若顯示 **Create with Excel or .CSV file** tile，直接選它。若沒有該 tile，先選 **+ New table**，再在 **Choose an option to create tables** 頁面選 **Import an Excel file or .CSV**。
 2. 上傳本 Lab 旁的 `FATP-Line-Catalog.csv`；出現提示時選 **Import**。Preview 一開始只顯示前 20 列，剩餘資料在儲存後背景匯入。
@@ -99,8 +99,12 @@ CatalogSKU,ProductName,PlantLineCode,PlantCode,Site,LineCode,ProductCategory,Shi
    FATP Line Catalog
    ```
 
-4. 在 **Primary column** 選既有的 `CatalogSKU`。若畫面無法選此欄，不要按 **Save and exit**，改走下方 Power Query。
+4. 在 **Primary column** 選既有的 `CatalogSKU`。若此畫面無法選既有的 **Primary column**，先不要按 **Save and exit**。展開下方備用匯入方式，改用 **Power Query 備援**。
 5. 選 **Save**，再選 **Save and exit** 建立 Table 並開始背景匯入。
+
+<details>
+<summary>備用匯入方式（僅當 Data workspace 入口不同或無法選既有 Primary column 時展開，擇一使用）</summary>
+<div markdown="1">
 
 **直接 external-data preview 路徑**
 
@@ -114,6 +118,9 @@ CatalogSKU,ProductName,PlantLineCode,PlantCode,Site,LineCode,ProductCategory,Shi
 選 **Tables** > **Import** > **Import data** > **Text/CSV**，上傳 CSV 後選 **Load to new table**，Table name 使用 `FATP Line Catalog`，在 **Unique primary name column** 選 `CatalogSKU`，核對 Mapping，再選 **Next** > **Refresh manually** > **Publish**。
 
 若需在 Direct preview 或 Power Query 調整欄位型別，將 `PeakReadiness` 設為 **Yes/No**，其餘欄位均設為 **Single line of text**。
+
+</div>
+</details>
 
 Table 建立後，開啟 **Solutions** > **Lab Exercises**（或核准的 Solution），確認 Table 已列出。若 **Preferred solution** 已自動加入就不需操作；未列出時才選 **Add existing** > **Table** 加入。
 
