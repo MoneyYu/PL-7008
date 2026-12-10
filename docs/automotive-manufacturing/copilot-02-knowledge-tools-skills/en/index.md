@@ -79,21 +79,24 @@ The imported CSV has these exact controls:
 
 ### Main import path
 
+Complete only this primary **Data workspace** path for the lab. Use an alternative below only when the tenant entry screen differs or the existing **Primary column** cannot be selected; do not run multiple import methods.
+
 1. Open [Power Apps](https://make.powerapps.com/) in the approved environment and select **Tables**.
-2. Use one of the current entry screens below; do not combine the final button names from different screens.
 
-**Data workspace path**
-
-1. On the **Tables** page, select the **Create with Excel or .CSV file** tile when it is shown. If the tile is not shown, select **+ New table** and then choose **Import an Excel file or .CSV** on the **Choose an option to create tables** page.
-2. Upload `Plant-Tooling-Inventory.csv`, then select **Import** if prompted. The preview initially shows only the first 20 rows; the rest are ingested after saving.
-3. On the Data workspace canvas, follow the dashed line from the uploaded CSV file to the newly generated table box (typically on the right, showing an AI-generated table name such as `Equipment` and an **Imported with AI** badge). Select the **...** menu in that table box's upper-right corner (not on the CSV file) > **Properties** to open **Edit table**, and set **Display name** to:
+2. On the **Tables** page, select the **Create with Excel or .CSV file** tile when it is shown. If the tile is not shown, select **+ New table** and then choose **Import an Excel file or .CSV** on the **Choose an option to create tables** page.
+3. Upload `Plant-Tooling-Inventory.csv`, then select **Import** if prompted. The preview initially shows only the first 20 rows; the rest are ingested after saving.
+4. On the Data workspace canvas, follow the dashed line from the uploaded CSV file to the newly generated table box (typically on the right, showing an AI-generated table name such as `Equipment` and an **Imported with AI** badge). Select the **...** menu in that table box's upper-right corner (not on the CSV file) > **Properties** to open **Edit table**, and set **Display name** to:
 
    ```text
    Plant Tooling Inventory
    ```
 
-4. Select the existing `EquipmentID` as **Primary column**. Do not use the hidden Dataverse row GUID or a repeating code column. If this screen cannot select the existing `EquipmentID`, do not select **Save and exit**; switch to Power Query below.
-5. Select **Save**, then **Save and exit** to create the table and start background ingestion.
+5. Select the existing `EquipmentID` as **Primary column**. Do not use the hidden Dataverse row GUID or a repeating code column. If this screen cannot select the existing **Primary column**, stop before **Save and exit**. Expand the alternative import paths below and use the **Power Query fallback**.
+6. Select **Save**, then **Save and exit** to create the table and start background ingestion.
+
+<details>
+<summary>Alternative import paths (use only if the Data workspace path is unavailable)</summary>
+<div markdown="1">
 
 **Direct external-data preview path**
 
@@ -102,11 +105,14 @@ The imported CSV has these exact controls:
 3. Open **Edit table properties**, set the display name to `Plant Tooling Inventory`, and select `EquipmentID` as **Primary column**.
 4. If the preview cannot select the existing `EquipmentID`, do not select **Create**; use Power Query. Otherwise, select **Create**.
 
-### Alternate Power Query path
+**Power Query fallback**
 
 Select **Tables** > **Import** > **Import data** > **Text/CSV**, upload the CSV, choose **Load to new table**, use `Plant Tooling Inventory`, select `EquipmentID` as **Unique primary name column**, verify all 11 mappings, and select **Next** > **Refresh manually** > **Publish**.
 
 If you adjust column types in Direct preview or Power Query, set `UnitsAvailable` to **Whole number** (no decimals), `QualityApprovalRequired` and `SafetyApprovalRequired` to **Yes/No**, `AccessibilityNotes` and `SafetyNotes` to **Multiple lines of text**, and all other columns to **Single line of text**.
+
+</div>
+</details>
 
 After creation, open **Solutions** > **Lab Exercises** (or the approved solution) and confirm that the table is listed. If the environment's **Preferred solution** already added it, do nothing; otherwise select **Add existing** > **Table** and add it.
 

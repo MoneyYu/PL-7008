@@ -94,9 +94,7 @@ MY-P4-L1-SRV, MY-P4-L2-NET, MY-P4-L3-PWR, MY-P4-L4-AUT, MY-P4-L5-EDG
 
 ### Task 1.2 - Use the CSV import path
 
-Use the button set shown by your Power Apps tenant; the Data workspace and direct upload preview use different final buttons.
-
-**Data workspace path**
+Complete only this primary **Data workspace** path for the lab. Use an alternative below only when the tenant entry screen differs or the existing **Primary column** cannot be selected; do not run multiple import methods.
 
 1. On the **Tables** page, select the **Create with Excel or .CSV file** tile when it is shown. If the tile is not shown, select **+ New table** and then choose **Import an Excel file or .CSV** on the **Choose an option to create tables** page.
 2. Upload `Plant-Fixture-Inventory.csv`, then select **Import** if prompted. The preview initially shows only the first 20 rows; the remaining rows are ingested after the table is saved.
@@ -106,8 +104,12 @@ Use the button set shown by your Power Apps tenant; the Data workspace and direc
    Plant Fixture Inventory
    ```
 
-4. In **Primary column**, select the existing `EquipmentID` column. Do not use the hidden Dataverse GUID or the repeating `LineCode` column. If this screen cannot select the existing `EquipmentID` column, do not select **Save and exit**; switch to the Power Query path below.
+4. In **Primary column**, select the existing `EquipmentID` column. Do not use the hidden Dataverse GUID or the repeating `LineCode` column. If this screen cannot select the existing **Primary column**, stop before **Save and exit**. Expand the alternative import paths below and use the **Power Query fallback**.
 5. Select **Save**, then select **Save and exit** to create the table and start background ingestion.
+
+<details>
+<summary>Alternative import paths (use only if the Data workspace path is unavailable)</summary>
+<div markdown="1">
 
 **Direct external-data preview path**
 
@@ -123,6 +125,9 @@ Use the button set shown by your Power Apps tenant; the Data workspace and direc
 3. Use `Plant Fixture Inventory` as the table name and select `EquipmentID` as **Unique primary name column**. Verify the mappings, then select **Next** > **Refresh manually** > **Publish**.
 
 If you adjust column types in Direct preview or Power Query, set `UnitsAvailable` to **Whole number** (no decimals), `QualityApprovalRequired` and `SafetyApprovalRequired` to **Yes/No**, `AccessibilityNotes` and `SafetyNotes` to **Multiple lines of text**, and all other columns to **Single line of text**.
+
+</div>
+</details>
 
 After the table is created, open **Solutions** > **Lab Exercises** (or the approved solution) and confirm that the table is listed. If it is already present through the environment's **Preferred solution**, do nothing; otherwise select **Add existing** > **Table** and add it. Use the background import time for Exercise 2.
 

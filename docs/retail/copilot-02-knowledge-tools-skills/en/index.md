@@ -68,9 +68,7 @@ Use no more than five steps:
 
 ### Task 1.2 - Create from the CSV
 
-Use the button set shown by your Power Apps tenant; the Data workspace and direct upload preview use different final buttons.
-
-**Data workspace path**
+Complete only this primary **Data workspace** path for the lab. Use an alternative below only when the tenant entry screen differs or the existing **Primary column** cannot be selected; do not run multiple import methods.
 
 1. On the **Tables** page, select the **Create with Excel or .CSV file** tile when it is shown. If the tile is not shown, select **+ New table** and then choose **Import an Excel file or .CSV** on the **Choose an option to create tables** page.
 2. Upload `Store-Equipment-Inventory.csv`, then select **Import** if prompted. The preview initially shows only the first 20 rows; all rows are ingested after saving.
@@ -80,8 +78,12 @@ Use the button set shown by your Power Apps tenant; the Data workspace and direc
    Store Equipment Inventory
    ```
 
-4. In **Primary column**, select the existing `EquipmentID` column. Do not use the hidden Dataverse GUID or a repeating value. If the screen cannot select the existing `EquipmentID` column, do not select **Save and exit**; use the Power Query path below.
+4. In **Primary column**, select the existing `EquipmentID` column. Do not use the hidden Dataverse GUID or a repeating value. If this screen cannot select the existing **Primary column**, stop before **Save and exit**. Expand the alternative import paths below and use the **Power Query fallback**.
 5. Select **Save**, then select **Save and exit** to create the table and start background ingestion.
+
+<details>
+<summary>Alternative import paths (use only if the Data workspace path is unavailable)</summary>
+<div markdown="1">
 
 **Direct external-data preview path**
 
@@ -97,6 +99,9 @@ Use the button set shown by your Power Apps tenant; the Data workspace and direc
 3. Use `Store Equipment Inventory` as the table name and `EquipmentID` as **Unique primary name column**. Select **Next** > **Refresh manually** > **Publish**.
 
 If you adjust column types in Direct preview or Power Query, set `UnitsAvailable` to **Whole number** (no decimals), `ManagerApprovalRequired` to **Yes/No**, `AccessibilityNotes` to **Multiple lines of text**, and all other columns to **Single line of text**.
+
+</div>
+</details>
 
 After creation, open **Solutions** > **Lab Exercises** (or the approved solution) and confirm that the table is listed. If the environment's **Preferred solution** already added it, do nothing; otherwise select **Add existing** > **Table** and add it.
 

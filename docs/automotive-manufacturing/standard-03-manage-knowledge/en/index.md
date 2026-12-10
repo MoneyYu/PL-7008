@@ -85,21 +85,24 @@ The file contains **20 plant-line slices × 75 parts = 1,500 rows**. The final c
 
 ## Exercise 2 - Import the table and prove row completion
 
+Complete only this primary **Data workspace** path for the lab. Use an alternative below only when the tenant entry screen differs or the existing **Primary column** cannot be selected; do not run multiple import methods.
+
 1. Open the [Power Apps Maker portal](https://make.powerapps.com/) and select the same Dataverse environment as Copilot Studio.
-2. Use one of the current entry screens below; do not combine final button names from different screens.
 
-**Data workspace path**
-
-1. On the **Tables** page, select the **Create with Excel or .CSV file** tile when it is shown. If the tile is not shown, select **+ New table** and then choose **Import an Excel file or .CSV** on the **Choose an option to create tables** page.
-2. Upload `EV-Program-Parts-Catalog.csv`, then select **Import** if prompted. The preview initially shows only the first 20 rows; the rest ingest after saving.
-3. On the Data workspace canvas, follow the dashed line from the uploaded CSV file to the newly generated table box (typically on the right, showing an AI-generated table name and an **Imported with AI** badge). Select the **...** menu in that table box's upper-right corner (not on the CSV file) > **Properties** to open **Edit table**, and set **Display name** to:
+2. On the **Tables** page, select the **Create with Excel or .CSV file** tile when it is shown. If the tile is not shown, select **+ New table** and then choose **Import an Excel file or .CSV** on the **Choose an option to create tables** page.
+3. Upload `EV-Program-Parts-Catalog.csv`, then select **Import** if prompted. The preview initially shows only the first 20 rows; the rest ingest after saving.
+4. On the Data workspace canvas, follow the dashed line from the uploaded CSV file to the newly generated table box (typically on the right, showing an AI-generated table name and an **Imported with AI** badge). Select the **...** menu in that table box's upper-right corner (not on the CSV file) > **Properties** to open **Edit table**, and set **Display name** to:
 
    ```text
    EV Program Parts Catalog
    ```
 
-4. Select the existing `PartCode` as **Primary column**. If this screen cannot select that existing column, do not select **Save and exit**; use the Power Query path.
-5. Select **Save**, then **Save and exit** to create the table and begin background ingestion.
+5. Select the existing `PartCode` as **Primary column**. If this screen cannot select the existing **Primary column**, stop before **Save and exit**. Expand the alternative import paths below and use the **Power Query fallback**.
+6. Select **Save**, then **Save and exit** to create the table and begin background ingestion.
+
+<details>
+<summary>Alternative import paths (use only if the Data workspace path is unavailable)</summary>
+<div markdown="1">
 
 **Direct external-data preview path**
 
@@ -112,6 +115,9 @@ The file contains **20 plant-line slices × 75 parts = 1,500 rows**. The final c
 
 Select **Tables** > **Import** > **Import data** > **Text/CSV**, choose **Load to new table**, use `EV Program Parts Catalog`, select `PartCode` as **Unique primary name column**, verify the 11 mappings, and select **Next** > **Refresh manually** > **Publish**.
 
+</div>
+</details>
+
 After creation, open **Solutions** > **Lab Exercises** (or the approved solution) and confirm that the table is listed. If the environment's **Preferred solution** already added it, do nothing; otherwise select **Add existing** > **Table** and add it.
 
 **Verify the completed import**
@@ -123,7 +129,7 @@ After creation, open **Solutions** > **Lab Exercises** (or the approved solution
 
 3. Confirm Dataverse search is enabled and the imported table is searchable. See [Dataverse knowledge prerequisites](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-add-dataverse).
 
-If the primary route is unavailable, use the Power Query fallback above and finish with the same 1,500-row check.
+If the Data workspace path is unavailable, expand the alternative import paths above, use one fallback, and finish with the same 1,500-row check.
 
 ## Exercise 3 - Add the operating documents
 

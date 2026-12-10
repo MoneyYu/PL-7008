@@ -527,6 +527,39 @@ a:focus-visible,
   color: var(--warning-title);
 }
 
+.markdown-body details {
+  margin: 0.9em 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-subtle);
+  overflow: hidden;
+}
+
+.markdown-body details > summary {
+  padding: 12px 14px;
+  color: var(--heading);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.markdown-body details > summary::marker {
+  color: var(--primary);
+}
+
+.markdown-body details > summary:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: -3px;
+}
+
+.markdown-body details[open] > summary {
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-muted);
+}
+
+.markdown-body details > div {
+  padding: 0 14px 14px;
+}
+
 .todo-box {
   display: inline-block;
   width: 18px;

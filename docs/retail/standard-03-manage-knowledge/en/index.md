@@ -85,21 +85,24 @@ Confirm the source rule before import:
 
 ### Task 1.2 - Start the Dataverse import
 
+Complete only this primary **Data workspace** path for the lab. Use an alternative below only when the tenant entry screen differs or the existing **Primary column** cannot be selected; do not run multiple import methods.
+
 1. Open [Power Apps Maker](https://make.powerapps.com/) and confirm the same environment used by Copilot Studio.
-2. Use one of the following entry screens; do not combine their final button names.
 
-**Data workspace path**
-
-1. On the **Tables** page, select the **Create with Excel or .CSV file** tile when it is shown. If the tile is not shown, select **+ New table** and then choose **Import an Excel file or .CSV** on the **Choose an option to create tables** page.
-2. Upload `Mega-Sale-Product-Catalog.csv`, then select **Import** if prompted. The preview initially shows only the first 20 rows; the rest ingest after saving.
-3. On the Data workspace canvas, follow the dashed line from the uploaded CSV file to the newly generated table box (typically on the right, showing an AI-generated table name and an **Imported with AI** badge). Select the **...** menu in that table box's upper-right corner (not on the CSV file) > **Properties** to open **Edit table**, and set **Display name** to:
+2. On the **Tables** page, select the **Create with Excel or .CSV file** tile when it is shown. If the tile is not shown, select **+ New table** and then choose **Import an Excel file or .CSV** on the **Choose an option to create tables** page.
+3. Upload `Mega-Sale-Product-Catalog.csv`, then select **Import** if prompted. The preview initially shows only the first 20 rows; the rest ingest after saving.
+4. On the Data workspace canvas, follow the dashed line from the uploaded CSV file to the newly generated table box (typically on the right, showing an AI-generated table name and an **Imported with AI** badge). Select the **...** menu in that table box's upper-right corner (not on the CSV file) > **Properties** to open **Edit table**, and set **Display name** to:
 
    ```text
    Mega Sale Product Catalog
    ```
 
-4. Select the existing `SKU` as **Primary column**. If this screen cannot select that existing column, do not select **Save and exit**; use the Power Query path.
-5. Select **Save**, then **Save and exit** to create the table and begin background ingestion.
+5. Select the existing `SKU` as **Primary column**. If this screen cannot select the existing **Primary column**, stop before **Save and exit**. Expand the alternative import paths below and use the **Power Query fallback**.
+6. Select **Save**, then **Save and exit** to create the table and begin background ingestion.
+
+<details>
+<summary>Alternative import paths (use only if the Data workspace path is unavailable)</summary>
+<div markdown="1">
 
 **Direct external-data preview path**
 
@@ -111,6 +114,9 @@ Confirm the source rule before import:
 **Power Query fallback**
 
 Select **Tables** > **Import** > **Import data** > **Text/CSV**, upload `Mega-Sale-Product-Catalog.csv`, review the preview, and select **Next**. Choose **Load to new table**, use `Mega Sale Product Catalog`, select `SKU` as **Unique primary name column**, verify the mappings, and select **Next** > **Refresh manually** > **Publish**. Do not replace a failed 1,500-row import with a hand-built small sample.
+
+</div>
+</details>
 
 After creation, open **Solutions** > **Lab Exercises** (or the approved solution) and confirm that the table is listed. If the environment's **Preferred solution** already added it, do nothing; otherwise select **Add existing** > **Table** and add it.
 
