@@ -140,14 +140,41 @@ While the Dataverse import runs, perform the following in **Retail Operations As
 
 ### Task 2.1 - Add the policy and operating sources
 
-In **Build** > **Knowledge**, upload the following sources one at a time:
+In **Build** > **Knowledge**, upload the following sources one at a time. Keep **Name** as the filename and use the matching **Description**:
 
 1. [`Store-Equipment-Policy.pdf`](Store-Equipment-Policy.pdf)
+
+   **Description**
+
+   ```text
+   Approved display and staffed-checkout equipment classes, accessibility standards, and ManagerApprovalRequired policy for stores S101-S150; does not contain live stock counts.
+   ```
+
 2. [`Mega-Sale-Playbook.pdf`](../../assets/en/Mega-Sale-Playbook.pdf)
+
+   **Description**
+
+   ```text
+   Tailwind Traders Mega Sale operating playbook covering pricing rules, promotion exclusions, delivery terms, evidence sources, and escalation owners across stores S101-S150 and Head Office.
+   ```
+
 3. [`Store-Execution-Guide.docx`](../../assets/en/Store-Execution-Guide.docx)
+
+   **Description**
+
+   ```text
+   Mega Sale Week store execution guide covering stock preparation, display and price-label deadlines, store operating checkpoints, and floor escalation procedures.
+   ```
+
 4. [`Mega-Sale-FAQ.docx`](../../assets/en/Mega-Sale-FAQ.docx)
 
-After each upload, select **Add to agent**. When a source is ready, select its file chip in **Knowledge**, choose **Edit knowledge source**, enter or confirm **Name** and **Description**, and select **Save**. Do not remove the HR guide or GOV.UK source.
+   **Description**
+
+   ```text
+   Approved Mega Sale FAQ for store staff and customers covering display deadlines, staff discount rules, e-coupon troubleshooting, and escalation contacts.
+   ```
+
+5. After entering each Description, select **Add to agent** and wait until all four sources show **Ready**. Do not remove the HR guide or GOV.UK source.
 
 ### Task 2.2 - Append equipment and identifier instructions
 

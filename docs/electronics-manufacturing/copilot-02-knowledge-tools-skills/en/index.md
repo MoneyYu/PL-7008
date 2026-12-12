@@ -163,16 +163,41 @@ If the table shows fewer than 1,500 rows immediately after creation, wait briefl
 
 Open `FATP Operations Assistant` and do not create a new agent.
 
-1. Open **Build** > **Knowledge** and upload:
+1. Open **Build** > **Knowledge** and upload one file at a time. Keep **Name** as the filename and set the matching **Description**:
    - `Fixture-and-ESD-Policy.pdf`
+
+     **Description**
+
+     ```text
+     Approved fixture classes, board-revision fit, ESD safety, and Quality/Safety approval policy for test stations in TW-N1, TW-C2, TW-S3, and MY-P4; does not contain live inventory counts.
+     ```
+
    - `Peak-Ramp-Playbook.pdf`
+
+     **Description**
+
+     ```text
+     Peak Shipment Week playbook covering freeze and changeover dates, plant and line readiness, quality/safety governance, and control-room escalation across TW-N1, TW-C2, TW-S3, MY-P4, HQ, and R&D.
+     ```
+
    - `Line-Execution-Guide.docx`
+
+     **Description**
+
+     ```text
+     Day/Night Production Line execution guide covering Peak Ramp timing, pre-shift checks, in-shift controls, handoff, control-room service levels, and stop-line escalation.
+     ```
+
    - `Peak-Ramp-FAQ.docx`
-2. For each upload, select **Add to agent**.
-3. In the **Knowledge** list, select each uploaded file chip. Open **Edit knowledge source**, confirm its Name and Description, and select **Save**.
-4. Wait until each source is **Ready**.
-5. Confirm the HR PDF and ILO source from Copilot 01 remain present.
-6. In **Build** > **Knowledge** > **Public websites**, keep **Search all websites** off.
+
+     **Description**
+
+     ```text
+     Approved Peak Ramp FAQ covering shipment dates, plant scope, leave restrictions, incident priority rules, required fixture inventory fields, and escalation contacts.
+     ```
+2. After entering each Description, select **Add to agent** and wait until all four sources show **Ready**.
+3. Confirm the HR PDF and ILO source from Copilot 01 remain present.
+4. In **Build** > **Knowledge** > **Public websites**, keep **Search all websites** off.
 
 Append these cumulative instructions; retain every Copilot 01 line:
 

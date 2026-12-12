@@ -161,16 +161,41 @@ Table 建立後，開啟 **Solutions** > **Lab Exercises**（或核准的 Soluti
 
 開啟原本的 `FATP Operations Assistant`。
 
-1. 開啟 **Build** > **Knowledge**，上傳：
+1. 開啟 **Build** > **Knowledge**，逐一上傳檔案。**Name** 保持檔名，並貼上對應的 **Description**：
    - `Fixture-and-ESD-Policy.pdf`
+
+     **Description**
+
+     ```text
+     Approved fixture classes, board-revision fit, ESD safety, and Quality/Safety approval policy for test stations in TW-N1, TW-C2, TW-S3, and MY-P4; does not contain live inventory counts.
+     ```
+
    - `Peak-Ramp-Playbook.pdf`
+
+     **Description**
+
+     ```text
+     Peak Shipment Week playbook covering freeze and changeover dates, plant and line readiness, quality/safety governance, and control-room escalation across TW-N1, TW-C2, TW-S3, MY-P4, HQ, and R&D.
+     ```
+
    - `Line-Execution-Guide.docx`
+
+     **Description**
+
+     ```text
+     Day/Night Production Line execution guide covering Peak Ramp timing, pre-shift checks, in-shift controls, handoff, control-room service levels, and stop-line escalation.
+     ```
+
    - `Peak-Ramp-FAQ.docx`
-2. 每個上傳都選取 **Add to agent**。
-3. 在 **Knowledge** 清單逐一選取上傳的檔案 chip，開啟 **Edit knowledge source**，確認 Name 與 Description，然後選取 **Save**。
-4. 等待每個 source 都為 **Ready**。
-5. 確認 Copilot 01 的 HR PDF 與 ILO source 仍在。
-6. 在 **Build** > **Knowledge** > **Public websites** 維持 **Search all websites** 關閉。
+
+     **Description**
+
+     ```text
+     Approved Peak Ramp FAQ covering shipment dates, plant scope, leave restrictions, incident priority rules, required fixture inventory fields, and escalation contacts.
+     ```
+2. 每份 Description 貼上後，選 **Add to agent**，等四份來源都顯示 **Ready**。
+3. 確認 Copilot 01 的 HR PDF 與 ILO source 仍在。
+4. 在 **Build** > **Knowledge** > **Public websites** 維持 **Search all websites** 關閉。
 
 在 Copilot 01 Instructions 後追加：
 
