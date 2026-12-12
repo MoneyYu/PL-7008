@@ -127,7 +127,6 @@ Table 建立後，開啟 **Solutions** > **Lab Exercises**（或核准的 Soluti
 **驗證完成的匯入**
 
 1. 開啟完成的 Table 並選 **Refresh**，只確認 Lab 的驗收條件：Table 有 **1,500 rows**。
-2. 直接確認總筆數時，開啟 Table hub 的 **Table properties** card > **Tools** > **API link to table data**。在新分頁網址中，將完整 query string（從 `?` 開始）替換為 `?$count=true&$top=1`，按 Enter 後確認 `"@odata.count": 1500`。
 
 若立即少於 1,500 rows，稍後再 **Refresh**，等待背景匯入完成。
 

@@ -138,7 +138,6 @@ In Power Apps, open **Mega Sale Product Catalog** and select **Refresh**.
 Verify:
 
 1. The table contains exactly **1,500 rows**.
-2. To check the total directly, open the table hub's **Table properties** card > **Tools** > **API link to table data**. In the opened browser URL, replace the entire query string with `?$count=true&$top=1`, press Enter, and confirm `"@odata.count": 1500`.
 
 If fewer than 1,500 rows appear immediately, wait briefly and refresh again while ingestion completes.
 

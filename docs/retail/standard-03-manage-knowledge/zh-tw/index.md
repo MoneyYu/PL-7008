@@ -132,8 +132,6 @@ Table 建立後，開啟 **Solutions** > **Lab Exercises**（或核准 Solution�
 
 - 精確 **1,500 rows**
 
-直接確認總筆數時，開啟 Table hub 的 **Table properties** card > **Tools** > **API link to table data**。在新分頁網址中，將完整 query string 替換為 `?$count=true&$top=1`，按 Enter 後確認 `"@odata.count": 1500`。
-
 若立即少於 1,500 rows，稍後再 **Refresh**，等待背景匯入完成。
 
 ---

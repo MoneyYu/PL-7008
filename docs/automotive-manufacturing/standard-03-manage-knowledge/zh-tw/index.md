@@ -123,11 +123,10 @@ Table 建立後，開啟 **Solutions** > **Lab Exercises**（或核准 Solution�
 **驗證完成的匯入**
 
 1. 開啟 Table 並選 **Refresh**，只確認 Lab 的驗收條件：恰好匯入 **1,500 rows**。
-2. 直接確認總筆數時，開啟 Table hub 的 **Table properties** card > **Tools** > **API link to table data**。在新分頁網址中，將完整 query string（從 `?` 開始）替換為 `?$count=true&$top=1`，按 Enter 後確認 `"@odata.count": 1500`。
 
    若立即少於 1,500 rows，稍後再 **Refresh**。
 
-3. 確認 Dataverse search 已啟用，且 Table 可搜尋。參閱 [Dataverse knowledge prerequisites](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-add-dataverse)。
+2. 確認 Dataverse search 已啟用，且 Table 可搜尋。參閱 [Dataverse knowledge prerequisites](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-add-dataverse)。
 
 若 Data workspace 路徑無法使用，展開上方備用匯入方式並擇一完成，再執行相同的 1,500 筆驗收。
 

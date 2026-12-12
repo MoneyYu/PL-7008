@@ -11,7 +11,7 @@ import shutil
 import sys
 import tempfile
 from dataclasses import dataclass, field
-from html import escape
+from html import escape, unescape
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Callable, Iterable
@@ -845,21 +845,30 @@ def verify_file_link_enhancer(docs_dir: Path) -> None:
         )
 
 
-DATAVERSE_COUNT_QUERY = "?$count=true&$top=1"
-DATAVERSE_COUNT_RESULT = '"@odata.count": 1500'
+DATAVERSE_ROW_COUNT_CONFIRMATION = re.compile(
+    r"(?m)^ {0,3}(?:\d+[.)]|[-+*])[ \t]+[^\n]*"
+    r"\*\*1,500 (?:imported )?rows\*\*"
+)
+DATAVERSE_ROW_COUNT_STRONG_TEXTS = {"1,500 rows", "1,500 imported rows"}
+DATAVERSE_REMOVED_MARKERS = (
+    "API link to table data",
+    "?$count=true&$top=1",
+    "@odata.count",
+)
 
 
-def has_exact_dataverse_count_pair(text: str) -> bool:
-    token_boundary = r"(?![A-Za-z0-9_-]|\.[A-Za-z0-9])"
-    query = re.search(
-        rf"\?\$count=true&\$top=1{token_boundary}",
-        text,
+def find_dataverse_removed_marker(value: str) -> str | None:
+    decoded = unescape(value)
+    candidates = (value, decoded, unquote(decoded))
+    return next(
+        (
+            marker
+            for marker in DATAVERSE_REMOVED_MARKERS
+            for candidate in candidates
+            if marker in candidate
+        ),
+        None,
     )
-    result = re.search(
-        rf'"@odata\.count"\s*:\s*1500{token_boundary}',
-        text,
-    )
-    return query is not None and result is not None
 
 
 def verify_dataverse_import_source(
@@ -971,17 +980,16 @@ def verify_dataverse_import_source(
             marker in post_leadin,
             f"{relative}: post-import acceptance lead-in is missing {marker}",
         )
-    for marker in (DATAVERSE_COUNT_QUERY, "1,500", DATAVERSE_COUNT_RESULT):
-        require(
-            marker in post_acceptance,
-            f"{relative}: post-import acceptance is missing {marker}",
-        )
+    removed_marker = find_dataverse_removed_marker(source)
     require(
-        any(
-            has_exact_dataverse_count_pair(line)
-            for line in post_acceptance.splitlines()
-        ),
-        f"{relative}: post-import acceptance must pair the exact count query with \"@odata.count\": 1500 on one line",
+        removed_marker is None,
+        f"{relative}: removed Dataverse API marker reappeared: {removed_marker}",
+    )
+    require(
+        DATAVERSE_ROW_COUNT_CONFIRMATION.search(
+            visible_markdown_source(post_acceptance)
+        ) is not None,
+        f"{relative}: post-import acceptance must confirm exactly 1,500 rows in a Markdown list item",
     )
     if locale != "en":
         require(
@@ -1112,6 +1120,74 @@ def structural_markdown(line: str, in_html_comment: bool) -> tuple[str, bool]:
         position = start + 4
         in_html_comment = True
     return "".join(visible), in_html_comment
+
+
+def without_markdown_inline_code(source: str) -> str:
+    visible: list[str] = []
+    position = 0
+    while position < len(source):
+        opening = source.find("`", position)
+        if opening < 0:
+            visible.append(source[position:])
+            break
+        end_marker = opening + 1
+        while end_marker < len(source) and source[end_marker] == "`":
+            end_marker += 1
+        marker = source[opening:end_marker]
+        closing = source.find(marker, end_marker)
+        if closing < 0:
+            visible.append(source[position:])
+            break
+        visible.append(source[position:opening])
+        visible.append(
+            "".join(
+                "\n" if character == "\n" else "x"
+                for character in source[opening : closing + len(marker)]
+            )
+        )
+        position = closing + len(marker)
+    return "".join(visible)
+
+
+def visible_markdown_source(source: str) -> str:
+    visible: list[str] = []
+    marker = ""
+    indent = 0
+    depth = 0
+    opened = 0
+    in_html_comment = False
+    for number, raw in enumerate(source.replace("\r\n", "\n").splitlines(True), 1):
+        content = raw
+        level = 0
+        while (not marker or level < depth) and (
+            quote := MARKDOWN_QUOTE.match(content)
+        ):
+            content = content[quote.end():]
+            level += 1
+        fence = MARKDOWN_FENCE.fullmatch(content.rstrip("\n"))
+        if marker:
+            if (
+                level == depth
+                and fence
+                and fence["marker"].startswith(marker)
+                and not fence["info"].strip()
+                and len(fence["indent"]) <= indent + 3
+            ):
+                marker = ""
+            continue
+        content, in_html_comment = structural_markdown(content, in_html_comment)
+        fence = MARKDOWN_FENCE.fullmatch(content.rstrip("\n"))
+        if fence and not (
+            fence["marker"].startswith("`") and "`" in fence["info"]
+        ):
+            marker = fence["marker"]
+            indent = len(fence["indent"])
+            depth = level
+            opened = number
+            continue
+        visible.append(content)
+    require(marker == "", f"unclosed {marker} code fence at line {opened}")
+    return without_markdown_inline_code("".join(visible))
 
 
 def markdown_text_fence_payloads(source: str) -> tuple[str, ...]:
@@ -1530,6 +1606,7 @@ class PageParser(HTMLParser):
         self.details_blocks: list[DetailsBlock] = []
         self.rendered_markdown_attributes = 0
         self.visible_text_parts: list[str] = []
+        self.pre_text_parts: list[str] = []
         self._visible_text_length = 0
         self._active_details: ActiveDetails | None = None
         self._summary_depth = 0
@@ -1544,6 +1621,8 @@ class PageParser(HTMLParser):
         self.ordered_list_direct_items: dict[int, list[str]] = {}
         self.ordered_list_item_all_prose: dict[int, list[str]] = {}
         self.ordered_list_all_prose: dict[int, list[str]] = {}
+        self.list_item_strong_spans: list[tuple[int, str]] = []
+        self._strong_stack: list[tuple[int, list[str], bool]] = []
         self._list_stack: list[tuple[str, int | None]] = []
         self._list_item_stack: list[tuple[int | None, int | None]] = []
         self._ordered_list_items: dict[int, int] = {}
@@ -1731,6 +1810,16 @@ class PageParser(HTMLParser):
                 self._finish_paragraph()
             self._open_tag_stack.pop()
             self._visibility_stack.pop()
+            if closing_tag == "strong":
+                require(
+                    self._strong_stack,
+                    "unmatched </strong> element",
+                )
+                start_offset, parts, inside_list_item = self._strong_stack.pop()
+                if inside_list_item:
+                    self.list_item_strong_spans.append(
+                        (start_offset, "".join(parts).strip())
+                    )
             if closing_tag == "div":
                 require(bool(self.div_stack), "unmatched </div> element")
                 require(
@@ -1820,6 +1909,14 @@ class PageParser(HTMLParser):
         if name not in self.VOID_TAGS:
             self._visibility_stack.append(hidden)
             self._open_tag_stack.append(name)
+        if name == "strong":
+            self._strong_stack.append(
+                (
+                    self._visible_text_length,
+                    [],
+                    bool(self._list_item_stack) and not self._element_is_hidden(),
+                )
+            )
         if name in self.NON_RENDERED_TEXT_TAGS:
             self._non_rendered_text_depth += 1
         if name == "div":
@@ -2104,6 +2201,8 @@ class PageParser(HTMLParser):
             return
         if self._copyable_code is not None:
             self._copyable_code.append(data)
+        if self._pre_depth:
+            self.pre_text_parts.append(data)
         if (
             self._element_is_hidden()
             or self._copyable_pre_codes is not None
@@ -2111,6 +2210,8 @@ class PageParser(HTMLParser):
             or self._non_rendered_text_depth
         ):
             return
+        for _, parts, _ in self._strong_stack:
+            parts.append(data)
         self.visible_text_parts.append(data)
         self._visible_text_length += len(data)
         if self._active_details is not None:
@@ -2926,47 +3027,48 @@ def verify_dataverse_import_pages(pages: dict[str, ParsedPage]) -> None:
             len(power_query_lists) + len(power_query_paragraphs) == 1,
             f"{relative}: Power Query actions must be one structured paragraph or ordered list inside <details>",
         )
-        count_acceptance_items = [
-            (list_id, item_index)
-            for list_id, item_parts in parser.ordered_list_item_all_prose.items()
-            if list_id not in block.ordered_list_ids
-            for item_index, item_text in enumerate(item_parts)
-            if has_exact_dataverse_count_pair(item_text)
-            and parser.ordered_list_item_start_offsets[(list_id, item_index)]
-            >= block.end_offset
-            and parser.ordered_list_item_start_offsets[(list_id, item_index)]
-            < acceptance_end
-        ]
-        count_acceptance_paragraphs = [
-            paragraph
-            for paragraph in parser.paragraph_blocks
-            if not paragraph.inside_ordered_list
-            and paragraph.start_offset >= block.end_offset
-            and paragraph.start_offset < acceptance_end
-            and has_exact_dataverse_count_pair(paragraph.text)
+        row_count_acceptances = [
+            (start_offset, strong_text)
+            for start_offset, strong_text in parser.list_item_strong_spans
+            if start_offset >= block.end_offset
+            and start_offset < acceptance_end
+            and strong_text.strip() in DATAVERSE_ROW_COUNT_STRONG_TEXTS
         ]
         require(
-            len(count_acceptance_items) + len(count_acceptance_paragraphs) == 1,
-            f"{relative}: post-import acceptance must pair the exact count query with \"@odata.count\": 1500 in one paragraph or ordered-list item",
+            row_count_acceptances,
+            f"{relative}: post-import acceptance must confirm exactly 1,500 rows in a rendered list item",
         )
-        for marker in (
-            "Solutions",
-            "Lab Exercises",
-            "?$count=true&$top=1",
-            "1,500",
-            '"@odata.count": 1500',
-        ):
+        row_count_start = min(start_offset for start_offset, _ in row_count_acceptances)
+        for marker in ("Solutions", "Lab Exercises"):
             require(
                 marker in acceptance,
                 f"{relative}: post-import acceptance must follow </details> before the next Exercise: {marker}",
             )
-        require(
-            acceptance.index("Solutions") < acceptance.index("1,500"),
-            f"{relative}: Solutions must be confirmed before the row-count acceptance",
+            require(
+                block.end_offset + acceptance.index(marker) < row_count_start,
+                f"{relative}: {marker} placement must be confirmed before the row-count acceptance",
+            )
+        rendered_marker_values = [
+            text,
+            "".join(parser.pre_text_parts),
+            *(reference.url for reference in parser.references),
+            *(
+                code.text
+                for block in parser.copyable_pre_blocks
+                for code in block.codes
+            ),
+        ]
+        removed_marker = next(
+            (
+                marker
+                for value in rendered_marker_values
+                if (marker := find_dataverse_removed_marker(value)) is not None
+            ),
+            None,
         )
         require(
-            acceptance.index("Lab Exercises") < acceptance.index("1,500"),
-            f"{relative}: Lab Exercises placement must be confirmed before the row-count acceptance",
+            removed_marker is None,
+            f"{relative}: removed Dataverse API marker reappeared: {removed_marker}",
         )
 
         display_blocks = [
@@ -3147,7 +3249,8 @@ Select **Tables** > **Import** > **Import data** > **Text/CSV**, choose **Load t
 After creation, open **Solutions** > **Lab Exercises** and confirm the table is listed.
 
 1. Confirm exactly **1,500 rows**.
-2. Use `?$count=true&$top=1` and confirm `"@odata.count": 1500`.
+
+If fewer than 1,500 rows appear, wait and refresh again.
 """
 
 
@@ -3254,7 +3357,8 @@ def fixture_page(
     </div>
   </details>
   <p>After creation, open <strong>Solutions</strong> &gt; <strong>Lab Exercises</strong>.</p>
-  <ol><li>Use <code>?$count=true&amp;$top=1</code>, confirm exactly 1,500 rows, and confirm <code>"@odata.count": 1500</code>.</li></ol>"""
+  <ol><li>Open the table and confirm exactly <strong>1,500 rows</strong>.</li></ol>
+  <p>If fewer than 1,500 rows appear, wait and refresh again.</p>"""
     links = "".join(
         f'      <a href="{BASE_URL}/{relative}">Download {Path(relative).name}</a>\n'
         for relative in downloads
@@ -3461,12 +3565,12 @@ def dataverse_import_self_tests() -> None:
         1,
     )
     verify_html(power_query_ordered_html)
-    count_query_paragraph_html = base_html.replace(
-        "<ol><li>Use <code>?$count=true&amp;$top=1</code>, confirm exactly 1,500 rows, and confirm <code>\"@odata.count\": 1500</code>.</li></ol>",
-        "<p>Use <code>?$count=true&amp;$top=1</code>, confirm exactly 1,500 rows, and confirm <code>\"@odata.count\": 1500</code>.</p>",
+    unordered_row_count_html = base_html.replace(
+        "<ol><li>Open the table and confirm exactly <strong>1,500 rows</strong>.</li></ol>",
+        "<ul><li>Open the table and confirm exactly <strong>1,500 rows</strong>.</li></ul>",
         1,
     )
-    verify_html(count_query_paragraph_html)
+    verify_html(unordered_row_count_html)
 
     invalid_html_fixtures = (
         (
@@ -3541,58 +3645,72 @@ def dataverse_import_self_tests() -> None:
             "post-import acceptance must follow </details> before the next Exercise: Solutions",
         ),
         (
-            "missing count query",
+            "missing row-count confirmation item",
             base_html.replace(
-                "<code>?$count=true&amp;$top=1</code>",
-                "<code>?$top=1</code>",
+                "  <ol><li>Open the table and confirm exactly <strong>1,500 rows</strong>.</li></ol>\n",
+                "",
                 1,
             ),
-            "post-import acceptance must pair the exact count query with \"@odata.count\": 1500 in one paragraph or ordered-list item",
+            "post-import acceptance must confirm exactly 1,500 rows in a rendered list item",
         ),
         (
-            "count query has suffix",
+            "row-count confirmation is not bold",
             base_html.replace(
-                "<code>?$count=true&amp;$top=1</code>",
-                "<code>?$count=true&amp;$top=1x</code>",
+                "<strong>1,500 rows</strong>",
+                "1,500 rows",
                 1,
             ),
-            "post-import acceptance must pair the exact count query with \"@odata.count\": 1500 in one paragraph or ordered-list item",
+            "post-import acceptance must confirm exactly 1,500 rows in a rendered list item",
         ),
         (
-            "count query is decimal",
+            "API link marker returned",
             base_html.replace(
-                "<code>?$count=true&amp;$top=1</code>",
-                "<code>?$count=true&amp;$top=1.5</code>",
+                "  <p>If fewer than 1,500 rows appear, wait and refresh again.</p>",
+                "  <p>Open <strong>API link to table data</strong> for an extra check.</p>\n"
+                "  <p>If fewer than 1,500 rows appear, wait and refresh again.</p>",
                 1,
             ),
-            "post-import acceptance must pair the exact count query with \"@odata.count\": 1500 in one paragraph or ordered-list item",
+            "removed Dataverse API marker reappeared: API link to table data",
         ),
         (
-            "count result has suffix",
+            "count query marker returned",
             base_html.replace(
-                '<code>"@odata.count": 1500</code>',
-                '<code>"@odata.count": 15000</code>',
+                "  <p>If fewer than 1,500 rows appear, wait and refresh again.</p>",
+                "  <p>Use <code>?$count=true&amp;$top=1</code>.</p>\n"
+                "  <p>If fewer than 1,500 rows appear, wait and refresh again.</p>",
                 1,
             ),
-            "post-import acceptance must pair the exact count query with \"@odata.count\": 1500 in one paragraph or ordered-list item",
+            "removed Dataverse API marker reappeared: ?$count=true&$top=1",
         ),
         (
-            "count result is decimal",
+            "count query marker returned in href",
             base_html.replace(
-                '<code>"@odata.count": 1500</code>',
-                '<code>"@odata.count": 1500.5</code>',
+                "  <p>If fewer than 1,500 rows appear, wait and refresh again.</p>",
+                '  <p><a href="https://example.test/?$count=true&amp;$top=1">Count URL</a></p>\n'
+                "  <p>If fewer than 1,500 rows appear, wait and refresh again.</p>",
                 1,
             ),
-            "post-import acceptance must pair the exact count query with \"@odata.count\": 1500 in one paragraph or ordered-list item",
+            "removed Dataverse API marker reappeared: ?$count=true&$top=1",
         ),
         (
-            "missing row-count acceptance",
+            "OData count marker returned in pre",
             base_html.replace(
-                '<code>"@odata.count": 1500</code>',
-                '<code>"@odata.count": 0</code>',
+                "  <p>If fewer than 1,500 rows appear, wait and refresh again.</p>",
+                "  <pre><code>@odata.count</code></pre>\n"
+                "  <p>If fewer than 1,500 rows appear, wait and refresh again.</p>",
                 1,
             ),
-            "post-import acceptance must pair the exact count query with \"@odata.count\": 1500 in one paragraph or ordered-list item",
+            "removed Dataverse API marker reappeared: @odata.count",
+        ),
+        (
+            "OData count marker returned",
+            base_html.replace(
+                "  <p>If fewer than 1,500 rows appear, wait and refresh again.</p>",
+                '  <p>Confirm <code>"@odata.count": 1500</code>.</p>\n'
+                "  <p>If fewer than 1,500 rows appear, wait and refresh again.</p>",
+                1,
+            ),
+            "removed Dataverse API marker reappeared: @odata.count",
         ),
         (
             "Power Query in unstructured div",
@@ -3646,19 +3764,99 @@ def dataverse_import_self_tests() -> None:
             "fallback action leaked into the primary path",
         ),
         (
-            "source missing count query",
-            source.replace("?$count=true&$top=1", "?$top=1", 1),
-            "post-import acceptance is missing ?$count=true&$top=1",
+            "source missing row-count list item",
+            source.replace("1. Confirm exactly **1,500 rows**.\n", "", 1),
+            "post-import acceptance must confirm exactly 1,500 rows in a Markdown list item",
         ),
         (
-            "source decimal count query",
-            source.replace("?$count=true&$top=1", "?$count=true&$top=1.5", 1),
-            "post-import acceptance must pair the exact count query",
+            "source row-count confirmation is not bold",
+            source.replace("**1,500 rows**", "1,500 rows", 1),
+            "post-import acceptance must confirm exactly 1,500 rows in a Markdown list item",
         ),
         (
-            "source decimal count result",
-            source.replace('"@odata.count": 1500', '"@odata.count": 1500.5', 1),
-            "post-import acceptance must pair the exact count query",
+            "source row-count confirmation is commented out",
+            source.replace(
+                "1. Confirm exactly **1,500 rows**.",
+                "<!-- 1. Confirm exactly **1,500 rows**. -->",
+                1,
+            ),
+            "post-import acceptance must confirm exactly 1,500 rows in a Markdown list item",
+        ),
+        (
+            "source row-count confirmation is fenced code",
+            source.replace(
+                "1. Confirm exactly **1,500 rows**.",
+                "```markdown\n1. Confirm exactly **1,500 rows**.\n```",
+                1,
+            ),
+            "post-import acceptance must confirm exactly 1,500 rows in a Markdown list item",
+        ),
+        (
+            "source row-count confirmation is indented code",
+            source.replace(
+                "1. Confirm exactly **1,500 rows**.",
+                "    1. Confirm exactly **1,500 rows**.",
+                1,
+            ),
+            "post-import acceptance must confirm exactly 1,500 rows in a Markdown list item",
+        ),
+        (
+            "source row-count confirmation is inline code",
+            source.replace(
+                "1. Confirm exactly **1,500 rows**.",
+                "1. Confirm exactly `**1,500 rows**`.",
+                1,
+            ),
+            "post-import acceptance must confirm exactly 1,500 rows in a Markdown list item",
+        ),
+        (
+            "source row-count confirmation follows inline-code prefix",
+            source.replace(
+                "1. Confirm exactly **1,500 rows**.",
+                "`Row count` - The table contains exactly **1,500 rows**.",
+                1,
+            ),
+            "post-import acceptance must confirm exactly 1,500 rows in a Markdown list item",
+        ),
+        (
+            "source API link marker returned",
+            source.replace(
+                "If fewer than 1,500 rows appear, wait and refresh again.",
+                "Open **API link to table data** for an extra check.\n\n"
+                "If fewer than 1,500 rows appear, wait and refresh again.",
+                1,
+            ),
+            "removed Dataverse API marker reappeared: API link to table data",
+        ),
+        (
+            "source count query marker returned",
+            source.replace(
+                "If fewer than 1,500 rows appear, wait and refresh again.",
+                "Use `?$count=true&$top=1` for an extra check.\n\n"
+                "If fewer than 1,500 rows appear, wait and refresh again.",
+                1,
+            ),
+            "removed Dataverse API marker reappeared: ?$count=true&$top=1",
+        ),
+        (
+            "source count query marker returned in encoded link",
+            source.replace(
+                "If fewer than 1,500 rows appear, wait and refresh again.",
+                "Use [the count URL](https://example.test/?$count=true&amp;$top=1).\n\n"
+                "If fewer than 1,500 rows appear, wait and refresh again.",
+                1,
+            ),
+            "removed Dataverse API marker reappeared: ?$count=true&$top=1",
+        ),
+        (
+            "source OData count marker returned",
+            source.replace(
+                "If fewer than 1,500 rows appear, wait and refresh again.",
+                'Confirm `"@odata.count": 1500`.\n\n'
+                "If fewer than 1,500 rows appear, wait and refresh again.",
+                1,
+            ),
+            "removed Dataverse API marker reappeared: @odata.count",
         ),
     ):
         expect_rejected(

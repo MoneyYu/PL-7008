@@ -123,11 +123,10 @@ After creation, open **Solutions** > **Lab Exercises** (or the approved solution
 **Verify the completed import**
 
 1. Open the table and select **Refresh**. Confirm only the lab acceptance condition: exactly **1,500 imported rows**.
-2. To check the total directly, open the table hub's **Table properties** card > **Tools** > **API link to table data**. Replace the opened URL's entire query string with `?$count=true&$top=1`, press Enter, and confirm `"@odata.count": 1500`.
 
    If fewer than 1,500 rows appear immediately, wait briefly and refresh again.
 
-3. Confirm Dataverse search is enabled and the imported table is searchable. See [Dataverse knowledge prerequisites](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-add-dataverse).
+2. Confirm Dataverse search is enabled and the imported table is searchable. See [Dataverse knowledge prerequisites](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-add-dataverse).
 
 If the Data workspace path is unavailable, expand the alternative import paths above, use one fallback, and finish with the same 1,500-row check.
 
