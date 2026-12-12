@@ -161,16 +161,41 @@ Table 创建后，打开 **Solutions** > **Lab Exercises**（或已批准的 Sol
 
 在原 `FATP Operations Assistant` 中：
 
-1. 打开 **Build** > **Knowledge**，上传：
+1. 打开 **Build** > **Knowledge**，逐一上传文件。**Name** 保持文件名，并贴上对应的 **Description**：
    - `Fixture-and-ESD-Policy.pdf`
+
+     **Description**
+
+     ```text
+     Approved fixture classes, board-revision fit, ESD safety, and Quality/Safety approval policy for test stations in TW-N1, TW-C2, TW-S3, and MY-P4; does not contain live inventory counts.
+     ```
+
    - `Peak-Ramp-Playbook.pdf`
+
+     **Description**
+
+     ```text
+     Peak Shipment Week playbook covering freeze and changeover dates, plant and line readiness, quality/safety governance, and control-room escalation across TW-N1, TW-C2, TW-S3, MY-P4, HQ, and R&D.
+     ```
+
    - `Line-Execution-Guide.docx`
+
+     **Description**
+
+     ```text
+     Day/Night Production Line execution guide covering Peak Ramp timing, pre-shift checks, in-shift controls, handoff, control-room service levels, and stop-line escalation.
+     ```
+
    - `Peak-Ramp-FAQ.docx`
-2. 每次上传都选择 **Add to agent**。
-3. 在 **Knowledge** 列表逐一选择上传的文件 chip，打开 **Edit knowledge source**，确认 Name 与 Description，然后选择 **Save**。
-4. 等待每个 source 都显示 **Ready**。
-5. 确认 HR PDF 与 ILO source 仍在。
-6. 在 **Build** > **Knowledge** > **Public websites** 保持 **Search all websites** 关闭。
+
+     **Description**
+
+     ```text
+     Approved Peak Ramp FAQ covering shipment dates, plant scope, leave restrictions, incident priority rules, required fixture inventory fields, and escalation contacts.
+     ```
+2. 每份 Description 贴上后，选择 **Add to agent**，等待四份均显示 **Ready**。
+3. 确认 HR PDF 与 ILO source 仍在。
+4. 在 **Build** > **Knowledge** > **Public websites** 保持 **Search all websites** 关闭。
 
 在 Copilot 01 Instructions 后追加：
 

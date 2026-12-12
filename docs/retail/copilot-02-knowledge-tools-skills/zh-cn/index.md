@@ -135,13 +135,41 @@ Table 创建后，打开 **Solutions** > **Lab Exercises**（或已批准 Soluti
 
 ## 练习 2 - 添加 knowledge 与 instructions
 
-Dataverse import 时，在同一 Agent 的 **Build** > **Knowledge** 中逐一完成：
+Dataverse import 时，在同一 Agent 的 **Build** > **Knowledge** 中逐一上传。**Name** 保持文件名，并贴上对应的 **Description**：
 
 1. 上传 [`Store-Equipment-Policy.pdf`](Store-Equipment-Policy.pdf)。
+
+   **Description**
+
+   ```text
+   Approved display and staffed-checkout equipment classes, accessibility standards, and ManagerApprovalRequired policy for stores S101-S150; does not contain live stock counts.
+   ```
+
 2. 上传 [`Mega-Sale-Playbook.pdf`](../../assets/zh-cn/Mega-Sale-Playbook.pdf)。
+
+   **Description**
+
+   ```text
+   Tailwind Traders Mega Sale operating playbook covering pricing rules, promotion exclusions, delivery terms, evidence sources, and escalation owners across stores S101-S150 and Head Office.
+   ```
+
 3. 上传 [`Store-Execution-Guide.docx`](../../assets/zh-cn/Store-Execution-Guide.docx)。
+
+   **Description**
+
+   ```text
+   Mega Sale Week store execution guide covering stock preparation, display and price-label deadlines, store operating checkpoints, and floor escalation procedures.
+   ```
+
 4. 上传 [`Mega-Sale-FAQ.docx`](../../assets/zh-cn/Mega-Sale-FAQ.docx)。
-5. 每次上传后选择 **Add to agent**；来源就绪后，在 **Knowledge** 选择文件 chip > **Edit knowledge source**，输入或确认 **Name** / **Description** 并选择 **Save**。保留 HR guide 与 GOV.UK source。
+
+   **Description**
+
+   ```text
+   Approved Mega Sale FAQ for store staff and customers covering display deadlines, staff discount rules, e-coupon troubleshooting, and escalation contacts.
+   ```
+
+5. 每份 Description 贴上后，选择 **Add to agent**，等待四份均显示 **Ready**。保留 HR guide 与 GOV.UK source。
 
 只追加以下 instructions：
 

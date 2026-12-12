@@ -145,12 +145,39 @@ Table 创建后，打开 **Solutions** > **Lab Exercises**（或已批准 Soluti
 Import 期间回到 `EV Launch Operations Assistant`：
 
 1. **Build** > **Knowledge** > **Add knowledge** dialog > **Drag and drop or click to upload**。
-2. 上传：
+2. 逐一上传文件。**Name** 保持文件名，并贴上对应的 **Description**：
    - `Tooling-and-HV-Safety-Policy.pdf`
+
+     **Description**
+
+     ```text
+     Approved tooling classes, build-revision fit, HV safety, and Quality/Safety approval policy for the 60 controlled plant stations; does not contain live inventory counts.
+     ```
+
    - `Launch-Ramp-Playbook.pdf`
+
+     **Description**
+
+     ```text
+     Model Launch Ramp Week calendar, PPAP and first-piece evidence, release gates, containment, and escalation rules across TW-A1, TW-A2, TW-A3, TH-A4, HQ, and Vehicle Engineering.
+     ```
+
    - `Plant-Assembly-Execution-Guide.docx`
+
+     **Description**
+
+     ```text
+     Day/Night Shop Floor execution guide covering pilot-line freeze and changeover, pre-shift launch gates, torque traceability, handoff, and stop-line escalation.
+     ```
+
    - `Launch-Ramp-FAQ.docx`
-3. 选择 **Add to agent**，等四份均显示 **Ready**。逐一在 **Knowledge** 选择 File chip，打开 **Edit knowledge source**，确认 Name／Description 后选择 **Save**。不要删除 HR／ILO。
+
+     **Description**
+
+     ```text
+     Approved Model Launch Ramp Week FAQ covering launch dates, plant scope, leave approvals, defect priorities, release-gate boundaries, and tooling rules.
+     ```
+3. 每份 Description 输入完成后，选择 **Add to agent**，等待四份均显示 **Ready**。不要删除 HR／ILO。
 4. 追加：
 
    ```text

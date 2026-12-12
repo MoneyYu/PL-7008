@@ -140,14 +140,41 @@ Dataverse import 執行時，在 **Retail Operations Assistant** 完成以下設
 
 ### Task 2.1 - 加入 policy 與 operating sources
 
-在 **Build** > **Knowledge** 逐一上傳：
+在 **Build** > **Knowledge** 逐一上傳。**Name** 保持檔名，並貼上對應的 **Description**：
 
 1. [`Store-Equipment-Policy.pdf`](Store-Equipment-Policy.pdf)
+
+   **Description**
+
+   ```text
+   Approved display and staffed-checkout equipment classes, accessibility standards, and ManagerApprovalRequired policy for stores S101-S150; does not contain live stock counts.
+   ```
+
 2. [`Mega-Sale-Playbook.pdf`](../../assets/zh-tw/Mega-Sale-Playbook.pdf)
+
+   **Description**
+
+   ```text
+   Tailwind Traders Mega Sale operating playbook covering pricing rules, promotion exclusions, delivery terms, evidence sources, and escalation owners across stores S101-S150 and Head Office.
+   ```
+
 3. [`Store-Execution-Guide.docx`](../../assets/zh-tw/Store-Execution-Guide.docx)
+
+   **Description**
+
+   ```text
+   Mega Sale Week store execution guide covering stock preparation, display and price-label deadlines, store operating checkpoints, and floor escalation procedures.
+   ```
+
 4. [`Mega-Sale-FAQ.docx`](../../assets/zh-tw/Mega-Sale-FAQ.docx)
 
-每次上傳後選 **Add to agent**。來源就緒後，從 **Knowledge** 點選該檔案 chip，選 **Edit knowledge source**，輸入或確認 **Name** / **Description**，再選 **Save**。保留 Lab 01 HR guide 與 GOV.UK source。
+   **Description**
+
+   ```text
+   Approved Mega Sale FAQ for store staff and customers covering display deadlines, staff discount rules, e-coupon troubleshooting, and escalation contacts.
+   ```
+
+5. 每份 Description 貼上後，選 **Add to agent**，等四份來源都顯示 **Ready**。保留 Lab 01 HR guide 與 GOV.UK source。
 
 ### Task 2.2 - 追加 instructions
 

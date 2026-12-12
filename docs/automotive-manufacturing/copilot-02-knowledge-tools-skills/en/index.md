@@ -149,12 +149,39 @@ If fewer than 1,500 rows appear immediately, wait briefly and refresh again.
 While the CSV imports, return to `EV Launch Operations Assistant`.
 
 1. Open **Build** > **Knowledge** > **Add knowledge** dialog > **Drag and drop or click to upload**.
-2. Upload:
+2. Upload one file at a time. Keep **Name** as the filename and set the matching **Description**:
    - `Tooling-and-HV-Safety-Policy.pdf`
+
+     **Description**
+
+     ```text
+     Approved tooling classes, build-revision fit, HV safety, and Quality/Safety approval policy for the 60 controlled plant stations; does not contain live inventory counts.
+     ```
+
    - `Launch-Ramp-Playbook.pdf`
+
+     **Description**
+
+     ```text
+     Model Launch Ramp Week calendar, PPAP and first-piece evidence, release gates, containment, and escalation rules across TW-A1, TW-A2, TW-A3, TH-A4, HQ, and Vehicle Engineering.
+     ```
+
    - `Plant-Assembly-Execution-Guide.docx`
+
+     **Description**
+
+     ```text
+     Day/Night Shop Floor execution guide covering pilot-line freeze and changeover, pre-shift launch gates, torque traceability, handoff, and stop-line escalation.
+     ```
+
    - `Launch-Ramp-FAQ.docx`
-3. Select **Add to agent**, then wait until all four show **Ready**. For each file, select its chip in **Knowledge**, open **Edit knowledge source**, review the Name and Description, and select **Save**. Do not remove the HR PDF or named ILO source.
+
+     **Description**
+
+     ```text
+     Approved Model Launch Ramp Week FAQ covering launch dates, plant scope, leave approvals, defect priorities, release-gate boundaries, and tooling rules.
+     ```
+3. After entering each Description, select **Add to agent** and wait until all four sources show **Ready**. Do not remove the HR PDF or named ILO source.
 4. Append these cumulative **Instructions**:
 
    ```text
