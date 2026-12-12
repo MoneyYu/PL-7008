@@ -129,7 +129,6 @@ After creation, open **Solutions** > **Lab Exercises** (or the approved solution
 **Verify the completed import**
 
 1. Open the completed table and select **Refresh**. Confirm only the lab acceptance condition: the table contains **1,500 rows**.
-2. To check the total directly, open the table hub's **Table properties** card > **Tools** > **API link to table data**. Replace the opened URL's entire query string with `?$count=true&$top=1`, press Enter, and confirm `"@odata.count": 1500`.
 
 If fewer than 1,500 rows appear immediately, wait briefly and refresh again while ingestion completes.
 

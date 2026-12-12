@@ -116,7 +116,6 @@ Table 建立後，開啟 **Solutions** > **Lab Exercises**（或核准的 Soluti
 
 1. 開啟 `Plant Tooling Inventory`，選 **Refresh** 並等待背景匯入完成。
 2. 確認 Table 有 **1,500 rows**。
-3. 直接確認總筆數時，開啟 Table hub 的 **Table properties** card > **Tools** > **API link to table data**。在新分頁網址中，將完整 query string（從 `?` 開始）替換為 `?$count=true&$top=1`，按 Enter 後確認 `"@odata.count": 1500`。
 
 若立即少於 1,500 rows，稍後再 **Refresh**。
 
@@ -140,8 +139,6 @@ Table 建立後，開啟 **Solutions** > **Lab Exercises**（或核准的 Soluti
 
 4. 練習 3 的每個中括號 placeholder 都要替換成整段 copied value；不可縮成 display name，也不可只替換 prefix。AI-assisted import 可能同時改變名稱主體或後綴，例如 `EquipmentID` 可能變成 `cr644_equipmentid1`、`Location` 可能變成 `cr644_locationdescription`。
 5. 本 Lab 不需要複製其餘 business columns；Tool 會省略選填的 **Select columns** input。若 **Table name** picker 不能直接選取、必須手填 Table string，才從 Table hub 的 **Table properties** card > **Tools** > **Copy set name** 複製 Table 的 **set name**（Solution Table 列的替代路徑：**...** > **Advanced** > **Tools** > **Copy set name**）。
-
-在此已填入資料的 Lab table 中，匯入驗證步驟開過的 **API link to table data** JSON 分頁（`?$count=true&$top=1`）可快速目視核對已匯入資料的 JSON property keys；它不是 production Table 的完整 metadata 清單，精確值仍以本節 **Copy logical name** 步驟為準。
 
 ## 練習 2 - 加入 Policy 與 Operating Knowledge
 

@@ -135,7 +135,6 @@ After the table is created, open **Solutions** > **Lab Exercises** (or the appro
 
 1. Open `Plant Fixture Inventory`, select **Refresh**, and wait for the background import to finish.
 2. Confirm that the table contains **1,500 rows**.
-3. To check the total directly, open the table hub's **Table properties** card > **Tools** > **API link to table data**. In the opened browser URL, replace the entire query string (everything from `?` onward) with `?$count=true&$top=1`; press Enter and confirm `"@odata.count": 1500`.
 
 If the table shows fewer than 1,500 rows immediately after creation, wait briefly and refresh again while ingestion completes.
 
@@ -159,8 +158,6 @@ If the table shows fewer than 1,500 rows immediately after creation, wait briefl
 
 4. Replace each bracketed token in Exercise 3 with the entire copied value, not a shortened display name and not only a replacement prefix. AI-assisted import can change the stem or suffix; for example, `EquipmentID` might become `cr644_equipmentid1`, while `Location` might become `cr644_locationdescription`.
 5. Do not copy the other business columns for this lab. The optional **Select columns** input is omitted from the tool. If **Table name** cannot be selected and requires a typed table string, copy the table's **set name** from the table hub's **Table properties** card > **Tools** > **Copy set name** (or from a solution table row > **...** > **Advanced** > **Tools** > **Copy set name**).
-
-For this populated lab table, the JSON opened in Task 1.3 through **API link to table data** (`?$count=true&$top=1`) is a quick visual cross-check of the imported JSON property keys. It is not a complete table-metadata list for a production table; use the **Copy logical name** steps above for the required exact values.
 
 ## Exercise 2 - Add knowledge and cumulative instructions
 

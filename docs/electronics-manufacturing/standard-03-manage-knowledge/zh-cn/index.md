@@ -127,7 +127,6 @@ Table 创建后，打开 **Solutions** > **Lab Exercises**（或已批准 Soluti
 **验证完成的导入**
 
 1. 打开完成的 Table 并选择 **Refresh**，只确认 Lab 的验收条件：Table 有 **1,500 rows**。
-2. 直接确认总行数时，打开 Table hub 的 **Table properties** card > **Tools** > **API link to table data**。在新标签页网址中，将完整 query string（从 `?` 开始）替换为 `?$count=true&$top=1`，按 Enter 后确认 `"@odata.count": 1500`。
 
 如果立即少于 1,500 rows，稍后再 **Refresh**，等待后台导入完成。
 

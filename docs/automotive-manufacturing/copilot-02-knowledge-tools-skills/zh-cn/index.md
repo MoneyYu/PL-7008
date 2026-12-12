@@ -116,7 +116,6 @@ Table 创建后，打开 **Solutions** > **Lab Exercises**（或已批准 Soluti
 
 1. 打开 `Plant Tooling Inventory`，选择 **Refresh** 并等待后台导入完成。
 2. 确认 Table 有 **1,500 rows**。
-3. 直接确认总行数时，打开 Table hub 的 **Table properties** card > **Tools** > **API link to table data**。在新标签页网址中，将完整 query string（从 `?` 开始）替换为 `?$count=true&$top=1`，按 Enter 后确认 `"@odata.count": 1500`。
 
 如果立即少于 1,500 rows，稍后再 **Refresh**。
 
@@ -140,8 +139,6 @@ Table 创建后，打开 **Solutions** > **Lab Exercises**（或已批准 Soluti
 
 4. 练习 3 中每个中括号 placeholder 都要替换成整段 copied value；不可缩写成 display name，也不可只替换 prefix。AI-assisted import 可能同时改变名称主体或后缀，例如 `EquipmentID` 可能变成 `cr644_equipmentid1`、`Location` 可能变成 `cr644_locationdescription`。
 5. 本实验不需复制其余 business columns；Tool 会省略可选的 **Select columns** input。只有当 **Table name** picker 不能直接选择、必须手填 Table string 时，才从 Table hub 的 **Table properties** card > **Tools** > **Copy set name** 复制 Table 的 **set name**（Solution Table 行的替代路径：**...** > **Advanced** > **Tools** > **Copy set name**）。
-
-在这个已填入数据的 Lab table 中，导入验证步骤打开的 **API link to table data** JSON 标签页（`?$count=true&$top=1`）可快速目视核对已导入数据的 JSON property keys；它不是 production Table 的完整 metadata 清单，精确值仍以本节 **Copy logical name** 步骤为准。
 
 ## 练习 2 - 添加 Policy 与 Operating Knowledge
 

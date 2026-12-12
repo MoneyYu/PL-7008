@@ -3432,6 +3432,20 @@ def validator_self_tests() -> None:
         dataverse_table,
     )
     dataverse_details_end = dataverse_source.index("</details>") + len("</details>")
+    dataverse_without_row_count = (
+        dataverse_source[:dataverse_details_end]
+        + dataverse_source[dataverse_details_end:].replace(
+            "2. Confirm that the table contains **1,500 rows**.\n",
+            "",
+            1,
+        )
+    )
+    dataverse_with_api_marker = dataverse_source.replace(
+        "If fewer than 1,500 rows appear immediately after creation, wait briefly and refresh again.",
+        "Open **API link to table data** for an extra check.\n\n"
+        "If fewer than 1,500 rows appear immediately after creation, wait briefly and refresh again.",
+        1,
+    )
     dataverse_without_post_solutions = (
         dataverse_source[:dataverse_details_end]
         + dataverse_source[dataverse_details_end:].replace(
@@ -3458,24 +3472,12 @@ def validator_self_tests() -> None:
             "exactly one primary Data workspace ordered-list entry",
         ),
         (
-            dataverse_source.replace("?$count=true&$top=1", "?$top=1", 1),
-            "post-import acceptance must pair the exact count query",
+            dataverse_without_row_count,
+            "post-import acceptance must confirm exactly 1,500 rows in a Markdown list item",
         ),
         (
-            dataverse_source.replace("?$count=true&$top=1", "?$count=true&$top=1x", 1),
-            "post-import acceptance must pair the exact count query",
-        ),
-        (
-            dataverse_source.replace("?$count=true&$top=1", "?$count=true&$top=1.5", 1),
-            "post-import acceptance must pair the exact count query",
-        ),
-        (
-            dataverse_source.replace('"@odata.count": 1500', '"@odata.count": 15000', 1),
-            "post-import acceptance must pair the exact count query",
-        ),
-        (
-            dataverse_source.replace('"@odata.count": 1500', '"@odata.count": 1500.5', 1),
-            "post-import acceptance must pair the exact count query",
+            dataverse_with_api_marker,
+            "removed Dataverse API marker reappeared: API link to table data",
         ),
         (
             dataverse_source.replace(
