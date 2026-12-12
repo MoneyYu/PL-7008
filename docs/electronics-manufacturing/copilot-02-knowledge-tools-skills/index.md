@@ -14,7 +14,7 @@ Continue **FATP Operations Assistant** with a 1,500-row Dataverse fixture invent
 - 繁體中文：[開啟完整 Lab](zh-tw/index.md) · [電子製造業實作 Lab](../zh-tw/index.md)
 - 简体中文：[打开完整实验](zh-cn/index.md) · [电子制造业动手实验](../zh-cn/index.md)
 
-The lab accepts exactly **1,500** rows across 60 fixture test stations × 25 rows. The `Get plant fixture inventory` tool uses **Microsoft Dataverse > List rows** with **Row count `50`**, only the copied Logical Names required for the exact OData filter and ascending EquipmentID sort, and no optional `Select columns` input. It starts with a fixed **Custom value** filter for one slice, then moves to **Fill with AI** for the second slice and the missing-code 0-call check.
+The lab accepts exactly **1,500** rows across 60 fixture test stations × 25 rows. The `Get plant fixture inventory` tool uses the Microsoft Dataverse connector action **List rows from selected environment** with **Row count `50`**, the approved **Environment**, only the copied Logical Names required for the exact OData filter and ascending EquipmentID sort, and no optional `Select columns` input. It starts with a fixed **Custom value** filter for one slice, then moves to **Fill with AI** for the second slice and the missing-code 0-call check.
 
 ## Packaged Skill source
 

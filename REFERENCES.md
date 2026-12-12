@@ -21,9 +21,9 @@ main-agent sequence。
 - [Create and edit tables using Power Apps](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-entities-portal#create-a-table) — `New table` > `Create with external data` > `File (Excel, .CSV)` 的官方步驟，以及先預覽 20 rows、儲存後完成背景匯入的行為。
 - [Import data from Excel and export data to CSV](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-import-export) — 既有 Dataverse table 的 Excel/CSV import 與備援 Power Query 路徑。
 
-### Dataverse connector `List rows`
+### Dataverse connector `List rows from selected environment`
 
-- [Microsoft Dataverse connector — List rows](https://learn.microsoft.com/en-us/connectors/commondataserviceforapps/#list-rows) — Connector operation reference。
+- [Microsoft Dataverse connector — List rows from selected environment](https://learn.microsoft.com/en-us/connectors/commondataserviceforapps/#list-rows-from-selected-environment) — Connector operation reference。
 - [Use lists of rows in flows](https://learn.microsoft.com/en-us/power-automate/dataverse/list-rows#advanced-options) — `Filter rows`、`Select columns`、`Sort By`、`Row count` 與 pagination。
 - [Filter rows by using OData](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/query/filter-rows) — Lab 02 所使用 server-side OData filter 的官方語法。
 - [Add Dataverse tables as a knowledge source](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-add-dataverse) — Standard Lab 03 的 Dataverse knowledge、synonyms 與 glossary 設定。

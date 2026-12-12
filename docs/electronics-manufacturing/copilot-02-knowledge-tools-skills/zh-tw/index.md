@@ -17,7 +17,7 @@ lang: zh-Hant
 你會學到：
 
 - 加入並驗證 Fixture／ESD policy 與 Peak Ramp operating Knowledge，再用 Instructions 限定識別碼邊界，遇到缺少或不一致資訊時要求釐清而非猜測；
-- 將結構化 inventory 匯入 Dataverse，只複製 **Filter rows** 與 **Sort By** 真正需要的 column logical names，以設定唯讀 **Microsoft Dataverse > List rows** Tool `Get plant fixture inventory`；從 table picker 選取 table；若 UI 需要手動輸入，則貼上複製的 table set name；
+- 將結構化 inventory 匯入 Dataverse，只複製 **Filter rows** 與 **Sort By** 真正需要的 column logical names，以 Microsoft Dataverse connector action **List rows from selected environment** 設定唯讀 Tool `Get plant fixture inventory`；從 table picker 選取 table；若 UI 需要手動輸入，則貼上複製的 table set name；
 - 先以固定 OData `Custom value` filter 驗證，再改成 `Fill with AI` 處理動態的 exact-slice query；
 - 上傳 `fixture-recommendation` Skill，透過 **Preview > Debug mode > activity trace** 驗證 activation、Tool inputs 與結果，包括必要識別碼缺少或不一致時要求釐清且不得呼叫 inventory Tool；
 - 測試 broad prompt，接著只 **Replace** Skill activation 的 `description:`，再重跑 broad 與 narrow prompts，確認 activation 改善且 Skill 邏輯未變。
@@ -225,22 +225,24 @@ Table 建立後，開啟 **Solutions** > **Lab Exercises**（或核准的 Soluti
 
 ## 練習 3 - 新增 `Get plant fixture inventory`
 
-### 任務 3.1 - 設定 Microsoft Dataverse List rows
+### 任務 3.1 - 設定 List rows from selected environment
 
-1. **Build** > **Tools** > **Add a tool** > **Connectors**。
-2. 選 **Microsoft Dataverse** > **List rows**。
-3. 選或建立核准的 Dataverse connection。
-4. Tool name：
+1. 開啟 **Build** > **Tools** > **Add a tool**。
+2. 在 **Run a single action** 區段選取 **List rows from selected environment**。
+3. 在 **Add a tool** 詳情窗確認類型是 **Connector action**，再選取 **Add**。
+4. 選或建立核准的 Dataverse connection。
+5. Tool name：
 
    ```text
    Get plant fixture inventory
    ```
 
-5. **Table name** 選 `Plant Fixture Inventory`；UI 要求 set name 時貼上抄錄值。
 6. 設定：
 
 | 欄位 | 值 |
 |---|---|
+| Environment | 選取含 `Plant Fixture Inventory` 的同一個核准 Environment |
+| Table name | 選取 `Plant Fixture Inventory`；UI 要求 set name 時貼上抄錄值 |
 | Row count | `50` |
 | Select columns | 不要加入此選填 input。若已存在，先移除；不要保持在 **Dynamically fill with AI**。若 UI 強制保留該列，改用 **Custom value** 並留空，同時確認實際 request 沒有 `$select`。 |
 | Sort By | `[複製的 EQUIPMENTID LOGICAL NAME] asc` |
@@ -297,7 +299,7 @@ TW-C2-L2-NET or L2-NET into C2-AOI-01. Use copied Logical Names, the 50-row
 limit, and EquipmentID ascending sort. This tool is read-only.
 ```
 
-若改用唯讀 wrapper Workflow：required inputs 必須是 `PlantCode` 與 `FixtureLineCode`，Workflow 需在 connector 前以 60 組核准 pair 驗證；發佈 wrapper 後，**停用或移除原直接 `List rows` Tool**，Skill 與後續 Capability use 只指向唯一保留 Tool。
+若改用唯讀 wrapper Workflow：required inputs 必須是 `PlantCode` 與 `FixtureLineCode`，Workflow 需在 connector 前以 60 組核准 pair 驗證；發佈 wrapper 後，**停用或移除原直接 `List rows from selected environment` Tool**，Skill 與後續 Capability use 只指向唯一保留 Tool。
 
 ## 練習 4 - 加入原封不動的 Skill
 
@@ -305,7 +307,7 @@ limit, and EquipmentID ascending sort. This tool is read-only.
 2. 上傳 `fixture-recommendation-skill.zip`。
 3. 確認名稱 `fixture-recommendation`。
 
-此 ZIP 中的 `SKILL.md` 逐字為下方內容。`<prefix>_...` 僅是 Skill 內的說明範例；`List rows` Tool 的實際設定仍以任務 1.4 複製的完整 Logical Names 為準。
+此 ZIP 中的 `SKILL.md` 逐字為下方內容。`<prefix>_...` 僅是 Skill 內的說明範例；selected-environment action Tool 的實際設定仍以任務 1.4 複製的完整 Logical Names 為準。
 
 ```markdown
 ---
@@ -400,7 +402,7 @@ Released setup 指定現行 AOI fixture，需要 seated access 與 pending Quali
 | Table 為 1,500 rows | [ ] |
 | 20 catalog `PlantLineCode` 與 fixture station 完全分離 | [ ] |
 | OData 使用 copied logical name，不猜 display name | [ ] |
-| Tool 使用 `List rows`、Row count 50、EquipmentID asc，且未加入選填的 `Select columns` | [ ] |
+| Tool 使用 **List rows from selected environment** 與核准 **Environment**、Row count 50、EquipmentID asc，且未加入選填的 `Select columns` | [ ] |
 | 先跑固定 Custom query，再改為 Fill with AI | [ ] |
 | 兩個 slice 都通過 **Preview > Debug mode > activity trace** 檢查 | [ ] |
 | `TW-C2-L2-NET`／`L2-NET` 絕不推成 `C2-AOI-01` | [ ] |

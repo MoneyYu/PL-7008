@@ -17,7 +17,7 @@ lang: zh-Hans
 你将学会：
 
 - 添加并验证 tooling policy 与 operating Knowledge，再用 Instructions 限定 PlantCode/StationCode 边界；缺少信息时要求澄清，而不是猜测；
-- 将结构化 inventory 导入 Dataverse，只复制 **Filter rows** 与 **Sort By** 实际需要的 column logical names，以配置只读 **Microsoft Dataverse > List rows** Tool；从 table picker 选择 table；若 UI 需要手动输入，则粘贴复制的 table set name；
+- 将结构化 inventory 导入 Dataverse，只复制 **Filter rows** 与 **Sort By** 实际需要的 column logical names，以 Microsoft Dataverse connector action **List rows from selected environment** 配置只读 Tool；从 table picker 选择 table；若 UI 需要手动输入，则粘贴复制的 table set name；
 - 先验证固定 OData `Custom value` filter，再改为 `Fill with AI` 处理动态 exact plant/station query；
 - 上传封装 Skill，通过 **Preview > Debug mode > activity trace** 验证 activation，包括必要 code 缺失时要求澄清且不调用 inventory Tool；
 - 验证 combined-code query 可触发 Skill、两个 plant/station slice 会生成不同 OData filters，以及 `TW-A3-BAT-01` 与 `TW-A3 / A3-BAT-01` 返回一致结果。
@@ -202,15 +202,18 @@ Import 期间回到 `EV Launch Operations Assistant`：
 
 ## 练习 3 - 配置唯一 Inventory Tool
 
-### Direct Connector
+### Direct connector action
 
-1. **Build** > **Tools** > **Add a tool** > **Connectors** > **Microsoft Dataverse** > **List rows**。
-2. 名称固定为 **`Get plant tooling inventory`**。
-3. 使用你分配到的学员帐户建立／确认 Connection。
-4. 设置：
+1. 打开 **Build** > **Tools** > **Add a tool**。
+2. 在 **Run a single action** 区段选择 **List rows from selected environment**。
+3. 在 **Add a tool** 详细窗格确认类型是 **Connector action**，再选择 **Add**。
+4. 使用你分配到的学员帐户建立／确认 Connection。
+5. 名称固定为 **`Get plant tooling inventory`**。
+6. 设置：
 
    | Tool Input | Value |
    |---|---|
+   | **Environment** | 选择包含 `Plant Tooling Inventory` 的同一个获准 Environment |
    | **Table name** | `Plant Tooling Inventory` 或复制的 set name |
    | **Row count** | `50` |
    | **Select columns** | 不要加入此可选 input。若已存在，先移除；不要保持为 **Dynamically fill with AI**。若 UI 强制保留该行，改用 **Custom value** 并留空，同时确认实际 request 没有 `$select`。 |
@@ -256,15 +259,15 @@ Import 期间回到 `EV Launch Operations Assistant`：
 
 ### 只保留一个 Inventory Tool
 
-Direct **List rows** 是主路径。若必须使用 Read-only Workflow wrapper，wrapper 仍命名 `Get plant tooling inventory`，并在 Server-side 验证 Code 和构造 `$filter`。
+Direct **List rows from selected environment** connector action 是主路径。若必须使用 Read-only Workflow wrapper，wrapper 仍命名 `Get plant tooling inventory`，并在 Server-side 验证 Code 和构造 `$filter`。
 
-加入 wrapper 后，立即 Disable／Remove 原 Direct connector。最终仅保留一个 Inventory Tool。
+加入 wrapper 后，立即 Disable／Remove 原 direct **List rows from selected environment** connector action。最终仅保留一个 Inventory Tool。
 
 ## 练习 4 - 上传精确 Skill
 
 1. **Build** > **Skills** > **Upload a skill**，上传 `tooling-recommendation-skill.zip`。
 2. 确认 Skill Name 为 `tooling-recommendation`。
-3. 若 Upload 受阻但 **Create from blank** 可用，使用下方精确 Packaged `SKILL.md`；`<prefix>_...` 仅是 Skill 内的说明示例，Tool 的实际完整 copied Logical Names 仍以 `List rows` input 设置为准：
+3. 若 Upload 受阻但 **Create from blank** 可用，使用下方精确 Packaged `SKILL.md`；`<prefix>_...` 仅是 Skill 内的说明示例，Tool 的实际完整 copied Logical Names 仍以 selected-environment action input 设置为准：
 
 ```markdown
 ---

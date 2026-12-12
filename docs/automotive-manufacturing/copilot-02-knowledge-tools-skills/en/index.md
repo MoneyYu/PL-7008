@@ -17,7 +17,7 @@ Continue **EV Launch Operations Assistant** from Lab 01 by combining operating K
 You learn to:
 
 - add and validate the tooling policy and operating Knowledge, then use Instructions to enforce PlantCode/StationCode boundaries and ask for clarification instead of guessing;
-- import structured inventory into Dataverse and configure a read-only **Microsoft Dataverse > List rows** Tool with only the copied column logical names required by **Filter rows** and **Sort By**; select the table in the picker, or, if the UI requires manual entry, paste the copied table set name;
+- import structured inventory into Dataverse and configure a read-only Tool from the Microsoft Dataverse connector action **List rows from selected environment**, with only the copied column logical names required by **Filter rows** and **Sort By**; select the table in the picker, or, if the UI requires manual entry, paste the copied table set name;
 - prove a fixed OData `Custom value` filter, then change to `Fill with AI` for dynamic exact plant/station queries;
 - upload the packaged Skill and verify its activation through **Preview > Debug mode > activity trace**, including clarification and a no-inventory-call guardrail when required codes are missing;
 - verify activation on a combined code, distinct OData filters for two plant/station slices, and consistent results for `TW-A3-BAT-01` versus `TW-A3 / A3-BAT-01`.
@@ -206,15 +206,18 @@ While the CSV imports, return to `EV Launch Operations Assistant`.
 
 ## Exercise 3 - Configure one Dataverse inventory tool
 
-### Add the direct connector
+### Add the direct connector action
 
-1. Open **Build** > **Tools** > **Add a tool** > **Connectors** > **Microsoft Dataverse** > **List rows**.
-2. Name the tool exactly **`Get plant tooling inventory`**.
-3. Sign in to or create the Dataverse connection with your assigned learner account. Confirm the selected environment contains `Plant Tooling Inventory`.
-4. Configure:
+1. Open **Build** > **Tools** > **Add a tool**.
+2. Under **Run a single action**, select **List rows from selected environment**.
+3. In the **Add a tool** details pane, confirm that the item is a **Connector action**, then select **Add**.
+4. Sign in to or create the Dataverse connection with your assigned learner account.
+5. Name the tool exactly **`Get plant tooling inventory`**.
+6. Configure:
 
    | Tool input | Value |
    |---|---|
+   | **Environment** | Select the same approved environment that contains `Plant Tooling Inventory` |
    | **Table name** | Select `Plant Tooling Inventory` or enter its copied set name |
    | **Row count** | `50` |
    | **Select columns** | Do not add this optional input. If it is already present, remove it; never leave it on **Dynamically fill with AI**. If the UI forces the row to remain, use **Custom value** with no text and verify the actual request has no `$select`. |
@@ -261,15 +264,15 @@ While the CSV imports, return to `EV Launch Operations Assistant`.
 
 ### Keep one inventory tool
 
-The direct `Microsoft Dataverse > List rows` tool is the primary path. If the approved class environment requires a read-only Workflow wrapper, its name must still be `Get plant tooling inventory`, and the wrapper must validate required codes and construct the same `$filter` server-side.
+The direct **List rows from selected environment** connector action is the primary path. If the approved class environment requires a read-only Workflow wrapper, its name must still be `Get plant tooling inventory`, and the wrapper must validate required codes and construct the same `$filter` server-side.
 
-If you add that wrapper, disable or remove the original direct `List rows` tool immediately. The agent must retain **exactly one** inventory tool. The Skill below, the Instructions, and Lab 04 `Capability use` must all point to that same tool name.
+If you add that wrapper, disable or remove the original direct **List rows from selected environment** tool immediately. The agent must retain **exactly one** inventory tool. The Skill below, the Instructions, and Lab 04 `Capability use` must all point to that same tool name.
 
 ## Exercise 4 - Upload the exact Skill
 
 1. Open **Build** > **Skills** > **Upload a skill** and upload `tooling-recommendation-skill.zip`.
 2. Confirm the Skill name is `tooling-recommendation` and save.
-3. If upload is temporarily blocked but **Create from blank** is available, use the name and description below and paste the exact body. This is the exact packaged `SKILL.md`; its `<prefix>_...` values are illustrative inside the Skill, and the tool's actual full copied Logical Names are configured in the `List rows` inputs above:
+3. If upload is temporarily blocked but **Create from blank** is available, use the name and description below and paste the exact body. This is the exact packaged `SKILL.md`; its `<prefix>_...` values are illustrative inside the Skill, and the tool's actual full copied Logical Names are configured in the selected-environment action inputs above:
 
 ```markdown
 ---

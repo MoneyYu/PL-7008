@@ -17,7 +17,7 @@ Continue **FATP Operations Assistant** from Copilot 01 by combining governed Kno
 You learn to:
 
 - add and validate the Fixture/ESD policy and Peak Ramp operating Knowledge, then use Instructions to enforce identifier boundaries and ask for clarification instead of guessing;
-- import structured inventory into Dataverse and configure the read-only **Microsoft Dataverse > List rows** Tool `Get plant fixture inventory` with only the copied column logical names required by **Filter rows** and **Sort By**; select the table in the picker, or, if the UI requires manual entry, paste the copied table set name;
+- import structured inventory into Dataverse and configure the read-only `Get plant fixture inventory` Tool from the Microsoft Dataverse connector action **List rows from selected environment**, with only the copied column logical names required by **Filter rows** and **Sort By**; select the table in the picker, or, if the UI requires manual entry, paste the copied table set name;
 - prove a fixed OData `Custom value` filter, then switch to `Fill with AI` for dynamic exact-slice queries;
 - upload the `fixture-recommendation` Skill and verify activation, tool inputs, and results through **Preview > Debug mode > activity trace**, including clarification and a no-inventory-call path when required identifiers are missing or mismatched;
 - test a broad prompt, **Replace** only the Skill activation `description:`, and rerun broad and narrow prompts to confirm activation improves without changing Skill logic.
@@ -231,22 +231,24 @@ Insert the real tool reference after the tool exists in Exercise 3.
 
 ## Exercise 3 - Add `Get plant fixture inventory`
 
-### Task 3.1 - Configure Microsoft Dataverse List rows
+### Task 3.1 - Configure List rows from selected environment
 
-1. Open **Build** > **Tools** > **Add a tool** > **Connectors**.
-2. Select **Microsoft Dataverse** > **List rows**.
-3. Select or create the approved Dataverse connection.
-4. Name the tool:
+1. Open **Build** > **Tools** > **Add a tool**.
+2. Under **Run a single action**, select **List rows from selected environment**.
+3. In the **Add a tool** details pane, confirm that the item is a **Connector action**, then select **Add**.
+4. Select or create the approved Dataverse connection.
+5. Name the tool:
 
    ```text
    Get plant fixture inventory
    ```
 
-5. Choose `Plant Fixture Inventory` for **Table name**. If the UI requires a set name, paste the copied set name.
 6. Configure:
 
 | Field | Setting |
 |---|---|
+| Environment | Select the same approved environment that contains `Plant Fixture Inventory` |
+| Table name | Select `Plant Fixture Inventory`; if the UI requires a set name, paste the copied set name |
 | Row count | `50` |
 | Select columns | Do not add this optional input. If it is already present, remove it; never leave it on **Dynamically fill with AI**. If the UI forces the row to remain, use **Custom value** with no text and verify the actual request has no `$select`. |
 | Sort By | `[COPIED EQUIPMENTID LOGICAL NAME] asc` |
@@ -314,9 +316,9 @@ Save and start a fresh Preview.
 
 ### Optional wrapper when server-side validation is required
 
-If the environment requires a reusable read-only wrapper, create a workflow named `Get plant fixture inventory` with required `PlantCode` and `FixtureLineCode` inputs. Before its Dataverse action, validate the exact two values against the 60 allowed fixture station pairs and reject every missing or unpaired value. The valid branch calls the same **List rows** configuration and returns `Sent`-style result data.
+If the environment requires a reusable read-only wrapper, create a workflow named `Get plant fixture inventory` with required `PlantCode` and `FixtureLineCode` inputs. Before its Dataverse action, validate the exact two values against the 60 allowed fixture station pairs and reject every missing or unpaired value. The valid branch calls the same **List rows from selected environment** configuration and returns `Sent`-style result data.
 
-When this wrapper is published as the agent tool, **disable or remove the original direct `List rows` tool**. Skill instructions and Copilot 04 `Capability use` must point to the one retained wrapper, not both paths.
+When this wrapper is published as the agent tool, **disable or remove the original direct `List rows from selected environment` tool**. Skill instructions and Copilot 04 `Capability use` must point to the one retained wrapper, not both paths.
 
 ## Exercise 4 - Add the exact Skill
 
@@ -327,7 +329,7 @@ When this wrapper is published as the agent tool, **disable or remove the origin
 3. Confirm the Skill name is `fixture-recommendation`.
 4. Save and open a new Preview.
 
-The packaged `SKILL.md` source is exactly the following. Its `<prefix>_...` values are illustrative inside the Skill; configure the tool's actual full copied Logical Names in the `List rows` inputs above.
+The packaged `SKILL.md` source is exactly the following. Its `<prefix>_...` values are illustrative inside the Skill; configure the tool's actual full copied Logical Names in the selected-environment action inputs above.
 
 ```markdown
 ---
@@ -454,7 +456,7 @@ Preserve the agent, imported table, connection, tool, knowledge, and Skill for C
 | The inventory table has exactly 1,500 rows | [ ] |
 | Twenty catalog `PlantLineCode` values remain separate from fixture station codes | [ ] |
 | The three required copied column Logical Names drive Filter rows and Sort By rather than display-name guesses | [ ] |
-| `Get plant fixture inventory` uses `List rows`, Row count 50, and EquipmentID ascending sort; optional `Select columns` is not added | [ ] |
+| `Get plant fixture inventory` uses **List rows from selected environment** with the approved **Environment**, Row count 50, and EquipmentID ascending sort; optional `Select columns` is not added | [ ] |
 | The fixed Custom query proves the connection before `Fill with AI` | [ ] |
 | Both `TW-N1/N1-SMT-01` and `TW-C2/C2-AOI-01` slices are verified with the **Preview > Debug mode > activity trace** | [ ] |
 | `TW-C2-L2-NET` or `L2-NET` never becomes `C2-AOI-01` | [ ] |

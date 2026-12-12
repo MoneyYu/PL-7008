@@ -17,7 +17,7 @@ Continue **Retail Operations Assistant** from Copilot 01 by combining governed S
 You learn to:
 
 - add and validate the store-equipment policy and operating Knowledge, then use Instructions to enforce StoreCode boundaries and ask for clarification instead of guessing;
-- import structured inventory into Dataverse and configure the read-only **Microsoft Dataverse > List rows** Tool `Get store equipment inventory` with only the copied column logical names required by **Filter rows** and **Sort By**; select the table in the picker, or, if the UI requires manual entry, paste the copied table set name;
+- import structured inventory into Dataverse and configure the read-only `Get store equipment inventory` Tool from the Microsoft Dataverse connector action **List rows from selected environment**, with only the copied column logical names required by **Filter rows** and **Sort By**; select the table in the picker, or, if the UI requires manual entry, paste the copied table set name;
 - prove a fixed OData `Custom value` filter, then change to `Fill with AI` for dynamic exact-store queries;
 - upload the packaged Skill, configure missing/invalid StoreCode guardrails, and verify behavior in **Preview > Debug mode > activity trace**; this lab explicitly verifies the missing-code no-call path;
 - test narrow and broad prompts; only if the broad prompt does not activate the Skill, **Replace** just its activation `description:` and rerun the tests.
@@ -202,21 +202,23 @@ Save. Confirm the HR role and source instructions remain present above this bloc
 
 ## Exercise 3 - Add the OData inventory tool
 
-### Task 3.1 - Add Microsoft Dataverse List rows
+### Task 3.1 - Add List rows from selected environment
 
 1. Open **Build** > **Tools** > **Add a tool**.
-2. Select **Connectors** > **Microsoft Dataverse** > **List rows**.
-3. Select the Dataverse connection for the same environment.
-4. Name the tool exactly:
+2. Under **Run a single action**, select **List rows from selected environment**.
+3. In the **Add a tool** details pane, confirm that the item is a **Connector action**, then select **Add**.
+4. Select the Dataverse connection for the same environment.
+5. Name the tool exactly:
 
    ```text
    Get store equipment inventory
    ```
 
-5. Configure the controls:
+6. Configure the controls:
 
    | Field | Mode | Required value |
    |---|---|---|
+   | `Environment` | Custom / picker | Select the same approved environment that contains **Store Equipment Inventory** |
    | `Table name` | Custom / picker | Select **Store Equipment Inventory**; for typed input use the exact copied set name |
    | `Row count` | Custom value | `50` |
    | `Select columns` | Omit optional input | Do not add it. If it is already present, remove it; never leave it on **Dynamically fill with AI**. If the UI forces the row to remain, use **Custom value** with no text and verify the actual request has no `$select`. |
@@ -255,7 +257,7 @@ Returns the selected StoreCode inventory slice from Dataverse. Use only for appr
 
 Keep **Table name**, **Row count `50`**, and **Sort By** unchanged, and confirm that the optional **Select columns** input is not added. Save and test `S101` and a different store, `S102`, in separate new Preview sessions. Inspect the **Preview > Debug mode > activity trace** and confirm that only the requested Location value was used.
 
-If a read-only Workflow wraps this Dataverse operation, keep exactly one retained inventory capability: disable or remove this direct `List rows` tool after validating the Workflow, and point the Skill and evaluation to the retained Workflow name. Never leave both paths enabled.
+If a read-only Workflow wraps this Dataverse operation, keep exactly one retained inventory capability: disable or remove this direct **List rows from selected environment** tool after validating the Workflow, and point the Skill and evaluation to the retained Workflow name. Never leave both paths enabled.
 
 ---
 
@@ -264,7 +266,7 @@ If a read-only Workflow wraps this Dataverse operation, keep exactly one retaine
 1. Open **Build** > **Skills** > **Add skill** > **Upload a skill**.
 2. Upload `store-equipment-recommendation-skill.zip`.
 3. Confirm the Skill name is `store-equipment-recommendation`.
-4. Compare the uploaded `SKILL.md` with this exact block. Its `<prefix>_...` values are illustrative inside the Skill; configure the actual full copied Logical Names on the `List rows` tool:
+4. Compare the uploaded `SKILL.md` with this exact block. Its `<prefix>_...` values are illustrative inside the Skill; configure the actual full copied Logical Names on the selected-environment action tool:
 
 ```markdown
 ---
@@ -332,7 +334,7 @@ For the two store-specific calls, each **Preview > Debug mode > activity trace**
 | The same **Retail Operations Assistant** is open | [ ] |
 | Dataverse import has **1,500 rows** | [ ] |
 | The two required copied Logical Names are recorded for `EquipmentID` and `Location` | [ ] |
-| `Get store equipment inventory` uses **Microsoft Dataverse > List rows** | [ ] |
+| `Get store equipment inventory` uses **List rows from selected environment** with the approved **Environment** | [ ] |
 | `Row count = 50` and EquipmentID ascending Sort By are configured; optional `Select columns` is not added | [ ] |
 | Fixed Custom `S101` worked before switching to **Fill with AI** | [ ] |
 | `S101` and `S102` queries return different exact slices | [ ] |
