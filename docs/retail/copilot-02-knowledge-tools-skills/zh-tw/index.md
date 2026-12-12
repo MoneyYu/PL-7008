@@ -17,7 +17,7 @@ lang: zh-Hant
 你會學到：
 
 - 加入並驗證 Store Equipment policy 與 operating Knowledge，再用 Instructions 限定 StoreCode 邊界，遇到缺少或不一致資訊時要求釐清而非猜測；
-- 將結構化 inventory 匯入 Dataverse，只複製 **Filter rows** 與 **Sort By** 真正需要的 column logical names，以設定唯讀 **Microsoft Dataverse > List rows** Tool `Get store equipment inventory`；從 table picker 選取 table；若 UI 需要手動輸入，則貼上複製的 table set name；
+- 將結構化 inventory 匯入 Dataverse，只複製 **Filter rows** 與 **Sort By** 真正需要的 column logical names，以 Microsoft Dataverse connector action **List rows from selected environment** 設定唯讀 Tool `Get store equipment inventory`；從 table picker 選取 table；若 UI 需要手動輸入，則貼上複製的 table set name；
 - 先驗證固定 OData `Custom value` filter，再改成 `Fill with AI` 處理動態 exact-store query；
 - 上傳封裝 Skill，設定缺少／無效 StoreCode guardrails，再透過 **Preview > Debug mode > activity trace** 驗證行為；本 Lab 明確驗證缺碼時不得呼叫 Tool；
 - 測試 narrow 與 broad prompts；只有 broad prompt 未觸發 Skill 時，才只 **Replace** 其 activation `description:`，並重跑測試。
@@ -173,20 +173,23 @@ Dataverse import 執行時，在 **Retail Operations Assistant** 完成以下設
 
 ## Exercise 3 - 建立 OData inventory tool
 
-### Task 3.1 - Microsoft Dataverse List rows
+### Task 3.1 - List rows from selected environment
 
-1. **Build** > **Tools** > **Add a tool** > **Connectors** > **Microsoft Dataverse** > **List rows**。
-2. 選同一 environment 的 connection。
-3. Tool 名稱：
+1. 開啟 **Build** > **Tools** > **Add a tool**。
+2. 在 **Run a single action** 區段選取 **List rows from selected environment**。
+3. 在 **Add a tool** 詳情窗確認類型是 **Connector action**，再選取 **Add**。
+4. 選同一 environment 的 connection。
+5. Tool 名稱：
 
    ```text
    Get store equipment inventory
    ```
 
-4. 設定：
+6. 設定：
 
 | Field | Fill using | Value |
 |---|---|---|
+| `Environment` | Custom / picker | 選取含 **Store Equipment Inventory** 的同一個核准 Environment |
 | `Table name` | Custom / picker | Store Equipment Inventory；typed input 使用 copied set name |
 | `Row count` | Custom value | `50` |
 | `Select columns` | 省略選填 input | 不要加入。若已存在，先移除；不要保持在 **Dynamically fill with AI**。若 UI 強制保留該列，改用 **Custom value** 並留空，同時確認實際 request 沒有 `$select`。 |
@@ -222,7 +225,7 @@ Returns the selected StoreCode inventory slice from Dataverse. Use only for appr
 
 保留 **Table name**、`Row count = 50` 與 **Sort By**，並確認沒有加入選填的 **Select columns**。儲存後，分別以 `S101` 與 `S102` 新 Preview 測試，並檢查各自的 **Preview > Debug mode > activity trace**；必須顯示兩個不同的精確 Location filter。
 
-若以 read-only Workflow 包裝 Dataverse，驗證 Workflow 後必須 disable 或 remove 原直連 `List rows`，讓 Skill 與後續 evaluation 只指向唯一保留的 inventory capability；不得兩條路徑同時開啟。
+若以 read-only Workflow 包裝 Dataverse，驗證 Workflow 後必須 disable 或 remove 原 direct **List rows from selected environment** action，讓 Skill 與後續 evaluation 只指向唯一保留的 inventory capability；不得兩條路徑同時開啟。
 
 ---
 
@@ -231,7 +234,7 @@ Returns the selected StoreCode inventory slice from Dataverse. Use only for appr
 1. **Build** > **Skills** > **Add skill** > **Upload a skill**。
 2. 上傳 `store-equipment-recommendation-skill.zip`。
 3. 確認名稱 `store-equipment-recommendation`。
-4. 核對與 ZIP 完全相同。`<prefix>_...` 僅是 Skill 內的說明範例；`List rows` Tool 的實際完整 copied Logical Names 仍以任務 1.4 為準：
+4. 核對與 ZIP 完全相同。`<prefix>_...` 僅是 Skill 內的說明範例；selected-environment action Tool 的實際完整 copied Logical Names 仍以任務 1.4 為準：
 
 ```markdown
 ---
@@ -297,7 +300,7 @@ Use when a user asks to recommend or compare approved store checkout, display, o
 | 同一個 **Retail Operations Assistant** | [ ] |
 | 1,500 rows | [ ] |
 | 已抄錄 `EquipmentID` 與 `Location` 兩個必要 Logical Names | [ ] |
-| Tool 為 **Microsoft Dataverse > List rows**，名稱正確 | [ ] |
+| Tool 使用 **List rows from selected environment**，並選取核准 **Environment** | [ ] |
 | Row count `50`、EquipmentID ascending Sort By；未加入選填的 `Select columns` | [ ] |
 | 固定 Custom `S101` 通過後才改 **Fill with AI** | [ ] |
 | `S101` / `S102` 為兩個 exact slices | [ ] |

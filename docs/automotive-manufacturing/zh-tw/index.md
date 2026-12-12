@@ -42,7 +42,7 @@ lang: zh-Hant
 | Standard · M04 | [Quality Reporting and Agent Flows](../standard-04-workflow-tools/zh-tw/index.md) | Agent-flow 權限、核准的 Teams/Outlook destination，以及 1,500-row tracker 所需的 OneDrive for Business 與 **Excel Online (Business)**。 |
 | Standard · Lab 05 | [Connected Agents A2A Capstone](../standard-05-multi-agent-a2a/zh-tw/index.md) | 保留同一個 `EV Launch Operations Agent`，加入兩個 published same-environment specialists，並在 Teams 驗證 routing。 |
 | Copilot · Lab 01 | [EV Launch Operations Assistant Foundations](../copilot-01-policy-agent/zh-tw/index.md) | HR PDF、file/public website knowledge，以及 persistent environment 權限。 |
-| Copilot · Lab 02 | [Dataverse Inventory, OData, and Skill](../copilot-02-knowledge-tools-skills/zh-tw/index.md) | 1,500-row tooling inventory 的 Dataverse table/import 權限、**Microsoft Dataverse** `List rows`、Skill upload、已驗證的 connector/DLP policy。 |
+| Copilot · Lab 02 | [Dataverse Inventory, OData, and Skill](../copilot-02-knowledge-tools-skills/zh-tw/index.md) | 1,500-row tooling inventory 的 Dataverse table/import 權限、**Microsoft Dataverse** `List rows from selected environment`、Skill upload、已驗證的 connector/DLP policy。 |
 | Copilot · Lab 03 | [Launch Alert Workflow](../copilot-03-workflow-automation/zh-tw/index.md) | Workflow 權限與一個明確核准的 Teams channel 或 Outlook mailbox。 |
 | Copilot · Lab 04 | [Evaluate and Publish](../copilot-04-evaluate-publish/zh-tw/index.md) | **Evaluate**、**Classification**、**Capability use**、可運作的 Dataverse inventory tool 與 Teams publication 權限。 |
 | Copilot · Lab 05 | [Connected Agents A2A Capstone](../copilot-05-multi-agent-a2a/zh-tw/index.md) | 保留同一個 `EV Launch Operations Assistant`，連接兩個 published specialists、重跑 Lab 04 tests，並在 Preview/Teams 驗證 delegation。 |

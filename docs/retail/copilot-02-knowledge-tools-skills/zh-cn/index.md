@@ -17,7 +17,7 @@ lang: zh-Hans
 你将学会：
 
 - 添加并验证 Store Equipment policy 与 operating Knowledge，再用 Instructions 限定 StoreCode 边界；信息缺失或不一致时要求澄清，而不是猜测；
-- 将结构化 inventory 导入 Dataverse，只复制 **Filter rows** 与 **Sort By** 实际需要的 column logical names，以配置只读 **Microsoft Dataverse > List rows** Tool `Get store equipment inventory`；从 table picker 选择 table；若 UI 需要手动输入，则粘贴复制的 table set name；
+- 将结构化 inventory 导入 Dataverse，只复制 **Filter rows** 与 **Sort By** 实际需要的 column logical names，以 Microsoft Dataverse connector action **List rows from selected environment** 配置只读 Tool `Get store equipment inventory`；从 table picker 选择 table；若 UI 需要手动输入，则粘贴复制的 table set name；
 - 先验证固定 OData `Custom value` filter，再改为 `Fill with AI` 处理动态 exact-store query；
 - 上传封装 Skill，配置缺失/无效 StoreCode guardrails，再通过 **Preview > Debug mode > activity trace** 验证行为；本实验明确验证缺少 StoreCode 时不调用 Tool；
 - 测试 narrow 和 broad prompts；仅当 broad prompt 未触发 Skill 时，才只 **Replace** 其 activation `description:` 并重跑测试。
@@ -165,18 +165,21 @@ Dataverse import 时，在同一 Agent 的 **Build** > **Knowledge** 中逐一�
 
 ## 练习 3 - 建立 OData inventory tool
 
-1. **Build** > **Tools** > **Add a tool**。
-2. **Connectors** > **Microsoft Dataverse** > **List rows**。
-3. Tool name：
+1. 打开 **Build** > **Tools** > **Add a tool**。
+2. 在 **Run a single action** 区段选择 **List rows from selected environment**。
+3. 在 **Add a tool** 详细窗格确认类型是 **Connector action**，再选择 **Add**。
+4. 选择同一 environment 的 connection。
+5. Tool name：
 
    ```text
    Get store equipment inventory
    ```
 
-4. 配置：
+6. 配置：
 
 | Field | Mode | Value |
 |---|---|---|
+| `Environment` | Custom / picker | 选择包含 **Store Equipment Inventory** 的同一个获准 Environment |
 | `Table name` | Custom / picker | Store Equipment Inventory；typed input 使用 copied set name |
 | `Row count` | Custom | `50` |
 | `Select columns` | 省略可选 input | 不要加入。若已存在，先移除；不要保持为 **Dynamically fill with AI**。若 UI 强制保留该行，改用 **Custom value** 并留空，同时确认实际 request 没有 `$select`。 |
@@ -204,13 +207,13 @@ Tool description：
 Returns the selected StoreCode inventory slice from Dataverse. Use only for approved store equipment recommendations after a valid S101-S150 StoreCode is known. Keep only positive stock and apply the Store Equipment Policy.
 ```
 
-保留 **Table name**、`Row count = 50` 与 **Sort By**，并确认未加入可选的 **Select columns**。分别在新 Preview 测 `S101` 与 `S102`，并检查各自的 **Preview > Debug mode > activity trace**，确认不同 exact filters。若使用 read-only Workflow 包装，验证后必须 disable/remove 原直连 `List rows`；Skill 与 Evaluate 只能引用唯一保留路径。
+保留 **Table name**、`Row count = 50` 与 **Sort By**，并确认未加入可选的 **Select columns**。分别在新 Preview 测 `S101` 与 `S102`，并检查各自的 **Preview > Debug mode > activity trace**，确认不同 exact filters。若使用 read-only Workflow 包装，验证后必须 disable/remove 原 direct **List rows from selected environment** action；Skill 与 Evaluate 只能引用唯一保留路径。
 
 ---
 
 ## 练习 4 - 上传 Skill
 
-上传 `store-equipment-recommendation-skill.zip`，确认名称，并逐字对照。`<prefix>_...` 仅是 Skill 内的说明示例；`List rows` Tool 的实际完整 copied Logical Names 仍以任务 1.4 为准：
+上传 `store-equipment-recommendation-skill.zip`，确认名称，并逐字对照。`<prefix>_...` 仅是 Skill 内的说明示例；selected-environment action Tool 的实际完整 copied Logical Names 仍以任务 1.4 为准：
 
 ```markdown
 ---
@@ -272,7 +275,7 @@ Use when a user asks to recommend or compare approved store checkout, display, o
 | 同一 **Retail Operations Assistant** | [ ] |
 | 1,500 rows | [ ] |
 | 已复制 `EquipmentID` 与 `Location` 两个必要 Logical Names | [ ] |
-| Tool 使用 **Microsoft Dataverse > List rows** | [ ] |
+| Tool 使用 **List rows from selected environment**，并选择获准 **Environment** | [ ] |
 | Row count `50`、EquipmentID ascending Sort By；未加入可选的 `Select columns` | [ ] |
 | Custom `S101` 后切换 **Fill with AI** | [ ] |
 | `S101` / `S102` exact slices | [ ] |

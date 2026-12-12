@@ -2026,6 +2026,134 @@ def configured_row_count_is_50(text: str) -> bool:
     return False
 
 
+DATAVERSE_EXERCISE_3 = re.compile(
+    r"(?ms)^## (?:Exercise|練習|练习) 3 -[^\n]*\n(?P<body>.*?)"
+    r"(?=^## |\Z)"
+)
+
+
+def validate_dataverse_connector_ui(source: str, text: str) -> None:
+    unformatted = re.sub(r"[*_`]", "", text)
+    stale_connector_label = re.compile(
+        r"(?i)microsoft dataverse\s*(?:>|→|›|:)?\s*list rows"
+        r"(?!\s+from selected environment)"
+    )
+    require(
+        stale_connector_label.search(unformatted) is None,
+        f"{source}: stale Microsoft Dataverse > List rows action path",
+    )
+    require(
+        re.search(r"(?i)(?:`|\*\*)List rows(?:`|\*\*)", text) is None,
+        f"{source}: stale standalone List rows action label",
+    )
+    action = "List rows from selected environment"
+    require(action in text, f"{source}: missing {action}")
+
+    if PurePosixPath(source).parent.name not in LOCALES:
+        return
+
+    exercise = DATAVERSE_EXERCISE_3.search(text)
+    require(exercise is not None, f"{source}: missing Exercise 3 Markdown section")
+    section = exercise["body"]
+    action_step = re.search(
+        rf"(?im)^\s*\d+\.\s+[^\n]*\*\*Run a single action\*\*[^\n]*"
+        rf"\*\*{re.escape(action)}\*\*[^\n]*$",
+        section,
+    )
+    require(
+        action_step is not None,
+        f"{source}: missing numbered Run a single action > {action} step",
+    )
+    add_step = re.search(
+        r"(?im)^\s*\d+\.\s+(?P<text>[^\n]*\*\*Connector action\*\*[^\n]*"
+        r"\*\*Add\*\*[^\n]*)$",
+        section,
+    )
+    require(
+        add_step is not None,
+        f"{source}: missing numbered Connector action confirmation and **Add** step",
+    )
+    locale = PurePosixPath(source).parent.name
+    details_pane = {
+        "en": "Add a tool details pane",
+        "zh-tw": "Add a tool 詳情窗",
+        "zh-cn": "Add a tool 详细窗格",
+    }[locale]
+    select_add = {
+        "en": "then select Add",
+        "zh-tw": "再選取 Add",
+        "zh-cn": "再选择 Add",
+    }[locale]
+    confirm_action_clause = {
+        "en": (
+            r"confirm (?:that )?(?:the item|this item|it|this) is a "
+            r"Connector action"
+        ),
+        "zh-tw": r"確認類型是 Connector action",
+        "zh-cn": r"确认类型是 Connector action",
+    }[locale]
+    add_instruction = re.sub(r"[*_`]", "", add_step["text"])
+    confirmation_match = re.search(
+        confirm_action_clause,
+        add_instruction,
+        re.I if locale == "en" else 0,
+    )
+    select_add_match = re.search(
+        select_add,
+        add_instruction,
+        re.I if locale == "en" else 0,
+    )
+    require(
+        details_pane in add_instruction,
+        f"{source}: Connector action confirmation must name the {details_pane}",
+    )
+    require(
+        confirmation_match is not None,
+        f"{source}: Connector action step must confirm the action type before selecting Add",
+    )
+    require(
+        select_add_match is not None,
+        f"{source}: Connector action confirmation must instruct learners to select **Add**",
+    )
+    require(
+        confirmation_match.end() < select_add_match.start(),
+        f"{source}: Connector action type must be confirmed before the Add instruction",
+    )
+    require(
+        action_step.start() < add_step.start(),
+        f"{source}: Exercise 3 UI steps must be in ordered sequence",
+    )
+    environment_row = re.search(
+        r"(?im)^\s*\|\s*(?:\*\*|`)?Environment(?:\*\*|`)?\s*\|"
+        r"[^\n]*\|\s*$",
+        section,
+    )
+    require(
+        environment_row is not None,
+        f"{source}: missing required Environment input",
+    )
+    require(
+        environment_row.start() > add_step.end(),
+        f"{source}: Environment input must appear after the Add step",
+    )
+    table = DATAVERSE_IMPORT_MARKDOWN_TABLES.get(source)
+    require(table is not None, f"{source}: missing expected inventory table contract")
+    environment_value = re.sub(r"[*_`]", "", environment_row.group(0))
+    require(
+        table.casefold() in environment_value.casefold(),
+        f"{source}: Environment must contain the approved inventory table {table}",
+    )
+    same_approved_environment = {
+        "en": "same approved environment",
+        "zh-tw": "同一個核准 Environment",
+        "zh-cn": "同一个获准 Environment",
+    }[locale]
+    require(
+        same_approved_environment.casefold() in environment_value.casefold(),
+        f"{source}: Environment input must select the same approved environment",
+    )
+
+
 @dataclass(frozen=True)
 class PromptPair:
     title: str
@@ -3284,13 +3412,29 @@ def lab_contract_checks(
                 continue
             text = read(DOCS / source)
             missing = [
-                value for value in ("Microsoft Dataverse", "List rows", tool, "1,500")
+                value
+                for value in (
+                    "Microsoft Dataverse",
+                    "List rows from selected environment",
+                    tool,
+                    "1,500",
+                )
                 if value.casefold() not in text.casefold()
             ]
             if missing:
                 errors.append(f"{source}: missing Dataverse inventory contract: {', '.join(missing)}")
+            try:
+                validate_dataverse_connector_ui(source, text)
+            except SiteError as error:
+                errors.append(str(error))
             if not configured_row_count_is_50(text):
                 errors.append(f"{source}: Dataverse Row count must be configured as 50")
+        landing = f"{directory}/{EQUIPMENT_SLUG}/index.md"
+        if bu == "electronics" and landing in pages:
+            try:
+                validate_dataverse_connector_ui(landing, read(DOCS / landing))
+            except SiteError as error:
+                errors.append(str(error))
         for slug in (
             "standard-05-multi-agent-a2a",
             "copilot-05-multi-agent-a2a",
@@ -4945,6 +5089,166 @@ hidden field
             "| Row count | `500` |\n\nElsewhere the prose says Row count 50."
         ),
         "Row count 500 was accepted because of unrelated prose",
+    )
+    dataverse_ui_fixture = """## Exercise 3 - Configure one inventory tool
+
+1. Open **Build** > **Tools** > **Add a tool**.
+2. Under **Run a single action**, select **List rows from selected environment**.
+3. In the **Add a tool** details pane, confirm that the item is a **Connector action**, then select **Add**.
+4. Configure the action:
+
+| **Environment** | Select the same approved environment containing Plant Tooling Inventory |
+|---|---|
+| **Table name** | Inventory table |
+
+## Exercise 4 - Continue
+"""
+    dataverse_ui_source = (
+        "automotive-manufacturing/copilot-02-knowledge-tools-skills/en/index.md"
+    )
+    validate_dataverse_connector_ui(dataverse_ui_source, dataverse_ui_fixture)
+    for missing, expected in (
+        ("Run a single action", "Run a single action"),
+        ("List rows from selected environment", "List rows from selected environment"),
+        ("Connector action", "Connector action"),
+        ("select **Add**", "**Add**"),
+        ("| **Environment** |", "Environment"),
+    ):
+        expect_site_error(
+            lambda fixture=dataverse_ui_fixture.replace(missing, ""): (
+                validate_dataverse_connector_ui(dataverse_ui_source, fixture)
+            ),
+            expected,
+        )
+    reordered_ui_fixture = dataverse_ui_fixture.replace(
+        "2. Under **Run a single action**, select **List rows from selected environment**.\n"
+        "3. In the **Add a tool** details pane, confirm that the item is a **Connector action**, then select **Add**.",
+        "2. In the **Add a tool** details pane, confirm that the item is a **Connector action**, then select **Add**.\n"
+        "3. Under **Run a single action**, select **List rows from selected environment**.",
+    )
+    expect_site_error(
+        lambda: validate_dataverse_connector_ui(
+            dataverse_ui_source, reordered_ui_fixture
+        ),
+        "ordered",
+    )
+    expect_site_error(
+        lambda: validate_dataverse_connector_ui(
+            dataverse_ui_source,
+            dataverse_ui_fixture.replace(
+                "List rows from selected environment",
+                "Microsoft Dataverse > List rows",
+            ),
+        ),
+        "stale",
+    )
+    expect_site_error(
+        lambda: validate_dataverse_connector_ui(
+            dataverse_ui_source,
+            dataverse_ui_fixture.replace(
+                "List rows from selected environment",
+                "Microsoft Dataverse → List rows",
+            ),
+        ),
+        "stale",
+    )
+    expect_site_error(
+        lambda: validate_dataverse_connector_ui(
+            dataverse_ui_source,
+            dataverse_ui_fixture.replace(
+                "List rows from selected environment",
+                "List rows",
+            ),
+        ),
+        "stale",
+    )
+    environment_row_fixture = (
+        "| **Environment** | Select the same approved environment containing "
+        "Plant Tooling Inventory |\n|---|---|\n| **Table name** | Inventory table |"
+    )
+    environment_before_add = dataverse_ui_fixture.replace(
+        environment_row_fixture, ""
+    ).replace(
+        "3. In the **Add a tool** details pane, confirm that the item is a **Connector action**, then select **Add**.",
+        f"{environment_row_fixture}\n"
+        "3. In the **Add a tool** details pane, confirm that the item is a **Connector action**, then select **Add**.",
+    )
+    expect_site_error(
+        lambda: validate_dataverse_connector_ui(
+            dataverse_ui_source, environment_before_add
+        ),
+        "after",
+    )
+    expect_site_error(
+        lambda: validate_dataverse_connector_ui(
+            dataverse_ui_source,
+            dataverse_ui_fixture.replace(
+                "Plant Tooling Inventory", "Unrelated Inventory Table"
+            ),
+        ),
+        "inventory table",
+    )
+    standalone_ui_labels = dataverse_ui_fixture.replace(
+        "3. In the **Add a tool** details pane, confirm that the item is a **Connector action**, then select **Add**.",
+        "3. Review the details pane.\n\n**Connector action**\n\n**Add**",
+    )
+    expect_site_error(
+        lambda: validate_dataverse_connector_ui(
+            dataverse_ui_source, standalone_ui_labels
+        ),
+        "numbered",
+    )
+    expect_site_error(
+        lambda: validate_dataverse_connector_ui(
+            dataverse_ui_source,
+            dataverse_ui_fixture.replace(
+                "**Add a tool** details pane",
+                "**Run a single action** picker",
+            ),
+        ),
+        "details pane",
+    )
+    expect_site_error(
+        lambda: validate_dataverse_connector_ui(
+            dataverse_ui_source,
+            dataverse_ui_fixture.replace(
+                "then select **Add**", "and confirm **Add** is visible"
+            ),
+        ),
+        "select **Add**",
+    )
+    expect_site_error(
+        lambda: validate_dataverse_connector_ui(
+            dataverse_ui_source,
+            dataverse_ui_fixture.replace(
+                "confirm that the item is a **Connector action**",
+                "review the **Connector action**",
+            ),
+        ),
+        "confirm the action type",
+    )
+    expect_site_error(
+        lambda: validate_dataverse_connector_ui(
+            dataverse_ui_source,
+            dataverse_ui_fixture.replace(
+                "confirm that the item is a **Connector action**",
+                "confirm the Dataverse connection for the **Connector action**",
+            ),
+        ),
+        "confirm the action type",
+    )
+    expect_site_error(
+        lambda: validate_dataverse_connector_ui(
+            dataverse_ui_source,
+            dataverse_ui_fixture.replace(
+                "3. In the **Add a tool** details pane, confirm that the item is a "
+                "**Connector action**, then select **Add**.",
+                "3. Open the **Add a tool** details pane for the **Connector action**, "
+                "then select **Add**. After adding it, confirm the item is a "
+                "**Connector action**.",
+            ),
+        ),
+        "before the Add instruction",
     )
     prompt_fixture = "\n\n".join(
         f"### P{index} - case\n\n```text\nprompt {index}\n```"
